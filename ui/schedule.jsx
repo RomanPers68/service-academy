@@ -14,7 +14,8 @@ import { useHintOnce, HintBubble } from "./widgets";
 import { hintsFor } from "../data/hints";
 import { rpc, saToken } from "../lib/supabase";
 import { generateSchedule } from "../lib/schedule-gen";
-import { isClosed, dayLevel, ruleLevel, markDayType, dayMarked, dayTypeWhy, closedByRule, dateOf, dayHours, hoursOn, dayNeed, needDowFrom, datesList } from "../lib/schedule-days";   // v214 (Доп. 540): закрытые дни и тип дня на дату
+import { isClosed, dayLevel, ruleLevel, markDayType, dayMarked, dayTypeWhy, closedByRule, dateOf, dayHours, hoursOn, dayNeed, needDowFrom, datesList,
+  dayMainShift, withDayShifts, shiftFits } from "../lib/schedule-days";   // v214 (Доп. 540): закрытые дни и тип дня на дату; v227: смена особого дня
 import { mergeCells, mergedDays } from "../lib/schedule-merge";
 import { hourPlan, hourHave, hourHolesIn, hoursLabel } from "../lib/schedule-hours";   // v219 (Доп. 545): «Часы пик»
 import { aloneOn, aloneDays, peakUneven, singleOffs, ruleOn } from "../lib/schedule-team";   // v220 (Доп. 546): состав и честность   // v93: смены из чата и «Сохранить»
@@ -126,6 +127,11 @@ const HOLIDAYS = {
   "02-23":"День защитника Отечества","03-08":"Международный женский день","05-01":"Праздник весны и труда",
   "05-09":"День Победы","06-12":"День России","11-04":"День народного единства",
 };
+// v227 (Доп. 553): дни, когда гостей больше, хотя официально они рабочие. Владелец: «график не учитывает новогодние
+// праздники… так же Рождество и старый Новый год». Для графика они как праздник: пик, если «праздники считаем пиком»,
+// подпись в таблице и в листе дня. В норму часов месяца не идут — там только официальные (monthNorm).
+const BUSY_DAYS = { "01-13":"Старый Новый год" };
+const dayHoliday = (mmdd) => HOLIDAYS[mmdd] || BUSY_DAYS[mmdd] || "";
 
 // Если человек попросил меньше движения — не анимируем вовсе
 const calmMotion = () => {
@@ -559,6 +565,10 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // Хвост прошлого месяца (последняя неделя каждого): шов месяцев —
   // ритм 2/2 продолжается, «подряд» и отдых считаются через границу
   const [prevTail, setPrevTail] = React.useState({});
+  // v227 (Доп. 553): закрыто ли было заведение в дни хвоста (2/2 идёт сквозь закрытые дни) и пришёл ли хвост: автосборка
+  // ждёт его, иначе 2/2 первых дней месяца бралось бы наугад
+  const [prevClosed, setPrevClosed] = React.useState([]);
+  const [tailReady, setTailReady] = React.useState(false);
   // Офлайн-копия: последний загруженный месяц живёт в кеше устройства —
   // график открывается в подсобке без сети (метка времени копии)
   const [offlineAt, setOfflineAt] = React.useState(null);
@@ -716,12 +726,16 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       }
     } catch (e) { setWishes(false); }
   };
-  const holName = d => HOLIDAYS[`${String(M+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`];
+  const holName = d => dayHoliday(`${String(M+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`);   // v227: и Старый Новый год
+  const offHol = d => HOLIDAYS[`${String(M+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`];   // официальные — для нормы часов
 
   const shiftOf = k => (cfg?.shifts || []).find(s => s.k === k);
   const len = s => s.to - s.from;
   const colorOf = k => {
-    const i = (cfg?.shifts || []).findIndex(x => x.k === k);
+    const list = cfg?.shifts || [];
+    let i = list.findIndex(x => x.k === k);
+    // v227: смена особого дня — цветом своей основной: «День с 16» в таблице выглядит как день
+    if (i >= 0 && list[i].of) { const j = list.findIndex(x => x.k === list[i].of && !x.of); if (j >= 0) i = j; }
     return i < 0 ? null : SHIFT_COLORS[i % SHIFT_COLORS.length];
   };
   const lvl2Distinct = POS.some(({ id }) => {
@@ -749,15 +763,35 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   const hourPlanOfD = d => (cfg ? hourPlan(dayCtx, cfg, d) : {});
   const needOf = d => { const n = dayNeed(dayCtx, cfg, d), hp = hourPlanOfD(d); Object.keys(hp).forEach(pos => { n[pos] = hp[pos].total; }); return n; };
   const dateHoursOf = d => dayHours(dayCtx, d);
+  // v227 (Доп. 553): своя смена даты («Особые дни») и основная смена дня со своими часами: не «Гастроужин», а «День с 16»
+  const dateShiftOf = d => (dateOf(dayCtx, d) || {}).shift || "";
+  const mainShiftOn = d => {
+    const h = dateHoursOf(d), base = cfg?.dayShift || "";
+    if (!h || !cfg) return base;
+    const m = dayMainShift(cfg, h, cfg.hours?.[dow(d)], dateShiftOf(d));
+    return (m && m.k) || base;
+  };
+  // смены особого дня, которых ещё нет в настройках, — для открытых дат этого месяца со своими часами
+  const withMonthDayShifts = (c) => {
+    const list = [];
+    if (c) for (let d = 1; d <= DAYS; d++) { const h = dateHoursOf(d); if (h && !closedOf(d)) list.push({ hours: h, weekHours: c.hours?.[dow(d)], pick: dateShiftOf(d) }); }
+    return withDayShifts(c, list);
+  };
+  // настройки для генератора: недостающие смены особого дня добавляются и сохраняются (patch) — их увидят и экран, и бот
+  const cfgForGen = () => {
+    const x = withMonthDayShifts(cfg);
+    if (x.added.length) patch(c => { x.added.forEach(sh => { if (!(c.shifts || []).some(q => q.k === sh.k)) c.shifts.push({ ...sh }); }); });
+    return x.cfg;
+  };
   // «Особые дни» на любую дату года, не только этого месяца: день недели, праздник и потребность — по самой дате
   const isoDow = iso => (new Date(iso + "T12:00:00").getDay() + 6) % 7;
   const isoCtx = (iso, x) => ({ rules: cfg?.rules || DEFAULT_CONFIG.rules, days: {}, dates: { [iso]: x }, iso: () => iso,
-    dow: () => isoDow(iso), holName: () => HOLIDAYS[iso.slice(5)], levels });
+    dow: () => isoDow(iso), holName: () => dayHoliday(iso.slice(5)), levels });
   const needDefault = (iso, lvl) => dayNeed(isoCtx(iso, { closed: false, ...(lvl ? { lvl } : null) }), cfg, 1);
   const openDate = (iso) => {
     const x = (iso && cfg?.dates?.[iso]) || {}, wh = (iso && cfg?.hours?.[isoDow(iso)]) || [12, 24], own = Array.isArray(x.hours);
     setDateEdit({ orig: x && iso && cfg?.dates?.[iso] ? iso : "", iso: iso || "", closed: x.closed === true, own,
-      o: own ? x.hours[0] : wh[0], c: own ? x.hours[1] : wh[1], lvl: x.lvl || 0,
+      o: own ? x.hours[0] : wh[0], c: own ? x.hours[1] : wh[1], lvl: x.lvl || 0, shift: x.shift || "",
       needOn: !!(x.need && typeof x.need === "object"), need: { ...(x.need || {}) }, note: x.note || "" });
   };
   const onVac = (s, d) => vacRanges(s, mkey).some(r => d >= r[0] && d <= r[1]);
@@ -865,7 +899,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       } catch (e6) {} })();
       // Хвост прошлого месяца — тихо, в фоне: не задерживает открытие,
       // при любой ошибке остаётся пустым (генератор работает как раньше)
-      setPrevTail({});
+      setPrevTail({}); setPrevClosed([]); setTailReady(false);
       (async () => {
         try {
           const py = M === 0 ? Y - 1 : Y, pmo = M === 0 ? 11 : M - 1;
@@ -877,13 +911,20 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             const m2 = (r2.months || []).find(x => x.venue_key === venueKey);
             const pl2 = (m2 && m2.payload && m2.payload.plan) || {};
             const pdays = new Date(py, pmo + 1, 0).getDate();
+            // v227 (Доп. 553): хвост — весь прошлый месяц, а не неделя: по неделе ритм 2/2 не отличить от «поровну»
             const tail = {};
             Object.entries(pl2).forEach(([id, ds]) => {
               const arr = [];
-              for (let d = pdays - 6; d <= pdays; d++) arr.push((ds || {})[d] || "");
+              for (let d = 1; d <= pdays; d++) arr.push((ds || {})[d] || "");
               if (arr.some(Boolean)) tail[id] = arr;
             });
-            setPrevTail(tail); setPrevPlan({ plan: pl2, days: pdays });   // Доп. 258: пригодится для «как в прошлом месяце»
+            // в какие дни прошлого месяца заведение было закрыто: по неделе, пометкой месяца и «Особыми днями»
+            const cfgP = mergeCfg(v ? v.config : null);
+            const pctx = { rules: cfgP.rules || {}, days: (m2 && m2.payload && m2.payload.days) || {}, dates: cfgP.dates || {},
+              iso: d => `${py}-${String(pmo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, dow: d => (new Date(py, pmo, d).getDay() + 6) % 7 };
+            const closedP = [];
+            for (let d = 1; d <= pdays; d++) { let c0 = false; try { c0 = isClosed(pctx, d); } catch (e8) {} closedP.push(c0); }
+            setPrevTail(tail); setPrevClosed(closedP); setPrevPlan({ plan: pl2, days: pdays });   // Доп. 258: пригодится для «как в прошлом месяце»
             // Динамика: агрегаты прошлого месяца теми же правилами денег
             const f2 = (m2 && m2.payload && m2.payload.facts) || {};
             let psh = 0, phr = 0, pfund = 0;
@@ -911,6 +952,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             setPrevPay(pm2);
           }
         } catch (e) {}
+        setTailReady(true);
       })();
     } catch (e) {
       // Сети нет — поднимаем офлайн-копию, если она есть (v199: она только у своего заведения)
@@ -921,7 +963,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
           setCfg(mergeCfg(c.cfg));
           setPlan(c.plan || {}); setLocks(c.locks || {}); setDays(c.days || {}); setFacts(c.facts || {});
           savedRef.current = { plan: c.plan || {}, locks: c.locks || {}, days: c.days || {}, facts: c.facts || {} };
-          setOfflineAt(c.ts || Date.now()); setDirty(false); setState("ok");
+          setOfflineAt(c.ts || Date.now()); setDirty(false); setState("ok"); setTailReady(true);   // v227: без сети хвоста не будет
           return;
         }
       } catch (e3) {}
@@ -1035,7 +1077,9 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // v158: порядок слов в строках графика — для букв в кружках: по своей строке, а нет её — по коллегам, чьи имена известны
   const knownPeople = staffPhotoListNow();
   SUR_FIRST = rowsSurnameFirst(staffAll, profile, knownPeople && knownPeople !== "missing" ? (knownPeople.items || []).filter((x) => !profile || !x.restaurant || x.restaurant === profile.restaurant) : []);
-  const staff = staffAll.filter(q => (!q.till || mkey <= q.till) && (!q.since || mkey >= q.since));
+  // v227: месяц — только «ГГГГ-ММ»; время в поле «с месяца» («10:00») не отсекает человека
+  const isMk = v => /^\d{4}-\d{2}$/.test(String(v || ""));
+  const staff = staffAll.filter(q => (!isMk(q.till) || mkey <= q.till) && (!isMk(q.since) || mkey >= q.since));
   const [wishNote, setWishNote] = React.useState(null);   // { d, text } — отказ очереди в раскрытом дне
   // Очередь жёстких «не смогу выйти»: мест на день ровно столько, чтобы
   // зал ещё закрывался — доступные коллеги должности минус потребность.
@@ -1091,6 +1135,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   React.useEffect(() => {
     if (state !== "ok" || !isAdmin || !cfg || !staff.length) return;
     if (!(cfg.rules || {}).autoFill) return;
+    if (!tailReady) return;                                  // v227: ждём хвост прошлого месяца — с ним 2/2 продолжается
     if (autoDone.current[mkey]) return;
     if (dirty) return;
     if (frozenBefore() > DAYS) return;                       // прошлый месяц — только чтение
@@ -1111,7 +1156,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     setMsg(`Черновик собран автоматически: ${names}. Проверь и сохрани`);
     setTimeout(() => setMsg(""), 6000);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, isAdmin, mkey, cfg, staff.length, plan, dirty]);
+  }, [state, isAdmin, mkey, cfg, staff.length, plan, dirty, tailReady]);
 
   const hardCapacity = (d, meObj) => {
     const peers = staff.filter(x => x.pos === meObj.pos);
@@ -1218,8 +1263,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       if (String(id) === String(staffId)) return;
       Object.keys(ds || {}).forEach(d => { if (ds[d]) (vLocks[id] = vLocks[id] || {})[d] = true; });
     });
-    const cfg2 = { ...cfg, staff: staff.filter(x => String(x.id) !== String(staffId)) };
-    const res = generateSchedule({ cfg: cfg2, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan: planWo, locks: vLocks, POS, mkey, wishes: wishes || {}, hardOff, prevTail, freezeBefore: fb });
+    const cfg2 = { ...cfgForGen(), staff: staff.filter(x => String(x.id) !== String(staffId)) };   // v227: и смены особого дня
+    const res = generateSchedule({ cfg: cfg2, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan: planWo, locks: vLocks, POS, mkey, wishes: wishes || {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: fb });
     if (!res.plan) return;
     // прошлое уходящего возвращается в план (генератор его не знает — он
     // исключён из штата на прогон)
@@ -1249,8 +1294,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     Object.entries(locks).forEach(([id, ds]) => {
       Object.keys(ds || {}).forEach(d => { if (ds[d]) (vLocks[id] = vLocks[id] || {})[d] = true; });
     });
-    const res = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: vLocks, POS, mkey,
-      wishes: wishes || {}, hardOff, onlyIds: new Set([String(staffId)]), prevTail, freezeBefore: fb });
+    const res = generateSchedule({ cfg: cfgForGen(), DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: vLocks, POS, mkey,
+      wishes: wishes || {}, hardOff, onlyIds: new Set([String(staffId)]), prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: fb });
     if (!res.plan) return;
     setPlan(res.plan);
     setDirty(true); setConfirmClear(false); setGenKey(k => k + 1); vibrate("success");
@@ -1318,6 +1363,32 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // Алгоритм живёт в lib/schedule-gen.js (там же тесты гоняются в Node):
   // мультистарт из 24 прогонов с ремонтом дыр перестановками. Закреплённые
   // вручную клетки сохраняются и достраиваются вокруг — как раньше.
+  // v227 (Доп. 553): должности на 2/2, где людей меньше, чем просит потребность: в день выходит половина, остальные по
+  // циклу отдыхают. Одной строкой к итогу «Заполнить», чтобы было видно, что дыры не от генератора. scope — должности.
+  const capacityNote = (scope = null) => {
+    try {
+      const out = [];
+      POS.forEach(({ id: pos }) => {
+        if (scope && !scope.includes(pos)) return;
+        const r = (cfg?.posRules || {})[pos]; if (!r || r.pattern !== "2x2") return;
+        const n = staff.filter(x => x.pos === pos).length; if (!n) return;
+        let lo = Infinity, hi = 0;
+        for (let d = 1; d <= DAYS; d++) { if (!lvlOf(d)) continue; const v = needOf(d)[pos] || 0; if (!v) continue; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+        const per = n / 2;
+        if (!hi || per >= lo) return;
+        const got = Number.isInteger(per) ? String(per) : `${Math.floor(per)}–${Math.ceil(per)}`;
+        out.push(`${posName(pos)}: по 2/2 выходит ${got} в день, а нужно ${lo === hi ? lo : lo + "–" + hi}`);
+      });
+      return out.length ? `. ${out.join(". ")}. Добавь людей или поставь должности «поровну» в настройках` : "";
+    } catch (e) { return ""; }
+  };
+  const pendingGen = React.useRef(null);
+  React.useEffect(() => {
+    if (!tailReady || !pendingGen.current) return;
+    const p = pendingGen.current; pendingGen.current = null;
+    generate(p.scope);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tailReady]);
   const generate = (scopePos = null) => {
     if (!cfg || !staff.length) return;
     // scopePos: id должности или массив id — назначать смены только им.
@@ -1333,6 +1404,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     }
     const fb = frozenBefore();
     if (fb > DAYS) { setMsg("Это прошлый месяц, он только для чтения"); setTimeout(() => setMsg(""), 2500); return; }
+    // v227: конец прошлого месяца ещё грузится — дождёмся его, чтобы 2/2 продолжилось с того же места
+    if (!tailReady) { pendingGen.current = { scope: scopePos }; setMsg("Секунду: смотрю конец прошлого месяца"); return; }
     // ДОЗАПОЛНЕНИЕ, а не пересборка: всё уже расставленное фиксируется
     // виртуальными замками — генератор закрывает только дыры. Прод-кейс:
     // стёр одну должность → «Заполнить» перетасовывал весь месяц, хотя
@@ -1346,21 +1419,22 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     });
     const cells = (pm) => Object.values(pm || {}).reduce((a, ds) => a + Object.values(ds || {}).filter(Boolean).length, 0);
     const before = cells(plan);
-    const res = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: vLocks, POS, mkey, wishes: wishes || {}, hardOff, prevTail, freezeBefore: fb, seed: genSeed, onlyIds });
+    const res = generateSchedule({ cfg: cfgForGen(), DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: vLocks, POS, mkey, wishes: wishes || {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: fb, seed: genSeed, onlyIds });
     if (!res.plan) return;
     const added = cells(res.plan) - before;
     snapUndo();
     setPlan(res.plan); setDirty(true); setGenKey(k => k + 1);
     vibrate(res.shortage ? "light" : "success");
     const frozenNote = fb > 1 ? ", прошедшие дни не тронуты" : "";
-    setMsg(added > 0
+    const capNote = res.shortage ? capacityNote(scope) : "";   // v227: почему дыры не закрыть — 2/2 и людей мало
+    setMsg((added > 0
       ? (res.shortage
         ? `Дозаполнено ${added} ${added === 1 ? "смена" : added < 5 ? "смены" : "смен"} (ген 3${frozenNote}), но ${res.shortage} закрыть некем, детали в проверке`
         : `Дозаполнено ${added} ${added === 1 ? "смена" : added < 5 ? "смены" : "смен"} (ген 3${frozenNote}). Существующие не тронуты`)
       : (res.shortage
         ? `Дыры есть (${res.shortage}), но закрыть их некем. Детали в проверке ниже`
-        : "Всё уже расставлено. Пересобрать с нуля? Сначала «Очистить месяц» (или должность), потом «Заполнить»"));
-    setTimeout(() => setMsg(""), 5000);
+        : "Всё уже расставлено. Пересобрать с нуля? Сначала «Очистить месяц» (или должность), потом «Заполнить»")) + capNote);
+    setTimeout(() => setMsg(""), capNote ? 9000 : 5000);
   };
 
   // ── Проверка ──────────────────────────────────────────────────────
@@ -1386,7 +1460,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     if (!cfg) return [];
     const R = cfg.rules, out = [];
     let why = null;
-    try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
+    try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
     for (let d = 1; d <= DAYS; d++) {
       const need = needOf(d);
       POS.forEach(({ id: pos }) => {
@@ -1436,10 +1510,10 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     const perDay = hoursPerWeek / 5;
     let work = 0, shortDays = 0;
     for (let d = 1; d <= DAYS; d++) {
-      const w = dow(d), hol = !!holName(d);
+      const w = dow(d), hol = !!offHol(d);
       if (w >= 5 || hol) continue;
       work++;
-      const nextHol = d < DAYS ? !!holName(d + 1) : false;
+      const nextHol = d < DAYS ? !!offHol(d + 1) : false;
       if (nextHol) shortDays++;
     }
     return Math.round(work * perDay - shortDays);
@@ -2092,9 +2166,10 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // ждали в этот день), остаток — на основную смену.
   const holesByHour = (d) => {
     const out = {};
-    const autoSh = (cfg?.shifts || []).filter(z => !z.extra);
+    const autoSh = (cfg?.shifts || []).filter(z => !z.extra && (!z.of || z.k === mainShiftOn(d)));
     if (!autoSh.length) return out;
-    const baseSh = (cfg?.dayShift && autoSh.find(z => z.k === cfg.dayShift)) || autoSh[0];
+    // v227: в день со своими часами остаток — в основную смену этого дня («День с 16»), а не в 11:00
+    const baseSh = autoSh.find(z => z.k === mainShiftOn(d)) || (cfg?.dayShift && autoSh.find(z => z.k === cfg.dayShift)) || autoSh[0];
     const splitOf = (pos) => {
       const sp = (cfg?.split || {})[pos];
       if (!sp) return null;
@@ -2108,7 +2183,12 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         const sh = q.pos === pos && shiftOf(plan[q.id]?.[d]); return sh && !sh.extra;
       });
       let miss = nd - onPos.length; if (miss <= 0) return;
-      const map = splitOf(pos) || {};
+      // v227: в день со своими часами основная буква и неподходящие по часам — в основную смену дня, как в генераторе
+      const map = {}, ownH = dateHoursOf(d);
+      Object.entries(splitOf(pos) || {}).forEach(([k, n]) => {
+        const q = shiftOf(k), to = ownH && (k === cfg?.dayShift || !q || !shiftFits(ownH, q)) ? mainShiftOn(d) : k;
+        map[to] = (map[to] || 0) + (n || 0);
+      });
       autoSh.forEach(z => {
         if (miss <= 0) return;
         const want = map[z.k] || 0; if (!want) return;
@@ -2436,6 +2516,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       if (x.closed === true) return ["закрыто", x.note].filter(Boolean).join(" · ");
       const n = x.need && typeof x.need === "object" ? Object.values(x.need).reduce((a, v) => a + (Number(v) || 0), 0) : null;
       return [x.closed === false ? "открыты" : "", Array.isArray(x.hours) ? `с ${hh(x.hours[0])} до ${hh(x.hours[1])}` : "",
+        x.shift && shiftOf(x.shift) ? `смена «${String(shiftOf(x.shift).name).trim()}»` : "",   // v227
         x.lvl ? lvlName(x.lvl) : "", n !== null ? `${n} чел.` : "", x.note].filter(Boolean).join(" · ") || "как обычно";
     };
     const de = dateEdit, setDE = o => setDateEdit(v => ({ ...v, ...o }));
@@ -2448,6 +2529,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       else {
         if (closedByRule(cfg.rules, isoDow(de.iso))) o.closed = false;      // выходной по неделе, а в эту дату работаем
         if (de.own) o.hours = [de.o, de.c];
+        if (de.own && de.shift) o.shift = de.shift;                          // v227: своя смена этой даты
         if (de.lvl) o.lvl = de.lvl;
         // своё число — по должностям, что видны в форме (есть люди или нужен кто-то); остальным и так никого не нужно
         if (de.needOn) o.need = Object.fromEntries(dePos.map(({ id }) => [id, Math.max(0, Math.min(20, Number(de.need?.[id]) || 0))]));
@@ -2455,7 +2537,11 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       const note = String(de.note || "").trim().slice(0, 40); if (note) o.note = note;
       if (!Object.keys(o).length && !de.orig) { setDateEdit(null); setMsg("В эту дату и так работаем как обычно: сохранять нечего"); setTimeout(() => setMsg(""), 4000); return; }
       patch(c => { const ds = { ...(c.dates || {}) }; if (de.orig && de.orig !== de.iso) delete ds[de.orig];
-        if (Object.keys(o).length) ds[de.iso] = o; else delete ds[de.iso]; c.dates = ds; });
+        if (Object.keys(o).length) ds[de.iso] = o; else delete ds[de.iso]; c.dates = ds;
+        // v227 (Доп. 553): смена особого дня («День с 16») — сразу в настройки: её видят таблица, бот и генератор
+        if (o.hours && !o.closed) withDayShifts(c, [{ hours: o.hours, weekHours: c.hours?.[isoDow(de.iso)], pick: o.shift || "" }])
+          .added.forEach(sh => { if (!c.shifts.some(q => q.k === sh.k)) c.shifts.push({ ...sh }); });
+      });
       setDateEdit(null); vibrate("success");
     };
     const delDate = iso => {
@@ -2659,6 +2745,29 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                 </> : <span style={{ fontSize:11.5, color:P.sub }}>{/^\d{4}-\d{2}-\d{2}$/.test(de.iso)
                   ? `как обычно: с ${hh(de.o)} до ${hh(de.c)}` : "как обычно по дню недели"}</span>}
               </div>
+              {/* v227 (Доп. 553): какая смена в этот день основная. Владелец: «с 16 он почему-то ставит гастроужин».
+                  Сама — основная смена под часы даты («День с 16»), либо любая другая, что подходит по часам. */}
+              {de.own && de.o !== de.c ? (() => {
+                const hrs = [de.o, de.c], wh = /^\d{4}-\d{2}-\d{2}$/.test(de.iso) ? cfg.hours[isoDow(de.iso)] : null;
+                const m = dayMainShift(cfg, hrs, wh, "") || {};
+                const autoSh = m.k ? shiftOf(m.k) : m.want || null;
+                const lab = sh => { const nm = String(sh.name || sh.k).trim(), to = sh.to > 24 ? sh.to - 24 : sh.to;
+                  return nm.endsWith(" с " + sh.from) ? `${nm} до ${to}` : `${nm} ${sh.from}–${to}`; };   // «День с 16 до 24», «Вечер 17–24»
+                const others = (cfg.shifts || []).filter(s => !s.extra && shiftFits(hrs, s) && (!autoSh || s.k !== autoSh.k) && (!s.of || (s.from === de.o)));
+                if (!autoSh && !others.length) return null;
+                return (<>
+                  <div style={{ ...labelStyle(11), color:P.sub, margin:"8px 0 4px" }}>Смена в этот день</div>
+                  <div data-date-shift="" role="radiogroup" aria-label="Смена в этот день" style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                    {autoSh ? <Pill a11y={a11y} P={P} on={!de.shift || de.shift === autoSh.k} attrs={{ "data-date-shift-pick": "", role:"radio", "aria-checked": !de.shift }}
+                      style={{ flex:"1 0 auto", padding:"6px 8px", fontSize:11.5, whiteSpace:"nowrap" }} onClick={() => setDE({ shift: "" })}>{lab(autoSh)}</Pill> : null}
+                    {others.map(s => (
+                      <Pill key={s.k} a11y={a11y} P={P} on={de.shift === s.k} attrs={{ "data-date-shift-pick": s.k, role:"radio", "aria-checked": de.shift === s.k }}
+                        style={{ flex:"1 0 auto", padding:"6px 8px", fontSize:11.5, whiteSpace:"nowrap" }} onClick={() => setDE({ shift: s.k })}>{lab(s)}</Pill>))}
+                  </div>
+                  {m.want && !de.shift ? <div data-date-shift-new="" style={{ fontSize:11, color:P.sub, marginTop:4, lineHeight:1.45 }}>
+                    Такой смены ещё нет: добавим её в «Смены» сами, когда сохранишь дату. Генератор поставит её только в такие дни</div> : null}
+                </>);
+              })() : null}
               <div style={{ ...labelStyle(11), color:P.sub, margin:"8px 0 4px" }}>Тип дня</div>
               <div role="radiogroup" aria-label="Тип дня" style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
                 {[[0, "как обычно"], ...LVLS].map(([l, nm]) => (
@@ -2716,6 +2825,12 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                 background:"transparent", border:`1px solid ${P.danger}66`, color:P.danger,
                 borderRadius:9, fontSize:12.5, cursor:"pointer", fontFamily:serif, lineHeight:1,
                 padding:0, display:"grid", placeItems:"center" }}>✕</button>
+            {/* v227 (Доп. 553): смену особого дня график добавил сам — подпись, откуда она и когда её ставят */}
+            {sh.of ? <div data-shift-of={sh.k} style={{ flex:"1 0 100%", fontSize:11, color:P.sub, lineHeight:1.45 }}>
+              Смена особого дня: её ставим только в даты со своими часами, где «{(shiftOf(sh.of) || {}).name || sh.of}» не подходит
+              {(() => { const ds = dList.filter(x => !x.closed && (x.shift === sh.k || (Array.isArray(x.hours) && x.hours[0] === sh.from))).map(x => isoLabel(x.iso));
+                return ds.length ? ` · ${ds.slice(0, 3).join(", ")}${ds.length > 3 ? " и ещё " + (ds.length - 3) : ""}` : ""; })()}
+            </div> : null}
           </div>
         ))}
         <button className="sa-btn" data-lens-btn="soft" style={{ ...ghost, marginTop:10, padding:"8px 12px", fontSize:12.5 }}
@@ -2738,7 +2853,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         {byDow ? (<>
           <div style={{ fontSize:11, color:P.sub, lineHeight:1.55, padding:"0 0 8px" }}>
             Сколько человек нужно в смене в каждый день недели. Тип дня (пик) по-прежнему решает, кому достаются пятницы и как
-            делить вечера. Своё число на дату (банкет, праздник) ставится в «Особых днях», раздел 1.
+            делить вечера. Праздник и день с пометкой «пик» просят людей как самый загруженный день недели. Своё число на дату
+            (банкет) ставится в «Особых днях», раздел 1.
           </div>
           {POS.filter(({ id }) => staff.some(x => x.pos === id) || (cfg.needDow?.[id] || []).some(n => n > 0)).map(({ id, t }) => (
             <div key={id} data-need-dow={id} style={{ ...rowStyle, flexDirection:"column", alignItems:"stretch", gap:4 }}>
@@ -2940,6 +3056,11 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             {cfg.rules.holidayPeak ? "праздники считаем пиком" : "праздники как обычный день"}
           </Pill>
         </div>
+        {/* v227 (Доп. 553): какие дни график знает сам. Владелец: «не учитывает новогодние праздники… Рождество и старый Новый год» */}
+        <div data-holidays="" style={hintStyle}>График знает праздники сам: 1–8 января с Рождеством, Старый Новый год 13 января,
+          23 февраля, 8 марта, 1 и 9 мая, 12 июня и 4 ноября. В таблице их числа подсвечены. При «по дням недели» праздник просит
+          людей как самый загруженный день недели. Другой день пиком (14 февраля, 31 декабря) или праздник обычным днём: тап по
+          числу в таблице.</div>
 
         {/* v220 (Доп. 546): состав смены и честный график — три правила, все включены по умолчанию */}
         <div style={{ ...labelStyle(11.5), color:P.sub, padding:"14px 0 5px" }}>Состав смены и честность</div>
@@ -2992,7 +3113,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         <div style={{ ...labelStyle(11.5),
           color:P.sub, padding:"14px 0 5px" }}>Основная смена</div>
         <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
-          {(cfg.shifts || []).filter(x => !x.extra).map(sh => (
+          {(cfg.shifts || []).filter(x => !x.extra && !x.of).map(sh => (   // v227: смена особого дня основной не бывает
             <Pill key={sh.k} a11y={a11y} P={P} on={(cfg.dayShift || "Д") === sh.k} style={{ flex:"1 1 auto", padding:"7px 10px" }}
               onClick={() => patch(c => { c.dayShift = sh.k; })}>{sh.k} · {sh.name}</Pill>
           ))}
@@ -3007,7 +3128,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             && Object.keys(spRaw).every(k => k === "1" || k === "2" || k === "3");
           const totalMax = Math.max(...[1, 2, 3].map(l => cfg.need[l]?.[id] || 0));
           if (!totalMax) return null;
-          const letters = (cfg.shifts || []).filter(x => !x.extra);
+          const letters = (cfg.shifts || []).filter(x => !x.extra && !x.of);   // v227: смены особого дня — не в разбивку
           const writeFlat = (k, v) => patch(c => {
             if (!c.split) c.split = {};
             const cur = { ...(c.split[id] || {}) };
@@ -3170,15 +3291,17 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                   {POS.map(({ id, t }) => <option key={id} value={id}>{t}</option>)}
                 </select>
               </Field>
-              <Field label="Работает с" P={P}>
+              <Field label="В штате с месяца" P={P}>
                 {/* Симметрично «работает до». Без этого поля новенького нужно
                     было заводить ровно в нужный момент, иначе он получал
-                    смены задним числом — в прошлых месяцах, где его не было. */}
-                <Text inp={inp} v={sf.since || ""} style={{ width:"100%" }} placeholder="2026-10"
-                  set={val => patch(c => {
-                    const v = String(val || "").trim();
-                    if (!v) delete c.staff[i].since; else c.staff[i].since = v;
-                  })} />
+                    смены задним числом — в прошлых месяцах, где его не было.
+                    v227 (Доп. 553): выбор месяца, а не текст. Подпись «Работает с» читали как время прихода
+                    и писали «10:00» — генератор сравнивал это с месяцем. Время теперь не принимается. */}
+                <input type="month" data-staff-since={sf.id} data-lens-field="" value={/^\d{4}-\d{2}$/.test(String(sf.since || "")) ? sf.since : ""}
+                  style={{ ...inp, width:"100%" }} onFocus={focusScroll}
+                  onChange={e => { const v = String(e.target.value || "").trim(); patch(c => {
+                    if (!/^\d{4}-\d{2}$/.test(v)) delete c.staff[i].since; else c.staff[i].since = v;
+                  }); }} />
               </Field>
               <Field label="Норма, ч" P={P}>
                 <Num inp={inp} v={sf.norm} min={0} max={320} set={v => patch(c => { c.staff[i].norm = v; })} />
@@ -4929,7 +5052,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       // смены «подходит · станет N из M ч» или почему нет; сверху — нужен ли человек в этот день и его пожелания.
       // Решение за руководителем: поставить можно и с ⚠ — тогда это будет в «Проверке».
       let why = null;
-      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
+      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
       const pmFree = { ...plan, [who.id]: { ...(plan[who.id] || {}), [d]: "" } };   // клетка как будто пустая
       const hNow = hoursOf(who), enW = effNorm(who), curSh = shiftOf(cur), curH = curSh ? dayHoursOf(who, d) : 0;
       const nNeed = needOf(d)[who.pos] || 0;
@@ -4988,7 +5111,9 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             </div>
             <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
               {(cfg.shifts || []).map((sh2, i2) => {
-                const c2 = SHIFT_COLORS[i2 % SHIFT_COLORS.length];
+                // v227: смена особого дня — только в свои дни (или если уже стоит), цвет — как у основной
+                if (sh2.of && sh2.k !== mainShiftOn(d) && cur !== sh2.k) return null;
+                const c2 = colorOf(sh2.k) || SHIFT_COLORS[i2 % SHIFT_COLORS.length];
                 const on = cur === sh2.k;
                 const w = !sh2.extra && why ? why(pmFree, who, d, sh2.k) : null;
                 const after = hNow - curH + (on ? curH : len(sh2));
@@ -5053,7 +5178,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       const z = holeShiftOf({ d, pos, cfg, lvlOf, staff, plan, shiftOf, hourBy: (hourPlanOfD(d)[pos] || {}).by });
       if (!z) return null;
       let why = null;
-      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
+      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
       const free = [], busy = [];
       staff.filter(x => x.pos === pos && !shiftOf(plan[x.id]?.[d])).forEach(x => {
         const r = onVac(x, d) ? "в отпуске" : hardOf(x.id, d) ? "отметил(а) «не смогу выйти»" : isDayOff(x, d) ? "постоянный выходной"
@@ -5107,7 +5232,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       const who = staff.find(x => String(x.id) === String(replAsk.id)); const d = replAsk.d;
       const k = plan[replAsk.id]?.[d]; const sh = shiftOf(k); if (!who || !sh) return null;
       let why = null;
-      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
+      try { const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot; } catch (e) {}
       const others = staff.filter(x => x.pos === who.pos && String(x.id) !== String(who.id));
       const free = [], busy = [];
       others.forEach(x => {

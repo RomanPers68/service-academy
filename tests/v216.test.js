@@ -189,7 +189,7 @@ describe("v216 · экран графика (ui/schedule.jsx)", () => {
       '{[[0, "как обычно"], ...LVLS].map(([l, nm]) => (', 'placeholder="подпись: банкет"', '{de.orig ? "Сохранить дату" : "Добавить дату"}',
       ">+ добавить дату</button>", "Пока ни одной даты", " · особых дней: "]) expect(S, s).toContain(s);
     expect(S).toContain("if (closedByRule(cfg.rules, isoDow(de.iso))) o.closed = false;      // выходной по неделе, а в эту дату работаем");
-    expect(S).toContain("if (Object.keys(o).length) ds[de.iso] = o; else delete ds[de.iso]; c.dates = ds; });");
+    expect(S).toContain("if (Object.keys(o).length) ds[de.iso] = o; else delete ds[de.iso]; c.dates = ds;");   // v227: дальше — смена особого дня
     expect(S).toContain("const dList = datesList(cfg.dates, fromIso);");
     expect(S).toContain("const needDefault = (iso, lvl) => dayNeed(isoCtx(iso, { closed: false, ...(lvl ? { lvl } : null) }), cfg, 1);");
     expect(S).toContain("В эту дату и так работаем как обычно: сохранять нечего");

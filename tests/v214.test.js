@@ -148,7 +148,8 @@ describe("v214 · экран графика", () => {
   const S = rd("ui/schedule.jsx");
   it("правило по умолчанию и уровень дня из lib/schedule-days.js", () => {
     // v216: тот же импорт и «Особые дни» (dateOf, dayHours, hoursOn, dayNeed, needDowFrom, datesList)
-    expect(S).toContain('import { isClosed, dayLevel, ruleLevel, markDayType, dayMarked, dayTypeWhy, closedByRule, dateOf, dayHours, hoursOn, dayNeed, needDowFrom, datesList } from "../lib/schedule-days";');
+    // v227: и смена особого дня
+    expect(S).toContain('import { isClosed, dayLevel, ruleLevel, markDayType, dayMarked, dayTypeWhy, closedByRule, dateOf, dayHours, hoursOn, dayNeed, needDowFrom, datesList,\n  dayMainShift, withDayShifts, shiftFits } from "../lib/schedule-days";');
     expect(S).toContain('rules: { peakDows:[4,5], highDows:[3,6], closedDows:[], needMode:"levels", maxRow:5,');   // v216: + needMode
     expect(S).toContain("const dayCtx = { rules: cfg?.rules || DEFAULT_CONFIG.rules, days, dates: cfg?.dates || {}, iso: isoD, dow, holName, levels };");
     expect(S).toContain("const lvlOf = d => dayLevel(dayCtx, d);");

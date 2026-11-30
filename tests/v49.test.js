@@ -14,7 +14,7 @@ describe("v49: лист смены подсказывает до выбора", 
   const pick = between("    {pick && (() => {", "    {/* v46: дыра в смене — кто из позиции может выйти");
   it("правила — тем же генератором, что «Заполнить черновик»: whyNot по плану, где клетка как будто пустая", () => {
     // v216: и потребность дня, и свои часы «Особых дней»
-    expect(pick).toContain("const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot;");   // v219: и «Часы пик»
+    expect(pick).toContain("const probe = generateSchedule({ cfg, DAYS, dow, lvlOf, needOf, openHoursOf: dateHoursOf, hourPlanOf: hourPlanOfD, plan, locks: {}, POS, mkey, wishes: {}, hardOff, prevTail, prevClosed, dayShiftOf: dateShiftOf, freezeBefore: 0, restarts: 1, repairSweeps: 0 }); why = probe && probe.whyNot;");   // v227: 2/2 сквозь закрытые дни, смена особого дня   // v219: и «Часы пик»
     expect(pick).toContain('const pmFree = { ...plan, [who.id]: { ...(plan[who.id] || {}), [d]: "" } };');
     expect(pick).toContain("const w = !sh2.extra && why ? why(pmFree, who, d, sh2.k) : null;");
   });

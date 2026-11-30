@@ -341,8 +341,9 @@ describe("v87: «Кто сегодня» в брифинге — по тем ж�
     const { inMonth } = await import("../lib/schedule-sync.js");
     expect([1, 2, 3, 4, 5].map((id) => inMonth(staff.find((s) => s.id === id), "2026-10"))).toEqual([true, false, false, true, true]);
     expect(inMonth(null, "2026-10")).toBe(false);
-    expect(rd("ui/schedule.jsx")).toContain("const staff = staffAll.filter(q => (!q.till || mkey <= q.till) && (!q.since || mkey >= q.since));");
-    expect(rd("lib/schedule-gen.js")).toContain("const staff = (cfg.staff || []).filter(q => (!q.till || mkey <= q.till) && (!q.since || mkey >= q.since));");
+    // v227: месяц — только «ГГГГ-ММ» (в поле «Работает с» писали время)
+    expect(rd("ui/schedule.jsx")).toContain("const staff = staffAll.filter(q => (!isMk(q.till) || mkey <= q.till) && (!isMk(q.since) || mkey >= q.since));");
+    expect(rd("lib/schedule-gen.js")).toContain("const staff = (cfg.staff || []).filter(q => (!isMk(q.till) || mkey <= q.till) && (!isMk(q.since) || mkey >= q.since));");
     expect(rd("lib/briefing.js")).toContain("const staff = (Array.isArray(cfg.staff) ? cfg.staff : []).filter((s) => inMonth(s, mkey));");
   });
 });

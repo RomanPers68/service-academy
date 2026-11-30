@@ -2281,7 +2281,7 @@ export function makeServer(opts) {
 
   // ── v106 (этап 40): «Утро руководителя» — сводка, как _sa_morning_at на сервере ──
   const MO_POS = ["manager", "host", "call", "bar", "barback", "waiter", "runner"];
-  const MO_HOL = ["01-01", "01-02", "01-03", "01-04", "01-05", "01-06", "01-07", "01-08", "02-23", "03-08", "05-01", "05-09", "06-12", "11-04"];
+  const MO_HOL = ["01-01", "01-02", "01-03", "01-04", "01-05", "01-06", "01-07", "01-08", "01-13", "02-23", "03-08", "05-01", "05-09", "06-12", "11-04"];   // v227 (этап 77): и Старый Новый год
   const MO_NEED = { 1: { manager: 1, host: 1, call: 1, bar: 1, barback: 1, waiter: 6, runner: 1 }, 2: { manager: 1, host: 1, call: 1, bar: 1, barback: 1, waiter: 6, runner: 2 },
     3: { manager: 1, host: 1, call: 1, bar: 2, barback: 1, waiter: 6, runner: 2 } };
   const moCfg = () => ({ ...CFG, rules: { peakDows: [4, 5], highDows: [3, 6], holidayPeak: true, ...((CFG && CFG.rules) || {}) }, need: { ...MO_NEED, ...((CFG && CFG.need) || {}) } });

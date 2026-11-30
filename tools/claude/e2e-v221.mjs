@@ -18,7 +18,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", PORT = Number(process.env.E2E_PORT) || 5321, OUT = process.env.E2E_OUT || "/home/claude/preview/shots-v221";
 mkdirSync(OUT, { recursive: true });
-const SRC = process.env.E2E_SRC || "/home/claude/src/app/sa-v97";
+const SRC = process.env.E2E_SRC || "/home/claude/service-academy";
 const { HINTS, HINTS_VERSION } = await import(SRC + "/data/hints.js");
 // сервер демо тянет lib/*.js с импортами без расширения (как у Vite), node их сам не найдёт: собираем esbuild, как run-tests
 const G = "/home/claude/.npm-global/lib/node_modules";

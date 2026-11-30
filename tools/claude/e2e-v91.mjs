@@ -24,7 +24,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", PORT = Number(process.env.E2E_PORT) || 5291, OUT = process.env.E2E_OUT || "/home/claude/preview/shots-v91";
 mkdirSync(OUT, { recursive: true });
-const SRC = process.env.E2E_SRC || "/home/claude/work/service-academy";
+const SRC = process.env.E2E_SRC || "/home/claude/service-academy";
 const { HINTS, HINTS_VERSION } = await import(SRC + "/data/hints.js");
 const PHOTO = SRC + "/tools/claude/chat-demo/home-light.webp";   // фото «с телефона»
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".woff": "font/woff", ".woff2": "font/woff2", ".ttf": "font/ttf", ".webp": "image/webp" };

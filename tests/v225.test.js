@@ -155,7 +155,7 @@ describe("v225 · обложка раздела с кадром ролика —
   const pct = (pos) => parseFloat(String(pos).split(" ")[1]) / 100;
   const at = (frac, w, pos) => { const hs = w * 16 / 9; return frac * hs - pct(pos) * (hs - SECTION_BOX.h); };
   it("окно 250 px, глаза на 102 px; у сезонного — 50% 23%, как в выбранном варианте", () => {
-    expect(SECTION_BOX).toEqual({ w: 360, h: 250, eyes: 102 });
+    expect(SECTION_BOX).toEqual({ w: 360, h: 250, eyes: 102, chin: 234 });   // v228: и подбородок не ниже 234 px на любой ширине
     expect(sectionPos(INTRO_VIDEOS["s0-1"])).toBe("50% 23%");
     expect(sectionPos(null)).toBe("50% 20%");
   });

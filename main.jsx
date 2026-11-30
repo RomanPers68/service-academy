@@ -4,6 +4,14 @@ import App from "./App.jsx";
 import { loadRoleModules } from "./data/modules";
 import { thanksCode, isThanksLink } from "./lib/guest-thanks";
 import { afterLoad, pageIsReady } from "./lib/page-ready";
+import { installFaultLog, logFault } from "./lib/fault-log";
+import { rpc, saToken } from "./lib/supabase";
+
+// v228 (Доп. 554): журнал сбоев с телефонов (lib/fault-log.js) — с первой секунды: что не загрузилось или упало, пишем
+// в телефон и отправляем пачками в fault_log_add (этап 79). Список — владельцу в «Гиде по приложению».
+if (typeof location === "undefined" || !isThanksLink(location.search)) {
+  try { installFaultLog((items) => (saToken() ? rpc("fault_log_add", { p_token: saToken(), p_items: items }) : Promise.resolve(null))); } catch (e) {}
+}
 
 // v84 (Доп. 397): страница гостя «Сказать спасибо» по QR сотрудника (?thanks=код) — без входа, без приложения и без
 // сервис-воркера: гость в зале открывает её с мобильного интернета, ждать загрузки всего приложения ему незачем.
@@ -42,6 +50,7 @@ class BootBoundary extends React.Component {
   componentDidCatch(error) {
     try { const sp = document.getElementById("sa-splash"); if (sp) sp.remove(); } catch (e) {}
     try { console.error("ServiceAcademy boot crashed:", error); } catch (e) {}
+    try { logFault("screen", "Приложение не запустилось", String(error && (error.message || error))); } catch (e) {}   // v228
   }
   render() {
     if (this.state.err) {

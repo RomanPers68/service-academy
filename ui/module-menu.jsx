@@ -16,7 +16,7 @@ import { practicePool, quizPool } from "../lib/table-pick";
 import { INFO_NOTE } from "../lib/info-topics";   // v144 (Доп. 465): тема «для ознакомления» — записка под названием
 import { useLessonPhotos, useCover, CoverEditButton, CoverPhoto, PhotoWait } from "./lesson-photo";   // v157 (Доп. 481): обложка раздела; v163: фото проявляется
 import { moduleCover, modCoverId } from "../lib/lesson-photo";
-import { sectionIntro, sectionPos, introLessonOfModule, introUk } from "../lib/intro-video";   // v175 (Доп. 500): кадр видео-знакомства — обложкой раздела
+import { sectionIntro, sectionPos, introLessonOfModule, introUk, introOfModule, SECTION_BOX } from "../lib/intro-video";   // v175 (Доп. 500): кадр видео-знакомства — обложкой раздела
 import { IntroWarm } from "./intro-video";   // v177 (Доп. 502): ролик раздела — заранее, пока человек в разделе
 import { ConceptFoot } from "./concept-foot";   // v192 (Доп. 517): «Ознакомлен(а)» и рассказ гостю внизу раздела «О нас»
 
@@ -131,6 +131,25 @@ export function ModuleMenu({ mod, completed = {}, quizDone = {}, onLesson, onBac
   // она становится текущей, резкость не меняется; фото, приехавшее позже экрана, проявляется (CoverPhoto), а не встаёт разом.
   const { src: covSrc, gone: covGone } = useCover(cov ? cov.id : null, cov ? cov.info.ver : "", passive ? "ready" : true);
   const covered = !!poster || (!!cov && !covGone);
+  // v228 (Доп. 554): одна обложка на оба случая. Руководитель ставит своё фото вместо кадра ролика — кадр остаётся, пока
+  // фото едет, и фото проявляется поверх него (CoverPhoto), а не «кадр пропал, фото проступает на тёмном». Положение лица
+  // на кадре — по настоящей ширине обложки этого телефона: на широком iPhone подбородок уходил под строку «Урок 0 · 6 шагов».
+  const introAny = introOfModule(mod);
+  const coverSrc0 = poster || covSrc || "";
+  const keepSrc = React.useRef("");
+  if (coverSrc0) keepSrc.current = coverSrc0;
+  const coverSrc = coverSrc0 || (covered ? keepSrc.current : "");
+  const coverRef = React.useRef(null);
+  const [coverW, setCoverW] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = coverRef.current;
+    if (!el) return undefined;
+    const upd = () => { const w = el.clientWidth || 0; setCoverW((x) => (Math.abs(x - w) > 0.5 ? w : x)); };
+    upd();
+    let ro = null;
+    try { ro = new ResizeObserver(upd); ro.observe(el); } catch (e) { window.addEventListener("resize", upd); }
+    return () => { try { if (ro) ro.disconnect(); } catch (e) { /* */ } window.removeEventListener("resize", upd); };
+  }, [covered]);
   const est = (l) => { try { return estMins ? estMins(l) : 1; } catch (e) { return 1; } };
   const fmt = (m) => (fmtMins ? fmtMins(m) : m + " мин");
   const lessons = mod.lessons || [];
@@ -174,9 +193,10 @@ export function ModuleMenu({ mod, completed = {}, quizDone = {}, onLesson, onBac
           (.sealed) зависит только от того, пройден ли раздел: у соседней страницы оно то же,
           даже пока сама печать ещё не «опустилась» */}
       <div className={"tbm-menu" + (sealed ? " sealed" : "") + (covered ? " covered" : "")} data-mod-cover={covered ? (poster ? "video" : cov.own ? "own" : "lesson") : undefined}>
-        {covered ? <div className="tbm-cover" aria-hidden="true">{poster
-          ? <CoverPhoto src={poster} style={{ objectPosition: sectionPos(intro) }} />
-          : <CoverPhoto src={covSrc} wait={<PhotoWait />} />}</div> : null}
+        {covered ? <div className="tbm-cover" aria-hidden="true" ref={coverRef}>
+          <CoverPhoto src={coverSrc} wait={poster ? null : <PhotoWait />}
+            style={(s) => (introAny && s === introAny.poster ? { objectPosition: sectionPos(introAny, coverW || SECTION_BOX.w, SECTION_BOX.h, sealed ? SECTION_BOX.chin - 18 : SECTION_BOX.chin) } : undefined)} />
+        </div> : null}
         <span className="tbm-lasse" aria-hidden="true" style={{ background: "linear-gradient(180deg,transparent 40%,rgba(0,0,0,.28))," + (deco || "#8B3020") }} />
         <CoverEditButton id={modCoverId(mod.id)} title={mod.title} profile={profile} a11y={a11y} list={photos} onPhoto={covered} passive={passive} style={{ top: 10, right: 46 }}
           note={poster ? "Сейчас на обложке кадр из видео-знакомства. Своё фото раздела встанет вместо него."

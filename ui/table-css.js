@@ -100,6 +100,10 @@ html.sa-light .tbm-cover::after{background:linear-gradient(180deg,rgba(248,241,2
 html.sa-light .tbm-menu.covered[data-mod-cover="video"] .tbm-cover::after{background:linear-gradient(180deg,rgba(248,241,226,0) 0%,rgba(248,241,226,.05) 60%,rgba(248,241,226,.75) 90%,rgba(248,241,226,.9) 100%)}
 .tbm-menu.covered[data-mod-cover="video"] .tbm-head{padding-top:226px}
 .tbm-menu.covered.sealed[data-mod-cover="video"] .tbm-head{padding-top:208px}
+/* v228 (Доп. 554): своё фото вместо кадра ролика — обложка и шапка садятся на место плавно, вместе с проявлением фото */
+.tbm-cover{transition:height .45s cubic-bezier(.25,.8,.25,1)}
+.tbm-menu.covered .tbm-head{transition:padding-top .45s cubic-bezier(.25,.8,.25,1)}
+@media (prefers-reduced-motion:reduce){.tbm-cover,.tbm-menu.covered .tbm-head{transition:none}}
 .tbm-menu.covered .tbm-list{position:relative}
 .tbm-orn{display:flex;align-items:center;gap:10px;max-width:180px;margin:9px auto 5px;color:var(--gold-ink);font-size:10.5px;line-height:1}
 .tbm-orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--edge-gold))}

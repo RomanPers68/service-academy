@@ -90,6 +90,10 @@ const mergeCfg = (saved) => {
 // строке самого сотрудника (lib/shift-mates.js rowsSurnameFirst); обычно фамилия первая.
 let SUR_FIRST = true;
 const initialsOf = (full) => mateName(full, SUR_FIRST).ini.toUpperCase();
+// v228 (Доп. 554): имя, потом фамилия — как в карточке сотрудника и во всём приложении. В графике строки обычно «Ким Мария»,
+// и старший смены был подписан так, а в «Команде» и в чате тот же человек — «Мария Ким». Таблица (сокращения) и
+// настройки — как в графике.
+const fullName = (full) => { const m = mateName(full, SUR_FIRST); return [m.first, m.sur].filter(Boolean).join(" ") || String(full || ""); };
 
 const shortName = (full) => {
   const p = String(full || "").trim().split(/\s+/).filter(Boolean);
@@ -3636,7 +3640,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
           return (
             <ShiftHero a11y={a11y} card={card} d={nd} sh={nx.sh} when={nd === todayD ? "сегодня" : nd === todayD + 1 ? "завтра" : ""}
               dowName={DOWF[dow(nd)]} dowShort={DOWL[dow(nd)]} monthR={MONTHS_R[M]} isToday={nd === todayD}
-              lead={lead ? lead.name : null} leadIni={lead ? initialsOf(lead.name) : ""} leadFace={lead ? <FaceImg who={{ full: lead.name }} zoom quiet sub="Старший смены" /> : null} callNode={lead && lead.phone ? <CallName who={lead} label={lead.name} color={P.acc} round /> : null}
+              lead={lead ? fullName(lead.name) : null} leadIni={lead ? initialsOf(lead.name) : ""} leadFace={lead ? <FaceImg who={{ full: lead.name }} zoom quiet sub="Старший смены" /> : null} callNode={lead && lead.phone ? <CallName who={lead} label={fullName(lead.name)} color={P.acc} round /> : null}
               mates={mates} onMates={openMates} onChecklist={kT && onChecklist ? onChecklist : null}
               due={(kT || kN) && dueCount > 0 && onMistakes ? { n: dueCount, onMistakes } : null} />
           );
@@ -4135,7 +4139,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                           : vac ? <>Отпуск <IcoWave size={15} color={P.acc} dy={-2} /></> : "Выходной"}
                       </div>
                       <div style={{ fontSize:11.5, color:P.sub, marginTop:1 }}>
-                        {sh ? <>{len(sh)} ч{lead ? <> · старший: {lead.name}</> : null}</> : holName(d) || (off ? "постоянный выходной" : "")}
+                        {sh ? <>{len(sh)} ч{lead ? <> · старший: {fullName(lead.name)}</> : null}</> : holName(d) || (off ? "постоянный выходной" : "")}
                       </div>
                     </div>
                   </div>
@@ -4165,7 +4169,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                     {restMine.length ? (
                       <div style={{ display:"flex", gap:8, fontSize:12.5, lineHeight:1.7 }}>
                         <span style={{ flex:"0 0 84px", color:P.sub }}>{posName(me.pos)}</span>
-                        <span style={{ flex:1, color:P.text }}>{restMine.map((x, xi) => <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={x.name} color={P.text} /></span>)}</span>
+                        <span style={{ flex:1, color:P.text }}>{restMine.map((x, xi) => <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={fullName(x.name)} color={P.text} /></span>)}</span>
                       </div>
                     ) : null}
                     {restOther.length && !sheetMore ? (
@@ -4178,7 +4182,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                       return (
                         <div key={pos} style={{ display:"flex", gap:8, fontSize:12.5, lineHeight:1.7, opacity:0.85 }}>
                           <span style={{ flex:"0 0 84px", color:P.sub }}>{t}</span>
-                          <span style={{ flex:1, color:P.text }}>{list.map((x, xi) => <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={x.name} color={P.text} /></span>)}</span>
+                          <span style={{ flex:1, color:P.text }}>{list.map((x, xi) => <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={fullName(x.name)} color={P.text} /></span>)}</span>
                         </div>
                       );
                     }) : null}
@@ -4304,7 +4308,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                     <div style={{ fontSize:11, color:P.sub }}>
                       {sh ? `${sh.from}:00 – ${sh.to > 24 ? sh.to - 24 : sh.to}:00` : holName(d)}
                       {sh && leadObj(d) ? <span style={{ color:P.acc }}> · старший:{" "}
-                        <CallName who={leadObj(d)} label={leadOn(d)} color={P.acc} /></span> : null}
+                        <CallName who={leadObj(d)} label={fullName(leadOn(d))} color={P.acc} /></span> : null}
                     </div>
                   ) : null}
                 </div>
@@ -4361,7 +4365,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                                   <span style={{ flex:"0 0 84px", color:P.sub }}>{t}</span>
                                   <span style={{ flex:1, color:P.text }}>
                                     {list.map((x, xi) => (
-                                      <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={x.name} color={P.text} /></span>
+                                      <span key={x.id}>{xi ? ", " : ""}<CallName who={x} label={fullName(x.name)} color={P.text} /></span>
                                     ))}
                                   </span>
                                 </div>
@@ -4812,7 +4816,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                 <div data-day-title="" style={{ fontFamily:serif, fontSize:17, color:P.text, marginTop:1 }}>{cl ? <>Заведение закрыто{onMain ? ` · смен: ${onMain}` : ""}</>
                   : <>{lvT} · {onMain} из {needTot} {needTot % 10 === 1 && needTot % 100 !== 11 ? "человека" : "человек"}</>}</div>
                 <div data-day-miss="" style={{ fontSize:11.5, marginTop:1, color: cl ? P.sub : missPos.length ? P.warn : okC }}>
-                  {cl ? (onMain ? "гостей нет, смены стоят" : "в этот день никого не ставим") : missPos.length ? "не хватает: " + missPos.map(x => x.t.toLowerCase()).join(", ") : "все на месте ✓"}{lead ? <span style={{ color:P.sub }}> · старший: {lead}</span> : null}</div>
+                  {cl ? (onMain ? "гостей нет, смены стоят" : "в этот день никого не ставим") : missPos.length ? "не хватает: " + missPos.map(x => x.t.toLowerCase()).join(", ") : "все на месте ✓"}{lead ? <span style={{ color:P.sub }}> · старший: {fullName(lead)}</span> : null}</div>
               </div>
             </div>
             {/* v214 (Доп. 540): тип дня на эту дату. Пометка «пик» под банкет или «закрыто» на санитарный день живёт
@@ -5559,7 +5563,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
           <span style={{ flex:1, minWidth:0 }}>Сегодня · {today} {MONTHS_R[M]}{closedOf(today) ? " · заведение закрыто" : ""}</span>
           {!todayOpen && leadOn(today) ? (
             <span style={{ color:P.acc, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
-              старший: {leadOn(today)}
+              старший: {fullName(leadOn(today))}
             </span>
           ) : null}
           <span data-lens="disc" style={{ flexShrink:0, width:26, height:26, borderRadius:"50%", display:"grid", placeItems:"center",

@@ -6,7 +6,7 @@ import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 const SITE = "/home/claude/preview/site", PORT = 5244;
-const { HINTS, HINTS_VERSION } = await import("/home/claude/work/service-academy/data/hints.js");
+const { HINTS, HINTS_VERSION } = await import("/home/claude/service-academy/data/hints.js");
 const server = http.createServer((q, r) => { const p = decodeURIComponent(q.url.split("?")[0]); let f = join(SITE, p);
   try { if (!statSync(f).isFile()) f = join(SITE, "index.html"); } catch (e) { f = join(SITE, "index.html"); }
   r.writeHead(200, { "Content-Type": { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8" }[extname(f)] || "application/octet-stream" }); r.end(readFileSync(f)); });

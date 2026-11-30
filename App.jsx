@@ -4,6 +4,7 @@ import React from "react";
 
 // ── Вынесенные модули ──────────────────────────────────────────────
 import { rpc, saToken, rpcSync, rpcSyncSeq, flushQueue, rpcMissing, startBoot } from "./lib/supabase";   // v59: без открытого ключа; v64 (Доп. 377): startBoot — старт одним запросом; v194: rpcSyncSeq
+import { logFault } from "./lib/fault-log";   // v228 (Доп. 554): журнал сбоев
 import { customIcon, TRACK_COLOR } from "./lib/tracks";
 import { buildCustomModules } from "./lib/custom-modules";
 import { normConcept, conceptFromStorage, conceptToStorage, conceptModules, conceptRecordsAll, conceptUnread, conceptHas, conceptAck } from "./lib/concept";   // v139 (Доп. 454): «О нас»
@@ -4126,6 +4127,9 @@ class ErrorBoundary extends React.Component {
       else this.setState({ offline: true }); // уже перезагружались только что — значит, дело в связи
     } } catch (e) {}
     console.error("ServiceAcademy crashed:", error, info);
+    // v228 (Доп. 554): в журнал сбоев — что упало и где (первые строки стека компонентов); «обновилось» — не сбой
+    try { const m = String((error && error.message) || error || ""); if (!/Importing a module script failed|Loading chunk|dynamically imported module|Failed to fetch dynamically/i.test(m))
+      logFault("screen", "Экран выдал ошибку", m + " · " + String((info && info.componentStack) || "").trim().split("\n").slice(0, 2).map((x) => x.trim()).join(" ")); } catch (e) {}
     // Экран ошибки обязан быть ВИДЕН: если краш случился до снятия
     // брендовой заставки, она (z-index 9999, вне #root) закрыла бы бокал
     // вина — и снаружи это выглядело бы «вечной загрузкой» без диагноза

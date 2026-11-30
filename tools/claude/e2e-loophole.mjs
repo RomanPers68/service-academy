@@ -7,7 +7,7 @@ import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const G = "/home/claude/.npm-global/lib/node_modules";
 const { chromium } = require(G + "/playwright");
-const SRC = process.env.SRC || "/home/claude/work/service-academy";
+const SRC = process.env.SRC || "/home/claude/service-academy";
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", OUT = process.env.E2E_OUT || "/home/claude/preview/shots", PORT = Number(process.env.E2E_PORT) || 5210;
 
 const spg = await import(SRC + "/data/modules-spg.js");

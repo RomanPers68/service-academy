@@ -61,6 +61,7 @@ import { vibrate } from "../lib/utils";
 import { introVideoOf, fmtDur, durWords } from "../data/intro-videos";
 import { cueBack, cueNext, soundFrom, introFirst, introSeenOf, markIntroSeen, coverPos, fillSize } from "../lib/intro-video";
 import { warmIntro, introSrc, introWarmFailed, markBlobBad, BLOB_WAIT } from "../lib/intro-warm";
+import { logFault } from "../lib/fault-log";   // v228 (Доп. 554): журнал сбоев
 import { holdNet } from "../lib/net-quiet";   // v226: пока плеер открыт, фото «заранее» ждут
 import { ACCENT_SERIF } from "./styles";
 
@@ -352,10 +353,12 @@ export function IntroPlayer({ video, el, mode = "view", onClose }) {
       } catch (e) { /* */ }
       playSafe(el);
     };
+    let failNoted = false;
     const sync = () => {
       if (!live) return;
       if (el.error && el.getAttribute("data-intro-from") === "warm") { fromNet(); return; }
       if (el.ended) endedOnce.current = true;
+      if (el.error && !failNoted) { failNoted = true; logFault("video", "Ролик не запустился", (video.role || "") + " · код " + (el.error.code || 0)); }   // v228
       setSt({ playing: !el.paused && !el.ended, waiting: !el.paused && !el.ended && el.readyState < 3, ended: !!el.ended, failed: !!el.error, muted: !!el.muted });
     };
     const evs = ["play", "playing", "pause", "waiting", "canplay", "canplaythrough", "ended", "error", "loadeddata", "seeked", "volumechange"];
@@ -387,12 +390,14 @@ export function IntroPlayer({ video, el, mode = "view", onClose }) {
       const from = el.getAttribute("data-intro-from");
       if (from === "warm" && t < 0.05 && now - waitAt >= BLOB_WAIT) {
         markBlobBad();
+        logFault("video", "Ролик из памяти телефона не пошёл", (video.role || "") + " · взяли из сети");   // v228: журнал сбоев
         fromNet();
         waitAt = now; dataAt = now; lastBuf = 0;
         return;
       }
       if (from === "net" && tries < NET_RETRY && now - waitAt >= NET_STUCK && now - dataAt >= NET_STUCK) {
         tries++;
+        logFault("video", "Ролик из сети завис", (video.role || "") + " · перезапуск " + tries);   // v228: журнал сбоев
         retry();
         waitAt = now; dataAt = now; lastBuf = 0;
         return;

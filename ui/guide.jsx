@@ -3,6 +3,7 @@ import { resetHints } from "./widgets";
 import { onActivate, vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
 import { tipReason, TIP_GROUP } from "../lib/lesson-tips";   // v156 (Доп. 480): «Советы в уроках» — руководителю
+import { GuideFaults, faultReader } from "./guide-faults";   // v228 (Доп. 554): журнал сбоев — владельцу, админу и старшему
 
 // ── Дополнение 140: «Гид по приложению» — всегда под рукой во вкладке «Я» ────
 // Попап первого входа показывается один раз; гид — постоянный. Каждая функция:
@@ -176,6 +177,7 @@ export function GuideScreen({ T, a11y, profile, onBack, onOpen, focus = null, ti
         </div>
       </div>
       {tips ? <GuideTips tips={tips} onReset={onTipsReset} frost={frost} gold={gold} text={text} sub={sub} a11y={a11y} /> : null}
+      {faultReader(profile) ? <GuideFaults frost={frost} gold={gold} text={text} sub={sub} a11y={a11y} /> : null}
       <div style={{ padding: "4px 16px 100px" }}>
         <div style={{ fontSize: 12.5, color: sub, lineHeight: 1.5, marginBottom: 12 }}>Тапни пункт, и откроется объяснение с кнопкой «Открыть». Список всегда здесь, во вкладке «Я».</div>
         {GUIDE.map(sec => {

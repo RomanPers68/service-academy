@@ -122,7 +122,7 @@ $$;
 
 -- менять очередь: руководитель, старший и хостес
 create or replace function _sa_queue_can(c jsonb)
-returns boolean language sql immutable as $$
+returns boolean language sql immutable set search_path to public as $$   -- v228 (этап 78): search_path закреплён
   select coalesce((c->>'lead')::boolean, false) or coalesce((c->>'admin')::boolean, false) or lower(coalesce(c->>'position', '')) in ('hostess', 'senior')
 $$;
 

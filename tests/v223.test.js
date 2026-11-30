@@ -111,7 +111,7 @@ describe("v223 · куда ходит приложение (lib/supabase.js)", (
   });
   it("ссылки хранилища меняются в одном месте: чтение и запись базы, ответы загрузки фото и голоса", () => {
     const s = rd("lib/supabase.js");
-    expect(s).toContain("body: sbOut(JSON.stringify(params || {}))\n}).then(r => r.json()).then((j) => sbIn(j));");
+    expect(s).toContain("body: sbOut(JSON.stringify(params || {}))\n}).then(r => r.json()).then((j) => sbIn(j))");   // v228: дальше — журнал сбоев
     expect(s).toContain("body: sbOut(JSON.stringify(item.params || {}))");
     expect(s).toContain(".then(data => ({ data: sbIn(data), error: null }))");
     expect(s).toContain("body: sbOut(JSON.stringify(row))");

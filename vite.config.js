@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // v228 (Доп. 554): версия сборки для журнала сбоев (lib/fault-log.js) — первые 7 знаков коммита, который собирает Vercel
+  define: { __SA_COMMIT__: JSON.stringify(String(process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7)) },
   build: {
     rollupOptions: {
       output: {

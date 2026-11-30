@@ -327,7 +327,8 @@ describe("v157: обложки разделов — те же фото, что �
     // v175 (Доп. 500): у раздела с видео-знакомством, пока нет своего фото, — кадр из видео ("video")
     expect(mm).toContain('<div className={"tbm-menu" + (sealed ? " sealed" : "") + (covered ? " covered" : "")} data-mod-cover={covered ? (poster ? "video" : cov.own ? "own" : "lesson") : undefined}>');
     // v163 (Доп. 488): фото — слоями (проявляется), под ним тихая подложка вместо мерцающей заглушки
-    expect(mm).toContain('{covered ? <div className="tbm-cover" aria-hidden="true">{poster\n          ? <CoverPhoto src={poster} style={{ objectPosition: sectionPos(intro) }} />\n          : <CoverPhoto src={covSrc} wait={<PhotoWait />} />}</div> : null}');
+    // v228 (Доп. 554): одна обложка на кадр ролика и своё фото — смена плавная, слоями
+    expect(mm).toContain('{covered ? <div className="tbm-cover" aria-hidden="true" ref={coverRef}>\n          <CoverPhoto src={coverSrc} wait={poster ? null : <PhotoWait />}');
     // место под обложку — сразу, как известно, что фото есть; соседней странице — превью (v163: или целое, если оно уже в
     // памяти, — "ready"); не пришло — карточка прежняя
     expect(mm).toContain('const { src: covSrc, gone: covGone } = useCover(cov ? cov.id : null, cov ? cov.info.ver : "", passive ? "ready" : true);');

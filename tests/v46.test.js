@@ -240,7 +240,7 @@ describe("v46: календарь месяца и лист дня у сотру�
   it("старший смены — круглая кнопка звонка той же логикой, что у капсулы", () => {
     expect(src).toContain("function CallName({ who, label, color, badge, round }) {");
     expect(src).toContain('<span data-call-round="" style={{ display:"inline-flex", alignItems:"center", gap:6, flexShrink:0 }}>');
-    expect(src).toContain("callNode={lead && lead.phone ? <CallName who={lead} label={lead.name} color={P.acc} round /> : null}");
+    expect(src).toContain("callNode={lead && lead.phone ? <CallName who={lead} label={fullName(lead.name)} color={P.acc} round /> : null}");
   });
 });
 

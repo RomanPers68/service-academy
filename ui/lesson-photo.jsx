@@ -335,7 +335,8 @@ export function useSoftImg(src) {
 /**
  * Фото слоями. src — что показать сейчас; сменился — новый слой проявляется поверх прежнего, а прежний убирается, когда
  * новый проявился. Что известно при первом рисовании, стоит сразу, без проявления (экран открылся уже с фото).
- * wait — что лежит под фото, пока первый слой не проявился; style, className, attrs — каждому слою (<img>).
+ * wait — что лежит под фото, пока первый слой не проявился; style, className, attrs — каждому слою (<img>). style может
+ * быть функцией от адреса слоя (v228: у кадра ролика своё положение, у своего фото — обычное, а смена — одна и плавная).
  */
 export function CoverPhoto({ src, style, className, attrs = null, wait = null }) {
   const seq = React.useRef(0);
@@ -353,7 +354,7 @@ export function CoverPhoto({ src, style, className, attrs = null, wait = null })
   }), []);
   return (<>
     {!layers.length || !layers[0].done ? wait : null}
-    {layers.map((l) => <PhotoLayer key={l.k} k={l.k} src={l.src} soft={l.soft} style={style} className={className} attrs={attrs} onShown={shown} />)}
+    {layers.map((l) => <PhotoLayer key={l.k} k={l.k} src={l.src} soft={l.soft} style={typeof style === "function" ? style(l.src) : style} className={className} attrs={attrs} onShown={shown} />)}
   </>);
 }
 const APP_COVERS = new Map();   // адрес → Image: снимок держим загруженным, пока приложение открыто

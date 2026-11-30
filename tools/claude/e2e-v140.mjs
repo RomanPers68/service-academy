@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", PORT = Number(process.env.E2E_PORT) || 5340, OUT = process.env.E2E_OUT || "/home/claude/preview/shots-v140";
 mkdirSync(OUT, { recursive: true });
-const SRC = process.env.E2E_SRC || "/home/claude/src/app/sa-v127";
+const SRC = process.env.E2E_SRC || "/home/claude/service-academy";
 const { HINTS, HINTS_VERSION } = await import(SRC + "/data/hints.js");
 const { makeServer, SHIFTS } = await import(SRC + "/tools/claude/demo-app/fake-server.js");
 const { DIALOGUES_DATA } = await import(SRC + "/data/dialogues.js");

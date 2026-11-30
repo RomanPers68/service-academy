@@ -168,8 +168,8 @@ describe("v226 · сторож в плеере (ui/intro-video.jsx)", () => {
   it("из памяти ни кадра за BLOB_WAIT — запомнить и в сеть; из сети залипло — заново новым адресом; на паузе сторож молчит", () => {
     const s = P();
     expect(s).toContain("if (el.paused || el.ended || el.error || t > lastT + 0.02) { lastT = t; waitAt = 0; setSlowOnce(false); return; }");
-    expect(s).toContain("if (from === \"warm\" && t < 0.05 && now - waitAt >= BLOB_WAIT) {\n        markBlobBad();\n        fromNet();");
-    expect(s).toContain("if (from === \"net\" && tries < NET_RETRY && now - waitAt >= NET_STUCK && now - dataAt >= NET_STUCK) {\n        tries++;\n        retry();");
+    expect(s).toContain("if (from === \"warm\" && t < 0.05 && now - waitAt >= BLOB_WAIT) {\n        markBlobBad();\n        logFault(\"video\", \"Ролик из памяти телефона не пошёл\", (video.role || \"\") + \" · взяли из сети\");   // v228: журнал сбоев\n        fromNet();");
+    expect(s).toContain("if (from === \"net\" && tries < NET_RETRY && now - waitAt >= NET_STUCK && now - dataAt >= NET_STUCK) {\n        tries++;\n        logFault(\"video\", \"Ролик из сети завис\", (video.role || \"\") + \" · перезапуск \" + tries);   // v228: журнал сбоев\n        retry();");
     expect(s).toContain("el.src = freshSrc(video.src);");
     expect(s).toContain("el.addEventListener(\"progress\", onData);");
     expect(s).toContain("setSlowOnce(now - waitAt >= SLOW_HINT);");

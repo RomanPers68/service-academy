@@ -153,10 +153,25 @@ self.addEventListener("fetch", (e) => {
    уведомления той же переписки закрываем сами). В строке состояния Android — одноцветный бокал (badge). Кнопки (Android):
    «Ответить» — поле прямо в уведомлении, «Прочитано», «Принято», «Забрать», «Иду»; нажатие — функция push-send (?act=1),
    ответ («Ушло в «…».») — коротким уведомлением. Касание или кнопка не сработала — нужный экран: приложение открыто —
-   переходит само (сообщение sa-go), закрыто — открываем /?go=… («Ответить» без текста — переписка с готовым ответом). */
+   переходит само (сообщение sa-go), закрыто — открываем /?go=… («Ответить» без текста — переписка с готовым ответом).
+   v229 (Доп. 555): текст — до 1000 знаков, по строкам (зажатое уведомление на iPhone показывает всё). Кнопок под
+   уведомлением iPhone (и Safari вообще) не показывает: вместо них — строка, что сделает касание («Нажми, чтобы ответить
+   «Иду»»), а касание открывает нужное сразу: ответ в переписке, «Иду» поверх экрана, карточку смены. */
 const GO_OK = /^[A-Za-z0-9_.:-]{1,90}$/;
 const ACT_OK = /^(reply|read|cl|ct|cg)$/;
 const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
+// v229: кнопки под уведомлением — нет на iPhone и в Safari (WebKit их не показывает), и там, где maxActions = 0
+const SW_UA = String((self.navigator && self.navigator.userAgent) || "");
+const NO_BTN = (/AppleWebKit/.test(SW_UA) && !/Chrome|CriOS|Android|Edg/.test(SW_UA))
+  || (() => { try { return !!self.Notification && self.Notification.maxActions === 0; } catch (err) { return false; } })();
+// что сделает касание, раз кнопок нет: по первой кнопке
+function tapHint(acts) {
+  const x = acts[0];
+  if (!x) return "";
+  if (x.a === "reply" || x.a === "read") return "Нажми, чтобы ответить";
+  const t = String(x.t).trim().slice(0, 24);
+  return t === "Забрать" ? "Нажми, чтобы забрать смену" : "Нажми, чтобы ответить «" + t + "»";
+}
 function setBadge(n) {
   const nav = self.navigator;
   if (!Number.isInteger(n) || n < 0 || !nav || typeof nav.setAppBadge !== "function") return null;
@@ -172,16 +187,18 @@ self.addEventListener("push", (e) => {
   const u = typeof d.u === "string" && /^https:\/\/[^\s"<>]{8,200}$/.test(d.u) ? d.u : "";
   const acts = k && u && Array.isArray(d.a) ? d.a.filter((x) => x && ACT_OK.test(String(x.a)) && String(x.t || "").trim()).slice(0, 2) : [];
   const id = Math.random().toString(36).slice(2);
-  const title = String(d.t || "Service Academy").slice(0, 120), body = String(d.b || "").slice(0, 300);
-  const o = { body, icon: ICON, badge: BADGE, lang: "ru", data: { go, c, k: acts.length ? k : "", u: acts.length ? u : "", id } };
+  const title = String(d.t || "Service Academy").slice(0, 120), body = Array.from(String(d.b || "").replace(/\r\n?/g, "\n")).slice(0, 1000).join("");
+  const hint = acts.length ? tapHint(acts) : "";
+  const withHint = hint ? (body ? body + "\n" : "") + hint : body;
+  const o = { body: NO_BTN ? withHint : body, icon: ICON, badge: BADGE, lang: "ru", data: { go, c, k: acts.length && !NO_BTN ? k : "", u: acts.length && !NO_BTN ? u : "", id } };
   if (c) { o.tag = "chat-" + c; o.renotify = true; }
-  if (acts.length) {
+  if (acts.length && !NO_BTN) {
     o.actions = acts.map((x) => (x.a === "reply" ? { action: "reply", title: String(x.t).trim().slice(0, 24), type: "text", placeholder: "Ответ…" }
       : { action: x.a, title: String(x.t).trim().slice(0, 24) }));
   }
   const reg = self.registration;
   const shown = reg.showNotification(title, o)
-    .catch(() => reg.showNotification(title, { body, icon: ICON, lang: "ru", data: { go, c, id } }))
+    .catch(() => reg.showNotification(title, { body: withHint, icon: ICON, lang: "ru", data: { go, c, id } }))
     // iPhone: тег не работает — прежние уведомления этой переписки закрываем (остаётся последнее)
     .then(() => (c && typeof reg.getNotifications === "function" ? reg.getNotifications() : []))
     .then((list) => { for (const n of list || []) if (n && n.data && n.data.c === c && n.data.id !== id) n.close(); })

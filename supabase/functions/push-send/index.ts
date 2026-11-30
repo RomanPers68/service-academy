@@ -133,9 +133,13 @@ export function vapidSub(sub: unknown, base: string): string {
 }
 
 // уведомление как его читает приложение (public/sw.js). u — куда нажимать кнопки (адрес этой функции с ?act=1)
+// v229 (Доп. 555): текст — до 1000 знаков (этап 80 присылает до 900 и по строкам: зажатое уведомление на iPhone
+// показывает всё); всё уведомление — не больше PAYLOAD_MAX байт, иначе текст короче (шифрованное — до 4 КБ)
 export const ACTS = ["reply", "read", "cl", "ct", "cg"];
+export const PAYLOAD_MAX = 3400;
 export function payloadOf(it: { t?: unknown; b?: unknown; go?: unknown; badge?: unknown; c?: unknown; a?: unknown; k?: unknown }, u = ""): string {
-  const p: Record<string, unknown> = { t: String(it.t || "Service Academy").slice(0, 120), b: String(it.b || "").slice(0, 300) };
+  const cp = (x: unknown, n: number) => Array.from(String(x || "")).slice(0, n).join("");   // по знакам: смайл не рвём пополам
+  const p: Record<string, unknown> = { t: cp(it.t || "Service Academy", 120), b: cp(it.b, 1000) };
   const go = String(it.go || "");
   if (/^[A-Za-z0-9_.:-]{1,90}$/.test(go)) p.go = go;
   if (Number.isInteger(it.badge) && (it.badge as number) >= 0) p.badge = Math.min(it.badge as number, 9999);
@@ -145,7 +149,13 @@ export function payloadOf(it: { t?: unknown; b?: unknown; go?: unknown; badge?: 
     .slice(0, 2).map((x: any) => ({ a: String(x.a), t: String(x.t).trim().slice(0, 24) }));
   const k = String(it.k || "");
   if (acts.length && /^[0-9a-f]{64}$/.test(k) && /^https:\/\/[^\s"<>]{8,200}$/.test(u)) { p.a = acts; p.k = k; p.u = u; }
-  return JSON.stringify(p);
+  let out = JSON.stringify(p), ch = Array.from(String(p.b));
+  while (te.encode(out).length > PAYLOAD_MAX && ch.length) {
+    ch = ch.slice(0, Math.floor(ch.length * 0.85));
+    p.b = ch.length ? ch.join("").replace(/\s+\S*$/, "") + "…" : "";
+    out = JSON.stringify(p);
+  }
+  return out;
 }
 // одна переписка — одно уведомление и у службы: Topic (пока телефон без сети, ждёт только последнее)
 export const topicOf = (it: { c?: unknown }): string | undefined =>

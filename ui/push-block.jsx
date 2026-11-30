@@ -9,7 +9,7 @@ import { labelStyle } from "./tokens";
 import { vibrate } from "../lib/utils";
 import { serverMissing } from "../lib/server-text";
 import { pushEnv, pushCan, pushEnvNote, pushReg, currentSub, pushStatus, fetchPushKey, pushSubscribe, pushUnsubscribe,
-  pushTest, pushChannel, pushError, savePushFlag, CHANNELS } from "../lib/push";
+  pushTest, pushChannel, pushError, savePushFlag, CHANNELS, pushOnIos, PUSH_IOS_NOTE } from "../lib/push";
 
 const ShareIc = () => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   <path d="M12 3v12M8 7l4-4 4 4" /><path d="M6 11v8.5A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V11" /></svg>);
@@ -36,6 +36,7 @@ function IosSteps({ c }) {
 
 export function PushBlock({ a11y, c, uk = "", admin = false, focus = false, first = false, onState }) {
   const env0 = React.useMemo(() => pushEnv(), []);
+  const ios = React.useMemo(() => pushOnIos(), []);   // v229 (Доп. 555): как читать уведомление на iPhone
   const [env, setEnv] = React.useState(env0);
   const [ps, setPs] = React.useState(pushCan(env0) ? { phase: "load" } : { phase: "env" });
   const [busy, setBusy] = React.useState("");
@@ -127,6 +128,7 @@ export function PushBlock({ a11y, c, uk = "", admin = false, focus = false, firs
       {pushCan(env) && ps.phase === "error" ? note(pushError(ps.error, admin)) : null}
       {pushCan(env) && ps.phase === "ready" ? (here ? <>
         <div data-push-on="" style={{ marginTop: 8, padding: "10px 12px", borderRadius: 14, border: "1px solid rgba(93,187,138,0.5)", color: a11y ? "#2C6B48" : "#8AD8AF", fontSize: 14, fontFamily: "Georgia, serif" }}>✓ Включено на этом телефоне</div>
+        {ios ? <p data-push-ios-note="" style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: c.sub }}>{PUSH_IOS_NOTE}</p> : null}
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <button type="button" className="sa-btn" data-push-test="" onClick={test} disabled={!!busy} style={ghost}>{busy === "test" ? "Минуту…" : "Проверить"}</button>
           <button type="button" className="sa-btn" data-push-off="" onClick={disable} disabled={!!busy} style={ghost}>{busy === "off" ? "Минуту…" : "Выключить здесь"}</button>

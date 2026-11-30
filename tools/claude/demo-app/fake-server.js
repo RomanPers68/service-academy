@@ -17,7 +17,7 @@ import { focusFromPayload, memoOf, NB_KEEP_DAYS, NB_STEP_IDS, NB_BUDDY_STEPS } f
 import { cheersDue, joinedOf, cheerDm, thxPing, cutText, THX_MAX, THX_DAY_MAX, BOT_NAME } from "../../../lib/team-warm.js";   // v108: как этап 42
 import { pointsOf } from "../../../lib/activity.js";   // v109: очки дня — как _sa_day_points этапа 24
 import { gainText, gainKb, monthAdd } from "../../../lib/gain.js";   // v109: «Что дало обучение», как этап 43
-import { pushTextOf, pushActsOf, pushNew, pushCut } from "../../../lib/push-text.js";   // v137: уведомление на телефон, как этап 48
+import { pushTextOf, pushActsOf, pushNew, pushCut, pushBody } from "../../../lib/push-text.js";   // v137: уведомление на телефон, как этап 48; v229 — этап 80
 import { CN_KIND_IDS, CN_TRACKS, CN_PUBLIC, cleanQuestion } from "../../../lib/concept.js";   // v139: «О нас», как этап 49
 import { orgSeed, venueOp, positionOp, cleanName } from "../../../lib/org-model.js";
 import { DEMO_NET } from "./net-seed.js";
@@ -249,7 +249,8 @@ export function makeServer(opts) {
   // (кого упомянули, тем уже написали)
   function notifyK(c, p, m) {
     if (m.kind !== "text" && m.kind !== "photo") return;
-    const what = m.kind === "photo" ? "Фото" + (m.body ? ": " + cut(m.body, 280) : "") : cut(m.body, 300), ment = m.ment || [];
+    // v229 (этап 80): сообщение — целиком, со своими строками (раньше 300 знаков одной строкой)
+    const what = m.kind === "photo" ? "Фото" + (m.body ? ": " + pushBody(m.body, 880) : "") : pushBody(m.body, 900), ment = m.ment || [];
     if (c.kind === "dm") {
       const peer = (c.members || []).find((x) => x !== p.id);
       if (peer && !ment.includes(peer)) pingK(c, peer, full(p) + " пишет тебе:\n" + what, null, m.id);
@@ -260,7 +261,7 @@ export function makeServer(opts) {
       pingK(c, q.emp, full(p) + " отвечает тебе в «" + placeOf(c) + "»:\n" + what, null, m.id);
   }
   function mentionPings(c, p, m) {
-    const what = m.kind === "photo" ? "Фото" + (m.body ? ": " + cut(m.body, 280) : "") : cut(m.body, 300);
+    const what = m.kind === "photo" ? "Фото" + (m.body ? ": " + pushBody(m.body, 880) : "") : pushBody(m.body, 900);   // v229: как этап 80
     const ids = m.ment.filter((x) => x !== "all" && x !== p.id);
     ids.forEach((x) => pingK(c, x, nm(full(p)) + " упоминает тебя в «" + placeOf(c) + "»:\n" + what, null, m.id));
     if (m.ment.includes("all") && !(clock() - (S.allAt[c.id] || 0) < 600000)) {
@@ -1928,6 +1929,11 @@ export function makeServer(opts) {
       }
       const m = put(c, p, "", { kind: "call", call: k });
       if (!opts.noStage69 && k.who === "person" && k.why === "table") qMove(p.restaurant, k.emp, false);   // v213: позвали к столу — в конец очереди
+      // v229 (Доп. 555): бот и телефон тем, кого зовут, — как этапы 68 и 69: «Ольга зовёт тебя: к столу 5» и «Иду»
+      const WHY = { table: "к столу " + k.table, help: "нужна помощь", come: "подойди ко мне", guest: "гость ждёт", own: k.text };
+      const WHO = { lead: "менеджера", host: "хостес", bar: "бар", waiter: "официанта" };
+      for (const e of PEOPLE) if (e.restaurant === p.restaurant && callFor(m, e))
+        ping(e.id, p.name + " зовёт " + (k.who === "person" ? "тебя" : WHO[k.who] || "коллегу") + ": " + (WHY[k.why] || ""), [{ text: "Иду", go: m.id }], c.id, m.id);
       return { ok: true, msg: J(m) };
     }
     // v213 (Доп. 539): очередь официантов и «Занят, передать дальше» — как этап 69

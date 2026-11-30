@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const G = "/home/claude/.npm-global/lib/node_modules";
 const esbuild = (() => { for (const p of [G + "/tsx/node_modules/esbuild", "/opt/npm-tools/node_modules/esbuild", G + "/esbuild"]) { try { return require(p); } catch (e) {} } throw new Error("esbuild не найден"); })();
 const SRC = process.argv[2];
-const OUT = "/home/claude/preview/site";
+const OUT = process.env.BUILD_OUT || "/home/claude/preview/site";   // v229: своя папка — BUILD_OUT (пока идут другие проверки)
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT + "/dist", { recursive: true });
 cpSync(SRC + "/public", OUT, { recursive: true });

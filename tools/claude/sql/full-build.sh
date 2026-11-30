@@ -14,7 +14,8 @@ D=$(mktemp -d); cp "$SRC"/*.sql "$HERE/supabase-mock.sql" "$HERE/full-snapshot.s
 $P -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null || exit 1
 $P -d postgres -c "alter database $DB set search_path = \"\$user\", public, extensions" >/dev/null || exit 1
 $P -d $DB -f "$D/supabase-mock.sql" >/dev/null 2>&1 || { echo "макет Supabase не встал"; exit 1; }
-FILES=$(grep -oE '^\| *[0-9]+[а-яa-z]? *\| *`[^`]+\.sql`' "$SRC/README.md" | sed -E 's/^[^`]*`([^`]+)`/\1/')
+# v229: номер этапа — цифры и, может быть, буква («22б»); без диапазона [а-я]: GNU grep в C.UTF-8 его не принимает
+FILES=$(grep -oE '^\| *[0-9]+[^ |]? *\| *`[^`]+\.sql`' "$SRC/README.md" | sed -E 's/^[^`]*`([^`]+)`/\1/')
 n=0
 for f in $FILES; do
   out=$($P -d $DB -f "$D/$f" 2>&1); rc=$?

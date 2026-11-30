@@ -93,7 +93,7 @@ describe("v150: уроки и «О нас» — неразрывные проб�
   it("урок: typo — уже при выводе кусков; строка с терминами ищется по исходному тексту (подсветка не теряется)", () => {
     expect(L).toContain('import { typo } from "../lib/typo";');
     expect(L).toMatch(/const lineData = processedLines\.find\(l =>\s*l\.parts\.map\(p => p\.text\)\.join\(""\) === text\s*\);/);
-    expect(L).toContain("if (!lineData) return <span>{typo(text)}</span>;");
+    expect(L).toContain("if (!parts) return <span>{typo(text)}</span>;");   // v230: кусок строки — куски своей строки (partsIn)
     expect(L).toContain("if (part.isPlain) return <span key={idx}>{typo(part.text)}</span>;");
     expect((code(L).match(/\{typo\(part\.text\)\}/g) || []).length).toBe(2);
     expect(L).toContain("<span key={k} style={{ color: hi }}>{typo(part.slice(2, -2))}</span>");

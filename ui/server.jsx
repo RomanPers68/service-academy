@@ -58,7 +58,8 @@ export function ServerScreen({ T, a11y, profile, onBack }) {
     }).catch(() => { setTgBusy(false); setTgMsg("Нет связи. Попробуй ещё раз."); });
   };
   const card = { ...T.modCard, display: "block", padding: "12px 14px", marginBottom: 12, cursor: "default" };
-  const h = (t, n = null) => <div style={{ ...labelStyle(13.5), color: GOLD, margin: "4px 2px 8px", display: "flex", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{n}</div>;
+  // v230 (Доп. 556): заголовки разделов в «Для чтения» — тёмным золотом (#C8A96E на светлом — контраст 1,9)
+  const h = (t, n = null) => <div style={{ ...labelStyle(13.5), color: a11y ? "#7A5D2A" : GOLD, margin: "4px 2px 8px", display: "flex", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{n}</div>;
   const row = (key, ok, title, sub = null, extra = null, warn = false) => (
     <div key={key} data-srv-row={key} data-srv-ok={ok ? "1" : "0"} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 0", borderTop: "1px solid " + c.line }}>
       <Mark ok={ok} c={c} warn={warn} />

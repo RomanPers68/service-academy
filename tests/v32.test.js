@@ -1,6 +1,6 @@
 // v32 (Доп. 331–338): голос телефона через lib/speech (фраза держится до конца, подстраховка,
 // беззвучная дорожка на iPhone). «Управление данными» — версия владельца (правки 182–188),
-// её проверяет tools/claude/e2e-admin.mjs.
+// её проверял tools/claude/e2e-admin.mjs (убран в v230: экран с тех пор переделан, см. Доп. 556).
 import { describe, it, expect } from "vitest";
 import { speakText, stopSpeech, canSpeak, isAppleMobile, audioWake, audioSleep, audioAwake, silentLoopUrl, _resetSpeech } from "../lib/speech";
 

@@ -265,14 +265,17 @@ if (want("LIGHT")) {
   const yes = await page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /^\s*Выйти\s*$/.test(x.textContent)); return b ? getComputedStyle(b).backgroundColor : null; });
   ok("LIGHT: «Выйти» в подтверждении — на тёмно-красном (белый текст читается)", /139, 48, 32/.test(String(yes)), String(yes));
   await page.screenshot({ path: join(OUT, "logout-light.png") });
-  await nav(page, "menuTrainer", 2200);
-  const g1 = await contrastOf(page, "b", /^\d+$/);
-  const greens = await page.evaluate(() => [...document.querySelectorAll("b")].filter((b) => /^\d+$/.test(b.textContent)).map((b) => getComputedStyle(b).color));
+  // v230 (Доп. 556): с v224 служебная строка «Меню» (числа с сервера команды) — только у руководителя: смотрим у Марии
+  const mg = await open({ who: "maria", light: true });
+  await nav(mg.page, "menuTrainer", 2200);
+  const g1 = await contrastOf(mg.page, "b", /^\d+$/);
+  const greens = await mg.page.evaluate(() => [...document.querySelectorAll("b")].filter((b) => /^\d+$/.test(b.textContent)).map((b) => getComputedStyle(b).color));
   ok("LIGHT: «Меню» — зелёные числа (с сервера команды, пищевая ценность) тёмно-зелёные", greens.filter((c) => /42, 107, 69/.test(c)).length >= 2 && !greens.some((c) => /93, 187, 138/.test(c)), JSON.stringify(greens));
-  const g2 = await page.evaluate(() => { const b = [...document.querySelectorAll("b")].find((x) => /^\d+$/.test(x.textContent) && /42, 107, 69/.test(getComputedStyle(x).color)); if (!b) return null; b.setAttribute("data-e2e-green", ""); return true; });
-  const gc = g2 ? await contrastOf(page, "[data-e2e-green]", /\d/) : null;
+  const g2 = await mg.page.evaluate(() => { const b = [...document.querySelectorAll("b")].find((x) => /^\d+$/.test(x.textContent) && /42, 107, 69/.test(getComputedStyle(x).color)); if (!b) return null; b.setAttribute("data-e2e-green", ""); return true; });
+  const gc = g2 ? await contrastOf(mg.page, "[data-e2e-green]", /\d/) : null;
   ok("LIGHT: контраст зелёных чисел от 4,5 (было ≈1,8)", !!gc && gc.ratio >= 4.5, JSON.stringify({ g1, gc }));
-  await page.screenshot({ path: join(OUT, "menu-light.png"), clip: { x: 0, y: 0, width: 390, height: 300 } });
+  await mg.page.screenshot({ path: join(OUT, "menu-light.png"), clip: { x: 0, y: 0, width: 390, height: 300 } });
+  await mg.ctx.close();
   await nav(page, "me", 1800);
   const ml = await hubHead(page);
   ok("LIGHT: «Я» — линза, инициалы тёмным золотом (#7A5D2A)", ml.mark === "avatar" && ml.lens === "disc" && /122, 93, 42/.test(String(ml.ink)), JSON.stringify(ml));
@@ -287,8 +290,10 @@ if (want("LIGHT")) {
   await nav(d.page, "profile", 2000);
   const dk = await d.page.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => /Выйти с этого устройства/.test(x.textContent)); return b ? getComputedStyle(b).color : null; });
   ok("LIGHT: в тёмной «Выйти» — прежний красный", /224, 120, 120/.test(String(dk)), String(dk));
-  await nav(d.page, "menuTrainer", 2000);
-  const dg = await d.page.evaluate(() => [...document.querySelectorAll("b")].filter((b) => /^\d+$/.test(b.textContent)).map((b) => getComputedStyle(b).color));
+  const dm = await open({ who: "maria" });   // v230: строка с числами — у руководителя
+  await nav(dm.page, "menuTrainer", 2000);
+  const dg = await dm.page.evaluate(() => [...document.querySelectorAll("b")].filter((b) => /^\d+$/.test(b.textContent)).map((b) => getComputedStyle(b).color));
+  await dm.ctx.close();
   ok("LIGHT: в тёмной числа «Меню» — прежний зелёный", dg.some((c) => /93, 187, 138/.test(c)), JSON.stringify(dg));
   ok("LIGHT: тёмная — без ошибок страницы", !d.errs.length, d.errs.join(" | "));
   await d.ctx.close();

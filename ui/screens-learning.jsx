@@ -172,7 +172,7 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
         {Head}
         {live}
         <div style={{ textAlign: "center", padding: "60px 24px", color: T.modSub.color }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>{UI_SVG.checkCircle(GREEN, 44)}</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>{UI_SVG.checkCircle(a11y ? "#2F7A4F" : GREEN, 44)}</div>
           <div style={{ ...T.bold, marginBottom: 6 }}>{waiting > 0 ? "Всё повторено по расписанию" : "Ошибок нет"}</div>
           <div style={{ fontSize: 14, lineHeight: 1.6 }}>
             {waiting > 0
@@ -1297,6 +1297,11 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
 
   // Предварительно разбиваем ВЕСЬ текст урока на строки с подсветкой — один раз
   // Это делается в useMemo и не пересчитывается при открытии попапа
+  // строка урока, как её режут на термины: без маркеров и эмодзи в начале (v75), строка целиком в ** — без них
+  const normLine = (line) => {
+    const stripped = String(line || "").replace(MARKER_RE, "").replace(LEAD_EM_RE, "");   // v75: и прочие эмодзи в начале строки
+    return stripped.startsWith("**") && stripped.endsWith("**") ? stripped.replace(/\*\*/g, "") : stripped;
+  };
   const processedLines = React.useMemo(() => {
     if (!lesson.content) return [];
     const terms = GLOSSARY.map(g => g.term);
@@ -1306,9 +1311,8 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
     const pattern = new RegExp(`(?<![а-яёa-z])(${terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![а-яёa-z])`, "gi");
     const seenTerms = new Set();
     return lesson.content.split("\n").map((line, lineIdx) => {
-      // Нормализуем строку — убираем ** для bold и прочие маркеры чтобы совпадало с тем что рендерится
-      const stripped = line.replace(MARKER_RE, "").replace(LEAD_EM_RE, "");   // v75: и прочие эмодзи в начале строки
-      const normalizedLine = stripped.startsWith("**") && stripped.endsWith("**") ? stripped.replace(/\*\*/g,"") : stripped;
+      // Нормализуем строку — убираем ** для bold и прочие маркеры чтобы совпадало с тем что рендерится (v230: normLine)
+      const normalizedLine = normLine(line);
       const parts = normalizedLine.split(pattern);
       if (parts.length === 1) return { lineIdx, parts: [{ text: normalizedLine, isPlain: true }] };
       return {
@@ -1330,17 +1334,37 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
   // v146 (Доп. 467): первая мысль урока — крупно (первый обычный абзац, у длинного — первое предложение)
   const leadInfo = React.useMemo(() => (lesson.type === "lesson" ? lessonLead(lesson.content) : null), [lesson.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Рендер строки с подсветкой из предвычисленных данных
-  const highlightTerms = React.useCallback((text) => {
+  // v230: куски предвычисленной строки, которые закрывают text внутри неё; термин — только если он весь внутри куска
+  const partsIn = (text, hint) => {
+    if (!hint) return null;
+    const host = processedLines.find((l) => l.parts.map((p) => p.text).join("") === normLine(hint));
+    if (!host || !host.parts.some((p) => !p.isPlain)) return null;
+    const at = host.parts.map((p) => p.text).join("").indexOf(text);
+    if (at < 0) return null;
+    const end = at + text.length, out = [];
+    let o = 0;
+    for (const p of host.parts) {
+      const a = Math.max(o, at), b = Math.min(o + p.text.length, end);
+      if (a < b) out.push(!p.isPlain && a === o && b === o + p.text.length ? p : { text: p.text.slice(a - o, b - o), isPlain: true });
+      o += p.text.length;
+    }
+    return out;
+  };
+  const highlightTerms = React.useCallback((text, st, hint) => {
     if (!text || typeof text !== "string") return <span>{text}</span>;
     // Ищем предвычисленную строку
     const lineData = processedLines.find(l =>
       l.parts.map(p => p.text).join("") === text
     );
+    // v230 (Доп. 556): кусок строки — крупная первая мысль урока и её продолжение (v146), текст между **…** — режем куски
+    // своей строки (hint — исходная строка урока). Раньше термин из первого абзаца не подсвечивался нигде: первое место
+    // термина — эта строка, а её показывали кусками без подсветки (нашла старая проверка e2e-v142: «ЕГАИС» без пунктира).
+    const parts = lineData ? lineData.parts : partsIn(text, hint);
     // v150 (Доп. 474): неразрывные пробелы (lib/typo.js) — уже при выводе: поиск строки идёт по исходному тексту
-    if (!lineData) return <span>{typo(text)}</span>;
+    if (!parts) return <span>{typo(text)}</span>;
     return (
       <span>
-        {lineData.parts.map((part, idx) => {
+        {parts.map((part, idx) => {
           if (part.isPlain) return <span key={idx}>{typo(part.text)}</span>;
           return (
             <span key={idx}
@@ -1477,11 +1501,11 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
             if (line.startsWith("**") && line.endsWith("**")) return <div key={i} style={T.bold}>{highlightTerms(line.replace(/\*\*/g,""))}</div>;
             // Доп. 199: жирное внутри строки — «**Ликёры** — сладкие настойки…» (раньше звёздочки печатались как есть)
             const inline = (text, st) => {
-              if (!text.includes("**")) return highlightTerms(text, st);
+              if (!text.includes("**")) return highlightTerms(text, st, line);
               return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, k) =>
                 part.startsWith("**") && part.endsWith("**")
-                  ? <b key={k} style={{ color: T.bold?.color, fontWeight: "bold" }}>{highlightTerms(part.slice(2, -2), st)}</b>
-                  : <React.Fragment key={k}>{highlightTerms(part, st)}</React.Fragment>);
+                  ? <b key={k} style={{ color: T.bold?.color, fontWeight: "bold" }}>{highlightTerms(part.slice(2, -2), st, line)}</b>
+                  : <React.Fragment key={k}>{highlightTerms(part, st, line)}</React.Fragment>);
             };
             if (line.startsWith("•")) return <div key={i} style={T.bullet}>{inline(line, T.bullet)}</div>;
             const markerRow = (style, iconEl) => (
@@ -1524,8 +1548,8 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
               const hi = T.a11y ? "#7A5A1E" : "#E8C983";
               const lead = leadInfo.lead.includes("**")
                 ? leadInfo.lead.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, k) => (part.startsWith("**") && part.endsWith("**")
-                  ? <span key={k} style={{ color: hi }}>{typo(part.slice(2, -2))}</span> : <React.Fragment key={k}>{highlightTerms(part)}</React.Fragment>))
-                : highlightTerms(leadInfo.lead);
+                  ? <span key={k} style={{ color: hi }}>{typo(part.slice(2, -2))}</span> : <React.Fragment key={k}>{highlightTerms(part, undefined, line)}</React.Fragment>))
+                : highlightTerms(leadInfo.lead, undefined, line);
               return (
                 <React.Fragment key={i}>
                   <div data-lesson-first="" style={{ ...T.para, fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: T.a11y ? 21.5 : 19.5, lineHeight: 1.36,
@@ -2075,7 +2099,8 @@ export function GlossaryScreen({ T, onBack, color = "#C8A96E", a11y, saved = {},
               </div>
             ) : (
               <button onClick={() => setEditingNote(k)}
-                style={{ background:"none", border:"none", cursor:"pointer", color: `${color || GOLD}99`, fontSize:12.5, fontFamily:"Georgia, serif", padding:"2px 0", marginTop:2 }}>
+                style={{ background:"none", border:"none", cursor:"pointer", color: `${color || GOLD}${a11y ? "CC" : "DD"}`, fontSize:12.5, fontFamily:"Georgia, serif", padding:"2px 0", marginTop:2 }}>
+                {/* v230 (Доп. 556): было 60 % цвета — на тёмной карточке контраст 2,6 (обход тем) */}
                 + Добавить заметку
               </button>
             )}

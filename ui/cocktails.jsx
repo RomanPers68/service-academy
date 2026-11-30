@@ -45,6 +45,9 @@ const matches = (c, q) => {
 };
 
 export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, onOpenDish, onLab, onEdit, onPrint, onShareChat = null, startReverse = false }) {
+  // v230 (Доп. 556): «Для чтения» — золото тёмной темы (#C8A96E) на светлых карточках бледное, контраст 1,9 (обход тем,
+  // tools/claude/theme-audit.mjs): в светлой — тёмное золото, как у остальных экранов
+  const goldT = a11y ? "#7A5D2A" : GOLD;
   // Доп. 210: своя карта бара (флаги в меню команды), свои коктейли из меню, «наоборот», гость спрашивает, мост к меню
   const restaurant = profile?.restaurant || "";
   const uk = profile ? `_${profile.name}_${profile.surname || ""}` : "";
@@ -190,7 +193,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
   const card = { borderRadius:18, background:glass.bg, border:`1px solid ${glass.bd}`, borderTop:`1px solid ${a11y ? "rgba(175,135,50,0.45)" : "rgba(210,168,65,0.35)"}`,
     boxShadow: a11y ? "inset 0 0 22px rgba(255,255,255,0.5)" : "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.1), 0 14px 40px rgba(0,0,0,0.45)" };
   const pill = (on) => ({ padding:"6px 13px", borderRadius:999, fontSize:12.5, cursor:"pointer", fontFamily:"Georgia, serif",
-    color: on ? INK_DEEP : glass.sub, background: on ? `linear-gradient(180deg,#E4C88C,${GOLD})` : "transparent",
+    color: on ? INK_DEEP : glass.sub, background: on ? `linear-gradient(180deg,#E4C88C,${goldT})` : "transparent",
     border: `1px solid ${on ? "transparent" : glass.bd}` });
 
   return (
@@ -199,11 +202,11 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
       {(() => {
         const open = filters || !!q || !!base;
         const iconBtn = (on) => ({ width:34, height:34, borderRadius:18, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0,
-          border:`1px solid ${on ? GOLD + "AA" : glass.bd}`, background: on ? "rgba(214,178,102,0.16)" : glass.bg });
-        const ic = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
+          border:`1px solid ${on ? goldT + "AA" : glass.bd}`, background: on ? "rgba(214,178,102,0.16)" : glass.bg });
+        const ic = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={goldT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
         return (<>
           <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
-            <span className="sa-hit" onClick={onBack} {...onActivate(onBack)} data-lens="back" style={{ color:GOLD, fontSize:21, cursor:"pointer", padding:"0 4px" }}>‹</span>
+            <span className="sa-hit" onClick={onBack} {...onActivate(onBack)} data-lens="back" style={{ color:goldT, fontSize:21, cursor:"pointer", padding:"0 4px" }}>‹</span>
             <div style={{ fontFamily:"Georgia, serif", fontSize:18, color:glass.tx, flex:1, minWidth:0, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>Колода бармена</div>
             <span style={{ fontFamily:"ui-monospace, Menlo, monospace", fontSize:10.5, color:glass.sub, marginRight:2, whiteSpace:"nowrap" }}>{total ? (idx % total) + 1 : 0}/{total}{reverse ? " ↺" : ""}</span>
             <span style={iconBtn(open)} data-lens={open ? undefined : "disc"} onClick={() => setFilters(f => !f)} {...onActivate(() => setFilters(f => !f))} aria-label="Поиск и фильтр">{ic("M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4")}</span>
@@ -215,8 +218,8 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
               <span style={{ ...pill(mode === "quiz"), border:"none", padding:"6px 12px" }} data-lens-btn={mode === "quiz" ? "tab" : undefined} onClick={() => { setMode("quiz"); setIdx(0); setFlip(false); }}>Знаю?{due.length ? ` · ${due.length}` : ""}</span>
             </div>
             <span style={{ marginLeft:"auto", display:"flex", gap:10, whiteSpace:"nowrap" }}>
-              {onEdit && canEdit ? <span ref={ckRefOwn} style={{ fontFamily:"Georgia, serif", fontSize:12.5, color:GOLD, cursor:"pointer", padding:"6px 2px" }} onClick={() => onEdit(null)} {...onActivate(() => onEdit(null))}>Свои ›</span> : null}
-              {onLab ? <span style={{ fontFamily:"Georgia, serif", fontSize:12.5, color:GOLD, cursor:"pointer", padding:"6px 2px" }} onClick={() => onLab()} {...onActivate(() => onLab())}>Сборка ›</span> : null}
+              {onEdit && canEdit ? <span ref={ckRefOwn} style={{ fontFamily:"Georgia, serif", fontSize:12.5, color:goldT, cursor:"pointer", padding:"6px 2px" }} onClick={() => onEdit(null)} {...onActivate(() => onEdit(null))}>Свои ›</span> : null}
+              {onLab ? <span style={{ fontFamily:"Georgia, serif", fontSize:12.5, color:goldT, cursor:"pointer", padding:"6px 2px" }} onClick={() => onLab()} {...onActivate(() => onLab())}>Сборка ›</span> : null}
               {/* v172 (Доп. 497), владелец: «С колоды основы можем убрать, оставить их только в справочнике» — ссылки «Основы ›»
                   здесь больше нет: главы живут в Справочнике, в разделе «Бар: Основы» */}
             </span>
@@ -265,7 +268,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
               <span style={{ width:14, height:14, borderRadius:6, flexShrink:0, background:`linear-gradient(180deg,${x.color[0]},${x.color[1]})`, boxShadow:"inset 0 1px 0 rgba(255,255,255,0.25)" }} />
               <span style={{ minWidth:0 }}>
                 <div style={{ fontFamily:"Georgia, serif", fontSize:12.5, color:glass.tx, lineHeight:1.2 }}>{x.name}</div>
-                <div style={{ ...labelStyle(12.5), color: (mast[x.id]?.level || 0) >= 2 ? GOLD : glass.sub }}>{(mast[x.id]?.level || 0) >= 3 ? "Мастер" : (mast[x.id]?.level || 0) >= 2 ? "Печать" : GLASS_RU[x.glass]}</div>
+                <div style={{ ...labelStyle(12.5), color: (mast[x.id]?.level || 0) >= 2 ? goldT : glass.sub }}>{(mast[x.id]?.level || 0) >= 3 ? "Мастер" : (mast[x.id]?.level || 0) >= 2 ? "Печать" : GLASS_RU[x.glass]}</div>
               </span>
             </div>
           ))}
@@ -288,7 +291,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
             <div style={{ textAlign:"center" }}>
               {reverse
                 ? <>
-                    <div style={{ ...labelStyle(13), color:GOLD, marginTop:4 }}>Что это? · {GLASS_RU[c.glass]} · {c.method}</div>
+                    <div style={{ ...labelStyle(13), color:goldT, marginTop:4 }}>Что это? · {GLASS_RU[c.glass]} · {c.method}</div>
                     <div style={{ fontFamily:"Georgia, serif", fontSize:16, color:glass.tx, lineHeight:1.35, marginTop:8 }}>{c.ing.map(i => `${i[0]}${i[1] ? " " + i[1] : ""}${i[2] && !/мл/.test(i[2]) ? " " + i[2] : ""}`).join(" · ")}</div>
                   </>
                 : <>
@@ -301,7 +304,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
                 {/* v73 (Доп. 386): бирки — курсивом строчными; переключатель «В карту бара» — кнопка, прямым Georgia */}
                 {c.house && <span style={{ ...labelStyle(13), color:"#5DBB8A", border:"1px solid #5DBB8A66", borderRadius:999, padding:"2px 9px" }}>свой · из меню</span>}
                 {c.stop && <span style={{ ...labelStyle(13), color:"#E07878", border:"1px solid #E0787866", borderRadius:999, padding:"2px 9px" }}>в стопе</span>}
-                {!c.house && canEdit && restaurant && <span onClick={(e) => { e.stopPropagation(); toggleCard(c.id); }} data-lens-btn="soft" data-lens-hi={inCard(c) ? "" : undefined} style={{ fontFamily:"Georgia, serif", fontSize:13, cursor:"pointer", color: inCard(c) ? GOLD : glass.sub, border:`1px solid ${inCard(c) ? GOLD : glass.bd}`, borderRadius:999, padding:"2px 9px" }}>{inCard(c) ? "✓ В карте бара" : "+ В карту бара"}</span>}
+                {!c.house && canEdit && restaurant && <span onClick={(e) => { e.stopPropagation(); toggleCard(c.id); }} data-lens-btn="soft" data-lens-hi={inCard(c) ? "" : undefined} style={{ fontFamily:"Georgia, serif", fontSize:13, cursor:"pointer", color: inCard(c) ? goldT : glass.sub, border:`1px solid ${inCard(c) ? goldT : glass.bd}`, borderRadius:999, padding:"2px 9px" }}>{inCard(c) ? "✓ В карте бара" : "+ В карту бара"}</span>}
                 {!c.house && !canEdit && barcard && !inCard(c) && <span style={{ ...labelStyle(13), color:glass.sub, border:`1px solid ${glass.bd}`, borderRadius:999, padding:"2px 9px" }}>не в карте · эрудиция</span>}
               </div>
               {/* Доп. 242: у своего коктейля с фото — фото на лице, витраж в углу (он живёт в Сборке и указателе) */}
@@ -312,8 +315,8 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
                 </div>
               ) : <div style={{ display:"flex", justifyContent:"center", margin:"6px 0 2px" }}><CocktailArt c={c} w={200} light={a11y} live /></div>}
               <div style={{ display:"flex", gap:8, justifyContent:"center", flexWrap:"wrap" }}>
-                <span style={{ ...pill(false), ...labelStyle(13), color:GOLD, padding:"5px 13px" }}>крепость {dots(c.strength)}</span>
-                <span style={{ ...pill(false), ...labelStyle(13), color:GOLD, padding:"5px 13px" }}>сладость {dots(c.sweet)}</span>
+                <span style={{ ...pill(false), ...labelStyle(13), color:goldT, padding:"5px 13px" }}>крепость {dots(c.strength)}</span>
+                <span style={{ ...pill(false), ...labelStyle(13), color:goldT, padding:"5px 13px" }}>сладость {dots(c.sweet)}</span>
               </div>
               <div style={{ fontFamily:"Georgia, serif", fontStyle:"italic", fontSize:12.5, color:glass.sub, marginTop:10 }}>рецепт по тапу</div>
             </div>
@@ -321,60 +324,60 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
             <div className="sa-ck-face sa-ck-back" data-lens-edge="" style={{ ...card, padding:16 }}>
             <div style={{ fontFamily:"Georgia, serif", color:glass.tx, fontSize:14, lineHeight:1.55 }}>
               <div style={{ fontSize:21, letterSpacing:1, textTransform:"uppercase", marginBottom:2 }}>{c.name}</div>
-              <div style={{ ...labelStyle(13), color:GOLD, marginBottom:10 }}>{GLASS_RU[c.glass]} · {c.method}</div>
+              <div style={{ ...labelStyle(13), color:goldT, marginBottom:10 }}>{GLASS_RU[c.glass]} · {c.method}</div>
               {c.ing.map((i, k) => (
                 <div key={k} style={{ display:"flex", justifyContent:"space-between", borderBottom:`1px dashed ${glass.bd}`, padding:"3px 0" }}>
-                  <span>{i[0]}</span><span style={{ fontFamily:"ui-monospace, Menlo, monospace", color:GOLD }}>{i[1] === "" || i[1] == null ? "" : `${i[1]} ${i[2] || "мл"}`}</span>
+                  <span>{i[0]}</span><span style={{ fontFamily:"ui-monospace, Menlo, monospace", color:goldT }}>{i[1] === "" || i[1] == null ? "" : `${i[1]} ${i[2] || "мл"}`}</span>
                 </div>
               ))}
               {/* Доп. 230: порядок сборки — тот же, что проверяет «Сборка руками» (один источник, без расхождений) */}
               {!c.house ? (() => { const seq = buildScenario(c, COCKTAILS).steps; const glyph = (s) => s.kind === "glass" ? "▽" : s.kind === "ice" ? <Sign n="ice" s={11} sw={2.2} style={{ verticalAlign: "-1px" }} /> : s.kind === "tool" ? "▸" : s.kind === "garnish" ? <Sign n="garnish" s={12} sw={2.2} style={{ verticalAlign: "-1px" }} /> : "●"; return (
                 <div style={{ margin:"10px 0 8px" }}>
-                  <div style={{ ...labelStyle(13), color:GOLD, marginBottom:4 }}>Сборка · {seq.length} {plural(seq.length, "шаг", "шага", "шагов")} · как в тренажёре</div>
-                  <ol style={{ margin:0, paddingLeft:20, color:glass.tx }}>{seq.map((s, k) => <li key={k} style={{ paddingLeft:2 }}><span style={{ color:GOLD, marginRight:6, fontSize:11 }}>{glyph(s)}</span>{s.label}</li>)}</ol>
+                  <div style={{ ...labelStyle(13), color:goldT, marginBottom:4 }}>Сборка · {seq.length} {plural(seq.length, "шаг", "шага", "шагов")} · как в тренажёре</div>
+                  <ol style={{ margin:0, paddingLeft:20, color:glass.tx }}>{seq.map((s, k) => <li key={k} style={{ paddingLeft:2 }}><span style={{ color:goldT, marginRight:6, fontSize:11 }}>{glyph(s)}</span>{s.label}</li>)}</ol>
                 </div>); })() : <ol style={{ margin:"10px 0 8px", paddingLeft:20, color:glass.tx }}>{c.steps.map((s, k) => <li key={k}>{s}</li>)}</ol>}
               <div style={{ color:glass.sub, fontStyle:"italic", fontSize:12.5 }}>{c.tip}</div>
               <div style={{ color:glass.sub, fontSize:12.5, marginTop:6 }}>К столу: {c.pair}</div>
-              {c.note ? <div style={{ marginTop:8, padding:"7px 10px", borderRadius:9, border:`1px dashed ${GOLD}66`, color:glass.sub, fontSize:12.5, lineHeight:1.5 }}>{c.note}</div> : null}
+              {c.note ? <div style={{ marginTop:8, padding:"7px 10px", borderRadius:9, border:`1px dashed ${goldT}66`, color:glass.sub, fontSize:12.5, lineHeight:1.5 }}>{c.note}</div> : null}
               {/* Доп. 210: гость спрашивает — реплика пузырём, ответ по тапу */}
               <div style={{ marginTop:10 }}>
-                <div style={{ ...labelStyle(13), color:GOLD, marginBottom:6 }}>Гость спрашивает</div>
+                <div style={{ ...labelStyle(13), color:goldT, marginBottom:6 }}>Гость спрашивает</div>
                 {cocktailFaqSmart(c, ALL, inCard).map((f, k) => (
                   <div key={k} onClick={(e) => { e.stopPropagation(); setFaqOpen(faqOpen === c.id + k ? null : c.id + k); vibrate("light"); }} style={{ marginBottom:6, cursor:"pointer" }}>
                     <div style={{ display:"inline-block", padding:"6px 11px", borderRadius:"14px 14px 14px 4px", background: a11y ? "rgba(139,106,48,0.12)" : "rgba(255,248,230,0.08)", border:`1px solid ${glass.bd}`, fontSize:12.5, color:glass.tx }}>«{f.q}»</div>
-                    {faqOpen === c.id + k && <div className="sa-fadein" style={{ marginTop:4, marginLeft:14, padding:"6px 11px", borderRadius:"14px 4px 14px 14px", background:"rgba(214,178,102,0.14)", border:`1px solid ${GOLD}66`, fontSize:12.5, color:glass.tx, display:"inline-block" }}>{f.a}{f.go ? <span onClick={(e) => { e.stopPropagation(); jumpTo(f.go); }} style={{ marginLeft:8, color:GOLD, fontWeight:"bold", cursor:"pointer" }}>открыть ›</span> : null}</div>}
+                    {faqOpen === c.id + k && <div className="sa-fadein" style={{ marginTop:4, marginLeft:14, padding:"6px 11px", borderRadius:"14px 4px 14px 14px", background:"rgba(214,178,102,0.14)", border:`1px solid ${goldT}66`, fontSize:12.5, color:glass.tx, display:"inline-block" }}>{f.a}{f.go ? <span onClick={(e) => { e.stopPropagation(); jumpTo(f.go); }} style={{ marginLeft:8, color:goldT, fontWeight:"bold", cursor:"pointer" }}>открыть ›</span> : null}</div>}
                   </div>
                 ))}
               </div>
-              {c.house && !c.full && onOpenDish && <div onClick={(e) => { e.stopPropagation(); onOpenDish(c.menuId); }} style={{ marginTop:10, fontSize:12.5, color:GOLD, cursor:"pointer" }}>Карточка в меню: фото и описание ›</div>}
+              {c.house && !c.full && onOpenDish && <div onClick={(e) => { e.stopPropagation(); onOpenDish(c.menuId); }} style={{ marginTop:10, fontSize:12.5, color:goldT, cursor:"pointer" }}>Карточка в меню: фото и описание ›</div>}
               {/* v97 (Доп. 410): коктейль — в чат команды карточкой, коллега откроет его в своей Колоде бармена */}
               {onShareChat ? <div style={{ marginTop:10 }}><span role="button" tabIndex={0} data-share-chat={"cocktail:" + c.id} onClick={(e) => { e.stopPropagation(); vibrate("light"); onShareChat(cocktailShareItem(c)); }}
-                {...onActivate(() => onShareChat(cocktailShareItem(c)))} data-lens-btn="soft" style={{ ...pill(false), fontSize:11.5, color:glass.tx, display:"inline-flex", alignItems:"center", gap:6 }}>{CHAT_SHARE_IC(GOLD)}Поделиться в чат</span></div> : null}
-              {c.house && canEdit && onEdit && <div onClick={(e) => { e.stopPropagation(); onEdit(c.full ? c.id : null); }} style={{ marginTop:8, fontSize:12.5, color:GOLD, cursor:"pointer" }}>{c.full ? "Править в редакторе ›" : "Дописать спек в редакторе ›"}</div>}
+                {...onActivate(() => onShareChat(cocktailShareItem(c)))} data-lens-btn="soft" style={{ ...pill(false), fontSize:11.5, color:glass.tx, display:"inline-flex", alignItems:"center", gap:6 }}>{CHAT_SHARE_IC(goldT)}Поделиться в чат</span></div> : null}
+              {c.house && canEdit && onEdit && <div onClick={(e) => { e.stopPropagation(); onEdit(c.full ? c.id : null); }} style={{ marginTop:8, fontSize:12.5, color:goldT, cursor:"pointer" }}>{c.full ? "Править в редакторе ›" : "Дописать спек в редакторе ›"}</div>}
               {(() => { const fam = familyOf(c, ALL); return fam ? (
                 <div style={{ marginTop:10 }}>
-                  <div style={{ ...labelStyle(13), color:GOLD, marginBottom:4 }}>{fam.title}</div>
+                  <div style={{ ...labelStyle(13), color:goldT, marginBottom:4 }}>{fam.title}</div>
                   <div style={{ fontSize:12.5, color:glass.sub, lineHeight:1.45, marginBottom:6 }}>{fam.note}</div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>{fam.items.map(x => <span key={x.id} onClick={(e) => { e.stopPropagation(); traceUse("sa_kin_seen"); jumpTo(x.id); }} data-lens-btn="soft" style={{ ...pill(false), fontSize:11, color:glass.tx, display:"inline-flex", alignItems:"center", gap:6 }}><span style={{ width:10, height:10, borderRadius:6, background:`linear-gradient(180deg, ${x.color[0]}, ${x.color[1]})` }} />{x.name} ›</span>)}</div>
                 </div>) : null; })()}
               {(() => { const links = dishLinks(c.pair, shared); return links.length && onOpenDish ? (
                 <div style={{ marginTop:8 }}>
-                  <div style={{ ...labelStyle(13), color:GOLD, marginBottom:6 }}>Из вашего меню</div>
+                  <div style={{ ...labelStyle(13), color:goldT, marginBottom:6 }}>Из вашего меню</div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>{links.map(l => <span key={l.id} onClick={(e) => { e.stopPropagation(); onOpenDish(l.id); }} data-lens-btn="soft" style={{ ...pill(false), fontSize:11, color:glass.tx }}>{l.name} ›</span>)}</div>
                 </div>) : null; })()}
               {onBuild && (!c.house || c.full) && (() => { let lv = 0; try { const m = JSON.parse(localStorage.getItem("sa_bar_mastery" + (window.__saUk || "")) || "{}"); lv = (m[c.id] && m[c.id].level) || 0; } catch (e) {}
-                return <div onClick={(e) => { e.stopPropagation(); onBuild(c.id); }} {...onActivate(() => onBuild(c.id))} data-lens-btn="main" style={{ marginTop:10, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 12px", borderRadius:12, border:`1px solid ${GOLD}66`, background:"rgba(214,178,102,0.10)", cursor:"pointer" }}>
+                return <div onClick={(e) => { e.stopPropagation(); onBuild(c.id); }} {...onActivate(() => onBuild(c.id))} data-lens-btn="main" style={{ marginTop:10, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 12px", borderRadius:12, border:`1px solid ${goldT}66`, background:"rgba(214,178,102,0.10)", cursor:"pointer" }}>
                   <span style={{ fontFamily:"Georgia, serif", fontSize:14, color:glass.tx }}>{lv >= 3 ? "Мастер · собрать ещё" : lv === 2 ? "Печать · собрать ещё" : "Собрать руками"}</span>
-                  <span style={{ color:GOLD, fontSize:16 }}>›</span>
+                  <span style={{ color:goldT, fontSize:16 }}>›</span>
                 </div>; })()}
               {(() => { const st = COCKTAIL_STORIES[c.id] || (c.house && (c.story || c.short) ? { story: c.story, guest: c.short } : null); return st ? (
                 <div style={{ marginTop:12, paddingTop:10, borderTop:`1px solid ${glass.bd}` }}>
-                  <div style={{ ...labelStyle(13), color:GOLD, marginBottom:4 }}>История</div>
+                  <div style={{ ...labelStyle(13), color:goldT, marginBottom:4 }}>История</div>
                   {st.story ? <div style={{ fontSize:12.5, lineHeight:1.55 }}>{st.story}</div> : null}
                   {st.guest ? <div style={{ marginTop:8, fontStyle:"italic", color:glass.sub, fontSize:12.5 }}>Гостю: «{st.guest}»</div> : null}
                 </div>
               ) : null; })()}
-              {c.house ? <div style={{ color:GOLD, fontSize:11, marginTop:8 }}>авторский коктейль бара, спек по карточке заведения</div> : null}
+              {c.house ? <div style={{ color:goldT, fontSize:11, marginTop:8 }}>авторский коктейль бара, спек по карточке заведения</div> : null}
             </div>
             </div>
           </div>

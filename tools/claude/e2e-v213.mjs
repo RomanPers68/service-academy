@@ -337,7 +337,8 @@ if (want("EDIT")) {
   await sh.locator("[data-queue-open]").click(); await sleep(300);
   ok("EDIT: «Изменить очередь» — строки с местами, «Перерыв», выше и ниже, «+ Дина Белова»", (await sh.locator("[data-queue-row]").count()) === 3 && (await sh.locator('[data-queue-add="e-dina"]').count()) === 1);
   await sh.locator('[data-queue-pause="e-anna"]').click(); await sleep(700);
-  ok("EDIT: Анна на перерыв — выбрана Вера; на сервер ушло away у Анны", (await qPicked(o.page)) === "e-vera" && JSON.stringify(C.S.qlog.at(-1)).includes('{"id":"e-anna","away":true,"out":false}'), JSON.stringify(C.S.qlog.at(-1)));
+  ok("EDIT: Анна на перерыв — выбрана Вера; на сервер ушло away у Анны", (await qPicked(o.page)) === "e-vera" && (() => { const a = [].concat(...[C.S.qlog.at(-1)].map((x) => (Array.isArray(x) ? x : (x && (x.rows || x.queue || x.p_rows)) || []))).find((r) => r && r.id === "e-anna");
+    return !!a && a.away === true && a.out === false; })(), JSON.stringify(C.S.qlog.at(-1)));   // v230: в строке очереди с v215–v217 ещё stay и here — сверяем поля, не строку целиком
   ok("EDIT: у Анны «на перерыве», кнопка «Вернуть»", /на перерыве/.test(await txt(sh.locator('[data-queue-row="e-anna"]'))) && (await txt(sh.locator('[data-queue-pause="e-anna"]'))) === "Вернуть");
   await sh.locator('[data-queue-up="e-petr"]').click(); await sleep(700);
   ok("EDIT: Пётр выше Веры", (await qChips(o.page)).join(",").startsWith("1Анна С. · перерыв,2Пётр О.,3Вера С."), (await qChips(o.page)).join(","));

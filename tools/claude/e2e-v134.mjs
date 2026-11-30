@@ -111,6 +111,8 @@ async function open({ who = MARIA, srv, rpcs = () => undefined, light = false, w
     const u = route.request().url();
     if (u.startsWith(ORIGIN)) return route.continue();
     let body = {}; try { body = JSON.parse(route.request().postData() || "{}"); } catch (e) {}
+    // v230 (Доп. 556): AI с v207 — через Supabase app-api; «функции нет» (404) — приложение идёт по-старому в /api/…, его и ловим
+    if (/\/functions\/v1\/app-api\//.test(u)) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "NOT_FOUND", message: "Function not found" }) });
     if (/\/functions\/v1\//.test(u)) return route.abort();
     const m = u.match(/\/rest\/v1\/rpc\/([a-z_0-9]+)/);
     if (m) {
@@ -640,7 +642,7 @@ await run("NONE", async () => {
   const c = calls[calls.length - 1] || {};
   const n = await note(o.page), tags = await o.page.locator("[data-wine-ai]").count();
   ok("NONE: в запросе — вписанные руками вид и страна", JSON.stringify(c.known) === JSON.stringify({ cat: "whisky", country: "Шотландия" }), JSON.stringify(c));
-  ok("NONE: AI не знает больше — так и сказано, пометок «AI» нет", n === "AI не знает об этой позиции больше, чем уже вписано" && tags === 0 && !(await o.page.locator("[data-wine-check]").count()), JSON.stringify([n, tags]));
+  ok("NONE: AI не знает больше — так и сказано, пометок «AI» нет", /^(AI не знает об этой позиции больше, чем уже вписано|По названию AI больше ничего не знает: пусто — .+\. Можно поискать в интернете)$/.test(n) && tags === 0   /* v230: с Доп. 479 — какие поля пусты и «поискать в интернете» */ && !(await o.page.locator("[data-wine-check]").count()), JSON.stringify([n, tags]));
   await shot(o.page, "fill-none");
   // без названия — как раньше
   await o.page.locator('[data-wine-field="name"]').fill(""); await o.page.locator("[data-wine-fill]").click(); await sleep(300);

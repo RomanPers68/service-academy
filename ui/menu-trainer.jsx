@@ -305,7 +305,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
       <div style={{ padding: "8px 18px 0", color: T.modSub.color, fontSize: 12.5, lineHeight: 1.5 }}>
         {/* v224 (Доп. 550): служебная строка (сколько блюд, откуда, номер сборки, пищевая ценность) — только тем, кто правит
             меню. Официанту она ни о чём не говорит: владелец увидел её на снимке экрана сотрудника. */}
-        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v229</span></span> : null}
+        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v230</span></span> : null}
         {/* Доп. 274: видно, у каких блюд ИМЕННО ВАШЕГО меню нет пищевой ценности */}
         {canEdit && dishes.length > 0 && (() => {
           const miss = dishes.filter(d => !dishNutrition(d));
@@ -1446,7 +1446,8 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
           return (
             <div style={{ ...glass(T), padding: "14px 15px", marginBottom: 10 }}>
               <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 6 }}>Меню команды · {restaurant}</div>
-              <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: textColor, lineHeight: 1.2 }}>{teamCount} {teamCount % 10 === 1 && teamCount % 100 !== 11 ? "блюдо" : teamCount % 10 >= 2 && teamCount % 10 <= 4 && (teamCount % 100 < 12 || teamCount % 100 > 14) ? "блюда" : "блюд"}{stopped ? <span style={{ color: red, fontSize: 14 }}> · в стопе {stopped}</span> : null}</div>
+              {/* v230 (Доп. 556): «в стопе» в «Для чтения» — тёмным красным (#E07878 на светлом — контраст 2,6) */}
+              <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: textColor, lineHeight: 1.2 }}>{teamCount} {teamCount % 10 === 1 && teamCount % 100 !== 11 ? "блюдо" : teamCount % 10 >= 2 && teamCount % 10 <= 4 && (teamCount % 100 < 12 || teamCount % 100 > 14) ? "блюда" : "блюд"}{stopped ? <span style={{ color: a11y ? "#A4452A" : red, fontSize: 14 }}> · в стопе {stopped}</span> : null}</div>
               <div style={{ fontSize: 12.5, color: unpublished ? gold : T.modSub.color, marginTop: 4 }}>
                 {unpublished ? `${unpublished} ${unpublished === 1 ? "изменение ждёт" : unpublished < 5 ? "изменения ждут" : "изменений ждут"} публикации. Команда видит старую версию` : ago ? `Опубликовано ${ago}, команда видит актуальное` : "Ещё не публиковалось, команда видит примеры"}
               </div>

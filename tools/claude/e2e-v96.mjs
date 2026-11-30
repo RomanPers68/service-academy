@@ -30,7 +30,7 @@
 // Запуск: E2E_SITE=<сборка> E2E_PORT=<порт> E2E_OUT=<папка снимков> [E2E_SRC=<исходники>] node e2e-v96.mjs [разделы]
 import { createRequire } from "node:module";
 import http from "node:http";
-import { readFileSync, statSync, mkdirSync } from "node:fs";
+import { readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
@@ -572,7 +572,11 @@ const window_kH = (H0) => H0 - KH;
 // bar — строка ввода (или лист), glue — последний элемент ленты: расстояние до строки не должно меняться ни в одном кадре.
 // Ход смотрим по верху строки (bt): низ строки с вырезом снизу (34 px) в пути под клавиатурой, а в конце, когда вырез
 // убирается, меняется только эта скрытая часть; видимая — поле и верх строки — стоит.
-const { KB_OPEN, KB_CLOSE, kbCurve } = await import(SRC + "/ui/keyboard.js");
+// v230 (Доп. 556): ui/keyboard.js теперь тянет React (хуки подъёма слоя) — в Node без node_modules его не найти, набор падал
+// на импорте. Кривые клавиатуры берём из того же файла, без строки импорта React
+const kbTmp = "/tmp/e2e-v96-keyboard-" + process.pid + ".mjs";
+writeFileSync(kbTmp, readFileSync(SRC + "/ui/keyboard.js", "utf8").replace(/^import React from "react";$/m, "const React = {};"));
+const { KB_OPEN, KB_CLOSE, kbCurve } = await import(kbTmp);
 const startTrack = (page, { act = "", ms = 480, bar = ".ch-bar", root = "[data-chat]", glue = "[data-chat-msg]", tgAt = 18, kh = KH, h = H, input = "[data-chat-input]" } = {}) =>
   page.evaluate(({ act, ms, bar, root, glue, tgAt, kh, h, input }) => {
     const out = []; window.__trk = out; window.__trkDone = false;

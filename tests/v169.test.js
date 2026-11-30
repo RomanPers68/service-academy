@@ -441,7 +441,9 @@ describe("v169 · 4: обращение из редактора (ui/ref-assist.j
     expect(REF_PDF_BIG).toBe("PDF больше 3 МБ: сервер такой не примет. Сожми файл или вставь текст.");
     // тот же предел у редактора контента и у «О нас»: файл больше трёх мегабайт до ассистента не доходил
     // v191: «Из документа» «О нас» — ui/concept-import.jsx
-    for (const f of ["ui/content-editor.jsx", "ui/concept-import.jsx"]) { const src = rd(f); expect(src, f).toContain("file.size > 3 * 1024 * 1024"); expect(src, f).toContain("PDF больше 3 МБ: сервер такой не примет."); expect(src, f).not.toContain("10 МБ"); }
+    // v230 (Доп. 556): у редактора контента файл читает lib/file-kind.js (readDocFile: PDF до DOC_PDF_MAX, Word — текстом)
+    for (const f of ["lib/file-kind.js", "ui/concept-import.jsx"]) { const src = rd(f); expect(src, f).toContain("3 * 1024 * 1024"); expect(src, f).toContain("PDF больше 3 МБ: сервер такой не примет."); expect(src, f).not.toContain("10 МБ"); }
+    expect(rd("ui/content-editor.jsx")).toContain("readDocFile(file)");
     expect(rd("api/lesson-assist.js")).toContain('if (b64.length > 4_300_000) return res.status(413).json({ ok: false, error: "PDF слишком большой: до 3 МБ" });');
   });
 });
@@ -615,11 +617,12 @@ describe("v169 · 5: блок «Главы из документа» (ui/ref-spl
     expect(text(html)).toContain("Большой регламент ассистент разложит на несколько глав.");
     expect(html).not.toContain("data-rs=");
   });
+  // v230 (Доп. 556): документ можно прикрепить и в Word — подсказка «…прикрепи PDF или Word.»
   it("форма: документ, PDF, пределы; без документа «Предложить главы» не нажимается; длинный текст — честный счёт", () => {
     const html = view(base);
     expect(html).toContain('data-rs="form"');
     const t = text(html);
-    for (const w of ["Вставь документ целиком или прикрепи PDF.", "одна тема, одна глава", "Список можно поправить до того, как он начнёт писать.", "Текст до 60 000 знаков, PDF до 3 МБ.", "Прикрепить PDF", "Предложить главы", "Отмена"]) expect(t, w).toContain(w);
+    for (const w of ["Вставь документ целиком или прикрепи PDF или Word.", "одна тема, одна глава", "Список можно поправить до того, как он начнёт писать.", "Текст до 60 000 знаков, PDF до 3 МБ.", "PDF или Word", "Предложить главы", "Отмена"]) expect(t, w).toContain(w);
     expect(html).toMatch(/data-rs-plan=""[^>]*disabled=""/);
     expect(view({ ...base, text: DOC })).not.toMatch(/data-rs-plan=""[^>]*disabled=""/);
     expect(view({ ...base, pdf: { name: "Стандарт сервиса 2026 полный.pdf", b64: "QUJD" } })).not.toMatch(/data-rs-plan=""[^>]*disabled=""/);

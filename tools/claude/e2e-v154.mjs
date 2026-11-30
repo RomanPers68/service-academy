@@ -5,6 +5,7 @@
 // ответил — обычный ответ и под ним «Ответ без интернета: поиск сейчас не ответил», без красной ошибки; работает — ссылки,
 // без этой строки), DESC (Мария, описания блюда без интернета — варианты и «Без интернета: … (причина)»), NARROW (320 px).
 // Запуск: E2E_SITE=<демо> E2E_PORT=<порт> E2E_OUT=<папка снимков> node e2e-v154.mjs [разделы]
+// v230 (Доп. 556): запросы AI с v207 идут в Supabase app-api (/functions/v1/app-api/<имя>) — ловим и их
 import { createRequire } from "node:module";
 import http from "node:http";
 import { readFileSync, statSync, mkdirSync } from "node:fs";
@@ -46,13 +47,13 @@ async function open({ who = "anna", width = 390, height = 844 } = {}) {
     const f = window.fetch; window.__webMode = ""; window.__web = 0; window.__chat = 0;
     window.fetch = (u, init) => {
       const url = String(u);
-      if (/\/api\/web-answer/.test(url)) {
+      if (/\/(app-)?api\/web-answer/.test(url)) {
         window.__web++;
         if (window.__webMode === "why") return new Promise((ok) => setTimeout(() => ok(new Response(JSON.stringify({ ok: false, error: "server", message: why }), { status: 200, headers: { "Content-Type": "application/json" } })), 600));
         if (window.__webMode === "504") return new Promise((ok) => setTimeout(() => ok(new Response("<html><body>An error occurred with your deployment. FUNCTION_INVOCATION_TIMEOUT</body></html>", { status: 504, headers: { "Content-Type": "text/html" } })), 600));
       }
       // v155: запасной путь (/api/wine-import с via: "web-answer") в режиме 504 отвечает так же
-      if (/\/api\/wine-import/.test(url) && window.__webMode === "504" && /"via":"web-answer"/.test(String((init && init.body) || ""))) return new Promise((ok) => setTimeout(() => ok(new Response("<html><body>An error occurred with your deployment. FUNCTION_INVOCATION_TIMEOUT</body></html>", { status: 504, headers: { "Content-Type": "text/html" } })), 300));
+      if (/\/(app-)?api\/wine-import/.test(url) && window.__webMode === "504" && /"via":"web-answer"/.test(String((init && init.body) || ""))) return new Promise((ok) => setTimeout(() => ok(new Response("<html><body>An error occurred with your deployment. FUNCTION_INVOCATION_TIMEOUT</body></html>", { status: 504, headers: { "Content-Type": "text/html" } })), 300));
       if (/\/functions\/v1\/ai-chat/.test(url)) window.__chat++;
       return f(u, init);
     };

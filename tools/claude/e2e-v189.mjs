@@ -259,14 +259,16 @@ if (want("PICK")) {
   const line = await txt(sh.locator("[data-call-picked]"));
   ok("PICK: нажала на 5 — «Стол 5 · 4 места · гости, 3 гостя, 25 мин · официант Анна С.»", line.replace(/\u00a0/g, " ") === "Стол 5 · 4 места · гости, 3 гостя, 25 мин · официант Анна С.", line);
   ok("PICK: стол 5 выбран на схеме (золотом), другие — нет", (await sh.locator('[data-call-floor] [data-table="t5"]').getAttribute("data-hi")) === "1" && (await sh.locator('[data-call-floor] [data-hi="1"]').count()) === 1);
-  ok("PICK: «Позовёшь официанта: к столу 5»", (await txt(sh.locator("[data-chat-preview]"))) === "Позовёшь официанта: к столу 5", await txt(sh.locator("[data-chat-preview]")));
+  // v230 (Доп. 556): с v212 (Доп. 538) строки «Позовёшь…» нет — что уйдёт, говорит сама кнопка: «Позвать … к столу 5»
+  ok("PICK: кнопка — «Позвать официанта к столу 5»", (await txt(sh.locator("[data-chat-call-send]"))) === "Позвать официанта к столу 5", await txt(sh.locator("[data-chat-call-send]")));
   ok("PICK: кнопка «Позвать только Анну С.»", (await txt(sh.locator('[data-call-own="e-anna"]'))) === "Позвать только Анну С.");
   await sh.locator("[data-call-picked]").scrollIntoViewIfNeeded(); await sleep(200);
   await shot(m.page, "2-picked");
   await sh.locator('[data-call-own="e-anna"]').click(); await sleep(250);
   ok("PICK: «Позвать только…» — список людей не раскрылся, схема на месте", !(await sh.locator("[data-chat-person]").count()) && (await sh.locator("[data-call-floor]").count()) === 1);
-  ok("PICK: «Позвать только…» — в «Кого» Анна, «Позовёшь Анну: к столу 5»", (await sh.locator('[data-chat-who="person"][aria-checked="true"]').count()) === 1 && /Анна/.test(await txt(sh.locator('[data-chat-who="person"]')))
-    && (await txt(sh.locator("[data-chat-preview]"))) === "Позовёшь Анну: к столу 5", await txt(sh.locator("[data-chat-preview]")));
+  ok("PICK: «Позвать только…» — в «Кого» Анна, кнопка «Позвать Анну к столу 5»", (await sh.locator('[data-call-person="e-anna"][aria-checked="true"], [data-call-more][aria-checked="true"]').count()) === 1   /* v230: «Кого» теперь чипами людей смены (data-call-person), «person» среди должностей нет */
+    && /Анна/.test(await txt(sh.locator('[data-call-person="e-anna"][aria-checked="true"], [data-call-more][aria-checked="true"]').first()))
+    && (await txt(sh.locator("[data-chat-call-send]"))) === "Позвать Анну к столу 5", await txt(sh.locator("[data-chat-call-send]")));
   await sh.locator("[data-chat-call-send]").scrollIntoViewIfNeeded(); await sleep(200);
   await shot(m.page, "3-anna");
   await sh.locator("[data-chat-call-send]").click(); await sleep(900);

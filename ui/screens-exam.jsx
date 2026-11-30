@@ -10,6 +10,7 @@ import { useWide, useColumn } from "./viewport";   // v52 (Доп. 365): сер�
 import { SUPABASE_URL, SUPABASE_KEY, rpc, saToken, rpcSync, flushQueue, supabase } from "../lib/supabase";
 import { MODULES, programOf } from "../data/modules";
 import { ROLES } from "../data/roles";
+import { inkOf } from "../lib/tracks";   // v230 (Доп. 556): цвета треков в «Для чтения»
 import { GLOSSARY } from "../data/glossary";
 import { DIALOGUES_DATA, MOOD_EMOJI_D, MOOD_COLORS_D, loadDialogues } from "../data/dialogues-lazy";
 import { LOGO_SRC, LOGO_SRC_DARK } from "../assets/logo";
@@ -340,7 +341,8 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
         {_CERT_ROLE_ORDER.map(id => {
           const r = ROLES.find(x => x.id === id);
           if (!r) return null;
-          const color = r.color || GOLD;
+          // v230 (Доп. 556): цвет трека в «Для чтения» — тёмный вариант (lib/tracks.js inkOf): «Хостес» и значки были бледными
+          const color = inkOf(r.color || GOLD, a11y);
           const res = examResults[id];
           const passed = !!(res && res.passed);
           const eligible = (completedRoles && completedRoles.has ? completedRoles.has(id) : false) || roleAllDone(id);

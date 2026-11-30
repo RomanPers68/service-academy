@@ -1074,6 +1074,12 @@ function demoLessonAssist(b) {
       explanation: "Так написано в «О нас»: " + l.slice(0, 160) })) };
   }
   if (b.mode === "improve") return { ok: true, model: "demo", content: lines.length > 1 ? lines.map((l) => "• " + l).join("\n") : text };
+  // v230: «Урок из текста» — урок из присланного материала (текст из Word или вставленный); PDF в демо не читается — урок-заглушка
+  if (b.mode === "lesson") {
+    if (!text && !b.pdfBase64) return { ok: false, error: "Вставь текст или прикрепи файл" };
+    const src = text ? text.split(/\n+/).map((l) => l.replace(/^\*\*|\*\*$/g, "").replace(/^•\s*/, "").trim()).filter(Boolean) : ["Материал из PDF"];
+    return { ok: true, model: "demo", title: src[0].slice(0, 60), content: "**" + src[0].slice(0, 60) + "**\n" + src.slice(1, 7).map((l) => "• " + l).join("\n") };
+  }
   return { ok: false, error: "В демо помощник умеет только «О нас»." };
 }
 const realFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -1104,7 +1110,10 @@ window.fetch = function (input, init) {
   // v137: функция push-send на месте (ключи уведомлений созданы)
   if (/\/functions\/v1\/push-send\?init=1/.test(url)) return wait(300).then(() => json({ ok: true, key: srv.rpc("push_status", { p_token: tokOf(me.id) }).key || "" }));
   if (/\/index\.html\?ts=/.test(url)) return Promise.resolve(new Response("", { status: 200 }));   // сверка сборки: в демо одна
-  if (/\/(app-)?api\/lesson-assist/.test(url)) { let b = {}; try { b = JSON.parse((init && init.body) || "{}"); } catch (e) {} return wait(b.mode === "concept" || b.mode === "concept_plan" ? 1500 : 900).then(() => json(demoLessonAssist(b))); }   // v139; v191 — план «О нас»
+  if (/\/(app-)?api\/lesson-assist/.test(url)) { let b = {}; try { b = JSON.parse((init && init.body) || "{}"); } catch (e) {}
+    // v230: что ушло ассистенту — режим, начало текста, был ли PDF (урок из Word уходит текстом)
+    try { (window.__demoLessonCalls = window.__demoLessonCalls || []).push({ mode: b.mode || "", text: b.text ? String(b.text).slice(0, 400) : "", len: b.text ? String(b.text).length : 0, pdf: !!b.pdfBase64 }); } catch (e) {}
+    return wait(b.mode === "concept" || b.mode === "concept_plan" ? 1500 : 900).then(() => json(demoLessonAssist(b))); }   // v139; v191 — план «О нас»
   if (/\/(app-)?api\/wine-import/.test(url)) { let b = {}; try { b = JSON.parse((init && init.body) || "{}"); } catch (e) {}
     return (b.z || b.p ? unpackWeb(b) : Promise.resolve(b)).then((x) => {
       // v209: что ушло — режим, вино или крепкое, текст карты (Word) или PDF

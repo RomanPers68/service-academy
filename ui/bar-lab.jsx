@@ -84,8 +84,9 @@ function GlassView({ glass, fill, colors, ice, garnish, shake, a11y, spilled, la
   // Доп. 220: слоистые коктейли — полосы по порядку; флоат — тонкий слой сверху; пузырьки; лёд покачивается; краш искрится
   const total = layers && layers.length ? layers.reduce((a, l) => a + l.ml, 0) || 1 : 1;
   let acc = 0;
+  // v230 (Доп. 556): «xMidYEnd» браузер не знает (ошибка в консоли, обход тем) — прижать к низу: xMidYMax
   return (
-    <svg viewBox="0 0 120 134" width="100%" height="100%" preserveAspectRatio="xMidYEnd meet" style={{ filter: shake ? "blur(0.6px)" : "none", transform: spilled ? "rotate(-28deg) translateY(10px)" : shake ? "rotate(-3deg)" : "none", transition: "transform .35s cubic-bezier(.3,1.4,.4,1)", overflow: "visible" }}>
+    <svg viewBox="0 0 120 134" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" style={{ filter: shake ? "blur(0.6px)" : "none", transform: spilled ? "rotate(-28deg) translateY(10px)" : shake ? "rotate(-3deg)" : "none", transition: "transform .35s cubic-bezier(.3,1.4,.4,1)", overflow: "visible" }}>
       <defs><clipPath id={"gl-" + glass}><path d={path.split(" M")[0]} /></clipPath>
         <radialGradient id="sa-spot" cx="50%" cy="0%" r="80%"><stop offset="0%" stopColor="rgba(255,236,190,0.35)" /><stop offset="100%" stopColor="rgba(255,236,190,0)" /></radialGradient>
         <linearGradient id="sa-glassbody" x1="0" x2="1"><stop offset="0" stopColor="rgba(255,255,255,0.16)" /><stop offset="0.35" stopColor="rgba(255,255,255,0.03)" /><stop offset="0.7" stopColor="rgba(255,255,255,0.02)" /><stop offset="1" stopColor="rgba(255,255,255,0.14)" /></linearGradient>

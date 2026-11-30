@@ -385,7 +385,7 @@ if (want("AE")) {
     ok(tag + ": пустое распознавание — «Не расслышал» и снова слушает", /Не расслышал/.test(note) && ["listening", "hearing"].includes(await st(page)), note + " / " + (await st(page)));
     await sayTurn(page, 900);
     const p2 = await waitSt(page, "paused", 6000);
-    ok(tag + ": второй раз пусто — пауза «коснись волны» (без круга без конца)", p2 && /коснись волны/.test(await noteText(page)), await noteText(page));
+    ok(tag + ": второй раз пусто — пауза «коснись волны» (без круга без конца)", p2 && /коснись волны/i.test(await noteText(page)), await noteText(page));   // v230: подпись теперь с большой буквы: «Не расслышал. Коснись волны…»
     ok(tag + ": без ошибок (пусто)", errors.length === 0, errors.slice(0, 3).join(" | "));
     await ctx.close();
   }

@@ -32,7 +32,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise((r) => server.listen(PORT, r));
 const URL0 = "http://localhost:" + PORT + "/index.html";
-const PHOTO = join(SRC, "public/menu/okean_03.jpg");
+const PHOTO = join(SRC, "tools/claude/demo-app/menu/okean_01.jpg");   // v230: с v210 (Доп. 536) фото блюд в public/menu нет — снимок из демо
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = "") => { if (cond) { pass++; console.log("✓ " + name); } else { fail++; console.log("✗ " + name + (extra ? " — " + String(extra).slice(0, 300) : "")); } };
@@ -205,7 +205,10 @@ if (want("BTN")) {
   await page.locator("[data-now-cta]").click(); await page.waitForTimeout(1500);
   // v148: ситуации разминки меняются по дням (было — вариант «Жду, пока гости уйдут» ситуации 12.11) — отвечаем последним
   // вариантом и смотрим главную кнопку стола: «Спасти ситуацию», если ответ неверный, иначе «Дальше»
-  await page.locator(".tb-acts .tb-actc").last().click(); await page.waitForTimeout(2600);
+  // v230 (Доп. 556): задания разминки — из пройденного и по дням; ситуации может не быть — тогда смотрим кнопку задания как есть
+  // ответ — любого вида ситуации: варианты действия (.tb-actc) или «Правда / Миф» (.tb-myth button)
+  const answer = page.locator(".tb-acts .tb-actc, .tb-myth button:not([disabled])");
+  if (await answer.count()) { await answer.last().click(); await page.waitForTimeout(2600); }
   const t = await page.evaluate(() => { const all = [...document.querySelectorAll(".tb-main")].filter((e) => e.offsetParent); const x = all.find((e) => /Спасти/.test(e.textContent)) || all[0]; if (!x) return null; const cs = getComputedStyle(x); return { t: x.textContent.trim().slice(0, 30), bg: cs.backgroundImage, c: cs.color, after: getComputedStyle(x, "::after").display }; });
   ok("BTN: главная кнопка стола в разминке («Спасти ситуацию» / «Дальше») — линза, без внешнего кольца (v147)", !!t && /^radial-gradient/.test(t.bg) && t.c === "rgb(232, 201, 131)" && t.after === "none", JSON.stringify(t));
   await shot(page, "btn-warmup");

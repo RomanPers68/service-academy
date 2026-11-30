@@ -1,3 +1,4 @@
+// v230 (Доп. 556): подписи разделов редактора теперь «Вопросы теста», не заглавными: ищем без учёта регистра
 // e2e v54 (Доп. 367): полоска разделов редактора урока не дрожит — уехала вверх, сверху её копия (position: fixed);
 // «Сборка руками» лёжа — сцена слева, полки справа. Голова — из e2e-v53.
 // PIN · PINLIGHT · PINNARROW · PINLAND — 393×852, светлая, 320×640, 844×390: копия появляется, когда полоска уехала,
@@ -470,7 +471,7 @@ const newLesson = async (p) => {
 };
 const pinGeo = (page, label) => page.evaluate((label) => {
   const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { l: Math.round(b.left), w: Math.round(b.width), t: Math.round(b.top), b: Math.round(b.bottom) }; };
-  const lab = label ? [...document.querySelectorAll("div, span")].find((e) => e.childElementCount === 0 && e.textContent.trim() === label) : null;
+  const lab = label ? [...document.querySelectorAll("div, span")].find((e) => e.childElementCount === 0 && e.textContent.trim().toLowerCase() === label.toLowerCase()) : null;
   const nav = document.querySelector("[data-ednav]"), pin = document.querySelector("[data-ednav-pin]");
   return { nav: r(nav), pin: r(pin), pinPos: pin ? getComputedStyle(pin).position : null, navPos: nav ? getComputedStyle(nav).position : null, lab: r(lab), ih: innerHeight,
     st: document.getElementById("root").scrollTop, on: document.documentElement.classList.contains("sa-edon"), over: document.getElementById("root").scrollWidth - document.getElementById("root").clientWidth };

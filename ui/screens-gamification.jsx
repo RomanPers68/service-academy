@@ -45,6 +45,8 @@ import { weekThanks, weekStars } from "../lib/team-warm";   // v108 (Доп. 421
 import { useWide, useColumn } from "./viewport";   // v52 (Доп. 365): рейтинг шире, сотрудники — в две колонки
 import { FaceImg, CrownFace, RankFace, FaceZoomHint, useStaffPhotos } from "./staff-photo";
 import { staffPhotoOf } from "../lib/staff-photo";   // v160 (Доп. 485): фото в «Сотруднике недели» и «Моей статистике», по нажатию — крупно
+// v230 (Доп. 556): значки золотом — по теме: #C8A96E в «Для чтения» на светлом бледный (контраст 1,8–1,9, обход тем)
+const goldOf = (T) => (T && T.a11y ? "#7A5D2A" : GOLD);
 
 // v40: знак «Мастер роли» у имени — в рейтинге и в лиге недели (ui/league.jsx). v75: медаль на ленте вместо ✦.
 // roles — из masterRolesOf(mastersIndex(строки mastery_list), имя, фамилия); нет ролей — ничего.
@@ -214,7 +216,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
 }
 
 export function WeekStar({ weekly, T }) {
-  const gold = GOLD;
+  const gold = T && T.a11y ? "#7A5D2A" : GOLD;   // v230 (Доп. 556): в «Для чтения» — тёмное золото (было #C8A96E, контраст 1,8)
   const wrap = { background:`linear-gradient(150deg, ${gold}1f, ${gold}08)`, border:`1px solid ${gold}55`, borderRadius:14, padding:"14px 16px", marginBottom:12, boxShadow:"0 4px 14px rgba(0,0,0,0.18)" };
   if (!weekly || weekly.length === 0) {
     return (
@@ -477,7 +479,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
       <div style={{ ...T.lessHead, justifyContent:"space-between" }}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={detailTab ? () => { setDetailTab(false); setSelected(null); } : onBack}>‹</button>
         <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={goldOf(T)} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
           <span>Рейтинг сотрудников</span></div>
         <div style={{ width:24 }} />
       </div>
@@ -574,7 +576,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
           </div>
           {filtered.length === 0 ? (
             <div style={{ textAlign:"center", padding:"60px 0", color:T.modSub.color, fontSize:14 }}>
-              <div style={{ marginBottom:12, display:"flex", justifyContent:"center" }}>{UI_SVG.inbox(GOLD, 40)}</div>
+              <div style={{ marginBottom:12, display:"flex", justifyContent:"center" }}>{UI_SVG.inbox(goldOf(T), 40)}</div>
               <div>Пока нет результатов</div>
             </div>
           ) : (() => { const anyFace = filtered.some((p) => !!staffPhotoOf(faceList, faceOf(p)));
@@ -598,7 +600,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
                       {rankDelta > 0 ? "↑" + rankDelta : "↓" + Math.abs(rankDelta)} за неделю
                     </span>
                   ) : null}
-                  {ach.map((a, ai) => <span key={ai} title={a.label} style={{ display:"inline-flex", alignItems:"center" }}>{UI_SVG[a.icon] ? UI_SVG[a.icon](GOLD, 15) : a.icon}</span>)}
+                  {ach.map((a, ai) => <span key={ai} title={a.label} style={{ display:"inline-flex", alignItems:"center" }}>{UI_SVG[a.icon] ? UI_SVG[a.icon](goldOf(T), 15) : a.icon}</span>)}
                 </div>
                 <div style={{ color:T.modSub.color, fontSize:12.5, marginBottom:6 }}>{p.restaurant}</div>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -635,7 +637,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
               <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:2 }}>
                 {selAch.map((a, i) => (
                   <div key={i} style={{ display:"flex", alignItems:"center", gap:4, padding:"4px 10px", borderRadius:18, background:"rgba(200,160,80,0.1)", border:"1px solid rgba(200,160,80,0.3)" }}>
-                    <span style={{ display:"inline-flex", alignItems:"center" }}>{UI_SVG[a.icon] ? UI_SVG[a.icon](GOLD, 14) : a.icon}</span>
+                    <span style={{ display:"inline-flex", alignItems:"center" }}>{UI_SVG[a.icon] ? UI_SVG[a.icon](goldOf(T), 14) : a.icon}</span>
                     <span style={{ color:GOLD, fontSize:11, fontFamily:"Georgia, serif" }}>{a.label}</span>
                   </div>
                 ))}
@@ -730,11 +732,11 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
     <div style={T.screen}>
       <div style={{ ...T.lessHead, justifyContent:"space-between" }}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
-        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.target(GOLD, 19)} Задания дня</div>
+        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.target(goldOf(T), 19)} Задания дня</div>
         <div style={{ width:24 }} />
       </div>
       <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:32, gap:12 }}>
-        <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.target(GOLD, 48)}</div>
+        <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.target(goldOf(T), 48)}</div>
         <div style={{ color:T.modTitle.color, fontSize:16, fontFamily:"Georgia, serif", textAlign:"center" }}>Сначала выбери роль</div>
         <div style={{ color:T.modSub.color, fontSize:12.5, textAlign:"center" }}>Вернись и выбери роль, тогда появятся ежедневные задания</div>
       </div>
@@ -745,7 +747,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
     <div style={T.screen}>
       <div style={{ ...T.lessHead, justifyContent:"space-between" }}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
-        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.target(GOLD, 19)} Задания дня</div>
+        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.target(goldOf(T), 19)} Задания дня</div>
         <div style={{ width:24 }} />
       </div>
 
@@ -770,7 +772,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         {onReferenceLesson && refTask && (
           <div onClick={() => onReferenceLesson(refTask.id)} {...onActivate(() => onReferenceLesson(refTask.id))} style={{ ...T.modCard, marginBottom:12, gap:12, cursor:"pointer", border:"1px solid rgba(200,160,80,0.15)" }}>
             <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={goldOf(T)} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/></svg>
             </div>
             <div style={{ flex:1 }}>
               <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4 }}>
@@ -786,7 +788,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         {/* Задания */}
         {tasks.length === 0 ? (
           <div style={{ textAlign:"center", padding:"40px 0", color:T.modSub.color }}>
-            <div style={{ display:"flex", justifyContent:"center", marginBottom:8 }}>{trophyIcon(GOLD, 44)}</div>
+            <div style={{ display:"flex", justifyContent:"center", marginBottom:8 }}>{trophyIcon(goldOf(T), 44)}</div>
             <div style={{ fontSize:16, color:T.modTitle.color, fontFamily:"Georgia, serif" }}>Все уроки пройдены</div>
             <div style={{ fontSize:12.5, marginTop:4 }}>Новые задания появятся вместе с новыми уроками</div>
           </div>
@@ -797,7 +799,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
               style={{ ...T.modCard, marginBottom:12, gap:12, opacity: isDone ? 0.6 : 1,
                 cursor: isDone ? "default" : "pointer",
                 border: isDone ? "1px solid rgba(93,187,138,0.3)" : "1px solid rgba(200,160,80,0.15)" }}>
-              <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>{isDone ? UI_SVG.checkCircle(GREEN, 26) : (UI_SVG[taskTypeIcon[task.type]] || UI_SVG.book)(GOLD, 26)}</div>
+              <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>{isDone ? UI_SVG.checkCircle(T && T.a11y ? "#2F7A4F" : GREEN, 26) : (UI_SVG[taskTypeIcon[task.type]] || UI_SVG.book)(goldOf(T), 26)}</div>
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4 }}>
                   <div style={{ ...labelStyle(13), color: goldText(a11y), opacity: a11y ? 1 : 0.85 }}>Задание {i+1} · {taskTypeLabel[task.type] || "урок"}</div>
@@ -812,7 +814,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
 
         {/* Мотивация */}
         <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:"rgba(200,160,80,0.05)" }}>
-          <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.bulb(GOLD, 24)}</div>
+          <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.bulb(goldOf(T), 24)}</div>
           <div style={{ color:T.modSub.color, fontSize:12.5, textAlign:"center", lineHeight:1.6 }}>
             Завтра здесь будут новые задания. Каждый урок отсюда идёт в цель дня
           </div>
@@ -927,7 +929,7 @@ export function PlayerDetailScreen({ player, T, onBack, titleOf = null }) {
       ) : null}
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
-        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.barChart(GOLD, 18)} {player.name} {player.surname}</div>
+        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.barChart(goldOf(T), 18)} {player.name} {player.surname}</div>
       </div>
       <div style={{ ...T.lessBody, padding:"14px 16px 80px" }}>
         {loading ? (
@@ -943,7 +945,7 @@ export function PlayerDetailScreen({ player, T, onBack, titleOf = null }) {
                 { icon:"diamond", value: uniqueScores.filter(s=>s.score===s.total).length, label:"На 100%" },
               ].map((s, i) => (
                 <div key={i} style={{ ...T.modCard, flexDirection:"column", alignItems:"center", padding:"12px", gap:4 }}>
-                  <div style={{ display:"flex", alignItems:"center", height:24 }}>{UI_SVG[s.icon] ? UI_SVG[s.icon](GOLD, 22) : s.icon}</div>
+                  <div style={{ display:"flex", alignItems:"center", height:24 }}>{UI_SVG[s.icon] ? UI_SVG[s.icon](goldOf(T), 22) : s.icon}</div>
                   <div style={{ color: T.modTitle?.color || CREAM, fontSize:21, fontWeight:"bold" }}>{s.value}</div>
                   <div style={{ color: T.modSub?.color || BROWN, fontSize:11, textAlign:"center" }}>{s.label}</div>
                 </div>
@@ -1005,7 +1007,7 @@ export function PlayerDetailScreen({ player, T, onBack, titleOf = null }) {
 
             {uniqueLessonCount === 0 && uniqueScores.length === 0 && (
               <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, color: T.modSub?.color || BROWN, padding:"30px 0", fontSize:14 }}>
-                {UI_SVG.inbox(GOLD, 15)} Пока нет данных
+                {UI_SVG.inbox(goldOf(T), 15)} Пока нет данных
               </div>
             )}
           </>
@@ -1045,7 +1047,7 @@ function PlayersManager({ players, scores, T, a11y, onResetPlayer, onUnlockQuiz,
 
   const chip = (id, label) => (
     <button key={id} onClick={() => setTab(id)} style={{ fontFamily: "Georgia, serif", fontSize: 11.5, padding: "5px 11px", borderRadius: 10, cursor: "pointer",
-      color: tab === id ? (a11y ? "#F7F1E4" : "#1A1008") : T.modSub.color,
+      color: tab === id ? (a11y ? "#2A1F0E" : "#1A1008") : T.modSub.color,   // v230 (Доп. 556): в «Для чтения» светлые буквы на золоте — контраст 1,8
       background: tab === id ? "linear-gradient(180deg, #D9BE84, #C8A96E)" : "transparent",
       border: `1px solid ${tab === id ? "transparent" : (a11y ? "rgba(139,106,48,0.22)" : "rgba(200,169,110,0.22)")}` }}>{label}</button>
   );
@@ -1285,7 +1287,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
     <div style={T.screen}>
       <div style={{ ...T.lessHead, justifyContent:"space-between" }}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
-        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.chartLine(GOLD, 18)} Моя статистика</div>
+        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.chartLine(goldOf(T), 18)} Моя статистика</div>
         <div style={{ width:24 }} />
       </div>
       {stHint && stSteps.length ? (
@@ -1301,7 +1303,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
         {/* Профиль */}
         <div data-lens-card="" style={{ ...T.modCard, marginBottom:12, gap:12 }}>
           <div data-lens="disc" style={{ width:48, height:48, borderRadius:"50%", background:"rgba(200,160,80,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:21, fontWeight:"bold", color: goldText(a11y), fontFamily:"Georgia, serif", flexShrink:0, position:"relative" }}>
-            {profile?.is_admin ? UI_SVG.crown(GOLD, 24) : `${profile?.name?.[0]}${(profile?.surname||"")[0]||""}`.toUpperCase()}
+            {profile?.is_admin ? UI_SVG.crown(goldOf(T), 24) : `${profile?.name?.[0]}${(profile?.surname||"")[0]||""}`.toUpperCase()}
             {profile ? <FaceImg who={{ id: profile.id }} zoom /> : null}
           </div>
           <div>
@@ -1310,7 +1312,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
             {/* Звание из Книги отзывов */}
             {(() => { const bs = bookStats(MODULES, completed, quizDone, examResults); return (
               <div ref={stRefRank} style={{ display:"inline-flex", alignItems:"center", gap:4, marginTop:4, border:`1px solid ${GOLD}55`, background:"rgba(200,169,110,0.08)", borderRadius:12, padding:"3px 9px" }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="1.6"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={goldOf(T)} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="1.6"/></svg>
                 <span style={{ color: goldText(a11y), fontSize:11, fontWeight:"bold" }}>{bs.rank.label}</span>
                 <span style={{ color:T.modSub.color, fontSize:10.5 }}>· {bs.pages} стр.</span>
               </div>
@@ -1320,7 +1322,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
 
         {empty ? (
           <div data-stats-empty="" data-lens-card="" style={{ ...T.modCard, flexDirection:"column", alignItems:"center", textAlign:"center", gap:8, padding:"22px 18px", marginBottom:12 }}>
-            <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.chartLine(GOLD, 34)}</div>
+            <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.chartLine(goldOf(T), 34)}</div>
             <div style={{ ...T.modTitle }}>Здесь появятся твои баллы</div>
             <div style={{ color:T.modSub.color, fontSize:13.5, lineHeight:1.55, maxWidth:300 }}>Пройди первый урок, и здесь появятся средний балл, тесты и прогресс по ролям.</div>
             {onStart ? (
@@ -1393,7 +1395,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
               <div key={i} data-last-test="" style={{ ...T.lessCard, marginBottom:8, flexDirection:"column", alignItems:"stretch", gap:4 }}>
                 <div style={{ display:"flex", justifyContent:"space-between" }}>
                   <div data-score-title="" style={{ ...T.lessTitle, fontSize:12.5, flex:1, marginRight:8 }}>{s.quizTitle || "Тест"}</div>
-                  <div style={{ color: s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878", fontWeight:"bold" }}>{s.pct}%</div>
+                  <div style={{ color: a11y ? (s.pct>=80?"#2F7A4F":s.pct>=50?"#8A6414":"#A4452A") : (s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878"), fontWeight:"bold" }}>{s.pct}%</div>
                 </div>
                 <div style={{ color:T.modSub.color, fontSize:11 }}>{[roleLabel[s.role], s.date].filter(Boolean).join(" · ")}</div>
                 <div style={{ height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
@@ -1406,7 +1408,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
 
         {myScores.length === 0 && !empty && (
           <div style={{ textAlign:"center", padding:"32px 0", color:T.modSub.color }}>
-            <div style={{ marginBottom:8, display:"flex", justifyContent:"center" }}>{UI_SVG.inbox(GOLD, 40)}</div>
+            <div style={{ marginBottom:8, display:"flex", justifyContent:"center" }}>{UI_SVG.inbox(goldOf(T), 40)}</div>
             <div>Пока нет результатов</div>
             <div style={{ fontSize:12.5, marginTop:4 }}>Результат появится после первого теста</div>
           </div>
@@ -1552,7 +1554,7 @@ export function ProfileScreen({ onDone, T }) {
                   display:"flex", alignItems:"center", justifyContent:"space-between",
                   cursor:"pointer", userSelect:"none" }}>
                 <span style={{ color: position ? CREAM : "#7A654C", fontSize:14 }}>
-                  {position ? <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>{(() => { const ic = POS_SVG[position === "senior_bartender" ? "bartender" : position]; return ic ? ic(GOLD, 16) : null; })()}{({waiter:"Официант", hostess:"Хостес", bartender:"Бармен", senior_bartender:"Старший бармен", manager:"Менеджер", senior:"Руководящий состав"})[position]}</span> : "Выбери должность"}
+                  {position ? <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>{(() => { const ic = POS_SVG[position === "senior_bartender" ? "bartender" : position]; return ic ? ic(goldOf(T), 16) : null; })()}{({waiter:"Официант", hostess:"Хостес", bartender:"Бармен", senior_bartender:"Старший бармен", manager:"Менеджер", senior:"Руководящий состав"})[position]}</span> : "Выбери должность"}
                 </span>
                 <span style={{ color:"#C8A96E", fontSize:14, transition:"transform 0.2s", display:"inline-block", transform: showPositionSheet ? "rotate(90deg)" : "rotate(0deg)" }}>›</span>
               </div>

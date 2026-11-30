@@ -27,6 +27,7 @@ import { saToken } from "../lib/supabase";
 import { REF_AI_LIMITS, REF_NEW_MODES, refAiCheck, keepRefMarks, refFragment, refTake, refPlanClean, refCheckClean, refFixesText, refSources } from "../lib/ref-ai";
 import { siteOf, oneSite, openOut } from "../lib/ai-web";
 import { apiFetch } from "../lib/api-fetch";   // v207 (Доп. 533): AI-функции — через Supabase, Vercel — запасной
+import { DOC_ACCEPT, readDocFile, withDocText } from "../lib/file-kind";   // v230 (Доп. 556): материал и из Word
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 export const REF_AI_URL = "/api/lesson-assist";
@@ -170,12 +171,12 @@ export function RefAssist({ T, a11y, title, body, getSel, onTake, ui }) {
     vibrate("success");
     setAi((a) => ({ ...a, mode: "amend", busy: false, err: "", result: r }));
   };
+  // v230 (Доп. 556): материал из файла — PDF файлом (до 3 МБ), Word (.docx) и текст — в поле материала (lib/file-kind.js)
   const pickPdf = (file) => {
     if (!file) return;
-    if (file.size > REF_AI_PDF_MAX) { setAi((a) => ({ ...a, err: REF_PDF_BIG })); return; }
-    const fr = new FileReader();
-    fr.onload = () => setAi((a) => ({ ...a, pdf: { name: file.name, b64: String(fr.result).split(",")[1] || "" }, err: "" }));
-    fr.readAsDataURL(file);
+    readDocFile(file, REF_AI_PDF_MAX, REF_PDF_BIG).then((r) => setAi((a) => (r.err ? { ...a, err: r.err }
+      : r.kind === "pdf" ? { ...a, pdf: { name: r.name, b64: r.b64 }, err: "" }
+      : { ...a, material: withDocText(a.material, r.text), err: "" })));
   };
   const take = (how) => {
     const r = ai.result;
@@ -221,11 +222,11 @@ export function RefAssist({ T, a11y, title, body, getSel, onTake, ui }) {
       {ai.mode === "doc" && !r ? (
         <div data-ra-form="doc" style={{ marginTop: 10 }}>
           <textarea data-ra-material="" data-lens-field="" style={{ ...input, minHeight: 110, lineHeight: 1.5 }} value={ai.material} onChange={(e) => setAi((a) => ({ ...a, material: e.target.value, err: "" }))}
-            placeholder="Вставь регламент, заметки или список правил. Ассистент соберёт из них главу в стиле справочника." />
+            placeholder="Вставь регламент, заметки или список правил или прикрепи PDF или Word. Ассистент соберёт из них главу в стиле справочника." />
           <div style={{ color: muted, fontSize: 12.5, lineHeight: 1.45, marginTop: 6 }}>Здесь одна тема и одна глава. Большой документ на несколько глав раскладывается в разделе: «Главы из документа».</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-            <label data-ra-pdf="" style={{ ...aiBtn, ...off(ai.busy) }}>{fileIc(gold)}{ai.pdf ? ai.pdf.name.slice(0, 24) : "Прикрепить PDF"}
-              <input type="file" accept="application/pdf" disabled={ai.busy} style={{ display: "none" }} onChange={(e) => { pickPdf(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
+            <label data-ra-pdf="" style={{ ...aiBtn, ...off(ai.busy) }}>{fileIc(gold)}{ai.pdf ? ai.pdf.name.slice(0, 24) : "PDF или Word"}
+              <input type="file" accept={DOC_ACCEPT} disabled={ai.busy} style={{ display: "none" }} onChange={(e) => { pickPdf(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
             <button type="button" data-ra-go="doc" data-lens-btn="main" disabled={ai.busy || (!ai.material.trim() && !ai.pdf)} onClick={() => write("doc")}
               style={{ ...small, ...off(ai.busy || (!ai.material.trim() && !ai.pdf)) }}>{ai.busy ? BUSY.doc : "Собрать главу"}</button>
             <button type="button" data-ra-cancel="" onClick={close} style={quiet}>Отмена</button>

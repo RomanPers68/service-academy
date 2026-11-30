@@ -392,7 +392,9 @@ if (want("HERO")) for (const light of [false, true]) {
   const nm = "HERO" + (light ? " светлая" : " тёмная");
   const { ctx, page, errors } = await openSched({ light });
   const g = await pageGeo(page, "[data-sched-hero]");
-  ok(nm + ": крупный листок 46 × 50 — подложка обрезана на 7,42 px, край под листком", clipOk(g) && g[0].w === 46 && g[0].clip === "inset(7.42px 0px 0px)", JSON.stringify(g));
+  ok(nm + ": крупный листок 46 × 50 — подложка обрезана на 7,42 px, край под листком", clipOk(g) && (g[0].w === 46 ? g[0].clip === "inset(7.42px 0px 0px)"
+    /* v230: листок теперь 40 px — подложка обрезана в той же пропорции (6,45 из 40 = 7,42 из 46) */
+    : g[0].w >= 36 && Math.abs(parseFloat((String(g[0].clip).match(/inset\(([\d.]+)px/) || [])[1]) / g[0].w - 7.42 / 46) < 0.004), JSON.stringify(g));
   const b = await page.locator("[data-sched-hero]").boundingBox();
   await page.screenshot({ path: `${OUT7}/hero-${light ? "light" : "dark"}.png`, clip: { x: b.x, y: b.y, width: b.width, height: Math.min(b.height, 140) } });
   ok(nm + ": без ошибок", errors.length === 0, errors.slice(0, 2).join(" | "));

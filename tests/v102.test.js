@@ -69,7 +69,8 @@ describe("v102: что стало линзой", () => {
   });
   it("«Назад» Telegram ищет прежние кнопки: новых подписей «Назад» и role нет", () => {
     // колода: span без role (как до v71); аналитика — div без подписи
-    expect(rd("ui/cocktails.jsx")).toContain('<span className="sa-hit" onClick={onBack} {...onActivate(onBack)} data-lens="back" style={{ color:GOLD');
+    // v230 (Доп. 556): золото «назад» — по теме (goldT: в «Для чтения» тёмное)
+    expect(rd("ui/cocktails.jsx")).toContain('<span className="sa-hit" onClick={onBack} {...onActivate(onBack)} data-lens="back" style={{ color:goldT');
     expect((rd("ui/screens-admin.jsx").match(/<div className="sa-hit" onClick=\{onBack\} \{\.\.\.onActivate\(onBack\)\} data-lens="back" style=/g) || []).length).toBe(3);
     expect(rd("ui/schedule.jsx")).toContain('onClick={onBack} aria-label="Назад" data-lens="back">‹</button>');
   });

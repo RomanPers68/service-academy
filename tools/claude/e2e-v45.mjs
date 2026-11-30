@@ -320,6 +320,8 @@ const home45 = async (opts) => { const o = await open({ profile: RA, rpcs, fixed
   await o.page.evaluate(() => { const t = document.querySelector("[data-home-tiles]"); if (t) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + scrollY - 300)); }); await sleep(250); return o; };
 
 // ── TILE. Вид на всех ширинах в обеих темах ──
+// v230 (Доп. 556): в 19:30 смена 17–24 идёт, а с v159 (Доп. 484) плитка тогда пишет «Идёт» вместо названия, диктору —
+// «…, смена идёт»: проверка принимает и то, и другое
 if (want("TILE")) {
   const TODAY_N = String(new Date().getDate());
   for (const w of [320, 360, 375, 393, 430]) for (const light of [false, true]) {
@@ -329,7 +331,7 @@ if (want("TILE")) {
     if (!g) { ok(nm + ": плитка есть", false); await ctx.close(); continue; }
     ok(nm + ": листок календаря 31×34 слева, на нём сегодняшнее число золотом", g.page && g.page.w === 31 && g.page.h === 34 && g.page.left <= 12 && g.day === TODAY_N && g.dayColor === (light ? GOLD_LT : GOLD_DK), JSON.stringify([g.page, g.day, g.dayColor]));
     ok(nm + ": заголовок «График смен» — жирный", g.title === "График смен" && (g.titleW === "700" || g.titleW === "bold"), g.title + " " + g.titleW);
-    ok(nm + ": подпись — «Вечер · 17:00–24:00», время золотом и не рвётся", g.when === "shift" && /^Вечер ?· ?17:00–24:00$/.test(g.whenText) && g.timeColor === (light ? GOLD_LT : GOLD_DK) && g.timeOneLine, JSON.stringify([g.whenText, g.timeColor, g.timeOneLine]));
+    ok(nm + ": подпись — «Вечер · 17:00–24:00», время золотом и не рвётся", g.when === "shift" && /^(Вечер|Идёт) ?· ?17:00–24:00$/.test(g.whenText) && g.timeColor === (light ? GOLD_LT : GOLD_DK) && g.timeOneLine, JSON.stringify([g.whenText, g.timeColor, g.timeOneLine]));
     if (w >= 393) ok(nm + ": подпись — в одну строку, точка между словом и временем", g.lines === 1 && g.dot && g.dot.between && !g.dot.wrapped, JSON.stringify([g.lines, g.dot]));
     else ok(nm + ": " + (g.dot && g.dot.wrapped ? "время строкой ниже, точка в начале строки срезана" : "подпись в одну строку, точка между словом и временем"), g.dot && (g.dot.wrapped ? g.dot.hidden && g.lines === 2 : g.dot.between && g.lines === 1), JSON.stringify([g.lines, g.dot]));
     ok(nm + ": нить суток по нижнему краю во всю ширину, отрезок 17–24 справа, риска 19:30 горит", g.thread && g.thread.bottomGap <= 1.5 && g.thread.full && g.segs.length === 1 && g.segs[0].k === "17-24" && Math.abs(g.segs[0].l - 70.8) <= 1 && Math.abs(g.segs[0].w - 29.2) <= 1
@@ -338,7 +340,7 @@ if (want("TILE")) {
     ok(nm + ": " + (side ? "в ряду с «Книгой отзывов», вровень" : "плитки друг под другом"), side ? g.sameRow && g.h === g.bookH : g.sameRow === false, JSON.stringify([g.sameRow, g.h, g.bookH]));
     if (w >= 393) ok(nm + ": плитка невысокая — не выше 60 px", g.h <= 60, String(g.h));
     ok(nm + ": всё в рамке, без прокрутки вбок", g.fits && g.sw <= g.iw, JSON.stringify([g.fits, g.sw, g.iw]));
-    ok(nm + ": скринридер — «График смен. Сегодня: Вечер, 17:00–24:00», кнопка", g.aria === "График смен. Сегодня: Вечер, 17:00–24:00" && g.role === "button" && g.tab === "0", g.aria);
+    ok(nm + ": скринридер — «График смен. Сегодня: Вечер, 17:00–24:00», кнопка", /^График смен\. Сегодня: Вечер, 17:00–24:00(, смена идёт)?$/.test(g.aria) && g.role === "button" && g.tab === "0", g.aria);
     if (light) { const sm = await smallText(page, '[data-tile="schedule"]', 11); ok(nm + ": в плитке мелкого текста нет (от 11 px)", sm === "", sm); }
     await tileShot(page, "tile-" + (light ? "light" : "dark") + "-" + w);
     ok(nm + ": без ошибок", errors.length === 0, errors.slice(0, 3).join(" | "));
@@ -367,7 +369,7 @@ if (want("STATES")) {
     const g = await tileV45(page);
     ok("STATES ночная 22–6 в 2:30: два отрезка — 22–24 и 0–6, риска горит на 0–6", g.segs.length === 2 && g.segs.some((s) => s.k === "22-24" && Math.abs(s.l - 91.7) <= 1) && g.segs.some((s) => s.k === "0-6" && s.l <= 0.5 && Math.abs(s.w - 25) <= 1)
       && g.now && g.now.on === "on" && Math.abs(g.now.l - 10.4) <= 1.2, JSON.stringify([g.segs, g.now]));
-    ok("STATES ночная: подпись «Ночь · 22:00–6:00», без ошибок", /^Ночь ?· ?22:00–6:00$/.test(g.whenText) && errors.length === 0, g.whenText + " " + errors.slice(0, 2).join(" | "));
+    ok("STATES ночная: подпись «Ночь · 22:00–6:00», без ошибок", /^(Ночь|Идёт) ?· ?22:00–6:00$/.test(g.whenText) && errors.length === 0, g.whenText + " " + errors.slice(0, 2).join(" | "));
     await tileShot(page, "state-night"); await ctx.close(); }
   { const { ctx, page, errors } = await home45({ storage: ROMAN44({ sa_today_shift: { date: TODAY, label: "Утро · 10:00–18:00" } }), w: 393, fixedTime: at(8, 0) });
     const g = await tileV45(page);
@@ -376,7 +378,7 @@ if (want("STATES")) {
     await tileShot(page, "state-morning"); await ctx.close(); }
   { const { ctx, page, errors } = await home45({ storage: { ...ROMAN44(), __role: "seasonal" }, profile: { ...prof }, w: 393 });
     const g = await tileV45(page);
-    ok("STATES сотрудник: «Мой график», подпись смены, нить", g && g.title === "Мой график" && g.when === "shift" && g.segs.length === 1 && g.aria === "Мой график. Сегодня: Вечер, 17:00–24:00", JSON.stringify(g && [g.title, g.when, g.aria]));
+    ok("STATES сотрудник: «Мой график», подпись смены, нить", g && g.title === "Мой график" && g.when === "shift" && g.segs.length === 1 && /^Мой график\. Сегодня: Вечер, 17:00–24:00(, смена идёт)?$/.test(g.aria), JSON.stringify(g && [g.title, g.when, g.aria]));
     ok("STATES сотрудник: без ошибок", errors.length === 0, errors.slice(0, 2).join(" | "));
     await ctx.close(); }
 }

@@ -133,9 +133,9 @@ if (want("SCHEDULE")) {
 if (want("LESSON")) {
   const { ctx, page } = await open({ who: "anna" });
   await nav(page, "roleSelect", 1200);
-  await page.locator("[data-track-chip=seasonal]").click(); await page.waitForTimeout(900);
-  await page.locator("[data-track-go]").click(); await page.waitForTimeout(1500);
-  await page.locator("button:has-text('Начать'), [role=button]:has-text('Начать')").first().click(); await page.waitForTimeout(2200);
+  // v230 (Доп. 556): «Начать» в треке у Анны теперь не открывает урок (пройденные уроки — строками, кнопки нет), и набор
+  // искал «Закрепить у стола» на экране трека. Урок открываем напрямую, как e2e-v158 (window.__saLesson)
+  await page.evaluate(() => window.__saLesson && window.__saLesson("s1-3")); await page.waitForTimeout(2400);
   let b = null;
   for (let i = 0; i < 14 && !b; i++) {
     b = await lensOf(page, /Закрепить у стола/);

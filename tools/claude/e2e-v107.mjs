@@ -213,11 +213,11 @@ await run("WEEK", async () => {
   ok("WEEK: план начинается с тем собеседования — «Конфликты…» (урок «Работа с жалобами»), «Честность и деньги»", order.indexOf("focus") >= 0 && order.indexOf("focus") < order.indexOf("d1")
     && /С собеседования/i.test(foc) && /дались труднее всего/.test(foc) && (await step(k.page, F1).count()) === 1 && /Работа с жалобами/.test(await txt(step(k.page, F1)))
     && (await step(k.page, F2).count()) === 1 && (await k.page.locator('[data-nb-open="s4"]').count()) === 1, order.join(",") + " · " + foc.slice(0, 200));
-  ok("WEEK: «сделано 1 из 12»", /сделано 1 из 12/.test(await txt(k.page.locator('[data-nb-h="plan"]'))), await txt(k.page.locator('[data-nb-h="plan"]')));
+  ok("WEEK: «сделано 1 из 13»", /сделано 1 из 13/.test(await txt(k.page.locator('[data-nb-h="plan"]'))), await txt(k.page.locator('[data-nb-h="plan"]')));
   await shot(k.page, "week");
   await step(k.page, "d1a").click(); await sleep(900);
-  ok("WEEK: свой шаг отмечен — на экране и на сервере («сделано 2 из 12»)", (await step(k.page, "d1a").getAttribute("data-nb-done")) === "1" && !!srv.S.nb["e-ksenia"].checked.d1a
-    && /сделано 2 из 12/.test(await txt(k.page.locator('[data-nb-h="plan"]'))));
+  ok("WEEK: свой шаг отмечен — на экране и на сервере («сделано 2 из 13»)", (await step(k.page, "d1a").getAttribute("data-nb-done")) === "1" && !!srv.S.nb["e-ksenia"].checked.d1a
+    && /сделано 2 из 13/.test(await txt(k.page.locator('[data-nb-h="plan"]'))));
   await step(k.page, "d1a").click(); await sleep(900);
   ok("WEEK: второе нажатие — снят", (await step(k.page, "d1a").getAttribute("data-nb-done")) === "0" && !srv.S.nb["e-ksenia"].checked.d1a);
   const d2c = step(k.page, "d2c");
@@ -250,7 +250,7 @@ await run("TIMUR", async () => {
   ok("TIMUR: наставник — Илья Белов, бармен", (await t.page.locator('[data-nb-buddy="e-ilya"]').count()) === 1 && /Илья Белов/.test(b) && /Бармен · покажет, где что/.test(b), b);
   ok("TIMUR: первая смена уже была — не наверху, а строкой «Первая смена была …»", !(await t.page.locator('[data-nb-sec="first"]').count()) && b.includes("Первая смена была " + dayMon(D(-5))), b);
   ok("TIMUR: «5 столов» подтверждено наставником", (await step(t.page, "d2c").getAttribute("data-nb-done")) === "1" && /Подтверждено: Илья Б\./.test(await txt(step(t.page, "d2c"))));
-  ok("TIMUR: собеседования нет — тем с собеседования нет, «сделано 3 из 10»", !(await t.page.locator('[data-nb-sec="focus"]').count()) && /сделано 3 из 10/.test(await txt(t.page.locator('[data-nb-h="plan"]'))));
+  ok("TIMUR: собеседования нет — тем с собеседования нет, «сделано 3 из 11»", !(await t.page.locator('[data-nb-sec="focus"]').count()) && /сделано 3 из 11/.test(await txt(t.page.locator('[data-nb-h="plan"]'))));
   await t.page.locator('[data-nb-sec="buddy"] [data-nb-dm="e-ilya"]').click();
   ok("TIMUR: «Написать» — личная переписка с Ильёй", await until(async () => /Илья/.test(await txt(t.page.locator(".ch-head .ch-title"))), 6000), await txt(t.page.locator(".ch-head")));
   const [e1, e2] = noErr(t); ok("TIMUR: без ошибок", e1, e2);
@@ -269,10 +269,10 @@ await run("LEAD", async () => {
   const ids = await m.page.evaluate(() => [...document.querySelectorAll("[data-nbl-item]")].map((e) => e.getAttribute("data-nbl-item")));
   const ks = await txt(item(m.page, "e-ksenia")), tm = await txt(item(m.page, "e-timur"));
   ok("LEAD: двое, новые сверху: Ксения, Тимур", ids.join(",") === "e-ksenia,e-timur", ids.join(","));
-  ok("LEAD: Ксения — первая смена завтра, наставник не назначен, собеседование с темами и баллами, 1 из 12",
-    /Первая смена: завтра, 12:00/.test(ks) && /Наставник не назначен/.test(ks) && ks.includes("Собеседование " + dayMon(D(-6)) + ", слабые темы: конфликты и сложные ситуации 45 из 100 честность и деньги 62 из 100")   /* v110: темы плашками */ && /1 из 12/.test(ks), ks);
-  ok("LEAD: Тимур — первая смена была, наставник Илья Б., собеседование не найдено, 3 из 10",
-    tm.includes("Первая смена была " + dayMon(D(-5))) && /Наставник: Илья Б\./.test(tm) && /Собеседование не найдено/.test(tm) && /3 из 10/.test(tm), tm);
+  ok("LEAD: Ксения — первая смена завтра, наставник не назначен, собеседование с темами и баллами, 1 из 13",
+    /Первая смена: завтра, 12:00/.test(ks) && /Наставник не назначен/.test(ks) && ks.includes("Собеседование " + dayMon(D(-6)) + ", слабые темы: конфликты и сложные ситуации 45 из 100 честность и деньги 62 из 100")   /* v110: темы плашками */ && /1 из 13/.test(ks), ks);   // v230: в плане недели официанта 13 шагов (v192)
+  ok("LEAD: Тимур — первая смена была, наставник Илья Б., собеседование не найдено, 3 из 11",
+    tm.includes("Первая смена была " + dayMon(D(-5))) && /Наставник: Илья Б\./.test(tm) && /Собеседование не найдено/.test(tm) && /3 из 11/.test(tm), tm);
   await shot(m.page, "lead");
   await expand(m.page, "e-ksenia");
   await m.page.locator('[data-nbl-buddy="e-ksenia"]').click(); await sleep(700);
@@ -340,10 +340,10 @@ await run("CAND", async () => {
   const rows = await m.page.evaluate(() => [...document.querySelectorAll('[data-nb-sheet="cand"] [data-nb-pick]')].map((e) => e.getAttribute("data-nb-pick") + "|" + e.innerText.replace(/\s+/g, " ")));
   ok("CAND: «Берём» — Глеб и Ксения (сейчас), «Найти само», «Без собеседования»", rows.map((r) => r.split("|")[0]).join(",") === "502,501,0,-1" && /^501\|.*сейчас/.test(rows[1]) && /сервис и гость 33/.test(rows[0]), rows.join(" ; "));
   await pick(m.page, "-1");
-  ok("CAND: «Без собеседования» — на сервере и в строке, 1 из 10", srv.S.nb["e-ksenia"].cand === -1 && /Без собеседования/.test(await txt(item(m.page, "e-ksenia"))) && /1 из 10/.test(await txt(item(m.page, "e-ksenia"))));
+  ok("CAND: «Без собеседования» — на сервере и в строке, 1 из 11", srv.S.nb["e-ksenia"].cand === -1 && /Без собеседования/.test(await txt(item(m.page, "e-ksenia"))) && /1 из 11/.test(await txt(item(m.page, "e-ksenia"))));
   const k = await open({ who: KSENIA, srv });
   await toWeek(k.page);
-  ok("CAND: у новичка — без тем с собеседования, «сделано 1 из 10»", !(await k.page.locator('[data-nb-sec="focus"]').count()) && /сделано 1 из 10/.test(await txt(k.page.locator('[data-nb-h="plan"]'))));
+  ok("CAND: у новичка — без тем с собеседования, «сделано 1 из 11»", !(await k.page.locator('[data-nb-sec="focus"]').count()) && /сделано 1 из 11/.test(await txt(k.page.locator('[data-nb-h="plan"]'))));
   await m.page.locator('[data-nbl-cand="e-ksenia"]').click(); await sleep(700); await pick(m.page, "502");
   ok("CAND: другое собеседование — его темы", srv.S.nb["e-ksenia"].cand === 502 && /Собеседование .*: сервис и гость 33/.test(await txt(item(m.page, "e-ksenia"))), await txt(item(m.page, "e-ksenia")));
   await m.page.locator('[data-nbl-cand="e-ksenia"]').click(); await sleep(700); await pick(m.page, "0");

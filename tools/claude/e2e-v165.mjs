@@ -309,7 +309,9 @@ if (want("SOFT")) {
     }
     const before = await page.evaluate(() => [...document.querySelectorAll("img[data-face]")].map((i) => ({ id: i.getAttribute("data-face"), letters: (i.parentElement.textContent || "").trim().slice(0, 3), cls: i.className })));
     ok("SOFT: под фото остались буквы, класса проявления на готовом фото нет", before.length >= 2 && before.every((x) => /^[А-ЯЁ]{1,2}$/.test(x.letters) && !/sa-photo-in/.test(x.cls)), before);
-    ok("SOFT: за лицами сходили на сервер один раз", (await calls(page)).staff_photo === 1, await calls(page));
+    // v230 (Доп. 556): с v224 превью команды приложение берёт и само, заранее (lib/staff-photo.js, aheadStaffThumbs) —
+    // экран и «заранее» вместе не больше двух запросов, как в e2e-v158 (STORE)
+    ok("SOFT: за лицами сходили на сервер не больше двух раз (экран и «заранее», v224)", (await calls(page)).staff_photo >= 1 && (await calls(page)).staff_photo <= 2, await calls(page));
     // второй заход на экран: фото уже в памяти — стоит с первого кадра
     await nav(page, "roleSelect", 900); await takeLog(page);
     await nav(page, "teamHub", 1500);

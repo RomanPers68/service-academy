@@ -1,3 +1,4 @@
+// v230 (Доп. 556): подписи разделов редактора теперь «Вопросы теста», не заглавными: ищем без учёта регистра
 // e2e v53 (Доп. 366): редактор урока — полоска разделов «Урок · Практика · Диалог · Тест · Просмотр» прилипает
 // сверху на телефоне (правка 162). Голова — из e2e-v52.
 // PORT — 393×852: прокрутил форму — полоска у верхнего края; тап по разделу — заголовок раздела виден под полоской,
@@ -456,7 +457,7 @@ const newLesson = async (p) => {
 const navGeo = (page, label) => page.evaluate((label) => {
   // v54: полоска уехала вверх — сверху её копия [data-ednav-pin] (position: fixed); меряем ту, что на виду
   const nl = document.querySelector("[data-navlabel]"), nav = document.querySelector("[data-ednav-pin]") || document.querySelector("[data-ednav]") || (nl ? nl.closest("button").parentElement : null), root = document.getElementById("root");
-  const lab = label ? [...document.querySelectorAll("div, span")].find((e) => e.childElementCount === 0 && e.textContent.trim() === label) : null;
+  const lab = label ? [...document.querySelectorAll("div, span")].find((e) => e.childElementCount === 0 && e.textContent.trim().toLowerCase() === label.toLowerCase()) : null;
   const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom) }; };
   return { nav: r(nav), root: r(root), lab: r(lab), st: root.scrollTop, ih: innerHeight, on: document.documentElement.classList.contains("sa-edon"),
     over: root.scrollWidth - root.clientWidth, appX: getComputedStyle(root.firstElementChild).overflowX };

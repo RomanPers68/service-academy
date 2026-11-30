@@ -152,7 +152,8 @@ const text = (page) => page.evaluate(() => document.body.innerText.replace(/\s+/
   const { ctx, page, errors } = await open({ profile: manager, stage23: false });
   await page.evaluate(() => window.__saNav("teamHub")); await sleep(1000);
   await page.locator(".sa-card", { hasText: "Отчёты по сотрудникам" }).first().click(); await sleep(1400);
-  ok(tag + ": нет этапа 23 — объясняем, что применить", /supabase-stage23-reports\.sql/.test(await text(page)));
+  // v230 (Доп. 556): с v58 (Доп. 371) руководителю без прав владельца — без имени файла: «…когда владелец обновит сервер»
+  ok(tag + ": нет этапа 23 — по-человечески, без имени файла", /Отчёты появятся, когда владелец обновит сервер/.test(await text(page)) && !/supabase-stage23/.test(await text(page)));
   ok(tag + ": без ошибок", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
 }

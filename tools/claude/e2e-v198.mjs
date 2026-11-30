@@ -162,8 +162,10 @@ await run("FORM", async () => {
 await run("STAFF", async () => {
   const { ctx, page, errs } = await open({ who: "anna" });
   await nav(page, "menuTrainer", 2400);
-  const t = await page.evaluate(() => document.body.innerText.split("Блюд в базе")[0]);
-  ok("STAFF: в меню у Анны — сразу меню своего заведения, без чужих вкладок", !/Марико|Мясник|Порт|Камчадал/.test(t) && (await page.locator("text=Блюд в базе").count()) > 0, t.slice(0, 300));
+  const t = await page.evaluate(() => document.body.innerText);
+  // v230: строка «Блюд в базе» с v224 (Доп. 550) только у руководителя — у Анны проверяем сам экран меню и что строки нет
+  ok("STAFF: в меню у Анны — сразу меню своего заведения, без чужих вкладок", !/Марико|Мясник|Порт|Камчадал/.test(t)
+    && (await page.evaluate(() => window.__saScreen && window.__saScreen())) === "menuTrainer" && !(await page.locator("[data-menu-service]").count()), t.slice(0, 300));
   await nav(page, "profile", 1800);
   ok("STAFF: «Аккаунт» — «Официант»", (await page.locator("text=Официант").count()) > 0);
   ok("STAFF: без ошибок страницы", errs.length === 0, errs);
@@ -176,8 +178,9 @@ await run("NOSTAGE", async () => {
   await nav(page, "team", 2200);
   ok("NOSTAGE: «Заведения и должности» — «нужен этап 61»", !!(await until(async () => (await texts(page, "[data-team-org]")).join("").includes("нужен этап 61"))), await texts(page, "[data-team-org]"));
   await click(page, "button:has-text('+ Добавить')", 900);
-  ok("NOSTAGE: в форме прежние пять заведений и шесть должностей, «+» нет",
-    JSON.stringify(await attrs(page, "[data-team-venue]", "data-team-venue")) === JSON.stringify(["Два моря, Океан", "Марико", "Мясник", "Порт", "Камчадал"])
+  // v230: с v210 (Доп. 536) вшитых заведений нет — без этапа 61 список пуст, сказано, что их добавляет владелец
+  ok("NOSTAGE: в форме — без вшитых заведений («Заведений в списке нет»), шесть должностей, «+» нет",
+    (await attrs(page, "[data-team-venue]", "data-team-venue")).length === 0 && /Заведений в списке нет/.test(await page.evaluate(() => document.body.innerText))
     && (await page.locator("[data-team-pos]").count()) === 6 && !(await page.locator("[data-org-add]").count()), await attrs(page, "[data-team-venue]", "data-team-venue"));
   await click(page, "[data-lens=back]", 700);
   await click(page, "[data-team-org]", 900);

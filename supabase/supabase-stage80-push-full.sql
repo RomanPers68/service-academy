@@ -15,6 +15,7 @@
 --     и без «…»: длинное сообщение обрывалось на полуслове.
 --   • Функция push-send (v229) пропускает текст до 1000 знаков; прежняя версия функции режет на 300 — тоже работает.
 --
+-- search_path у новых функций — «public, extensions», как ставит этап 66 (иначе Supabase снова напомнит о нём).
 -- Нужны этапы 38, 39 и 48. Можно запускать повторно. Если перезапускал этап 38, 39 или 48 — после него снова этап 80.
 -- ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -38,7 +39,7 @@ end $$;
 --   Иначе первая строка — заголовок (до 80 знаков, что не вошло — в начало текста; двоеточие в конце над сообщением —
 --   без него), остальные строки — текст: до 12 строк, 900 знаков и 2400 байт.
 create or replace function _sa_push_text(p_text text)
-returns jsonb language plpgsql immutable as $$
+returns jsonb language plpgsql immutable set search_path to public, extensions as $$
 declare t text; ls text[]; ttl text; pre text; rest text; mm text[]; m boolean := false; p int; aft text; bl text[]; b text; n int;
 begin
   t := regexp_replace(coalesce(p_text, ''), '<[^>]*>', '', 'g');
@@ -97,7 +98,7 @@ end; $$;
 -- текст сообщения для уведомления и Telegram: строки остаются строками (пустые — убираем), пробелы внутри строки — по
 -- одному, не длиннее n знаков (по слову и «…»)
 create or replace function _sa_push_body(p text, n int)
-returns text language sql immutable as $$
+returns text language sql immutable set search_path to public, extensions as $$
   select coalesce(_sa_push_cut(nullif(array_to_string(array(
     select x from (select btrim(regexp_replace(l, '[ \t\f\v\r]+', ' ', 'g')) as x, i
                      from regexp_split_to_table(regexp_replace(coalesce(p, ''), E'\r\n?', E'\n', 'g'), E'\n') with ordinality as s(l, i)) q

@@ -3,7 +3,7 @@
 //   HUBS    — «Смена», «Команда», «Я»: группы — кнопками (свёрнуты, разделы одной строкой, непрочитанные — числом на значке);
 //             нажал — развернулась строками, ещё раз — свернулась; что открыто, помнится; группа из одного раздела — сам раздел;
 //             на компьютере — плитки;
-//   NBHERO  — новичку в «Смене» «Первая неделя» карточкой с прогрессом («сделано 1 из 12», первая смена), без группы с одним пунктом;
+//   NBHERO  — новичку в «Смене» «Первая неделя» карточкой с прогрессом («сделано 1 из 13», первая смена), без группы с одним пунктом;
 //   MORNING — «Утро руководителя»: у строк значки по смыслу (смена, брифинг, стоп-лист…), «!» на кружке; «Не хватает …» и день под ним;
 //   NEWBIES — сначала новички, памятка внизу одной строкой; карточка: темы плашками «45 из 100», «План недели»; «Ты вывела…» без
 //             черты сверху; поиск по имени в листе «Наставник»;
@@ -220,10 +220,10 @@ await run("NBHERO", async () => {
   const hero = k.page.locator("[data-nb-hero]");
   await until(() => hero.count(), 6000);
   const t = await txt(hero);
-  ok("NBHERO: новичку в «Смене» — карточка «Первая неделя»: «сделано 1 из 12», «Первая смена: завтра, 12:00»", /^Первая неделя сделано 1 из 12 Первая смена: завтра, 12:00/.test(t), t);
+  ok("NBHERO: новичку в «Смене» — карточка «Первая неделя»: «сделано 1 из 13», «Первая смена: завтра, 12:00»", /^Первая неделя сделано 1 из 13 Первая смена: завтра, 12:00/.test(t), t);
   const groups = await k.page.evaluate(() => [...document.querySelectorAll("[data-hub-group]")].map((g) => g.getAttribute("data-hub-group")));
   ok("NBHERO: группы «Первая неделя» с одним пунктом больше нет", !groups.includes("Первая неделя"), groups.join(","));
-  ok("NBHERO: прогресс — полоска 1 из 12 (8%)", await k.page.evaluate(() => { const b = document.querySelector("[data-nb-hero] [aria-hidden] > div"); return !!b && b.style.width === "8%"; }));
+  ok("NBHERO: прогресс — полоска 1 из 13 (8%)", await k.page.evaluate(() => { const b = document.querySelector("[data-nb-hero] [aria-hidden] > div"); return !!b && b.style.width === "8%"; }));
   await shot(k.page, "nbhero");
   await hero.click();
   ok("NBHERO: нажатие — «Первая неделя»", await until(() => k.page.locator('[data-newbie="ready"]').count(), 9000));
@@ -265,9 +265,9 @@ await run("NEWBIES", async () => {
     && /Служебный вход со двора · Чёрный верх, тёмные брюки · встретит наставник или менеджер смены · Обед для команды в 15:30/.test(await txt(m.page.locator("[data-nbl-memo-rest]")))
     && (await m.page.locator("[data-nbl-memo-edit]").count()) === 1);
   const ks = await txt(m.page.locator('[data-nbl-item="e-ksenia"]'));
-  ok("NEWBIES: Ксения — «слабые темы:» плашками «конфликты и сложные ситуации 45 из 100», «честность и деньги 62 из 100», «План недели 1 из 12»",
+  ok("NEWBIES: Ксения — «слабые темы:» плашками «конфликты и сложные ситуации 45 из 100», «честность и деньги 62 из 100», «План недели 1 из 13»",
     /слабые темы:/.test(ks) && (await m.page.locator('[data-nbl-item="e-ksenia"] [data-nbl-focus] span').allInnerTexts()).join("|") === "конфликты и сложные ситуации 45 из 100|честность и деньги 62 из 100"
-    && /План недели 1 из 12/.test(ks), ks);
+    && /План недели 1 из 13/.test(ks), ks);
   const w = await m.page.evaluate(() => { const c = document.querySelector('[data-nbl-item="e-ksenia"]'), f = c && c.querySelector("[data-nbl-first]"); return c && f ? Math.round(f.getBoundingClientRect().left - c.getBoundingClientRect().left) : -1; });
   ok("NEWBIES: подробности — на всю ширину карточки (от левого края, не под аватаркой)", w >= 0 && w <= 20, "отступ " + w);
   const led = await m.page.evaluate(() => { const r = document.querySelector("[data-nbl-led] [data-nb-line]"); return r ? getComputedStyle(r).borderTopWidth : "нет"; });
@@ -295,7 +295,7 @@ await run("WEEK", async () => {
   await ready(k.page, "data-newbie"); await sleep(300);
   const box = await k.page.evaluate(() => [...document.querySelectorAll("[data-nb-sec]")].filter((s) => s.querySelector("[data-nb-step]")).map((s) => {
     const steps = [...s.querySelectorAll("[data-nb-step]")]; return s.getAttribute("data-nb-sec") + ":" + steps.length + ":" + new Set(steps.map((x) => x.parentElement)).size; }));
-  ok("WEEK: шаги — строками в одной карточке на раздел (с собеседования, день 1, дни 2–3, к концу недели)", box.join(" ") === "focus:2:1 d1:4:1 d2:4:1 d3:2:1", box.join(" "));
+  ok("WEEK: шаги — строками в одной карточке на раздел (с собеседования, день 1, дни 2–3, к концу недели)", box.join(" ") === "focus:2:1 d1:5:1 d2:4:1 d3:2:1", box.join(" "));
   ok("WEEK: первая смена завтра — «сейчас» у тем с собеседования", (await k.page.locator('[data-nb-now="1"]').getAttribute("data-nb-sec")) === "focus"
     && /сейчас/.test(await txt(k.page.locator('[data-nb-sec-h="focus"]'))));
   const ring = await k.page.evaluate(() => { const s = document.querySelector('[data-nb-step="d1a"] > span'); return s ? getComputedStyle(s).borderTopColor : ""; });

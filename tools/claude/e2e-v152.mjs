@@ -9,6 +9,7 @@
 // «найди в интернете…» — с поиском; «Как закрыть смену?» — без интернета и без кнопки; интернет не ответил — обычный ответ;
 // ссылки сохраняются в чате), LIGHT («Для чтения»), NARROW (320 px).
 // Запуск: E2E_SITE=<демо> E2E_PORT=<порт> E2E_OUT=<папка снимков> node e2e-v152.mjs [разделы]
+// v230 (Доп. 556): запросы AI с v207 идут в Supabase app-api (/functions/v1/app-api/<имя>) — ловим и их
 import { createRequire } from "node:module";
 import http from "node:http";
 import { readFileSync, statSync, mkdirSync } from "node:fs";
@@ -56,12 +57,12 @@ async function prep(page, errs, light) {
     window.open = (u) => { window.__opened.push(String(u)); return null; };
     window.fetch = (u, init) => {
       const url = String(u);
-      if (/\/api\/wine-import/.test(url) && init && /"mode":"gaps"/.test(String(init.body))) {
+      if (/\/(app-)?api\/wine-import/.test(url) && init && /"mode":"gaps"/.test(String(init.body))) {
         const b = JSON.parse(init.body);
         window.__gaps.push({ kind: b.kind || "wine", web: b.web === true, n: (b.items || []).length, names: (b.items || []).map((x) => x.name), missing: (b.items || []).map((x) => x.missing) });
         if (b.web && window.__webFail) return new Promise((ok) => setTimeout(() => ok(new Response("<html>timeout</html>", { status: 504 })), 300));
       }
-      if (/\/api\/web-answer/.test(url)) {   // v155: запрос упакован — читаем через window.__demoUnpack (демо)
+      if (/\/(app-)?api\/web-answer/.test(url)) {   // v155: запрос упакован — читаем через window.__demoUnpack (демо)
         return window.__demoUnpack(JSON.parse((init && init.body) || "{}")).then((b) => {
           window.__web.push({ question: b.question, check: b.check || "", context: b.context || "", token: !!b.token, history: (b.history || []).length });
           if (window.__answerFail) return new Promise((ok) => setTimeout(() => ok(new Response(JSON.stringify({ ok: false, error: "server", message: "сбой" }), { status: 200, headers: { "Content-Type": "application/json" } })), 900));

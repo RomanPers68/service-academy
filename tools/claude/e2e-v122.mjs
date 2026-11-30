@@ -117,6 +117,8 @@ async function open({ who = MARIA, srv, rpcs = () => undefined, light = false, w
     const u = route.request().url();
     if (u.startsWith(ORIGIN)) return route.continue();
     let body = {}; try { body = JSON.parse(route.request().postData() || "{}"); } catch (e) {}
+    // v230 (Доп. 556): AI с v207 — через Supabase app-api; «функции нет» (404) — приложение идёт по-старому в /api/…, его и ловим
+    if (/\/functions\/v1\/app-api\//.test(u)) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "NOT_FOUND", message: "Function not found" }) });
     if (/\/functions\/v1\//.test(u)) return route.abort();
     const m = u.match(/\/rest\/v1\/rpc\/([a-z_0-9]+)/);
     if (m) {
@@ -485,7 +487,7 @@ await run("PDF", async () => {
     await hideToasts(o.page);
     await toEditor(o.page);
     await o.page.locator("[data-wine-import-open]").click(); await sleep(300);
-    await o.page.setInputFiles('input[accept="application/pdf"]', { name: "carta.pdf", mimeType: "application/pdf", buffer: PDF });
+    await o.page.setInputFiles('input[type="file"][accept*="application/pdf"] >> nth=0', { name: "carta.pdf", mimeType: "application/pdf", buffer: PDF });   // v230: с v209 поле карты берёт PDF, Word и текст
     let seen = "";
     await until(async () => { const t = await txt(o.page.locator('[data-wine-import="work"]')); if (t) seen = t; return /прочитано 3 вина/.test(t); }, 6000, 60);
     await until(() => o.page.locator('[data-wine-import="review"]').count(), 9000);

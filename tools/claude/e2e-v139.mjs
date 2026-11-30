@@ -300,12 +300,16 @@ await run("EDIT", async () => {
 
 await run("NET", async () => {
   const srv = srvOf();
+  // v230 (Доп. 556): с v198 и v210 встроенного списка сети в приложении нет: в выборе — своё заведение, видимые из
+  // «Заведений» (этап 61) и те, о которых знает сервер концепции; скрытые — нет. Сами «Заведения» — в e2e-v198.
+  const SHOWN = [R0, "Порт"];
   const o = await open({ who: ROMAN, srv });
   await nav(o.page, "teamHub", 1600); await openGroups(o.page); await sleep(500);
   await hubItem(o.page, "Концепция и стандарты").click(); await sleep(1600);
   ok("NET: у владельца — «Вся сеть» и заведение, выбор заведения", (await o.page.locator('[data-cn-tab="net"]').count()) === 1 && (await o.page.locator('[data-cn-tab="venue"]').count()) === 1 && (await o.page.locator("[data-cn-rest]").count()) === 1);
   const vs = await o.page.locator("[data-cn-rest] option").allInnerTexts();
-  ok("NET: в выборе — все заведения сети из приложения (" + RESTAURANTS.length + "), своё первым", vs[0] === R0 && RESTAURANTS.every((r) => vs.includes(r)) && vs.length === new Set([R0, ...RESTAURANTS, "Порт"]).size, JSON.stringify(vs));
+  ok("NET: в выборе — видимые заведения сети с сервера (" + SHOWN.length + "), своё первым, скрытых нет", vs[0] === R0 && SHOWN.every((r) => vs.includes(r))
+    && vs.length === SHOWN.length && !RESTAURANTS.filter((r) => !SHOWN.includes(r)).some((r) => vs.includes(r)), JSON.stringify(vs));
   // v191 (Доп. 516): владелец начинает со «Всей сети» (там блоки сети); выбранная вкладка — плашкой
   ok("NET: «Линза» — вкладки одной капсулой (data-lens-seg), выбранная — плашкой", (await o.page.locator("[data-cn-tabs][data-lens-seg]").count()) === 1
     && (await o.page.locator('[data-cn-tab="net"][data-lens-btn="tab"]').count()) === 1 && !(await o.page.locator('[data-cn-tab="venue"]').getAttribute("data-lens-btn")));
@@ -326,17 +330,6 @@ await run("NET", async () => {
   await o.page.locator("[data-cn-rest]").selectOption("Порт"); await sleep(1500);
   ok("NET: другое заведение — его блоки («Порт»: 2)", (await o.page.locator('[data-cn-tab="venue"]').innerText()).replace(/ · \d+$/, "") === "Порт" && (await o.page.locator('[data-cn-tab="venue"]').click().then(() => sleep(300)).then(() => o.page.locator("[data-cn-row]").count())) === 2);
   await shot(o.page, "net-port");
-  // заведение без сотрудников и без блоков (есть только в списке приложения) — правится так же
-  const empty = RESTAURANTS.find((r) => r !== R0 && r !== "Порт");
-  await o.page.locator("[data-cn-rest]").selectOption(empty); await sleep(1500);
-  await o.page.locator('[data-cn-tab="venue"]').click(); await sleep(300);
-  ok("NET: «" + empty + "» (сотрудников ещё нет) — вкладка с его названием, «Пока пусто.»", (await o.page.locator('[data-cn-tab="venue"]').innerText()).replace(/ · \d+$/, "") === empty && /Пока пусто\./.test(await body(o.page)));
-  await o.page.locator("[data-cn-add]").click(); await sleep(400);
-  await o.page.locator('[data-cn-kind="idea"]').click(); await sleep(500);
-  await o.page.locator("[data-cn-body]").fill("Камчатская кухня и вид на вулканы.");
-  await o.page.locator("[data-cn-save]").click();
-  ok("NET: блок «" + empty + "» сохранён на сервере", !!(await until(() => o.page.locator('[data-cn-row="idea"]').count(), 5000))
-    && srv.rpc("concept_get", { p_token: tok(ROMAN), p_restaurant: empty }).venue.blocks.length === 1);
   const [e1, e2] = noErr(o); ok("NET: без ошибок", e1, e2);
   await o.ctx.close();
 });

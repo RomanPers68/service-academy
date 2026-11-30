@@ -7,6 +7,7 @@
 // ещё раз), FAIL (AI не ответил по винам — «не ответил по N», вина не тронуты, крепкое дописано; ещё раз — допишет вина),
 // LIGHT («Для чтения»), NARROW (320 px).
 // Запуск: E2E_SITE=<демо> E2E_PORT=<порт> E2E_OUT=<папка снимков> node e2e-v151.mjs [разделы]
+// v230 (Доп. 556): запросы AI с v207 идут в Supabase app-api (/functions/v1/app-api/<имя>) — ловим и их
 import { createRequire } from "node:module";
 import http from "node:http";
 import { readFileSync, statSync, mkdirSync } from "node:fs";
@@ -47,7 +48,7 @@ async function open({ who = "maria", light = false, width = 390, height = 844 } 
   await page.evaluate(() => {
     const f = window.fetch; window.__gapsDelay = 0; window.__gapsFail = ""; window.__gapsCalls = [];
     window.fetch = (u, init) => {
-      if (/\/api\/wine-import/.test(String(u)) && init && /"mode":"gaps"/.test(String(init.body))) {
+      if (/\/(app-)?api\/wine-import/.test(String(u)) && init && /"mode":"gaps"/.test(String(init.body))) {
         const b = JSON.parse(init.body), kind = b.kind || "wine";
         window.__gapsCalls.push({ kind, n: (b.items || []).length, missing: (b.items || []).map((x) => x.missing) });
         if (window.__gapsFail === kind) return new Promise((ok) => setTimeout(() => ok(new Response("<html>timeout</html>", { status: 504 })), 300));

@@ -28,6 +28,7 @@ import { UI_SVG } from "./icons";
 import { vibrate } from "../lib/utils";
 import { REF_AI_LIMITS, refAiCheck, refPlanRows } from "../lib/ref-ai";
 import { refAiCall, REF_AI_PDF_MAX, REF_PDF_BIG, fileIc } from "./ref-assist";
+import { DOC_ACCEPT, readDocFile, withDocText } from "../lib/file-kind";   // v230 (Доп. 556): документ и из Word
 import { counted } from "../lib/ru-num";
 import { refFresh } from "../lib/ref-edit";
 
@@ -79,12 +80,13 @@ export function makeSplitJob(save, emit = () => {}) {
 
   const open = (sec) => { stop = false; set({ sec: sec.id, secTitle: sec.title, phase: "form", text: "", pdf: null, err: "", rows: [], stopped: false, halting: false }); };
   const close = () => { stop = true; set(null); };
+  // v230 (Доп. 556): файл документа — PDF файлом (до 3 МБ), Word (.docx) и текст — в поле документа (lib/file-kind.js):
+  // текст видно и считается в предел 60 000 знаков. Имя pickPdf прежнее — так зовут работу тесты и экран
   const pickPdf = (file) => {
     if (!file) return;
-    if (file.size > REF_AI_PDF_MAX) { patch({ err: REF_PDF_BIG }); return; }
-    const fr = new FileReader();
-    fr.onload = () => patch({ pdf: { name: file.name, b64: String(fr.result).split(",")[1] || "" }, err: "" });
-    fr.readAsDataURL(file);
+    return readDocFile(file, REF_AI_PDF_MAX, REF_PDF_BIG).then((r) => (r.err ? patch({ err: r.err })
+      : r.kind === "pdf" ? patch({ pdf: { name: r.name, b64: r.b64 }, err: "" })
+      : set((s) => (s ? { ...s, text: withDocText(s.text, r.text), err: "" } : s))));
   };
   /** Шаг 1: документ → список глав. existing — названия глав, которые в разделе уже есть */
   const plan = async (existing = []) => {
@@ -202,13 +204,13 @@ export function RefSplit({ a11y, job, sec, ui }) {
 
       {st.phase === "form" || st.phase === "planning" ? (
         <div data-rs-form="">
-          <div style={{ ...hint, margin: "4px 0 10px" }}>Вставь документ целиком или прикрепи PDF. Ассистент предложит главы: одна тема, одна глава. Список можно поправить до того, как он начнёт писать.</div>
+          <div style={{ ...hint, margin: "4px 0 10px" }}>Вставь документ целиком или прикрепи PDF или Word. Ассистент предложит главы: одна тема, одна глава. Список можно поправить до того, как он начнёт писать.</div>
           <textarea data-rs-text="" data-lens-field="" disabled={busy} style={{ ...input, minHeight: 130, lineHeight: 1.5 }} value={st.text} onChange={(e) => patch({ text: e.target.value, err: "" })}
             placeholder="Регламент, стандарт или инструкция целиком" />
           <div data-rs-size="" style={{ ...hint, color: long ? TN.bad : muted, marginTop: 6 }}>{long ? "В тексте " + st.text.length.toLocaleString("ru-RU") + " знаков, а влезает 60 000. Дай документ частями." : "Текст до 60 000 знаков, PDF до 3 МБ."}</div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-            <label data-rs-pdf="" style={{ ...aiBtn, ...off(busy) }}>{fileIc(gold)}{st.pdf ? st.pdf.name.slice(0, 24) : "Прикрепить PDF"}
-              <input type="file" accept="application/pdf" disabled={busy} style={{ display: "none" }} onChange={(e) => { pickPdf(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
+            <label data-rs-pdf="" style={{ ...aiBtn, ...off(busy) }}>{fileIc(gold)}{st.pdf ? st.pdf.name.slice(0, 24) : "PDF или Word"}
+              <input type="file" accept={DOC_ACCEPT} disabled={busy} style={{ display: "none" }} onChange={(e) => { pickPdf(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
             <button type="button" data-rs-plan="" data-lens-btn="main" disabled={busy || long || (!st.text.trim() && !st.pdf)} onClick={() => plan(sec.lessons.map((l) => l.title))}
               style={{ ...small, ...off(busy || long || (!st.text.trim() && !st.pdf)) }}>{st.phase === "planning" ? "Читаю документ…" : "Предложить главы"}</button>
             <button type="button" data-rs-cancel="" onClick={close} style={quiet}>Отмена</button>

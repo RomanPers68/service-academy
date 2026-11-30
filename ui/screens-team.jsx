@@ -44,6 +44,8 @@ const avatarLens = (a11y, size) => ({ position:"relative", width:size, height:si
   background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.13)", border:`1px solid ${avatarInk(a11y)}55` });
 
 export function TeamScreen({ T, profile, a11y, onCandidate }) {
+  // v230 (Доп. 556): «Для чтения» — золото и цвета статусов тёмной темы на светлом фоне бледные (обход тем, theme-audit.mjs)
+  const goldT = a11y ? "#7A5D2A" : GOLD;
   const [view, setView] = React.useState("list");        // list | add | card | code | org
   // v162 (Доп. 487): в строках списка — лица (фото или буквы), когда на сервере есть фото сотрудников (этап 52);
   // этапа нет — строка как была: точка статуса, имя, должность
@@ -107,11 +109,11 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
   };
 
   const statusOf = (e) => {
-    if (e.status === "disabled") return { color:RED, label:"Отключён" };
-    if (e.has_pending_code && !e.has_session) return { color:"#D9C75B", label:"Ждёт код" };
+    if (e.status === "disabled") return { color:a11y ? "#A4452A" : RED, label:"Отключён" };
+    if (e.has_pending_code && !e.has_session) return { color:a11y ? "#8A6414" : "#D9C75B", label:"Ждёт код" };
     if (!e.last_seen_at || (Date.now() - new Date(e.last_seen_at).getTime()) > 7*86400000)
-      return { color:"#9A8C74", label:"Неактивен" };
-    return { color:GREEN, label:"Активен" };
+      return { color:a11y ? "#6B5B40" : "#9A8C74", label:"Неактивен" };
+    return { color:a11y ? "#2F7A4F" : GREEN, label:"Активен" };
   };
 
   const shareCode = async (code, emp) => {
@@ -443,9 +445,9 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ color:T.modTitle.color, fontSize:16, fontWeight:"bold", fontFamily:"Georgia, serif" }}>
                 {selected.name} {selected.surname}
-                {isSelf && <span style={{ ...labelStyle(13), marginLeft:8, color:GOLD, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>это ты</span>}
+                {isSelf && <span style={{ ...labelStyle(13), marginLeft:8, color:goldT, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>это ты</span>}
               </div>
-              <div style={{ color:"#C8A96E", fontSize:12.5, marginTop:2 }}>{selected.restaurant} · {titleOf(org, selected)}</div>
+              <div style={{ color:goldT, fontSize:12.5, marginTop:2 }}>{selected.restaurant} · {titleOf(org, selected)}</div>
             </div>
           </div>
 
@@ -472,7 +474,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
           {isSelf ? (
             <div>
               <div data-lens-card="" style={{ ...T.modCard, flexDirection:"column", alignItems:"stretch", gap:8, marginBottom:12 }}>
-                <div style={{ ...labelStyle(13.5), color:GOLD }}>Постоянный код входа</div>
+                <div style={{ ...labelStyle(13.5), color:goldT }}>Постоянный код входа</div>
                 <div style={{ color:T.para.color, fontSize:12.5, lineHeight:1.6 }}>Не сгорает при входе: один код подходит для Telegram, Safari на экране «Домой» и нового телефона. Показывается один раз.</div>
                 <button className="sa-btn" data-lens-btn="main" style={{ ...goldBtn, marginTop:4 }} disabled={busy} onClick={doPermanent}>{busy ? "Выдаю…" : "Выдать себе постоянный код"}</button>
               </div>
@@ -609,9 +611,9 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
           <button className="sa-btn" data-lens-card="" onClick={() => { vibrate("light"); onCandidate(); }}
             style={{ width:"100%", marginBottom:12, padding:"13px 16px", borderRadius:14, cursor:"pointer",
               border:"1px solid rgba(200,160,80,0.35)", background:"rgba(200,169,110,0.08)",
-              fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:GOLD,
+              fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:goldT,
               display:"flex", alignItems:"center", gap:10 }}>
-            <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.dialog(GOLD, 17)}</span>
+            <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.dialog(goldT, 17)}</span>
             <span style={{ flex:1 }}>Собеседование кандидата</span>
             <span style={{ color:"#9A8C74", fontWeight:"normal", fontSize:11 }}>тест до разговора</span>
           </button>
@@ -621,9 +623,9 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
           <button className="sa-btn" data-lens-card="" data-team-org="" onClick={() => { vibrate("light"); loadOrg(true); setView("org"); }}
             style={{ width:"100%", marginBottom:12, padding:"13px 16px", borderRadius:14, cursor:"pointer",
               border:"1px solid rgba(200,160,80,0.35)", background:"rgba(200,169,110,0.08)",
-              fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:GOLD,
+              fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:goldT,
               display:"flex", alignItems:"center", gap:10 }}>
-            <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.building(GOLD, 17)}</span>
+            <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.building(goldT, 17)}</span>
             <span style={{ flex:1 }}>Заведения и должности</span>
             <span style={{ color:"#9A8C74", fontWeight:"normal", fontSize:11 }}>{isOwner && org.stage ? venueNames(org).length + " в списке" : isOwner ? "нужен этап 61" : ""}</span>
           </button>
@@ -693,7 +695,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ color:T.modTitle.color, fontSize:14, fontWeight:"bold", fontFamily:"Georgia, serif", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                         {e.name} {e.surname}
-                        {e.is_admin && <span style={{ ...labelStyle(12.5), marginLeft:6, color:GOLD, border:"1px solid rgba(200,169,110,0.4)", borderRadius:6, padding:"0 5px", verticalAlign:"2px" }}>владелец</span>}
+                        {e.is_admin && <span style={{ ...labelStyle(12.5), marginLeft:6, color:goldT, border:"1px solid rgba(200,169,110,0.4)", borderRadius:6, padding:"0 5px", verticalAlign:"2px" }}>владелец</span>}
                       </div>
                       <div style={{ color:T.modSub.color, fontSize:11, marginTop:2 }}>
                         {titleOf(org, e)} · {ago(e.last_seen_at)}
@@ -872,8 +874,10 @@ function MentorPinBlock({ T, gold }) {
           onChange={e => { setPin(e.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setState(null); }}
           inputMode="numeric" pattern="[0-9]*" type="password" autoComplete="new-password" placeholder="••••"
           style={{ flex:1, minWidth:0, boxSizing:"border-box", padding:"11px 13px", borderRadius:12, border:`1px solid ${gold}66`, background:"rgba(0,0,0,0.12)", color: T.modTitle.color, fontSize:16, letterSpacing:5, textAlign:"center", fontFamily:"monospace", outline:"none" }} />
+        {/* v230 (Доп. 556): пока PIN не набран, «Сохранить» — приглушённым цветом темы: тёмные буквы на стекле «Линзы» (и на
+            полупрозрачном золоте) в тёмной теме не читались (обход тем, tools/claude/theme-audit.mjs) */}
         <button className="sa-btn" onClick={savePin} {...onActivate(savePin)} data-lens-btn={canSave ? "main" : "soft"}
-          style={{ flexShrink:0, padding:"11px 16px", borderRadius:12, border:"none", background: canSave ? gold : gold+"44", color:"#1A1008", fontWeight:"bold", fontSize:12.5, cursor: canSave ? "pointer" : "default" }}>
+          style={{ flexShrink:0, padding:"11px 16px", borderRadius:12, border:"none", background: canSave ? gold : gold+"44", color: canSave ? "#1A1008" : T.modSub.color, fontWeight:"bold", fontSize:12.5, cursor: canSave ? "pointer" : "default" }}>
           {state === "saving" ? "…" : "Сохранить"}
         </button>
       </div>
@@ -948,10 +952,10 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ color:T.modTitle.color, fontSize:16, fontWeight:"bold", fontFamily:"Georgia, serif" }}>
               {profile?.name} {profile?.surname}
-              {profile?.is_admin && <span style={{ ...labelStyle(13), marginLeft:8, color:GOLD, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>владелец</span>}
+              {profile?.is_admin && <span style={{ ...labelStyle(13), marginLeft:8, color:a11y ? "#7A5D2A" : GOLD, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>владелец</span>}
             </div>
-            <div style={{ color:"#C8A96E", fontSize:12.5, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
-              {UI_SVG.building("#C8A96E", 12)}<span>{profile?.restaurant}</span>
+            <div style={{ color:a11y ? "#7A5D2A" : "#C8A96E", fontSize:12.5, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
+              {UI_SVG.building(a11y ? "#7A5D2A" : "#C8A96E", 12)}<span>{profile?.restaurant}</span>
             </div>
             <div style={{ color:T.modSub.color, fontSize:12.5, marginTop:2 }}>{posLabel}</div>
           </div>
@@ -975,7 +979,7 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
           <div className="sa-card" data-lens-card="" style={{ ...T.modCard, marginBottom:12, cursor:"pointer" }}
             onClick={onTrainingCard} {...onActivate(onTrainingCard)}>
             <div data-lens="disc" style={{ width:34, height:34, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:"rgba(200,169,110,0.13)" }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v6H7z"/><path d="M5 9h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2z"/><path d="M7 15h10"/></svg>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={a11y ? "#7A5D2A" : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v6H7z"/><path d="M5 9h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2z"/><path d="M7 15h10"/></svg>
             </div>
             <div style={{ flex:1, minWidth:0, paddingLeft:6 }}>
               <div style={T.modTitle}>Карта обучения</div>

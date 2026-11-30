@@ -328,7 +328,7 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
 // Free-план Supabase бэкапов не делает. Билет (backup_ticket, 3 минуты, одно
 // скачивание) → /api/backup?t=… → JSON со всеми таблицами. В Telegram файл
 // уходит через downloadFile (с подтверждением), в браузере — обычной загрузкой.
-function BackupCard({ C, cardBase, serif }) {
+function BackupCard({ C, cardBase, serif, a11y = false }) {
   const [st, setSt] = React.useState("idle"); // idle | working | sent | error
   const [msg, setMsg] = React.useState("");
   const [last, setLast] = React.useState(() => { try { return localStorage.getItem("sa_backup_last") || ""; } catch (e) { return ""; } });
@@ -360,7 +360,8 @@ function BackupCard({ C, cardBase, serif }) {
   };
   return (
     <div data-lens-edge="" style={{ ...cardBase, padding: "14px 16px", marginTop: 12 }}>
-      <div style={{ color: "#D6A33A", fontSize: 11, letterSpacing: 1.5, fontWeight: "bold", marginBottom: 6 }}>РЕЗЕРВНАЯ КОПИЯ</div>
+      {/* v230 (Доп. 556): в «Для чтения» — тёмным янтарём (#D6A33A на светлом — контраст 2) */}
+      <div style={{ color: a11y ? "#8A6414" : "#D6A33A", fontSize: 11, letterSpacing: 1.5, fontWeight: "bold", marginBottom: 6 }}>РЕЗЕРВНАЯ КОПИЯ</div>
       <div style={{ color: C.text, fontSize: 14, lineHeight: 1.5 }}>Все таблицы базы одним файлом JSON: сотрудники, меню, графики, результаты. Скачивай копию раз в неделю.</div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
         <button className="sa-btn" data-lens-btn="soft" onClick={run} disabled={st === "working"} {...onActivate(run)}
@@ -814,7 +815,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
               <div style={{ color:muted, fontSize:11 }}>{q.n} {q.n === 1 ? "ответ" : "ответов"}</div>
             </div>); })}
         </>)}
-        {profile?.is_admin && <div style={{ marginTop:14 }}><BackupCard C={C} cardBase={cardBase} serif={serif} /></div>}
+        {profile?.is_admin && <div style={{ marginTop:14 }}><BackupCard C={C} cardBase={cardBase} serif={serif} a11y={a11y} /></div>}
       </div>
     </div>
   );

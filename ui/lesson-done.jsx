@@ -5,12 +5,16 @@ import React from "react";
 import { Wine, palette } from "./day-emblems";
 import { doneNote } from "../lib/lesson-done";
 
+// v230 (Доп. 556): после «Урок пройден» строка один раз создаётся заново (экран урока обновляется), и бокал доливался
+// дважды: 0 → 50 → 0 → 50. Что уже налито за этот шаг, помним здесь: новая строка с тем же шагом начинает с налитого
+let shown = { key: "", pct: 0 };
 export function DoneNote({ goal, left = null, a11y = false, sub }) {
   const n = doneNote(goal, left);
   const to = n && n.goal ? n.goal.pct : 0;
-  const [pct, setPct] = React.useState(() => (n && n.goal ? n.goal.from : 0));
+  const key = n && n.goal ? new Date().toDateString() + "|" + n.goal.steps + "/" + n.goal.of : "";
+  const [pct, setPct] = React.useState(() => (n && n.goal ? (shown.key === key ? shown.pct : n.goal.from) : 0));
   // сначала бокал такой, каким был до урока, через четверть секунды — доливается (плавность — в стилях бокала)
-  React.useEffect(() => { const t = setTimeout(() => setPct(to), 260); return () => clearTimeout(t); }, [to]);
+  React.useEffect(() => { const t = setTimeout(() => { setPct(to); shown = { key, pct: to }; }, 260); return () => clearTimeout(t); }, [to, key]);
   if (!n) return null;
   const p = palette(a11y);
   return (

@@ -358,7 +358,7 @@ if (want("ROLE")) {
     await sleep(1200); await nav(o.page, "shift", 2200);
     const card = o.page.locator('[data-shift-role="host"]');
     const t = await txt(card);
-    ok("ROLE: хостес" + (light ? " (светлая)" : "") + " — «Зал сейчас: свободно 0 из 5 · 9 гостей», легенда и ближайшая бронь", /^Зал сейчас Свободно 0 из 5 · 9 гостей Гости 1 Счёт 2 Уборка 1 Бронь 1 Ближайшая бронь: 20:00 · Иванов · 4 гостя · стол 3$/.test(t), t);
+    ok("ROLE: хостес" + (light ? " (светлая)" : "") + " — «Зал сейчас: свободно 0 из 5 · 9 гостей», легенда и ближайшая бронь", /^Зал сейчас Свободно 0 из 5 · 9 гостей Гости 1 Счёт 2 Уборка 1 Бронь 1 Ближайшая бронь: 20:00 · Иванов · 4 гостя · стол 3( Позвать к столу)?$/.test(t), t);   // v230: с v212 в карточке зала — кнопка «Позвать к столу»
     const parts = await card.locator("[data-hall-bar] [data-part]").evaluateAll((es) => es.map((e) => e.getAttribute("data-part") + ":" + Math.round(e.getBoundingClientRect().width)));
     ok("ROLE: хостес — полоса зала цветами схемы, ширина по числу столов", parts.length === 4 && parts.map((p) => p.split(":")[0]).join() === "seat,bill,clean,res"
       && Number(parts[1].split(":")[1]) > Number(parts[0].split(":")[1]) * 1.6, parts.join());
@@ -405,7 +405,8 @@ if (want("ROLE")) {
   await o5.ctx.close();
   const o6 = await open({ who: HOST, rpcs: (fn) => (fn === "seat_board" ? { code: "PGRST202", message: "Could not find the function" } : undefined) });
   await sleep(1200); await nav(o6.page, "shift", 2200);
-  ok("ROLE: без этапа 35 — карточки нет, ошибок нет", !(await o6.page.locator("[data-shift-role]").count()) && !o6.errors.length, o6.errors.slice(0, 2).join(" | "));
+  // v230: с v212 у хостес без зала — карточка «Позвать к столу» (data-shift-role="call"), карточки зала нет
+  ok("ROLE: без этапа 35 — карточки зала нет, ошибок нет", !(await o6.page.locator('[data-shift-role="host"]').count()) && !o6.errors.length, o6.errors.slice(0, 2).join(" | "));
   await o6.ctx.close();
   // 320 px
   const o7 = await open({ who: HOST, w: 320, h: 640, rpcs: seat(RROWS()) });

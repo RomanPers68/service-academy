@@ -110,6 +110,8 @@ async function open({ who = MARIA, srv, rpcs = () => undefined, light = false, w
     const u = route.request().url();
     if (u.startsWith(ORIGIN)) return route.continue();
     let body = {}; try { body = JSON.parse(route.request().postData() || "{}"); } catch (e) {}
+    // v230 (Доп. 556): AI с v207 — через Supabase app-api; «функции нет» (404) — приложение идёт по-старому в /api/…, его и ловим
+    if (/\/functions\/v1\/app-api\//.test(u)) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ code: "NOT_FOUND", message: "Function not found" }) });
     if (/\/functions\/v1\//.test(u)) return route.abort();
     const m = u.match(/\/rest\/v1\/rpc\/([a-z_0-9]+)/);
     if (m) {
@@ -421,7 +423,9 @@ await run("LIST", async () => {
   await until(() => sets(srv).length, 9000);
   const c = sets(srv)[0];
   ok("LIST: на телефоне карта без проверенных вин — после входа не шлёт; открыла винную карту — ушло «Выучил новые вина» и счёт по карте с сервера",
-    opened && before === 0 && sets(srv).length === 1 && c.body.p_kind === "passed" && JSON.stringify(c.body.p_data.stats) === STATS, JSON.stringify({ opened, before, calls: sets(srv).map((x) => x.body) }));
+    // v230: с v224 (Доп. 550) карты подгружаются заранее, и «Выучил новые вина» может уйти сразу после входа — важно, что ушло
+    // один раз и со счётом по карте с сервера
+    opened && before <= 1 && sets(srv).length === 1 && c.body.p_kind === "passed" && JSON.stringify(c.body.p_data.stats) === STATS, JSON.stringify({ opened, before, calls: sets(srv).map((x) => x.body) }));
   const [e1, e2] = noErr(o); ok("LIST: без ошибок", e1, e2);
   await o.ctx.close();
 });

@@ -460,7 +460,8 @@ const g52 = (page, sel) => page.evaluate((sel) => {
   const root = document.getElementById("root"), col = document.querySelector(".sa-col");
   const kids = sel ? [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().width > 2) : [];
   return { col: r(col), req: document.documentElement.style.getPropertyValue("--sa-colw-req"), over: root ? root.scrollWidth - root.clientWidth : 0,
-    lefts: [...new Set(kids.map((e) => Math.round(e.getBoundingClientRect().left)))].sort((a, b) => a - b), n: kids.length, kids: kids.map(r),
+    // v230: колонки — по левому краю с допуском 6 px: у карточек «Линзы» бывает свой отступ в 4 px (618 и 622 — одна колонка)
+    lefts: [...new Set(kids.map((e) => Math.round(e.getBoundingClientRect().left)))].sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 6), n: kids.length, kids: kids.map(r),
     cls: [...document.documentElement.classList].join(" ") };
 }, sel || null);
 const inCol = (G) => G.kids.every((k) => k.l >= G.col.l - 1 && k.r <= G.col.r + 1);
@@ -593,7 +594,7 @@ if (want("EDITOR")) {
   let e = await E();
   ok("EDITOR: две панели — форма слева, «как увидит сотрудник» справа (340–410 px), колонка 1200 px", e.f && e.pv && e.on && e.col.w === 1200 && e.pv.w >= 340 && e.pv.w <= 410 && e.pv.l > e.f.r && !e.over, JSON.stringify({ f: e.f, pv: e.pv, col: e.col }));
   ok("EDITOR: предпросмотр открыт всегда и живой — название и текст урока уже справа; кнопок «Показать / Скрыть» нет",
-    /Подача игристого/.test(e.pvText) && /Флюте или тюльпан/.test(e.pvText) && /КАК УВИДИТ СОТРУДНИК/.test(e.pvText) && /ПОРЯДОК ШАГОВ/.test(e.pvText) && !e.show && !e.hide, e.pvText.slice(0, 160));
+    /Подача игристого/.test(e.pvText) && /Флюте или тюльпан/.test(e.pvText) && /КАК УВИДИТ СОТРУДНИК/i.test(e.pvText) && /ПОРЯДОК ШАГОВ/i.test(e.pvText)   /* v230: подписи теперь не заглавными */ && !e.show && !e.hide, e.pvText.slice(0, 160));
   await shot(p, "editor-two");
   await p.evaluate(() => { document.getElementById("root").scrollTop = 800; }); await sleep(500);
   e = await E();
@@ -635,7 +636,7 @@ if (want("LAND")) {
   const o = await openW({ w: 844, h: 390 }); const p = o.page;
   await nav(p, "shift");
   const L = await p.evaluate(() => { const b = (q) => { const e = document.querySelector(q); const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), b: Math.round(r.bottom) }; };
-    const tiles = [...document.querySelectorAll(".sa-hubtiles > *")].map((e) => Math.round(e.getBoundingClientRect().left)); return { l: b(".sa-hub2-l"), r: b(".sa-hub2-r"), lefts: [...new Set(tiles)] }; });
+    const tiles = [...document.querySelectorAll(".sa-hubtiles > *")].map((e) => Math.round(e.getBoundingClientRect().left)); return { l: b(".sa-hub2-l"), r: b(".sa-hub2-r"), lefts: [...new Set(tiles)].sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 6) }; });   // v230: допуск 6 px
   ok("LAND «Смена»: «сегодня» сверху, плитки под ним в две колонки", L.r.t >= L.l.b && L.lefts.length === 2, JSON.stringify(L));
   for (const [s, sel, n] of [["glossary", "[data-gloss-cols] .sa-2c > div > *", 2], ["sos", "[data-sos-cols] > div > *", 2]]) {
     await nav(p, s); const G = await g52(p, sel);
@@ -672,7 +673,7 @@ if (want("TAB")) {
   const cbT = await p.evaluate(() => { const c = document.querySelector(".sa-gbbook > div:nth-last-child(2)"); return c ? Math.round(c.getBoundingClientRect().bottom) : 9999; });
   ok("TAB книга отзывов: планшет стоя — книга ×1,28, в колонке, подпись на экране", z === "1.28" && G.kids[0].l >= G.col.l - 1 && G.kids[0].r <= G.col.r + 1 && cbT <= 1180 && !G.over, JSON.stringify({ z, col: G.col.w, book: G.kids[0], cbT }));
   await nav(p, "teamHub");
-  const L = await p.evaluate(() => { const t = [...document.querySelectorAll(".sa-hubtiles > *")].map((e) => Math.round(e.getBoundingClientRect().left)); return [...new Set(t)].length; });
+  const L = await p.evaluate(() => { const t = [...document.querySelectorAll(".sa-hubtiles > *")].map((e) => Math.round(e.getBoundingClientRect().left)); return [...new Set(t)].sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 6).length; });   // v230: допуск 6 px
   ok("TAB «Команда»: плитки в две колонки", L === 2, String(L));
   await shot(p, "tab-guestbook");
   ok("TAB: без ошибок", !o.errors.length, o.errors.join(" | "));

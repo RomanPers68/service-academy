@@ -89,7 +89,7 @@ export function ConceptCover({ T, a11y, c, sec, where, hero, ack, chg, toc, fema
                 <button key={t.id} type="button" data-lens-btn="soft" data-cn-toc={t.id} onClick={() => { vibrate("light"); onJump(t.id); }}
                   style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, border: "1px solid " + (ch ? GOLD : c.line),
                     background: c.chip, color: T.modTitle.color, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", maxWidth: "100%" }}>
-                  <KindIcon kind={t.kind} s={13} />
+                  <KindIcon kind={t.kind} s={13} c={c.gold} />
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</span>
                   {ch ? <span aria-label={ch.type === "new" ? "новый" : "изменён"} style={{ width: 6, height: 6, borderRadius: 3, background: GOLD, flexShrink: 0 }} /> : null}
                 </button>);

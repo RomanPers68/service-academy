@@ -42,8 +42,11 @@ import { useViewport, useColumn } from "./viewport";   // v52 (Доп. 365): р�
 import { plural } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
 import { topInsetPx } from "../lib/tg-screen";   // v69 (Доп. 382): верх экрана в полноэкранном Telegram — под его кнопками
 import { apiFetch } from "../lib/api-fetch";   // v207 (Доп. 533): AI-функции — через Supabase, Vercel — запасной
+import { DOC_ACCEPT, readDocFile, withDocText } from "../lib/file-kind";   // v230 (Доп. 556): урок из PDF или Word
 
 const DRAFT_KEY = "sa_cms_draft";
+// v230 (Доп. 556): материал для «Урок из текста» сервер режет до 30 000 знаков (api/lesson-assist.js, cut(text, 30000))
+export const LESSON_SRC_MAX = 30000;
 const SERIF = "Georgia, 'Times New Roman', serif";
 const uid = () => Math.random().toString(36).slice(2, 9);
 const blankQ = () => ({ id: uid(), q: "", options: ["", ""], correct: 0, explanation: "", img: "" });
@@ -429,12 +432,19 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
     } else { setDraft(base); setDraftNote(null); }
     // «было при открытии» — чтобы не перезаписывать первый урок раздела без изменений
     setBase(JSON.stringify(serializeExtras({ ...noExtras(), ...base, ...(stored && stored.forId === forId && hasWork(stored.draft) ? {} : {}) })));
-    setOpenCard({}); setShowPreview(false); setTextFull(false); setPlay(null);
+    setOpenCard({}); setShowPreview(false); setTextFull(false); setPlay(null); caretAt.current = null; setInsNote(null);
     setErr(null); setSavedAt(null); setNewSection(false); setAi({ mode: null, busy: false, err: null, material: "", pdf: null, result: null, picked: {} });
     setView("edit");
   };
   const lessonOnly = (l) => ({ id: l.id, role: l.role || "seasonal", module: l.module || "", title: l.title || "", content: l.content || "", sort: l.sort || 0 });
   const startNew = () => open(blankLesson());
+  // v230 (Доп. 556): «Урок из файла» со списка — новый урок, панель «Урок из текста» с материалом из файла
+  const fromFile = (f) => readDocFile(f).then((r) => {
+    if (r.err) { setErr(r.err); return; }
+    open(blankLesson());
+    setAi({ mode: "lesson", busy: false, err: null, material: r.kind === "text" ? r.text : "", pdf: r.kind === "pdf" ? { name: r.name, b64: r.b64 } : null,
+      from: r.kind === "text" ? r.name : "", result: null, picked: {}, jump: true });
+  });
   // новый урок сразу в раздел: видит общие части раздела, встаёт последним
   const startNewIn = (role, module) => { const recs = sectionRecs(lessons, role, module);
     open({ ...blankLesson(), role, module, sort: recs.reduce((m, r) => Math.max(m, r.sort || 0), 0) + 1, ...sectionExtras(recs) }); };
@@ -517,15 +527,45 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
     } catch (e) { setAi(a => ({ ...a, busy: false, err: "Нет связи с ассистентом." })); }
   };
   const aiClose = () => setAi(a => ({ ...a, mode: null, busy: false, err: null, result: null }));
-  const pickPdf = (file) => {
+  // v230 (Доп. 556): «Урок из файла» со списка — панель «Урок из текста» сразу перед глазами
+  const lessonPanel = React.useRef(null);
+  React.useEffect(() => { if (view === "edit" && ai.mode === "lesson" && ai.jump && lessonPanel.current && lessonPanel.current.scrollIntoView) {
+    try { lessonPanel.current.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {} setAi(a => ({ ...a, jump: false })); } }, [view, ai.mode, ai.jump]);
+  // v230 (Доп. 556): материал из файла — PDF файлом, как в v169; Word (.docx) и текст читаются на телефоне и ложатся в поле
+  // материала (lib/file-kind.js readDocFile): текст видно, его можно поправить, а запрос лёгкий. Сервер берёт из материала
+  // первые 30 000 знаков (api/lesson-assist.js) — о длинном документе говорим сразу
+  const pickDoc = (file) => {
     if (!file) return;
-    // v169: хостинг принимает запрос до 4,5 МБ, а PDF в запросе на треть тяжелее файла — больше 3 МБ до ассистента не дойдёт
-    if (file.size > 3 * 1024 * 1024) { setAi(a => ({ ...a, err: "PDF больше 3 МБ: сервер такой не примет. Сожми файл или вставь текст" })); return; }
-    const fr = new FileReader();
-    fr.onload = () => setAi(a => ({ ...a, pdf: { name: file.name, b64: String(fr.result).split(",")[1] }, err: null }));
-    fr.readAsDataURL(file);
+    readDocFile(file).then((r) => setAi(a => r.err ? { ...a, err: r.err }
+      : r.kind === "pdf" ? { ...a, mode: "lesson", pdf: { name: r.name, b64: r.b64 }, err: null, result: null, jump: true }
+      : { ...a, mode: "lesson", material: withDocText(a.material, r.text), from: r.name, err: null, result: null, jump: true }));
   };
-
+  // v230 (Доп. 556): «Из файла» у текста урока — Word (.docx) и текст встают в текст урока как есть: lib/docx-text.js отдаёт
+  // разметку урока (заголовки Word — **…**, пункты — «• »). Место — где стоял курсор в поле (поле помнит его и после ухода
+  // фокуса на кнопку), если в поле уже заходили; иначе в конец. Через пустую строку. PDF телефон сам не читает: он уходит
+  // в панель «Урок из текста», урок из него соберёт ассистент
+  const caretAt = React.useRef(null);   // true — в поле текста заходили (курсор поставлен рукой)
+  const [insNote, setInsNote] = React.useState(null);   // { t, bad }
+  const insertDoc = (file) => {
+    if (!file) return;
+    setInsNote(null);
+    readDocFile(file).then((r) => {
+      if (r.err) { setInsNote({ t: r.err, bad: true }); return; }
+      if (r.kind === "pdf") {
+        setAi(a => ({ ...a, mode: "lesson", pdf: { name: r.name, b64: r.b64 }, err: null, result: null, jump: true }));
+        setInsNote({ t: "PDF телефон сам не читает: он прикреплён к «Урок из текста» ниже, урок из него соберёт ассистент." });
+        return;
+      }
+      setDraft(d => {
+        const v = (d && d.content) || "", t = taRef.current;
+        const at = caretAt.current && t && typeof t.selectionEnd === "number" && t.selectionEnd <= v.length ? t.selectionEnd : v.length;
+        const before = v.slice(0, at).replace(/\s+$/, ""), after = v.slice(at).replace(/^\s+/, "");
+        return { ...d, content: (before ? before + "\n\n" : "") + r.text + (after ? "\n\n" + after : "") };
+      });
+      setTextFull(true);
+      setInsNote({ t: "Вставлен текст из «" + r.name.slice(0, 40) + "»: " + r.text.length.toLocaleString("ru-RU") + " " + plural(r.text.length, "знак", "знака", "знаков") + ". Проверь заголовки и списки." });
+    });
+  };
   // ── Сохранение: проверки понятными словами ──
   const problems = () => {
     if (!draft.title.trim()) return "Нужно название урока.";
@@ -679,7 +719,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
             <div data-lens-edge="" style={{ ...G({ padding: "34px 22px", marginTop: 12 }), textAlign: "center" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>{MOD_SVG["📘"](gold, 34)}</div>
               <div style={{ color: txt, fontFamily: SERIF, fontWeight: "bold", fontSize: 16, marginBottom: 6 }}>Пока ни одного своего урока</div>
-              <div style={{ color: muted, fontSize: 13, lineHeight: 1.5 }}>Добавь первый: можно вставить регламент, и ассистент соберёт из него урок.</div>
+              <div style={{ color: muted, fontSize: 13, lineHeight: 1.5 }}>Добавь первый: можно прикрепить регламент в PDF или Word, и ассистент соберёт из него урок.</div>
             </div>
           ) : groups.map(({ t, mine, secs }) => (
             <div key={t.id}>
@@ -722,7 +762,13 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
             </div>
           ))}
           {err && <div style={{ color: TN.bad, fontSize: 12.5, margin: "6px 0 10px", textAlign: "center" }}>{err}</div>}
-          {!loading && !loadErr && <button onClick={startNew} data-lens-btn="main" style={{ ...primary, marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{ico.plus("#1F160A")} Новый урок</button>}
+          {/* v230 (Доп. 556): «+» — цветом надписи. В «Линзе» кнопка — стекло со светлой надписью, а «+» был вписан тёмным под
+             золотую заливку и в тёмной теме терялся (снимок владельца, 30.11) */}
+          {!loading && !loadErr && <button onClick={startNew} data-lens-btn="main" style={{ ...primary, marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{ico.plus("currentColor")} Новый урок</button>}
+          {/* v230 (Доп. 556): «Урок из файла» — сразу на первом экране: файл → новый урок с открытой панелью «Урок из текста» */}
+          {!loading && !loadErr && <label data-ce-from-file="" data-lens-btn="soft" style={{ ...aiBtn, display: "flex", justifyContent: "center", width: "100%", boxSizing: "border-box",
+            marginTop: 10, padding: "11px 14px", fontSize: 14 }}>{ico.file("currentColor")} Урок из файла · PDF или Word
+            <input type="file" accept={DOC_ACCEPT} style={{ display: "none" }} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) fromFile(f); }} /></label>}
         </div>
       </div>
     );
@@ -844,9 +890,14 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
           <button onClick={() => fmt("bold")} data-lens-btn="soft" style={{ ...aiBtn, color: txt, borderColor: brd, background: "transparent", fontWeight: "bold" }} aria-label="Жирный">Ж</button>
           <button onClick={() => fmt("list")} data-lens-btn="soft" style={{ ...aiBtn, color: txt, borderColor: brd, background: "transparent" }}>• Список</button>
           <button onClick={() => fmt("head")} data-lens-btn="soft" style={{ ...aiBtn, color: txt, borderColor: brd, background: "transparent" }}>Заголовок</button>
+          {/* v230 (Доп. 556): владелец — «в редакторе контента нет вставки файлов». Word и текст — в текст урока как есть */}
+          <label data-ce-ins-file="" data-lens-btn="soft" style={{ ...aiBtn, color: txt, borderColor: brd, background: "transparent" }}>{ico.file("currentColor")} Из файла
+            <input type="file" accept={DOC_ACCEPT} style={{ display: "none" }} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; insertDoc(f); }} /></label>
         </div>
+        {insNote ? <div data-ce-ins-note="" style={{ color: insNote.bad ? TN.bad : muted, fontSize: 12, lineHeight: 1.45, margin: "-2px 2px 8px" }}>{insNote.t}</div> : null}
         <textarea ref={taRef} data-lens-field="" style={{ ...input, minHeight: 140, resize: "none", lineHeight: 1.6, overflow: "hidden" }} value={draft.content}
-          onChange={e => patch({ content: e.target.value })} placeholder={"Напиши текст урока или собери его ассистентом из регламента ниже.\n\n**Заголовок**\n• пункт списка"} />
+          onFocus={() => { caretAt.current = true; }}
+          onChange={e => { if (insNote) setInsNote(null); patch({ content: e.target.value }); }} placeholder={"Напиши текст урока или собери его ассистентом из регламента ниже.\n\n**Заголовок**\n• пункт списка"} />
         {textTall ? <button onClick={() => setTextFull(v => !v)} style={{ ...iconBtn, color: gold, fontFamily: SERIF, fontSize: 12.5, padding: "6px 2px" }}>{textFull ? "Свернуть текст ▴" : "Показать текст целиком ▾"}</button> : null}
 
         {/* Ассистент */}
@@ -858,18 +909,27 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button onClick={() => setAi(a => ({ ...a, mode: "lesson", err: null, result: null }))} data-lens-btn="soft" style={aiBtn}>Урок из текста</button>
+            {/* v230 (Доп. 556): урок из файла — PDF или Word, на виду (раньше PDF прятался внутри «Урок из текста») */}
+            <label data-ce-ai-file="" data-lens-btn="soft" style={aiBtn}>{ico.file("currentColor")} Урок из файла
+              <input type="file" accept={DOC_ACCEPT} style={{ display: "none" }} onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; pickDoc(f); }} /></label>
             <button onClick={() => callAI("improve", { text: draft.content })} data-lens-btn="soft" style={{ ...aiBtn, opacity: draft.content.trim().length >= 40 ? 1 : 0.45 }} disabled={draft.content.trim().length < 40}>Улучшить текст</button>
             <button onClick={() => callAI("situations", { text: sectionText })} data-lens-btn="soft" style={{ ...aiBtn, opacity: sectionText.length >= 40 ? 1 : 0.45 }} disabled={sectionText.length < 40}>Придумать ситуации</button>
             <button onClick={() => setAi(a => ({ ...a, mode: "dialogue", err: null, result: null }))} data-lens-btn="soft" style={{ ...aiBtn, opacity: sectionText.length >= 40 ? 1 : 0.45 }} disabled={sectionText.length < 40}>Собрать диалог</button>
             <button onClick={() => callAI("questions", { text: sectionText })} data-lens-btn="soft" style={{ ...aiBtn, opacity: sectionText.length >= 40 ? 1 : 0.45 }} disabled={sectionText.length < 40}>Придумать вопросы</button>
           </div>
           {ai.mode === "lesson" && !ai.result ? (
-            <div style={{ marginTop: 10 }}>
-              <textarea data-lens-field="" style={{ ...input, minHeight: 110, lineHeight: 1.5, fontSize: 13 }} value={ai.material} onChange={e => setAi(a => ({ ...a, material: e.target.value }))}
-                placeholder="Вставь регламент, заметки или список правил, и ассистент сделает из этого урок в стиле приложения" />
+            <div data-ce-ai-lesson="" ref={lessonPanel} style={{ marginTop: 10 }}>
+              <textarea data-lens-field="" style={{ ...input, minHeight: 110, lineHeight: 1.5, fontSize: 13 }} value={ai.material} onChange={e => { const v = e.target.value; setAi(a => ({ ...a, material: v, from: v.trim() ? a.from : "" })); }}
+                placeholder="Вставь регламент, заметки или список правил, или прикрепи PDF или Word, и ассистент сделает из этого урок в стиле приложения" />
+              {ai.from || ai.material.length > LESSON_SRC_MAX ? (
+                <div data-ce-doc-note="" style={{ color: ai.material.length > LESSON_SRC_MAX ? TN.mid : muted, fontSize: 12, lineHeight: 1.45, marginTop: 6 }}>
+                  {ai.from ? "Текст из «" + ai.from.slice(0, 40) + "» в поле выше: его можно поправить. " : ""}
+                  {ai.material.length > LESSON_SRC_MAX ? "Урок соберётся из первых " + LESSON_SRC_MAX.toLocaleString("ru-RU") + " знаков, а в тексте "
+                    + ai.material.length.toLocaleString("ru-RU") + ". Длинный регламент лучше разложить на несколько уроков: оставь в поле нужную часть." : ""}
+                </div>) : null}
               <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
-                <label style={{ ...aiBtn, background: "transparent" }}>{ico.file(gold)} {ai.pdf ? ai.pdf.name.slice(0, 24) : "Прикрепить PDF"}
-                  <input type="file" accept="application/pdf" style={{ display: "none" }} onChange={e => pickPdf(e.target.files && e.target.files[0])} /></label>
+                <label data-ce-doc="" style={{ ...aiBtn, background: "transparent" }}>{ico.file(gold)} {ai.pdf ? ai.pdf.name.slice(0, 24) : "PDF или Word"}
+                  <input type="file" accept={DOC_ACCEPT} style={{ display: "none" }} onChange={e => { pickDoc(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
                 <button onClick={() => callAI("lesson", { text: ai.material, pdfBase64: ai.pdf ? ai.pdf.b64 : "" })} disabled={ai.busy || (!ai.material.trim() && !ai.pdf)}
                   data-lens-btn="main" style={{ ...primary, width: "auto", padding: "9px 14px", fontSize: 13.5, opacity: ai.busy || (!ai.material.trim() && !ai.pdf) ? 0.5 : 1 }}>{ai.busy ? "Пишу урок…" : "Собрать урок"}</button>
                 <button onClick={aiClose} style={{ ...iconBtn, color: muted, fontFamily: SERIF, fontSize: 13 }}>Отмена</button>

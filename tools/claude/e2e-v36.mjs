@@ -396,7 +396,7 @@ if (want("TK")) {
   const note = await page.evaluate(() => (document.querySelector("[data-talk-note]") || {}).textContent || "");
   ok(tag + ": живой голос не ответил — причина в скобках", /^Живой голос не ответил \(OpenRouter 404: No endpoints found/.test(note) && /голос телефона/.test(note), note);
   const spoken = await page.evaluate(() => window.__spoken.filter((t) => String(t).trim()).join(" "));
-  ok(tag + ": вслух — начало ответа и «Остальное — в чате.» (не больше ~600 знаков)", /^Первый день волнует всех/.test(spoken) && /Остальное — в чате\.$/.test(spoken) && spoken.length <= 640 && !/Кстати, замечу/.test(spoken), spoken.length + ": …" + spoken.slice(-90));
+  ok(tag + ": вслух — начало ответа и «Остальное — в чате.» (не больше ~600 знаков)", /^Первый день волнует всех/.test(spoken) && /Остальное( —)? в чате\.$/.test(spoken)   /* v230: с v74 (тире) — «Остальное в чате.» (lib/talk.js MORE_IN_CHAT) */ && spoken.length <= 640 && !/Кстати, замечу/.test(spoken), spoken.length + ": …" + spoken.slice(-90));
   ok(tag + ": вслух без «помогает:.» (заголовок с двоеточием читается ровно)", /помогает: Приди/.test(spoken), spoken.slice(0, 160));
   const chatText = await page.evaluate(() => document.body.innerText);
   ok(tag + ": в чате — весь ответ (и последний раздел)", /Знай, что ты не один/.test(chatText) && /Освежи перед сменой/.test(chatText));

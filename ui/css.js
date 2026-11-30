@@ -262,6 +262,13 @@ export const injectStyles = () => {
        как в тёмной теме: тёмно-коричневая подсказка на тёмном поле была почти не видна */
     .sa-light [data-lens-dark] input { caret-color: #C8A96E; }
     .sa-light [data-lens-dark] input::placeholder { color: rgba(200, 180, 152, 0.65); opacity: 1; }
+    /* v230 (Доп. 556): системная тема — как у приложения. Владелец (30.11, снимок «Часы работы» в графике): «Увидел в темной
+       теме элементы которые должны быть светлыми». Браузер рисует часть полей сам — стрелки у чисел, календарь у даты,
+       выпадающий список, галочки, полосы прокрутки — и без color-scheme считал тему светлой: в тёмной стрелки выходили
+       тёмными на тёмном. Тёмная — dark, «Для чтения» — light, экран входа (всегда тёмный) — dark */
+    html { color-scheme: dark; }
+    html.sa-light { color-scheme: light; }
+    html.sa-light [data-lens-dark] { color-scheme: dark; }
     /* Поля чатов (Наставник, AI-интервью): инеевый плейсхолдер в тёмной —
        в тон ледяным пузырям */
     .sa-aiinput-dark::placeholder { color: rgba(216, 206, 190, 0.58); opacity: 1; }
@@ -535,6 +542,8 @@ export const injectStyles = () => {
     html.sa-light .sa-schedsec,html.sa-light .sa-schedemp{background:rgba(250,242,222,0.72);
       border-color:rgba(175,140,65,0.26);border-top-color:rgba(255,240,200,0.8);
       box-shadow:inset 0 0 18px rgba(255,255,255,0.6),inset 0 1px 0 rgba(255,255,255,0.9)}
+    /* v230 (Доп. 556): значок в кружке («Хватит ли людей», «Отработано по людям») в «Для чтения» — цветом цифр, не бледным золотом */
+    html.sa-light .sa-schedno svg{stroke:#7A5D2A}
     html.sa-light .sa-schedno{color:#7A5D2A;border-color:rgba(139,106,48,0.7);
       border-top-color:rgba(255,240,200,0.95);
       background:linear-gradient(160deg,rgba(255,252,244,0.95),rgba(238,228,204,0.98));

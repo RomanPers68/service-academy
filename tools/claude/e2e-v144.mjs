@@ -290,6 +290,8 @@ await run("ROLE", async () => {
   await nav(o.page, "home", 1600);
   const hd2 = await body(o.page);
   ok("ROLE: шапка — «" + REG_N + " из " + REG_N + " · пройдено»", hd2.includes(REG_N + " из " + REG_N + " · пройдено"), hd2.slice(0, 160));
+  // v230 (Доп. 556): после «Бар пройден» поверх экрана бывает момент ступени и тост — закрываем, как в e2e-v154
+  for (let i = 0; i < 4; i++) { const x = await o.page.evaluate(() => { const b = document.querySelector("[data-ms-moment] [data-sa-back], .ms-toast [data-lens-x]"); if (b) b.click(); return !!b; }); if (!x) break; await sleep(500); }
   await o.page.locator(".tbp-strip .tbp-num").nth(6).click(); await sleep(1100);
   const fin = await txt(o.page.locator('[data-next-card]'));
   ok("ROLE: под «Уроком 6» — карточка экзамена, а не «Дальше · Приём и хранение»", /Экзамен ступени|Экзамен сдан|Все уроки пройдены/.test(fin) && !/Приём и хранение/.test(fin), fin.slice(0, 160));

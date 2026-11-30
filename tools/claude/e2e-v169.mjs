@@ -315,7 +315,7 @@ if (on("STOP")) {
   const big = join(tmpdir(), "e2e-big.pdf"); writeFileSync(big, Buffer.alloc(3 * 1024 * 1024 + 16, 37));
   await page.setInputFiles("[data-rs-pdf] input[type=file]", big);
   await page.waitForTimeout(400);
-  ok("STOP: PDF больше 3 МБ не берётся, причина словами", /PDF больше 3 МБ: сервер такой не примет\. Сожми файл или вставь текст\./.test(await txt(page, "[data-rs-err]")) && /Прикрепить PDF/.test(await txt(page, "[data-rs-pdf]")), await txt(page, "[data-rs]"));
+  ok("STOP: PDF больше 3 МБ не берётся, причина словами", /PDF больше 3 МБ: сервер такой не примет\. Сожми файл или вставь текст\./.test(await txt(page, "[data-rs-err]")) && /PDF или Word/.test(await txt(page, "[data-rs-pdf]")), await txt(page, "[data-rs]"));   // v230: кнопка — «PDF или Word»
   const pdf = join(tmpdir(), "e2e-doc.pdf"); writeFileSync(pdf, Buffer.from("%PDF-1.4\n% e2e\n"));
   await page.setInputFiles("[data-rs-pdf] input[type=file]", pdf);
   await page.waitForFunction(() => /e2e-doc\.pdf/.test(document.querySelector("[data-rs-pdf]").textContent), null, { timeout: 5000 });

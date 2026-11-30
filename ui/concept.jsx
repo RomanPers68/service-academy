@@ -45,9 +45,10 @@ import { GREEN, RED } from "./tokens";
 import { askAI } from "../lib/concept-ai";
 import { ConceptImport, ConceptRestyle, KindIcon, Seg } from "./concept-import";
 
+// v230 (Доп. 556): gold — золото надписей и значков по теме: #C8A96E в «Для чтения» на светлом бледное (контраст 1,8–2)
 const P = (a11y) => (a11y
-  ? { line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)" }
-  : { line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)" });
+  ? { line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)", gold: "#7A5D2A" }
+  : { line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)", gold: GOLD });
 const SERIF = "Georgia, 'Times New Roman', serif";
 const TITLE = "'Piazzolla', Georgia, serif";
 const trackLabel = (id) => (TRACKS.find((t) => t.id === id) || {}).label || id;
@@ -68,7 +69,7 @@ function BlockCard({ b, T, a11y, c, lead, where, chg = null, diff = false, onDif
       style={{ ...T.modCard, display: "block", padding: "12px 14px", marginBottom: 12, cursor: "default", scrollMarginTop: 70, ...(chg ? { borderColor: GOLD + "aa" } : {}) }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
         <div style={{ flex: 1, fontFamily: TITLE, fontSize: 17.5, color: T.modTitle.color, lineHeight: 1.3 }}>{b.title}</div>
-        {chg ? <span data-cn-badge={chg.type} style={{ fontSize: 11.5, padding: "1px 8px", borderRadius: 999, border: "1px solid " + GOLD + "99", color: GOLD, whiteSpace: "nowrap" }}>{chg.type === "new" ? "новый" : "изменён"}</span> : null}
+        {chg ? <span data-cn-badge={chg.type} style={{ fontSize: 11.5, padding: "1px 8px", borderRadius: 999, border: "1px solid " + GOLD + "99", color: c.gold, whiteSpace: "nowrap" }}>{chg.type === "new" ? "новый" : "изменён"}</span> : null}
         {where ? <span style={{ fontSize: 11.5, color: c.soft, whiteSpace: "nowrap" }}>{where}</span> : null}
       </div>
       {lead && b.tracks.length ? <div style={{ fontSize: 11.5, color: c.soft, marginTop: 2 }}>Для кого: {forWhom(b)}</div> : null}
@@ -146,7 +147,7 @@ export function AboutScreen({ T, a11y, profile, role, concept, onRaw, onBack, st
   const ghost = { padding: "7px 14px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: T.modTitle.color, fontSize: 13, fontFamily: SERIF, cursor: "pointer" };
   const main = { width: "100%", padding: "12px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: SERIF, fontSize: 14.5, fontWeight: "bold", color: "#1A1008",
     background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
-  const h = (t, extra = null) => <div style={{ ...labelStyle(13.5), color: GOLD, margin: "6px 2px 8px", display: "flex", alignItems: "baseline", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{extra}</div>;
+  const h = (t, extra = null) => <div style={{ ...labelStyle(13.5), color: c.gold, margin: "6px 2px 8px", display: "flex", alignItems: "baseline", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{extra}</div>;
 
   if (mode === "edit" && lead && d) {
     return <ConceptEditor T={T} a11y={a11y} c={c} data={d} mine={mine} rest={rest} head={head} ghost={ghost} main={main} h={h}
@@ -188,7 +189,7 @@ export function AboutScreen({ T, a11y, profile, role, concept, onRaw, onBack, st
               <button type="button" className="sa-hit" onClick={() => setOpenOther((x) => (x === o.name ? null : o.name))} aria-expanded={openOther === o.name}
                 style={{ display: "flex", width: "100%", alignItems: "center", gap: 8, background: "transparent", border: 0, padding: "4px 0", cursor: "pointer", textAlign: "left" }}>
                 <span style={{ flex: 1, fontFamily: TITLE, fontSize: 16.5, color: T.modTitle.color }}>{o.name}</span>
-                <span style={{ color: GOLD, fontSize: 13 }}>{openOther === o.name ? "Свернуть" : "Открыть"}</span>
+                <span style={{ color: c.gold, fontSize: 13 }}>{openOther === o.name ? "Свернуть" : "Открыть"}</span>
               </button>
               {openOther === o.name ? o.blocks.map((b) => (
                 <div key={b.id} style={{ borderTop: "1px solid " + c.line, padding: "8px 0" }}>
@@ -252,7 +253,7 @@ function SectionCard({ T, c, ghost, main, field, data, scope, venueName, canHere
   const sub = { fontSize: 12.5, color: c.soft, lineHeight: 1.5 };
   return (
     <div data-lens-card="" data-cn-section={shown.title} style={{ ...T.modCard, display: "block", padding: "12px 14px", marginBottom: 12, cursor: "default" }}>
-      <div style={{ ...labelStyle(11.5), color: GOLD, letterSpacing: 1.2 }}>Раздел в обучении · О нас</div>
+      <div style={{ ...labelStyle(11.5), color: c.gold, letterSpacing: 1.2 }}>Раздел в обучении · О нас</div>
       {!edit ? <>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginTop: 4 }}>
           <div style={{ flex: 1, minWidth: 0 }}>

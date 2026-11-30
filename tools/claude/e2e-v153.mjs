@@ -7,6 +7,7 @@
 // пять вариантов с подписями углов, «Идеи из интернета: example.com»; «Ещё пять вариантов» — другие углы, показанное
 // уходит в запрос; «→ в описание», «→ одной фразой»; без интернета — Наставник), LIGHT («Для чтения»), NARROW (320 px).
 // Запуск: E2E_SITE=<демо> E2E_PORT=<порт> E2E_OUT=<папка снимков> node e2e-v153.mjs [разделы]
+// v230 (Доп. 556): запросы AI с v207 идут в Supabase app-api (/functions/v1/app-api/<имя>) — ловим и их
 import { createRequire } from "node:module";
 import http from "node:http";
 import { readFileSync, statSync, mkdirSync } from "node:fs";
@@ -51,7 +52,7 @@ async function open({ who = "maria", light = false, width = 390, height = 844 } 
     window.open = (u) => { window.__opened.push(String(u)); return null; };
     window.fetch = (u, init) => {
       const url = String(u);
-      if (/\/api\/web-answer/.test(url)) {   // v155: запрос упакован — читаем через window.__demoUnpack (демо)
+      if (/\/(app-)?api\/web-answer/.test(url)) {   // v155: запрос упакован — читаем через window.__demoUnpack (демо)
         return window.__demoUnpack(JSON.parse((init && init.body) || "{}")).then((b) => {
           window.__web.push(b);
           if (window.__webFail) return new Promise((ok) => setTimeout(() => ok(new Response(JSON.stringify({ ok: false, error: "server", message: "сбой" }), { status: 200, headers: { "Content-Type": "application/json" } })), 500));

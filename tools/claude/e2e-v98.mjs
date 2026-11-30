@@ -23,7 +23,7 @@
 // Запуск: E2E_SITE=<сборка> E2E_PORT=<порт> E2E_OUT=<папка снимков> [E2E_SRC=<исходники>] node e2e-v98.mjs [разделы]
 import { createRequire } from "node:module";
 import http from "node:http";
-import { readFileSync, statSync, mkdirSync } from "node:fs";
+import { readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
@@ -572,7 +572,10 @@ const window_kH = (H0) => H0 - KH;
 
 
 // ── ход по кадрам (как в e2e-v96): bt — верх строки ввода (или листа), gb — низ последнего сообщения ──
-const { KB_OPEN, KB_CLOSE, kbCurve } = await import(SRC + "/ui/keyboard.js");
+// v230 (Доп. 556): ui/keyboard.js теперь тянет React — в Node без node_modules его не найти; кривые — из того же файла без импорта
+const kbTmp = "/tmp/e2e-v98-keyboard-" + process.pid + ".mjs";
+writeFileSync(kbTmp, readFileSync(SRC + "/ui/keyboard.js", "utf8").replace(/^import React from "react";$/m, "const React = {};"));
+const { KB_OPEN, KB_CLOSE, kbCurve } = await import(kbTmp);
 const LAG = 20;   // клавиатура поехала за столько мс до сообщения Telegram (модель)
 const startTrack = (page, { act = "", ms = 600, bar = ".ch-bar", root = "[data-chat]", glue = "[data-chat-msg]", tgAt = 90, kh = KH, h = H, off = 0, input = "[data-chat-input]" } = {}) =>
   page.evaluate(({ act, ms, bar, root, glue, tgAt, kh, h, off, input }) => {

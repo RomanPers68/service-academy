@@ -256,7 +256,8 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
                 </span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span data-hub-name="" style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 17, color: text, lineHeight: 1.25, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name}</span>
-                  {!open ? <span data-hub-preview="" style={{ display: "block", fontSize: 12, color: sub, marginTop: 2, lineHeight: 1.35, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{groupPreview(run)}</span> : null}
+                  {/* v232 (Доп. 558): разделы группы — до двух строк (было: одна строка, обрыв «Чек-лис…» посреди слова) */}
+                  {!open ? <span data-hub-preview="" style={{ display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, fontSize: 12.5, color: sub, marginTop: 2, lineHeight: 1.35, overflow: "hidden" }}>{groupPreview(run)}</span> : null}
                 </span>
                 <svg className="sa-hubchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
                   style={{ flexShrink: 0, opacity: 0.8, transform: open ? "rotate(180deg)" : "none" }}><path d="M6 9.5l6 6 6-6"/></svg>
@@ -352,7 +353,27 @@ const MateDisc = ({ a11y, text, lead = false, more = false, who = null, zoom = f
 );
 
 /** «Смена»: сегодняшняя смена из офлайн-сводки графика (sa_today_shift). */
-export function ShiftHero({ a11y, onOpen, shift = null, mates = null }) {
+// v232 (Доп. 558): частые дела смены — кнопками прямо в карточке смены. Разбор 01.12: из инструментов смены живут график,
+// пожелания и обмены (33 пожелания и 21 обмен), а они лежали в свёрнутой группе «На смене». quick — [{ key, label, onClick }]
+export function ShiftQuick({ a11y, quick = [] }) {
+  const list = (quick || []).filter((q) => q && q.label && q.onClick);
+  if (!list.length) return null;
+  const gold = a11y ? "#7A5D2A" : "#D9B87C";
+  const pill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 13px", borderRadius: 999, fontFamily: "Georgia, serif",
+    fontSize: a11y ? 14 : 13, color: gold, cursor: "pointer", WebkitTapHighlightColor: "transparent", whiteSpace: "nowrap", flex: "1 1 auto",
+    border: "1px solid " + (a11y ? "rgba(139,106,48,0.45)" : "rgba(200,169,110,0.45)"), background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)" };
+  return (
+    <div data-shift-quick={list.length} role="group" aria-label="Частые дела смены" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+      {list.map((q) => (
+        <span key={q.key} data-shift-quick-btn={q.key} data-lens-btn="soft" role="button" tabIndex={0} style={pill}
+          onClick={(e) => { e.stopPropagation(); vibrate("light"); q.onClick(); }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); q.onClick(); } }}>{q.label}</span>
+      ))}
+    </div>
+  );
+}
+
+export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = null }) {
   const t = new Date();
   const key = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
   let label = null;
@@ -402,6 +423,7 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null }) {
             icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.6" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>} />
         </div>
       )}
+      {quick ? <ShiftQuick a11y={a11y} quick={quick} /> : null}
     </div>
   );
 }

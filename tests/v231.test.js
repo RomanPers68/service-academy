@@ -5,7 +5,7 @@
 import { describe, it, expect } from "vitest";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { nextStep, nextSummary, finishText, finishShort, cleanStepTitle, stepKind } from "../lib/next-step.js";
 import { estMins, fmtMins } from "../lib/lesson-mins.js";
 import { learningSnapshot, nextSnap } from "../lib/learning-sync.js";
@@ -32,7 +32,11 @@ const MODS = [
 
 describe("v231 · версия и журнал", () => {
   it("сборка v231, Дополнение 557 со словами владельца, строки не длиннее 120", () => {
-    expect(rd("ui/menu-trainer.jsx")).toContain("· сборка v231");
+    // видимая сборка — последняя версия с тестом (как в v230): следующая версия поднимет её, этот тест не сломается
+    const n = Number(/· сборка v(\d+)/.exec(rd("ui/menu-trainer.jsx"))[1]);
+    const max = Math.max(...readdirSync("tests").map((f) => { const m = /^v(\d+)\.test\.js$/.exec(f); return m ? Number(m[1]) : 0; }));
+    expect(n).toBe(max);
+    expect(n).toBeGreaterThanOrEqual(231);
     const c = rd("CHANGES.md"), part = c.slice(c.indexOf("# Дополнение 557"));
     expect(part).toMatch(/^# Дополнение 557 — .*\(v231\)/);
     for (const w of ["Все три подходят", "179", "12:00", "этап 81", "Продолжить урок", "confirm_skill"]) expect(part, w).toContain(w);

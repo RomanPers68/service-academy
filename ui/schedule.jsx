@@ -454,7 +454,7 @@ function Sec({ no, title, hint, open, onToggle, P, children }) {
  * Нет чата или на сервере ещё нет chat_shift_board — обмен как раньше (swap_*). */
 /* v113 (Доп. 426): в виде «Линза» карточки, кнопки, вкладки, лица в «Сегодня», номера разделов и поля — метками data-lens-*
  * (правила — ui/home-look.jsx, раздел v113); таблица, буквы смен, фильтры, полоски и кнопки с предупреждением — прежние. */
-export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCount = 0, onMistakes, onChecklist, chat = null, onCal = null, startToday = false }) {
+export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCount = 0, onMistakes, onChecklist, chat = null, onCal = null, startToday = false, startWish = false }) {
   // v199 (Доп. 524): сеть (владелец, руководящий состав) выбирает заведение лентой под месяцем, и экран работает с ним,
   // как со своим: profile.restaurant — выбранное. Личное (моя смена на главной, копия графика на телефоне, смены из
   // чата, опоздания) — только у своего заведения. Остальные видят только своё, как раньше
@@ -549,7 +549,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   const refFill = React.useRef(null);   // «Заполнить черновик»
   const refGrid = React.useRef(null);   // таблица смен
   const refSave = React.useRef(null);   // ряд «Заполнить черновик · ↩ · Ещё» (v46: «Сохранить» — плашкой внизу)
-  const [wishOpen, setWishOpen] = React.useState(false);   // экран пожеланий сотрудника развёрнут
+  const [wishOpen, setWishOpen] = React.useState(!!startWish);   // экран пожеланий сотрудника развёрнут (v232: сразу — с «Пожелания»)
+  const wishScrolled = React.useRef(false);   // v232: к пожеланиям подвели один раз
   const [wishRange, setWishRange] = React.useState(null);  // null | {from} | {from,to} — режим периода
   const [wishAsk, setWishAsk] = React.useState(null);      // {from,to} — лист выбора отметки
   const [wishBusy, setWishBusy] = React.useState("");      // текст прогресса при отметке периода
@@ -594,7 +595,9 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   const [contactsOpen, setContactsOpen] = React.useState(false);   // «на связи» свёрнуто
   const [covShown, setCovShown] = React.useState(0);    // покрытие, догоняющее настоящее
   // v46: у сотрудника месяц — календарём (по умолчанию) или списком; выбор помнит устройство
-  const [calView, setCalViewS] = React.useState(() => { try { return localStorage.getItem("sa_sched_view") === "list" ? "list" : "cal"; } catch (e) { return "cal"; } });
+  // v232 (Доп. 558): «Пожелания» с вкладки «Смена» — вид «списком» (там пожелания на месяц одной сеткой), только на этот
+  // заход: свой выбор вида человек не теряет
+  const [calView, setCalViewS] = React.useState(() => { if (startWish) return "list"; try { return localStorage.getItem("sa_sched_view") === "list" ? "list" : "cal"; } catch (e) { return "cal"; } });
   const setCalView = (v) => { setCalViewS(v); try { localStorage.setItem("sa_sched_view", v); } catch (e) {} };
   const [daySheet, setDaySheet] = React.useState(0);    // v46: лист дня по тапу в календаре сотрудника
   // v149 (Доп. 473): «С тобой в смене» открыли — номера коллег человек видел, совета «Звонок в один тап» больше нет;
@@ -3932,7 +3935,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             const lead = dow(1);                       // сколько пустых клеток до 1-го числа
             const cellState = wishCell, sel = wishSelOn, tap = wishTap;
             return (
-              <div className={hint && hintStep === 1 ? "sa-pulse" : undefined}
+              <div className={hint && hintStep === 1 ? "sa-pulse" : undefined} data-wish-card=""
+                ref={(el) => { if (el && startWish && !wishScrolled.current) { wishScrolled.current = true; setTimeout(() => { try { el.scrollIntoView({ block: "start", behavior: "smooth" }); } catch (e) {} }, 300); } }}
                 data-lens-edge="" style={{ ...card, marginTop: 12, padding: 14 }}>
                 <div style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", gap:8 }}>
                   <div style={{ ...eyebrow, color:P.sub }}>Мои пожелания · {MONTHS_N[M].toLowerCase()}</div>

@@ -64,26 +64,9 @@ import { estMins, fmtMins } from "../lib/lesson-mins";   // v231 (Доп. 557)
 
 // Доп. 289–292: формат «у стола» (практика, проверка после урока) — отдельный
 // модуль, грузится фоном. Пока не приехал (или без сети не загрузился) —
-// работает классический вид, ничего не ломается.
-let tableMod = null;
-let tablePromise = null;
-export function loadTable() {
-  if (tableMod) return Promise.resolve(tableMod);
-  if (!tablePromise) tablePromise = import("./table").then((m) => (tableMod = m)).catch(() => { tablePromise = null; return null; });
-  return tablePromise;
-}
-function useTable() {
-  const [m, setM] = React.useState(tableMod);
-  React.useEffect(() => {
-    if (m) return undefined;
-    let alive = true;
-    loadTable().then((x) => { if (alive && x) setM(x); });
-    return () => { alive = false; };
-  }, [m]);
-  return m;
-}
-// Доп. 298: тот же модуль «у стола» нужен App (разминка до смены, чек недели).
-export const useTableModule = useTable;
+// работает классический вид, ничего не ломается. v232 (Доп. 558): загрузчик — в ui/table-load.js (общий с App)
+import { loadTable, useTable, useTableModule, tableModNow } from "./table-load";
+export { loadTable, useTableModule };
 const TABLE_VIEW_KEY = "sa_table_view";   // "0" — классический вид практики
 const readTableView = () => { try { return localStorage.getItem(TABLE_VIEW_KEY) !== "0"; } catch (e) { return true; } };
 // Доп. 310: «у стола» есть и в треках без практики — из вопросов тестов раздела
@@ -1174,7 +1157,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
   }, [mod, lesson.id]);
   // Доп. 289–293: формат «у стола» — практика и «закрепить у стола» после урока
   const tb = useTable();
-  const tbAtMount = React.useRef(!!tableMod).current;
+  const tbAtMount = React.useRef(!!tableModNow()).current;
   const [tableView, setTableView] = React.useState(readTableView);
   const startedTable = React.useRef(false);
   const [checkOpen, setCheckOpen] = React.useState(false);

@@ -19,6 +19,7 @@
 // краем (красится цветом ободка), под ::after — та же форма на 1 px внутрь (заливка пузыря). Ободок самого пузыря
 // у хвостика закрывает заливка, и ободок идёт по кромке пузыря и хвостика без шва.
 import { ensureLookV146Css } from "./look-v146";   // v146 (Доп. 467)
+import { ensureLookV232Css } from "./look-v232";   // v232 (Доп. 558): подписи крупнее на вкладках
 const tailSvg = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16'><path d='${d}'/></svg>`)}")`;
 const TAIL_RIM = tailSvg("M6 0C6 7.5 4.6 12.6 0 16h11v-5H7V0z"), TAIL_FILL = tailSvg("M7 0C7 7.3 5.7 12 2.6 15H11v-4H7z");
 
@@ -537,4 +538,5 @@ export function ensureLookCss() {
     const st = document.createElement("style"); st.id = "sa-home-look-css"; st.textContent = CSS; document.head.appendChild(st);
   }
   ensureLookV146Css();   // v146 (Доп. 467): главная кнопка золотом, меньше колец, треки цветом — свой файл, после этих правил
+  ensureLookV232Css();   // v232 (Доп. 558): подписи от 13 px на вкладках «Учусь», «Смена», «Команда», «Я»
 }

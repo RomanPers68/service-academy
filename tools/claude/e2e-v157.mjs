@@ -200,7 +200,7 @@ if (want("ME")) {
     const dowNow = await page.evaluate(() => (new Date().getDay() + 6) % 7);   // пн = 0
     const weekWant = Array.from({ length: 7 }, (_, i) => (i === dowNow ? "today" : i > dowNow ? "ahead" : i >= dowNow - 3 ? "done" : "past"));
     ok("ME: неделя с понедельника: три дня до сегодня отмечены, сегодня — «сегодня», дальше — впереди", !!s && s.dows.join() === "пн,вт,ср,чт,пт,сб,вс" && s.days.join() === weekWant.join(), JSON.stringify(s && [s.dows, s.days, weekWant]));
-    ok("ME: подпись — «сегодня будет 4-й подряд», «4-й подряд» не разорвано", !!s && s.note.replace(/ /g, " ") === "сегодня будет 4-й подряд" && s.noteH <= 32, JSON.stringify(s && [s.note, s.noteH]));
+    ok("ME: подпись — «сегодня будет 4-й подряд», «4-й подряд» не разорвано", !!s && s.note.replace(/ /g, " ") === "сегодня будет 4-й подряд" && s.noteH <= 34, JSON.stringify(s && [s.note, s.noteH]));   // v232: 13 px — те же две строки, по 16,25 px
     await page.screenshot({ path: join(OUT, "me-anna.png") });
     await page.locator("[data-me-shelf]").click(); await page.waitForTimeout(1500);
     ok("ME: тап по полке — «Путь мастера»", /Путь мастера/.test(await txt(page)) && /Главная награда/.test(await txt(page)));
@@ -229,7 +229,9 @@ if (want("SHIFT")) {
     ok("SHIFT: кружки — линзы 34 и 30 px", !!c && c.discs[0].w === 34 && c.discs[1].w === 30 && c.discs.every((d) => d.lens === "disc"));
     await page.screenshot({ path: join(OUT, "shift-anna.png") });
     await page.locator("[data-shift-mates]").click(); await page.waitForTimeout(1800);
-    ok("SHIFT: тап — «График», как раньше", /График/.test(await txt(page)) && /Ноябрь/.test(await txt(page)));
+    // v232: месяц — текущий (проверку писали в ноябре: «Ноябрь» был зашит и с 1 декабря падал)
+    const mon = await page.evaluate(() => ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"][new Date().getMonth()]);
+    ok("SHIFT: тап — «График», как раньше", /График/.test(await txt(page)) && new RegExp(mon).test(await txt(page)), mon);
     ok("SHIFT: без ошибок страницы", !errs.length, errs.join(" | "));
     await ctx.close(); }
   { const { ctx, page } = await open({ who: "maria" });

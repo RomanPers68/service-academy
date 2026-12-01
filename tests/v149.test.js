@@ -222,7 +222,7 @@ describe("v149: кнопка совета — прямо туда, где фун
     expect(app).toContain('if (o.screen === "schedule") { setSchedToday(tip.id === "call"); navigate("schedule"); return; }');
     expect(app).toContain("chat={schedChat} startToday={schedToday}");
     const sc = rd("ui/schedule.jsx");
-    expect(sc).toContain("chat = null, onCal = null, startToday = false }) {");
+    expect(sc).toContain("chat = null, onCal = null, startToday = false, startWish = false }) {");   // v232: и «Пожелания»
     expect(sc).toContain("const [todayOpen, setTodayOpen] = React.useState(!!startToday);");
     expect(sc).toContain('data-sched-today={todayOpen ? "open" : "closed"}');
     expect(sc).toContain("if (startToday && !matesShown.current) { matesShown.current = true; setTimeout(openMates, 350); }");
@@ -254,7 +254,8 @@ describe("v149: кнопка совета — прямо туда, где фун
     expect(rd("ui/cocktails.jsx")).toContain("const [reverse, setReverse] = React.useState(!!startReverse);");
   });
   it("после функции «назад» и смена экрана — всё по-старому: «Сегодня» свёрнуто, «Гид» с начала, колода с названиями", () => {
-    expect(app).toContain('if (screen !== "schedule") setSchedToday(false); if (screen !== "guide") setGuideFocus(null); if (screen !== "cocktails") setCkReverse(false); }, [screen]);');
+    // v232 (Доп. 558): вместе с «Сегодня» сбрасывается и «Пожелания» с вкладки «Смена»
+    expect(app).toContain('if (screen !== "schedule") { setSchedToday(false); setSchedWish(false); } if (screen !== "guide") setGuideFocus(null); if (screen !== "cocktails") setCkReverse(false); }, [screen]);');
   });
 });
 

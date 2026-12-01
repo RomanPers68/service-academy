@@ -378,14 +378,15 @@ if (want("QDAY")) {
   await sleep(1500); await nav(o4.page, "shift");
   await o4.page.locator('.sa-card[aria-label="Напоминания"]').first().click(); await sleep(1400);
   const hr = o4.page.locator("[data-qday-hour]");
-  ok("QDAY: «Вопрос дня» → «Во сколько»: 8:00…20:00, выбран час заведения 12:00", /^Во сколько: 8:00 10:00 12:00 14:00 16:00 18:00 20:00 Час заведения: 12:00\./.test(await txt(hr)) && (await hr.locator('[data-qday-h="12"]').getAttribute("aria-pressed")) === "true", await txt(hr));
+  ok("QDAY: «Вопрос дня» → «Во сколько»: 8:00…20:00, выбран час заведения 12:00", /^Во сколько: 8:00 10:00 12:00 14:00 16:00 18:00 20:00 Час заведения: 12:00[.,]/.test(await txt(hr)) && (await hr.locator('[data-qday-h="12"]').getAttribute("aria-pressed")) === "true", await txt(hr));
   const qrow = o4.page.locator('[data-notify-prefs] [role="switch"]', { hasText: "Вопрос дня" });
   await hr.locator('[data-qday-h="18"]').click(); await sleep(600);
   ok("QDAY: 18:00 → notify_qday_hour_set 18, подпись «в 18:00 вопрос с кнопками ответа»", JSON.stringify(Q4.hours) === "[18]" && (await o4.page.locator('[data-qday-h="18"]').getAttribute("aria-pressed")) === "true"
     && /в 18:00 вопрос с кнопками ответа/.test(await txt(qrow)), await txt(qrow));
   await o4.page.locator('[data-qday-h="12"]').click(); await sleep(600);
-  ok("QDAY: снова 12:00 (час заведения) → null, подпись «в 12:00»", JSON.stringify(Q4.hours) === "[18,null]" && (await o4.page.locator('[data-qday-h="12"]').getAttribute("aria-pressed")) === "true"
-    && /в 12:00 вопрос с кнопками ответа/.test(await txt(qrow)), JSON.stringify(Q4.hours));
+  // v231 (этап 81): час заведения — в день смены вопрос едет с напоминанием, в выходной в 12:00
+  ok("QDAY: снова 12:00 (час заведения) → null, подпись «в выходной в 12:00»", JSON.stringify(Q4.hours) === "[18,null]" && (await o4.page.locator('[data-qday-h="12"]').getAttribute("aria-pressed")) === "true"
+    && /в день смены вместе с напоминанием за час до неё, в выходной в 12:00/.test(await txt(qrow)), JSON.stringify(Q4.hours));
   await hr.scrollIntoViewIfNeeded(); await shot(o4.page, "qday-hour");
   await o4.ctx.close();
 }

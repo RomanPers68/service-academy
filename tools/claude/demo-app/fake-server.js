@@ -55,6 +55,18 @@ export const SHIFTS = [{ k: "У", name: "Утро", from: 10, to: 18 }, { k: "Д
  * opts: { today: "ГГГГ-ММ-ДД", rest, people: [сотрудник], tok: { токен: id }, sstaff: [строка графика], cfg, plan: { sid: { смещение дня: буква } },
  *   menu: [блюдо], state (сохранённое S), clock: () => Date.now() }
  */
+// v231 (этап 81, _sa_next_line): строка о следующем уроке — как на сервере
+export function nextLineDemo(nx) {
+  if (!nx || typeof nx !== "object" || nx.done || !/^[A-Za-z0-9_.:-]{1,80}$/.test(String(nx.id || "")) || !nx.t) return null;
+  const what = nx.k === "quiz" ? "тест" : nx.k === "practice" ? "практика" : "урок";
+  const head = nx.k === "practice" ? (nx.first ? "Первая практика ждёт: «" : "Следующая практика ждёт: «") : (nx.first ? "Первый " : "Следующий ") + what + " ждёт: «";
+  const pl = (n) => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? "шагов" : b > 1 && b < 5 ? "шага" : b === 1 ? "шаг" : "шагов"; };
+  let t = head + nx.t + "»" + (nx.m ? ", " + nx.m + " мин" : "") + ".";
+  if (!nx.first && nx.left === 1) t += " Это последний шаг раздела.";
+  else if (!nx.first && nx.left > 1) t += " До конца раздела " + nx.left + " " + pl(nx.left) + ".";
+  return t;
+}
+
 export function makeServer(opts) {
   const TODAY = opts.today, D = (n) => addD(TODAY, n), R0 = opts.rest;
   const PEOPLE = opts.people, TOK = opts.tok || {}, SSTAFF = opts.sstaff, CFG = opts.cfg;
@@ -1622,7 +1634,8 @@ export function makeServer(opts) {
       if (fn === "notify_set") { if (!(String(b.p_kind || "") in np) || b.p_kind === "qday_hour") return { ok: false, error: "kind" }; np[b.p_kind] = !!b.p_on; }
       if (fn === "notify_qday_hour_set") np.qday_hour = b.p_hour == null ? null : Math.round(Number(b.p_hour));
       const { qday_hour, ...rest } = np;
-      return { ok: true, ...rest, qday_hour: qday_hour == null ? 12 : qday_hour, qday_hour_default: 12 };
+      return { ok: true, ...rest, qday_hour: qday_hour == null ? 12 : qday_hour, qday_hour_default: 12, qday_hour_mine: qday_hour == null ? null : qday_hour,
+        qday_ride: true };   // v231 (этап 81): в день смены вопрос дня едет с напоминанием
     }
     if (fn === "notify_quiet" || fn === "notify_quiet_set") {
       if (!p) return { ok: false, error: "auth" };
@@ -1684,6 +1697,10 @@ export function makeServer(opts) {
       const k = e.id + "|" + TODAY;
       if (S.nudged[k]) return { ok: false, error: "already" };
       S.nudged[k] = full(p);
+      // v231 (этап 81): к следующему уроку человека (копия данных приложения — поле next); нет — как раньше, разминка
+      const nx = (S.next && S.next[e.id]) || (opts.next && opts.next[e.id]) || null;
+      const nl = nextLineDemo(nx);
+      if (nl) { ping(e.id, nm(full(p)) + " напоминает про учёбу. " + nl, null); return { ok: true, sent: true, lesson: true }; }
       ping(e.id, nm(full(p)) + " напоминает про разминку: 2 минуты, три ситуации из зала.", null);
       return { ok: true, sent: true };
     }

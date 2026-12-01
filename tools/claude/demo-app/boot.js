@@ -557,7 +557,9 @@ const MENU_KNOW = {
   "e-darya": { data: MK([["Креветка темпура", 1, 2, -1], ["Тыквенный крем-суп", 0, -1, -1], ["Ассорти паштетов", 1, 1, 0]]), at: MK_AT(6) },
   "e-olga": { data: MK([["Ассорти паштетов", 1, 0, -1], ["Пончик с крабом", 0, -4, -4]]), at: MK_AT(50) },
 };
-const srv = makeServer({ today: TODAY, rest: R0, people: PEOPLE, tok: TOK, sstaff: SSTAFF, cfg: CFG, plan: planOf(), menu: MENU, state: saved, som: SOM_SEED,
+// v231 (этап 81): следующий урок из копии данных приложения — у Дарьи (ни разу не занималась) первый урок трека
+const NEXT_SEED = { "e-darya": { id: "s0-1", t: "Первый день: нормально бояться", k: "lesson", m: 2, left: 6, first: true } };
+const srv = makeServer({ today: TODAY, rest: R0, people: PEOPLE, tok: TOK, sstaff: SSTAFF, cfg: CFG, plan: planOf(), menu: MENU, state: saved, som: SOM_SEED, next: NEXT_SEED,
   menuKnow: MENU_KNOW, noStage59: lsGet("__demo_no59") === "1",   // v193: __demo_no59 = "1" — сервер без этапа 59
   noStage61: lsGet("__demo_no61") === "1",   // v198: __demo_no61 = "1" — сервер без этапа 61 (заведения и должности из кода)
   // v199 (Доп. 524): __demo_no62 = "1" — сервер без этапа 62 (у всех вся сеть, взгляда сети нет); __demo_net = "1" — в сети

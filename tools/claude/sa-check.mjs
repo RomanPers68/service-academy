@@ -239,7 +239,7 @@ if (want("scope")) {
   catch (e) { out = (e.stdout || "") + (e.stderr || ""); }
   rmSync(cfg, { force: true });
   const lines = out.split("\n").filter(l => /error TS(2304|2552|2448|2454|2451)/.test(l))
-    .filter(l => !/name '(process|Deno|Telegram|global)'/.test(l));
+    .filter(l => !/name '(process|Deno|Telegram|global|__SA_COMMIT__)'/.test(l));   // v231: __SA_COMMIT__ — от Vite (define), как в tests/scope-check.sh
   report("scope (tsc: необъявленные имена)", lines);
 }
 

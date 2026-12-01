@@ -285,7 +285,7 @@ const PREF_ROWS = [
   ["fresh", "Свежесть тем", "по четвергам, если темы выдыхаются"],
   ["month", "Итоги месяца", "первого числа: твой месяц в карточках"],
   ["master", "Мастера заведения", "когда коллега становится мастером роли"],   // v40, этап 26
-  ["qday", "Вопрос дня", "в 12:00 вопрос с кнопками ответа: из твоих ошибок и пройденных тем"],   // v81, этап 31
+  ["qday", "Вопрос дня", "в день смены вместе с напоминанием за час до неё, в выходной в 12:00. Ответ кнопкой прямо в сообщении: из твоих ошибок и пройденных тем"],   // v81, этап 31; v231 (этап 81): в день смены — с напоминанием
   ["brief", "Брифинг смены", "когда руководитель отправляет брифинг команде"],   // v82, этап 32
   ["cases", "Случаи из зала", "когда разобрали твой случай, а старшим о новых случаях"],   // v83, этап 33
   ["thanks", "Спасибо от гостей", "когда гость сказал тебе спасибо по QR (первые три за день)"],   // v84, этап 34
@@ -297,7 +297,16 @@ const PREF_ROWS = [
 // v81: так же «Вопрос дня» — только с этапом 31; час — от сервера (qday_hour). v82: «Брифинг смены» — с этапом 32
 const LATER_KINDS = new Set(["master", "qday", "brief", "cases", "thanks", "seat", "chat"]);
 export const prefRows = (p) => PREF_ROWS.filter(([k]) => !LATER_KINDS.has(k) || (!!p && p[k] !== undefined))
-  .map(([k, t, sub]) => (k === "qday" && p && Number.isInteger(p.qday_hour) ? [k, t, sub.replace("12:00", p.qday_hour + ":00")] : [k, t, sub]));
+  .map(([k, t, sub]) => {
+    if (k !== "qday" || !p || !Number.isInteger(p.qday_hour)) return [k, t, sub];
+    // v231 (этап 81, флаг qday_ride): в день смены вопрос едет с напоминанием за час до смены. Свой час — вопрос приходит
+    // в него каждый день; без этапа 81 — прежняя подпись
+    const own = qdayOwn(p);
+    return [k, t, !p.qday_ride || own ? "в " + p.qday_hour + ":00 вопрос с кнопками ответа: из твоих ошибок и пройденных тем" : sub.replace("12:00", p.qday_hour + ":00")];
+  });
+// v231: человек сам выбрал час вопроса дня (qday_hour_mine от сервера; нет — час не совпадает с часом заведения)
+export const qdayOwn = (p) => !!p && (p.qday_hour_mine != null ? Number.isInteger(p.qday_hour_mine)
+  : Number.isInteger(p.qday_hour_default) && Number.isInteger(p.qday_hour) && p.qday_hour !== p.qday_hour_default);
 // v86 (Доп. 399): видов стало много — группами «Учёба / Смена / Команда» (строки внутри — в порядке группы)
 export const PREF_GROUPS = [["study", "Учёба", ["pair", "qday", "fresh", "month"]], ["shift", "Смена", ["chat", "quest", "brief", "seat", "cases"]], ["team", "Команда", ["league", "master", "thanks"]]];
 export const prefGroups = (p) => { const rows = prefRows(p); return PREF_GROUPS.map(([id, t, ks]) => [id, t, ks.map((k) => rows.find((r) => r[0] === k)).filter(Boolean)]).filter((g) => g[2].length); };
@@ -371,7 +380,7 @@ function NotifyPrefs({ a11y, c, onLoad }) {
                   style={{ padding: "5px 10px", borderRadius: 999, border: `1px solid ${sel ? c.gold : c.line}`, background: sel ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
                     color: sel ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: "pointer" }}>{h}:00</button>; })}
               {!QDAY_PICK.includes(p.qday_hour) ? <span style={{ fontSize: 12.5, color: c.text }}>{p.qday_hour}:00</span> : null}
-              <span style={{ flexBasis: "100%", fontSize: 11.5, color: c.sub }}>Час заведения: {p.qday_hour_default}:00. В приложении вопрос дня ждёт на главной с утра.</span>
+              <span style={{ flexBasis: "100%", fontSize: 12.5, color: c.sub }}>Час заведения: {p.qday_hour_default}:00{p.qday_ride && !qdayOwn(p) ? ", а в день смены вопрос приходит вместе с напоминанием. Свой час: вопрос каждый день в него" : ""}. В приложении вопрос дня ждёт на главной с утра.</span>
             </div>) : null}
         </React.Fragment>);
       })}

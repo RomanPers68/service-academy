@@ -37,6 +37,7 @@ import { startTgScreen } from "./lib/tg-screen";   // v69 (Доп. 382): пол�
 import { themeAutoOn, setThemeAuto, systemLight, watchSystemTheme } from "./lib/theme";   // v59 (Доп. 372): тема как в системе
 import { UpdateToast } from "./ui/update-toast";   // v59 (Доп. 372)
 import { pushLearning, scheduleLearningPush, scheduleDayPush, cancelDayPush } from "./lib/learning-sync";
+import { nextSummary } from "./lib/next-step";   // v231 (Доп. 557): следующий шаг трека — боту
 import { warmupPool, pickWarmup, refreshPick } from "./lib/warmup";
 import { readFresh, saveFresh, syncFresh, touchFresh, fadedList, moduleDone, INTERVALS } from "./lib/freshness";
 import { layersReducer, layerData } from "./lib/layers";
@@ -2606,6 +2607,20 @@ function ServiceAcademy() {
     if (!storageLoaded || !profile) return;
     scheduleLearningPush({ uk: ukP, profile }, 20000);
   }, [storageLoaded, profile, ukP, mistakeBank, examResults, streak, activity, goal]);
+  // v231 (Доп. 557): следующий шаг трека — в копию на сервер (поле next): бот зовёт прямо в этот урок («Продолжить
+  // урок» в сообщении дня раз в неделю, «Напомнить» у руководителя). Разделы — как у «Дальше» на главной
+  const nextTrackMods = useMemo(() => countable([...modules, ...(customByRole[role] || [])]), [modules, customByRole, role]);
+  const nextSumRef = useRef("");
+  React.useEffect(() => {
+    if (!storageLoaded || !profile || !role || !nextTrackMods.length) return;
+    const sum = nextSummary(nextTrackMods, completed, quizDone);
+    if (!sum) return;
+    const sig = JSON.stringify(sum);
+    if (sig === nextSumRef.current) return;
+    nextSumRef.current = sig;
+    try { localStorage.setItem("sa_next" + ukP, sig); } catch (e) {}
+    scheduleLearningPush({ uk: ukP, profile }, 20000);
+  }, [storageLoaded, profile, role, nextTrackMods, completed, quizDone, ukP]);
   // Доп. 310: занятия в тренажёрах (колоды, «Сборка руками», спринт) приходят событием
   React.useEffect(() => {
     if (!profile) return undefined;

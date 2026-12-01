@@ -132,7 +132,22 @@ const COVER_DARK = { w: "47%", fade: "linear-gradient(90deg, transparent 0%, rgb
 const COVER_PAPER = { w: "47%", fade: "linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.10) 24%, rgba(0,0,0,0.45) 48%, rgba(0,0,0,0.85) 70%)", tone: "rgba(255,249,236,0.34)",
   scrim: "linear-gradient(180deg, rgba(255,251,240,0.10) 0%, rgba(255,251,240,0.52) 45%, rgba(255,251,240,0.86) 100%)", glow: "0 1px 3px rgba(255,252,244,0.95), 0 0 8px rgba(255,252,244,0.8)" };
 
-// rows — нижние строки: [{ key, label: "Дальше:", title, onClick }]; foot — подсказка под карточкой (напоминания в Telegram)
+// v231 (Доп. 557): шаги раздела точками — пройденные залиты, оставшиеся пустые (финишная черта рядом)
+export function StepDots({ done = 0, total = 0, color, empty }) {
+  const n = Math.max(0, Math.min(12, Math.floor(Number(total) || 0))), d = Math.max(0, Math.min(n, Math.floor(Number(done) || 0)));
+  if (n < 2) return null;
+  return (
+    <span data-step-dots={d + "/" + n} aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", boxSizing: "border-box",
+          background: i < d ? color : "transparent", border: "1px solid " + (i < d ? color : empty) }} />
+      ))}
+    </span>
+  );
+}
+
+// rows — нижние строки: [{ key, label: "Дальше:", title, onClick, sub?, dots?: { done, total }, aria? }]; foot — подсказка под
+// карточкой (напоминания в Telegram). v231: у строки «Дальше» вторая строчка — точки раздела и минуты
 // fade — мягкое появление: только когда состояние сменилось на открытом экране (ответ на «как прошла», началась
 // смена). v69 (Доп. 382): при возврате на главную карточка проявлялась второй раз поверх появления всей страницы —
 // позже остального экрана («мерцание», запись владельца)
@@ -197,12 +212,26 @@ export function NowInvitation({ refEl, ctx, a11y, rows = [], foot = null, on, on
               <div style={{ marginTop: "auto", paddingTop: 8 }}>
                 {list.map((r, i) => (
                   <div key={r.key || i} data-now-next={r.key === "next" ? "" : undefined} data-now-row={r.key || ""} role="button" tabIndex={0}
+                    aria-label={r.aria || undefined}
                     onClick={stop(() => { vibrate("light"); if (r.onClick) r.onClick(); })} onKeyDown={key(() => { if (r.onClick) r.onClick(); })}
-                    style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 12.5, color: P.sub,
-                      padding: i ? "6px 0 0" : "8px 0 0", borderTop: i ? "none" : P.rowLine }}>
-                    <span style={{ whiteSpace: "nowrap" }}>{r.label}</span>
-                    <span style={{ flex: 1, minWidth: 0, color: P.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.title}</span>
-                    <span aria-hidden="true" style={{ color: P.gold, fontSize: 16, lineHeight: 1 }}>›</span>
+                    style={{ display: "flex", flexDirection: r.sub ? "column" : "row", alignItems: r.sub ? "stretch" : "center", gap: r.sub ? 0 : 6, cursor: "pointer",
+                      fontFamily: "Georgia, serif", fontSize: 12.5, color: P.sub, padding: i ? "6px 0 0" : "8px 0 0", borderTop: i ? "none" : P.rowLine }}>
+                    {r.sub ? (<>
+                      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <span style={{ whiteSpace: "nowrap" }}>{r.label}</span>
+                        <span style={{ flex: 1, minWidth: 0, color: P.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.title}</span>
+                        <span aria-hidden="true" style={{ color: P.gold, fontSize: 16, lineHeight: 1 }}>›</span>
+                      </span>
+                      {/* v231: во всю ширину под строкой — точки раздела и «3 мин · ещё 2 шага» */}
+                      <span data-now-row-sub="" style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 4, color: P.sub, whiteSpace: "nowrap", overflow: "hidden" }}>
+                        {r.dots ? <StepDots done={r.dots.done} total={r.dots.total} color={P.gold} empty={P.frame} /> : null}
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.sub}</span>
+                      </span>
+                    </>) : (<>
+                      <span style={{ whiteSpace: "nowrap" }}>{r.label}</span>
+                      <span style={{ flex: 1, minWidth: 0, color: P.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.title}</span>
+                      <span aria-hidden="true" style={{ color: P.gold, fontSize: 16, lineHeight: 1 }}>›</span>
+                    </>)}
                   </div>
                 ))}
               </div>

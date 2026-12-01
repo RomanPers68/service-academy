@@ -60,6 +60,7 @@ import { lessonLead, lessonPhotoId } from "../lib/lesson-photo";   // v146: пе
 import { IntroVideoCover } from "./intro-video";   // v174 (Доп. 499): видео-знакомство в первом уроке роли
 import { introVideoOf } from "../data/intro-videos";
 import { isInfo, countable, INFO_LABEL } from "../lib/info-topics";   // v144 (Доп. 465): темы «для ознакомления»
+import { estMins, fmtMins } from "../lib/lesson-mins";   // v231 (Доп. 557)
 
 // Доп. 289–292: формат «у стола» (практика, проверка после урока) — отдельный
 // модуль, грузится фоном. Пока не приехал (или без сети не загрузился) —
@@ -236,9 +237,10 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
   );
 }
 
-// Этап 1 — оценка времени: ~900 знаков в минуту чтения + надбавка за вопросы и практику
-export const _estMins = (l) => Math.max(1, Math.round((((l.content || "").length) + ((l.questions || []).length * 250) + ((l.situations || []).length * 300)) / 900));
-export const _fmtMins = (mins) => mins < 60 ? `${mins} мин` : `${Math.floor(mins / 60)} ч ${mins % 60 ? (mins % 60) + " мин" : ""}`.trim();
+// Этап 1 — оценка времени: ~900 знаков в минуту чтения + надбавка за вопросы и практику.
+// v231 (Доп. 557): сами формулы — в lib/lesson-mins.js (их считают главная, копия на сервер и бот); здесь прежние имена
+export const _estMins = estMins;
+export const _fmtMins = fmtMins;
 
 // Доп. 307: какую тему трека смотрел последней (на время сессии, по ролям)
 const TRACK_PAGE = new Map();

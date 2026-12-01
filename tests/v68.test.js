@@ -151,7 +151,8 @@ describe("v68: главная — «Приглашение» на месте к�
     expect(html).toContain('data-now-card="before"');
     expect(inner(html, "data-now-tag")).toBe("До смены 26 мин");
     const row = html.indexOf('data-now-row="next"');
-    expect(text(html.slice(html.indexOf(">", row) + 1, html.indexOf("</div>", row)))).toBe("Дальше:Тест «Встреча гостя»›");
+    // v231 (Доп. 557): под названием — минуты и сколько до конца раздела
+    expect(text(html.slice(html.indexOf(">", row) + 1, html.indexOf("</div>", row)))).toBe("Дальше:Тест «Встреча гостя»›1 мин · последний шаг");
     expect(html.indexOf("data-now-card")).toBeLessThan(html.indexOf("Мой график"));
   });
   it("обычный день — приглашение к следующему шагу: трек и сколько пройдено, название, «Дальше»; строки разминки и шага", async () => {

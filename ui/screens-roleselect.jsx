@@ -33,7 +33,8 @@ import { crownIcon, flameIcon, trophyIcon } from "./icons-extra";
 import { MoodCheckCard, TeamMoodCard, moodPalette } from "./mood-cards";
 import { moodTier, MOOD_REPLY } from "../lib/now-card";   // v56 (Доп. 369): «что сейчас»
 import { BROWN, BROWN_GOLD, CREAM, GOLD, GOLD_SOFT, GREEN, GREEN_DARK, INK, MUTED_2, RED, RED_DARK, toolColor, goldText, labelStyle } from "./tokens";
-import { _estMins, _fmtMins } from "./screens-learning";
+import { estMins as _estMins, fmtMins as _fmtMins } from "../lib/lesson-mins";   // v231: формулы — в lib, экран урока не нужен главной
+import { nextStep, finishText, finishShort } from "../lib/next-step";   // v231 (Доп. 557): до конца раздела
 import { NowInvitation } from "./now-hero";   // v68 (Доп. 381): главная карточка «Приглашение»
 import { PhotosAhead } from "./lesson-photo";   // v163 (Доп. 488): фото разделов готовятся заранее, пока человек на главной
 import { IntroWarm } from "./intro-video";   // v177 (Доп. 502): видео-знакомство первого урока — заранее
@@ -422,6 +423,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           const mods = countable([...(MODULES[role] || []), ...(customByRole[role] || [])]);   // свои разделы — как родные (правка 165); v144: без тем для ознакомления
           if (!mods.length) return <div style={{ padding:"0 14px 9px" }}><SkeletonCard a11y={a11y} h={92} style={{ borderRadius:14 }} /></div>; // Доп. 132/146: уроки едут — мерцающий силуэт
           const next = nextLessonOf(mods, completed, quizDone);
+          // v231 (Доп. 557): сколько шагов до конца раздела — финишная черта у «Дальше» и в карточке трека
+          const ns = next ? nextStep(mods, completed, quizDone) : null;
+          const fin = ns && !ns.first ? finishText(ns.left) : "";
           const dueM = mistakeBank.filter(m => !m.due || m.due <= Date.now()).length;
           const done = mods.reduce((a, m) => a + m.lessons.filter(l => l.type !== "result" && (l.type === "quiz" ? quizDone[l.id] : completed[l.id])).length, 0);
           const total = mods.reduce((a, m) => a + m.lessons.filter(l => l.type !== "result").length, 0);
@@ -448,8 +452,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             title = clean(next.lesson.title);
             kind = kindOf(next.lesson);
             const qn = (next.lesson.questions || []).length;
-            sub = [qn ? `${qn} ${qn === 1 ? "вопрос" : qn < 5 ? "вопроса" : "вопросов"}` : null,
+            // v231: вместо числа вопросов — сколько до конца раздела (что это тест, говорит слово «Тест» в названии)
+            sub = [fin ? null : qn ? `${qn} ${qn === 1 ? "вопрос" : qn < 5 ? "вопроса" : "вопросов"}` : null,
                    `≈ ${_estMins(next.lesson)} мин`,
+                   fin || null,
                    `пройдено ${prog}%`].filter(Boolean).join(" · ");
             cta = "ДАЛЬШЕ"; go = () => onContinueLesson(next.lesson, next.mod);
           }
@@ -480,7 +486,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           // на «как прошла») — «Спросили о блюде?»; nowFoot — блюдо в перерыв прямо под карточкой
           const extraRows = ctx && nowRows ? (nowRows[ctx.mode === "reply" ? "after" : ctx.mode] || []) : [];
           const rows0 = ctx
-            ? [...(next ? [{ key: "next", label: "Дальше:", title: nextTitle, onClick: go }] : []), ...extraRows]
+            ? [...(next ? [{ key: "next", label: "Дальше:", title: nextTitle, onClick: go,
+                // v231 (Доп. 557): вторая строчка — шаги раздела точками и минуты; диктору — словами
+                sub: _estMins(next.lesson) + " мин" + (ns && !ns.first && ns.left ? " · " + finishShort(ns.left) : ""), dots: ns && !ns.first ? { done: ns.done, total: ns.total } : null,
+                aria: "Дальше: " + nextTitle + ", " + _estMins(next.lesson) + " мин" + (fin ? ", " + fin : "") }] : []), ...extraRows]
             : [warm && warm.props ? { key: "warm", label: "Разминка:", title: warmWhen(warm.props), onClick: warm.props.onStart } : null,
                stepData ? { key: "step", label: "Шаг дня:", title: String(stepData.text).replace(/^Попробуй:\s*/, "").replace(/^./, (x) => x.toUpperCase()),
                  onClick: () => { if (step.props.onStep) step.props.onStep(stepData); } } : null].filter(Boolean);

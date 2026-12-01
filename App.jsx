@@ -17,7 +17,7 @@ import { useContentVersion } from "./lib/use-content";
 import { HubScreen, ShiftHero, TeamHero, MeHero, MeShelf, frostOf, MastersBanner, TeamFeed, NewbieHero } from "./ui/home-hubs";
 import { shiftMates } from "./lib/shift-mates";   // v157 (Доп. 481): «Смена» — кто сегодня со мной
 import { menuPhotosAhead, AHEAD_DELAY } from "./lib/photo-ahead";   // v224 (Доп. 550): фото меню заранее
-import { warmLessonPhotos, WARM_HOLD } from "./lib/lesson-photo";   // v158 (Доп. 483): превью фото с телефона — в память при запуске; v163: заставка их ждёт
+import { warmLessonPhotos, WARM_HOLD, leanNet } from "./lib/lesson-photo";   // v158 (Доп. 483): превью фото с телефона — в память при запуске; v163: заставка их ждёт
 import { warmStaffPhotos, loadStaffPhotos } from "./lib/staff-photo";   // v158: фото сотрудников в кружках (этап 52)
 import { loadRefBook } from "./lib/ref-book";   // v167 (Доп. 492): правки справочника (этап 53) — один запрос за заход
 import { MyFaceLayer, FaceViewer } from "./ui/staff-photo";
@@ -72,6 +72,17 @@ import { normSurname, shuffleArray, dedupeBestScores, pickRandom, shuffleSituati
 //  карта обучения и собеседование не входят в стартовый бандл)
 // Доп. 245: ленивый чанк на плохой связи — повторяем сами (3 попытки), а не роняем экран
 const retryImport = (loader, tries = 3, delay = 600) => loader().catch(err => { if (tries <= 1 || (typeof navigator !== "undefined" && navigator.onLine === false && tries <= 2)) throw err; return new Promise(r => setTimeout(r, delay)).then(() => retryImport(loader, tries - 1, delay * 2)); });
+// v232 (Доп. 558): экраны урока, трека, ошибок и глоссария — своей частью сборки, а не в основной (~100 КБ кода, которые
+// главной не нужны). Сразу после главной часть докачивается фоном (prefetchLearn), поэтому урок открывается так же быстро.
+// Фото, ролики и данные это не трогает: они готовятся заранее, как раньше (PhotosAhead, IntroWarm, photo-ahead).
+const learnScreens = () => retryImport(() => import("./ui/screens-learning"));
+const MistakesScreen = lazy(() => learnScreens().then(m => ({ default: m.MistakesScreen })));
+const HomeScreen = lazy(() => learnScreens().then(m => ({ default: m.HomeScreen })));
+const LessonScreen = lazy(() => learnScreens().then(m => ({ default: m.LessonScreen })));
+const GlossaryScreen = lazy(() => learnScreens().then(m => ({ default: m.GlossaryScreen })));
+const ModuleScreen = lazy(() => learnScreens().then(m => ({ default: m.ModuleScreen })));
+let learnAhead = false;
+const prefetchLearn = () => { if (learnAhead) return; learnAhead = true; learnScreens().catch(() => { learnAhead = false; }); };
 const SearchScreen = lazy(() => retryImport(() => import("./ui/search")).then(m => ({ default: m.SearchScreen })));
 const AboutScreen = lazy(() => retryImport(() => import("./ui/concept")).then(m => ({ default: m.AboutScreen })));   // v139 (Доп. 454)
 const PitchScreen = lazy(() => retryImport(() => import("./ui/concept-pitch")).then(m => ({ default: m.PitchScreen })));   // v192 (Доп. 517): рассказ гостю за 30 секунд
@@ -360,7 +371,8 @@ import { hintsFor, hintKey } from "./data/hints";
 import { RoleSelect } from "./ui/screens-roleselect";
 import { homeLook, LOOK_EVENT, LENS_CLASS, lensOn } from "./lib/home-look";   // v101 (Доп. 414): вид главной; v102 — на всех экранах
 import { ensureLookCss } from "./ui/home-look";
-import { MistakesScreen, HomeScreen, ModuleScreen, LessonScreen, GlossaryScreen, loadTable, useTableModule } from "./ui/screens-learning";
+import { ensureLookV232Css } from "./ui/look-v232";   // v232 (Доп. 558): подписи от 13 px — в обоих видах главной
+import { loadTable, useTableModule } from "./ui/table-load";   // v232 (Доп. 558): «у стола» — без экрана урока
 import { APP_SHARE_URL } from "./lib/app-url";
 import { buildQdayQueue, qdayNeedsPush, qdayMarkPushed, newQdayAnswers, markQdaySeen, applyQdayToBank } from "./lib/qday";   // v81: вопрос дня в Telegram
 import { qdayAnswerOf } from "./lib/qday";   // v88 (Доп. 401): ответ из приложения — в банк ошибок
@@ -474,7 +486,9 @@ function ServiceAcademy() {
   const [navStack, setNavStack] = useState([]);
   const navRef = useRef([]);                 // источник истины для push/pop
   const screenRef = useRef("roleSelect");    // текущий экран для императивных переходов
-  useEffect(() => { screenRef.current = screen; if (screen !== "menuTrainer") { setMenuStart(null); setMenuMode(null); } if (screen !== "barLab") setLabStart(null); if (screen !== "ckEditor") setCkEdit(null); if (screen !== "wineEditor") setWineEdit(null); if (screen !== "wines") { setWineStart(null); setBarTab(null); setBarNote(""); setBarSom(false); } if (!["cocktails", "barLab", "ckEditor"].includes(screen)) setBarBack(null); if (screen !== "refEditor") setRefEdit(null); if (screen !== "reference" && screen !== "refEditor") setRefInside(false); if (screen !== "schedule") setSchedToday(false); if (screen !== "guide") setGuideFocus(null); if (screen !== "cocktails") setCkReverse(false); }, [screen]);
+  // v232 (Доп. 558): экран — атрибутом на <html>: правила ui/look-v232.js поднимают мелкие подписи на вкладках
+  useEffect(() => { try { document.documentElement.setAttribute("data-sa-screen", screen); } catch (e) {} }, [screen]);
+  useEffect(() => { screenRef.current = screen; if (screen !== "menuTrainer") { setMenuStart(null); setMenuMode(null); } if (screen !== "barLab") setLabStart(null); if (screen !== "ckEditor") setCkEdit(null); if (screen !== "wineEditor") setWineEdit(null); if (screen !== "wines") { setWineStart(null); setBarTab(null); setBarNote(""); setBarSom(false); } if (!["cocktails", "barLab", "ckEditor"].includes(screen)) setBarBack(null); if (screen !== "refEditor") setRefEdit(null); if (screen !== "reference" && screen !== "refEditor") setRefInside(false); if (screen !== "schedule") { setSchedToday(false); setSchedWish(false); } if (screen !== "guide") setGuideFocus(null); if (screen !== "cocktails") setCkReverse(false); }, [screen]);
   const commitStack = useCallback((arr) => { navRef.current = arr; setNavStack(arr); }, []);
   const prevScreen = navStack.length ? navStack[navStack.length - 1] : null;
   const setPrevScreen = useCallback((x) => { if (x) commitStack([...navRef.current, x].slice(-24)); }, [commitStack]);
@@ -528,6 +542,7 @@ function ServiceAcademy() {
   // v149 (Доп. 473): совет открывает функцию там, где она есть: «Сегодня» в графике раскрыто, «Гид» — на нужном пункте,
   // «Колода бармена» — сразу «Наоборот»
   const [schedToday, setSchedToday] = useState(false);
+  const [schedWish, setSchedWish] = useState(false);   // v232 (Доп. 558): «Пожелания» с вкладки «Смена» — график сразу на пожеланиях
   const [guideFocus, setGuideFocus] = useState(null);
   const [ckReverse, setCkReverse] = useState(false);
   // Доп. 246: ссылка ?print=bar из Telegram — сразу карта бара для печати
@@ -1561,6 +1576,9 @@ function ServiceAcademy() {
   React.useLayoutEffect(() => {
     const on = lensOn(look);
     if (on) ensureLookCss();
+    // v232 (Доп. 558): подписи крупнее — и в запасном виде «как сейчас»: размер текста от вида не зависит, раскладка
+    // в обоих видах та же (v101)
+    ensureLookV232Css();
     try { document.documentElement.classList.toggle(LENS_CLASS, on); } catch (e) {}
   }, [look]);
   const [hallInbox, setHallInbox] = useState(0);
@@ -2607,6 +2625,13 @@ function ServiceAcademy() {
     if (!storageLoaded || !profile) return;
     scheduleLearningPush({ uk: ukP, profile }, 20000);
   }, [storageLoaded, profile, ukP, mistakeBank, examResults, streak, activity, goal]);
+  // v232 (Доп. 558): экраны урока — фоном через 2,5 с после входа (пока человек на главной); на бережной сети — по
+  // первому открытию, как фото (lib/lesson-photo.js leanNet)
+  React.useEffect(() => {
+    if (!storageLoaded || !profile) return undefined;
+    const t = setTimeout(() => { try { if (!leanNet()) prefetchLearn(); } catch (e) {} }, 2500);
+    return () => clearTimeout(t);
+  }, [storageLoaded, profile]);
   // v231 (Доп. 557): следующий шаг трека — в копию на сервер (поле next): бот зовёт прямо в этот урок («Продолжить
   // урок» в сообщении дня раз в неделю, «Напомнить» у руководителя). Разделы — как у «Дальше» на главной
   const nextTrackMods = useMemo(() => countable([...modules, ...(customByRole[role] || [])]), [modules, customByRole, role]);
@@ -3575,7 +3600,7 @@ function ServiceAcademy() {
           if (finished === true) navigate("guestbook", { replace: true }); else goBack();
         }} pro={true} /></Suspense>}
         {screen === "schedule" && <Suspense fallback={<ScreenLoader T={T} />}>
-          <ScheduleScreen T={T} a11y={a11y} profile={profile} onBack={() => goBack()} chat={schedChat} startToday={schedToday}
+          <ScheduleScreen T={T} a11y={a11y} profile={profile} onBack={() => goBack()} chat={schedChat} startToday={schedToday} startWish={schedWish}
             dueCount={dueMistakes} onMistakes={() => navigate("mistakes")} onChecklist={() => navigate("checklist")} onCal={() => setCalOpen(true)} />
         </Suspense>}
         {screen === "team" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><TeamScreen T={T} profile={profile} a11y={a11y} onCandidate={() => navigate("candidate")} /></Suspense>}
@@ -3762,7 +3787,7 @@ function ServiceAcademy() {
             {!tgRemind && inTelegramApp() ? <div role="button" tabIndex={0} onClick={() => setRemindOpen(true)} {...onActivate(() => setRemindOpen(true))}
               style={{ margin: "6px 4px 0", fontSize: 12, color: a11y ? "#7A5D2A" : "#D9B87C", cursor: "pointer" }}>Напоминать в Telegram за час до смены ›</div> : null}
           </WarmupCard> : null} /></div>}
-        {screen === "glossary" && <div className="sa-tabpad"><GlossaryScreen T={T} a11y={a11y} onBack={() => goBack("roleSelect")} color={toolColor("gl", a11y)} saved={saved} onToggleFav={toggleFav} onSetNote={setNote} /></div>}
+        {screen === "glossary" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><GlossaryScreen T={T} a11y={a11y} onBack={() => goBack("roleSelect")} color={toolColor("gl", a11y)} saved={saved} onToggleFav={toggleFav} onSetNote={setNote} /></Suspense></div>}
         {screen === "leaderboard" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><LeaderboardScreen T={T} leaderboard={leaderboard} scores={titledScores} profile={profile} practiceStars={liveStars} masters={mastersIdx} onBack={() => goBack("roleSelect")} onLeague={() => navigate("league")} /></Suspense></div>}
         {screen === "seat" && profile && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><SeatingScreen T={T} a11y={a11y} profile={profile}
           onMissing={() => setSeatOn(false)} onBack={() => goBack("shift")} onCall={callOn ? openCall : null} /></Suspense></div>}
@@ -3793,7 +3818,12 @@ function ServiceAcademy() {
         {/* ═══ Доп. 133: вкладки-хабы. Ничего нового — только адресация существующих экранов ═══ */}
         {screen === "shift" && profile && <div className="sa-tabpad"><HubScreen T={T} a11y={a11y} title="Смена" /* v78 (Доп. 391): без слогана под названием */
           hintKey={hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position))}
-          hintSteps={hintsFor(hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position)))} hero={<><ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")} />
+          hintSteps={hintsFor(hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position)))} hero={<><ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")}
+            /* v232 (Доп. 558): частые дела смены — кнопками в карточке: график, пожелания, обмен, опоздание */
+            quick={[{ key: "sch", label: "График", onClick: () => navigate("schedule") },
+              { key: "wish", label: "Пожелания", onClick: () => { setSchedWish(true); navigate("schedule"); } },
+              { key: "swap", label: "Отдать смену", onClick: () => { setSchedToday(true); navigate("schedule"); } },
+              lateOn && shiftToday && !shiftToday.off ? { key: "late", label: "Опаздываю", onClick: openLate } : null]} />
             {/* v110 (Доп. 423): новичку (этап 41) — «Первая неделя» карточкой с прогрессом под сменой (была группа с одним пунктом) */}
             {nbOn && nbInfo.newbie ? <NewbieHero a11y={a11y} done={nbDoneCount(nbInfo)} total={nbTotalCount(nbInfo)} onOpen={() => navigate("newbie")}
               line={nbInfo.first && nbDayDiff(nbInfo.day, nbInfo.first.day) >= 0 ? nbFirstLine(nbInfo) : "План по дням и темы с собеседования"} /> : null}
@@ -3926,12 +3956,12 @@ function ServiceAcademy() {
         {/* Экран трека — когда модули роли приехали (правка 163): при первом входе с нового устройства и на медленной сети он открывался раньше и падал */}
         {/* Доп. 307: трек и раздел — один экран: меню темы, темы листаются свайпом. Раздел из чужой
             роли (открыт через Наставника) — прежним отдельным экраном ниже */}
-        {(screen === "home" || (screen === "module" && inPages(activeModule))) && MODULES[role] && <div className="sa-tabpad"><HomeScreen role={ROLES.find(r=>r.id===role)} modules={homeMods} completed={completed} quizDone={quizDone} progress={progress} doneCount={doneCount} totalLessons={totalLessons} onModule={openModule} onChangeRole={() => { setTracksWanted(true); navigate("roleSelect"); }} T={T} streak={streak} a11y={a11y} profile={profile} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} mistakeBank={mistakeBank} onMistakes={() => navigate("mistakes")} customModules={customOwn} dayGoal={{ steps: todaySteps, goal }} marks={marks} topicActs={topicActs}
+        {(screen === "home" || (screen === "module" && inPages(activeModule))) && MODULES[role] && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><HomeScreen role={ROLES.find(r=>r.id===role)} modules={homeMods} completed={completed} quizDone={quizDone} progress={progress} doneCount={doneCount} totalLessons={totalLessons} onModule={openModule} onChangeRole={() => { setTracksWanted(true); navigate("roleSelect"); }} T={T} streak={streak} a11y={a11y} profile={profile} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} mistakeBank={mistakeBank} onMistakes={() => navigate("mistakes")} customModules={customOwn} dayGoal={{ steps: todaySteps, goal }} marks={marks} topicActs={topicActs}
           focusId={activeModule ? activeModule.id : null} pagerOnly={screen === "module"} onPage={setActiveModule}
           onLesson={(l, m) => { if (m && m.id !== (activeModule && activeModule.id)) setActiveModule(m); openLesson(l); }}
-          nextFor={moduleNextFor} onNext={moduleOnNext} finish={moduleFinishFor()} onBookPage={(m) => { setBookFocus((m && m.id) || null); navigate("guestbook"); }} /></div>}
-        {screen === "mistakes" && <MistakesScreen T={T} a11y={a11y} mistakeBank={mistakeBank} noTests={!myScores.length && !Object.keys(quizDone || {}).length} onResolve={resolveMistake} onFail={failMistake} onBack={() => goBack("home")}
-          live={profile ? <Suspense fallback={null}><LivePractice T={T} a11y={a11y} profile={profile} uk={ukP} onFixed={() => { touchStreak(); logActivity("fix"); }} /></Suspense> : null} />}
+          nextFor={moduleNextFor} onNext={moduleOnNext} finish={moduleFinishFor()} onBookPage={(m) => { setBookFocus((m && m.id) || null); navigate("guestbook"); }} /></Suspense></div>}
+        {screen === "mistakes" && <Suspense fallback={<ScreenLoader T={T} />}><MistakesScreen T={T} a11y={a11y} mistakeBank={mistakeBank} noTests={!myScores.length && !Object.keys(quizDone || {}).length} onResolve={resolveMistake} onFail={failMistake} onBack={() => goBack("home")}
+          live={profile ? <Suspense fallback={null}><LivePractice T={T} a11y={a11y} profile={profile} uk={ukP} onFixed={() => { touchStreak(); logActivity("fix"); }} /></Suspense> : null} /></Suspense>}
         {screen === "about" && profile && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><AboutScreen T={T} a11y={a11y} profile={profile} role={role} concept={concept} onRaw={onConceptRaw} startEdit={aboutEdit} onBack={() => goBack("teamHub")} onOpenSection={conceptMods.length ? () => openModule(conceptMods[0]) : null}
           onPitch={(t) => { setPitchTrack(t || role); navigate("pitch"); }} /></Suspense></div>}
         {/* v192 (Доп. 517): тренажёр «Рассказ гостю за 30 секунд» — из «О нас» и из раздела в треке */}
@@ -3957,8 +3987,8 @@ function ServiceAcademy() {
         {screen === "assistant" && <Suspense fallback={<ScreenLoader T={T} />}><AssistantScreen T={T} a11y={a11y} profile={profile}
           learner={assistantLearner()} onBack={() => goBack()} onNavigate={(dest) => assistantNavigate(dest)} /></Suspense>}
         {screen === "mentor" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><MentorScreen T={T} a11y={a11y} profile={profile} role={role} roleObj={ROLES.find(r=>r.id===role)} onBack={() => goBack()} onInbox={setHallInbox} extraSkills={customSkills} /></Suspense></div>}
-        {screen === "module" && !(inPages(activeModule) && MODULES[role]) && <div className="sa-tabpad"><NewPageBanner T={T} mod={activeModule} completed={completed} quizDone={quizDone} onOpen={() => { setBookFocus(activeModule?.id || null); navigate("guestbook"); }} /><ModuleScreen mod={activeModule} completed={completed} quizDone={quizDone} onBack={() => goBack("home")} onLesson={openLesson} T={T} a11y={a11y} profile={profile}
-          next={moduleNextFor(activeModule)} onNext={moduleOnNext} finish={moduleFinishFor()} /></div>}
+        {screen === "module" && !(inPages(activeModule) && MODULES[role]) && <div className="sa-tabpad"><NewPageBanner T={T} mod={activeModule} completed={completed} quizDone={quizDone} onOpen={() => { setBookFocus(activeModule?.id || null); navigate("guestbook"); }} /><Suspense fallback={<ScreenLoader T={T} />}><ModuleScreen mod={activeModule} completed={completed} quizDone={quizDone} onBack={() => goBack("home")} onLesson={openLesson} T={T} a11y={a11y} profile={profile}
+          next={moduleNextFor(activeModule)} onNext={moduleOnNext} finish={moduleFinishFor()} /></Suspense></div>}
         {/* Урок-диалог: порталом в body — внутри анимируемой обёртки переходов
             WebKit ломает position:fixed у шторки (см. фикс пути из поппапа) */}
         {screen === "lesson" && activeLesson?.type === "dialogue" && createPortal(
@@ -3976,12 +4006,12 @@ function ServiceAcademy() {
               T={T} color={activeModule?.color} onClose={completeLesson} onResult={recordBuildResult} />
           </Suspense>
         , document.body)}
-        {screen === "lesson" && activeLesson?.type !== "dialogue" && activeLesson?.type !== "build" && <LessonScreen key={gameKey} lesson={activeLesson} color={activeModule?.color} onBack={() => { if (activeLesson?.type === "quiz" && profile) { try { const sk = loopExit(loopUk, activeLesson.id); if (sk) logSkip(activeLesson.id, sk); } catch (e) {} } goBack("module"); /* Доп. 306: туда, откуда пришёл */ }} onComplete={completeLesson} done={!!lessonDone} modLeft={lessonDone ? lessonDone.left : null} next={lessonDone ? lessonDone.next : undefined} onToModule={() => navigate("module")} skipped={lessonDone ? lessonDone.skipped : null} onSkipped={() => { const sk = lessonDone && lessonDone.skipped; if (!sk) return; setLessonDone(null); if (sk.mod && sk.mod.id !== activeModule?.id) setActiveModule(sk.mod); openLesson(sk.lesson); }} onNext={() => { const nx = lessonDone && lessonDone.next; setLessonDone(null); if (nx) { if (nx.mod && nx.mod.id !== activeModule?.id) setActiveModule(nx.mod); openLesson(nx.lesson); } else { navigate("module"); } }} quizState={quizState} onQuiz={handleQuiz} practiceState={practiceState} setPracticeState={setPracticeState} onPracticeChoice={handlePracticeChoice} onPracticeNext={handlePracticeNext} T={T}
+        {screen === "lesson" && activeLesson?.type !== "dialogue" && activeLesson?.type !== "build" && <Suspense fallback={<ScreenLoader T={T} />}><LessonScreen key={gameKey} lesson={activeLesson} color={activeModule?.color} onBack={() => { if (activeLesson?.type === "quiz" && profile) { try { const sk = loopExit(loopUk, activeLesson.id); if (sk) logSkip(activeLesson.id, sk); } catch (e) {} } goBack("module"); /* Доп. 306: туда, откуда пришёл */ }} onComplete={completeLesson} done={!!lessonDone} modLeft={lessonDone ? lessonDone.left : null} next={lessonDone ? lessonDone.next : undefined} onToModule={() => navigate("module")} skipped={lessonDone ? lessonDone.skipped : null} onSkipped={() => { const sk = lessonDone && lessonDone.skipped; if (!sk) return; setLessonDone(null); if (sk.mod && sk.mod.id !== activeModule?.id) setActiveModule(sk.mod); openLesson(sk.lesson); }} onNext={() => { const nx = lessonDone && lessonDone.next; setLessonDone(null); if (nx) { if (nx.mod && nx.mod.id !== activeModule?.id) setActiveModule(nx.mod); openLesson(nx.lesson); } else { navigate("module"); } }} quizState={quizState} onQuiz={handleQuiz} practiceState={practiceState} setPracticeState={setPracticeState} onPracticeChoice={handlePracticeChoice} onPracticeNext={handlePracticeNext} T={T}
           mod={activeModule} profile={profile} streak={streak} mistakeBank={mistakeBank} onMistakes={addMistakes} onResolveMistake={resolveMistake} onFailMistake={failMistake}
           wasCompleted={!!(activeLesson && completed[activeLesson.id])}
           tip={lessonTip} onTipGo={goTip} onTipLater={laterTip} onTipShown={shownTip} a11y={a11y}
           modules={programAllMods} mentorName={mentorName} goal={{ steps: todaySteps, goal }} onAskMentor={askMentor} onActivity={logActivity}
-          onContents={activeModule ? () => navigate("module") : undefined} onShareChat={chatShare} />}
+          onContents={activeModule ? () => navigate("module") : undefined} onShareChat={chatShare} /></Suspense>}
         {screen === "roleComplete" && <Suspense fallback={<ScreenLoader T={T} />}><RoleCompleteScreen role={ROLES.find(r=>r.id===role)} nextRole={ROLE_ORDER.indexOf(role) >= 0 ? ROLES.find(r=>r.id===ROLE_ORDER[ROLE_ORDER.indexOf(role)+1]) : undefined} T={T} onNext={() => navigate("roleSelect")} onExam={CERTIFICATES_ENABLED ? () => openExam(role) : undefined} /></Suspense>}
         {screen === "reference" && <Suspense fallback={<ScreenLoader T={T} />}><ReferenceSection accent={toolColor("sp", a11y)} onBarLab={() => { setLabStart(null); navigate("barLab"); }} key={refStart || "hub"} T={T} a11y={a11y} profile={profile} startLessonId={refStart} onExit={() => goBack()} onBarItem={(kind, id) => { setRefStart(null); setWineStart(id); setBarTab(kind); navigate("wines"); }} onShareChat={chatShare}
           startInside={refInside} onEdit={profile?.is_admin ? (id) => { setRefEdit(id || null); if (id) { setRefStart(id); setRefInside(true); } navigate("refEditor"); } : null} /></Suspense>}

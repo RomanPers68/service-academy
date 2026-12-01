@@ -454,6 +454,8 @@ const MET = { "sa_tracks_met{uk}": "1" };
 const BOOT_LIST = ["whoami", "my_state", "my_reset_at", "my_mentors", "quiz_key_rank", "team_profiles", "team_scores", "pair_status", "day_brief", "cms_list_lessons"];
 // Ответ app_bootstrap из тех же заглушек, что отдаёт стенд по одной (как делает этап 27 на сервере)
 const bootOf = (profile, opts = {}) => (fn, body) => {
+  // v232 (Доп. 558): второй пакет старта (этап 82) — свои уроки теперь едут в нём, рядом с первым
+  if (fn === "app_boot_more") return opts.missing ? { code: "PGRST202", message: "Could not find the function public.app_boot_more" } : { ok: true, v: 1, at: new Date().toISOString(), parts: { cms_list_lessons: [] } };
   if (fn !== "app_bootstrap") return opts.rpcs ? opts.rpcs(fn, body) : undefined;
   if (opts.missing) return { code: "PGRST202", message: "Could not find the function public.app_bootstrap" };
   const parts = {

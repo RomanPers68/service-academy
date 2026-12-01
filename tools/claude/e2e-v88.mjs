@@ -310,7 +310,8 @@ if (want("OLD")) {
 
 const QITEM = { id: 7, q: "Через сколько секунд гостя нужно поприветствовать?", o: ["До 30 секунд", "Через 5 минут", "Когда сядет за стол"], t: "Встреча гостя", r: "Официант", day: "2026-10-23", via: "app", answer: null, correct: null, at: null };
 const qdayServer = ({ has37 = true, again = false } = {}) => {
-  const Q = { answers: [], hours: [], item: QITEM, prefs: { ok: true, bot: true, linked: true, remind: true, pair: true, quest: true, league: true, fresh: true, month: true, master: true, qday: true, qday_hour: 12, qday_hour_default: 12, qday_hour_mine: null, brief: true, cases: true, thanks: true, seat: true } };
+  const Q = { answers: [], hours: [], item: QITEM, prefs: { ok: true, bot: true, linked: true, remind: true, pair: true, quest: true, league: true, fresh: true, month: true, master: true, qday: true, qday_hour: 12, qday_hour_default: 12, qday_hour_mine: null, brief: true, cases: true, thanks: true, seat: true,
+    qday_ride: true } };   // v231 (этап 81): сервер возит вопрос дня с напоминанием о смене
   Q.rpc = (fn, body) => {
     // сервер помнит ответ: после него qday_today отдаёт итог (с верным вариантом и разбором)
     if (fn === "qday_today") return has37 ? { ok: true, day: "2026-10-23", hour: 12, streak: Q.item.answer == null ? 2 : 3, item: Q.item } : { code: "PGRST202", message: "Could not find the function" };

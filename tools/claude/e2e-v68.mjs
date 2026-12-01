@@ -19,6 +19,9 @@ import { readFileSync, statSync, mkdirSync } from "node:fs";
 import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
+// v232 (Доп. 558): подписи от 13 px — карточка «что сейчас» выше, и её середина попадает на строку «Опаздываю?» (своё
+// действие). Тап — по заголовку карточки, как пальцем по «Разминка перед сменой».
+const NOW_TAP = { position: { x: 60, y: 28 } };
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", PORT = Number(process.env.E2E_PORT) || 5268, OUT = process.env.E2E_OUT || "/home/claude/preview/shots-v68";
 mkdirSync(OUT, { recursive: true });
 const SRC = "/home/claude/service-academy";
@@ -165,7 +168,7 @@ if (want("DARK")) {
   ok("DARK: строка «Дальше: Тест «Философия сервиса»»", g && rows.length === 1 && /^next:Дальше: Тест «Философия сервиса»/.test(rows[0]), JSON.stringify(g && g.rows));
   await shot(o.page, "dark-before");
   const was = await warmOpen(o.page);
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   ok("DARK: тап по карточке — разминка (до тапа её не было)", !was && await warmOpen(o.page));
   await o.ctx.close();
   const q = await open({});
@@ -202,7 +205,7 @@ if (want("TRACK")) {
   ok("TRACK: «Шаг дня» — сам шаг, а не урок трека", !/20 вопросов/.test(t) && !(await o.page.$('[data-now-card="track"]')), t.slice(0, 140));
   await o.ctx.close();
   const q = await open({ shift: "off" });
-  await q.page.locator("[data-now-card]").click(); await sleep(1500);
+  await q.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   const t2 = await body(q.page);
   ok("TRACK: тап по карточке — тест «Философия сервиса»", await onQuiz(q.page), t2.slice(0, 140));
   ok("TRACK: без ошибок", !o.errors.length && !q.errors.length, [...o.errors, ...q.errors].join(" | "));
@@ -251,7 +254,7 @@ if (want("DURING")) {
   const o = await open({ at: new Date("2026-10-22T01:10:00Z") });   // 13:10
   const g = await card(o.page);
   ok("DURING: на смене — «На смене до 24:00», «Если в зале жарко — SOS», «Открыть»", g && g.mode === "during" && g.tag === "На смене до 24:00" && /SOS/.test(g.title) && g.cta === "Открыть", JSON.stringify(g));
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   ok("DURING: тап — шпаргалка SOS", await o.page.evaluate(() => /SOS/.test(document.body.innerText) && !document.querySelector("[data-now-card]")));
   ok("DURING: без ошибок", !o.errors.length, o.errors.join(" | "));
   await o.ctx.close();
@@ -262,7 +265,7 @@ if (want("BACK")) {
   const g = await card(o.page);
   ok("BACK: 6 дней без занятий — «С возвращением», «Освежим за 2 минуты», «Начать»", g && g.mode === "back" && g.tag === "С возвращением" && g.title === "Освежим за 2 минуты" && g.cta === "Начать", JSON.stringify(g));
   const was = await warmOpen(o.page);
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   ok("BACK: тап — разминка (до тапа её не было)", !was && await warmOpen(o.page), (await body(o.page)).slice(0, 160));
   ok("BACK: без ошибок", !o.errors.length, o.errors.join(" | "));
   await o.ctx.close();

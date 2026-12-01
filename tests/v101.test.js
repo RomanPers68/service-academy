@@ -73,12 +73,12 @@ describe("v101: главная целиком на экране (lib/home-fit.js
     expect(fitValues("x")).toEqual(v);
     expect(fitValues(-1)).toEqual(v);
   });
-  it("k = 1 — меньше всего, но не мельче: логотип 90×72, поля не меньше 0, ничего не пропадает", () => {
+  it("k = 1 — меньше всего, но не мельче: логотип 70×56 (v232: было 90×72), поля не меньше 0, ничего не пропадает", () => {
     const v = fitValues(1);
-    expect([Math.round(v.logoW), v.logoH]).toEqual([90, 72]);
+    expect([Math.round(v.logoW), v.logoH]).toEqual([70, 56]);
     for (const [key, [a, b]] of Object.entries(FIT_ITEMS)) { expect(b).toBeLessThanOrEqual(a); expect(b).toBeGreaterThanOrEqual(0); expect(v[key]).toBe(b); }
     expect(fitValues(2)).toEqual(v);
-    expect(FIT_ABOVE).toBe(115);
+    expect(FIT_ABOVE).toBe(131);   // v232: логотип до 56 px — на 16 px больше
     expect(FIT_GAP).toBe(8);
     expect(FIT_NONE).toEqual({ k: 0, tail: null });
     expect(Object.isFrozen(FIT_NONE)).toBe(true);
@@ -90,14 +90,17 @@ describe("v101: главная целиком на экране (lib/home-fit.js
     expect(fitOver(700, 720, 660, NaN)).toBe(-12);
     expect(fitOver(700, 720, 660, 0)).toBe(-12);
   });
-  it("fitNext: ужимаем ровно на нехватку; не влезает и так — прежний вид; запас — отпускаем; мелочь — не трогаем", () => {
+  it("fitNext: ужимаем ровно на нехватку; не влезает и так — меньше всего (v232); запас — отпускаем; мелочь — не трогаем", () => {
     expect(fitNext(0, 0)).toBe(0);
     expect(fitNext(0, 0.4)).toBe(0);
-    expect(fitNext(0, 23)).toBe(0.2);
-    expect(fitNext(0.2, 11.5)).toBe(0.3);
-    expect(fitNext(0, 116)).toBe(0);           // и при k = 1 девиз под меню — вид прежний
-    expect(fitNext(0.5, 60)).toBe(0);
-    expect(fitNext(0.5, -20)).toBe(+(0.5 - 17 / 115).toFixed(4));
+    expect(fitNext(0, 26.2)).toBe(0.2);
+    expect(fitNext(0.2, 13.1)).toBe(0.3);
+    // v232 (Доп. 558): и при k = 1 девиз под меню — остаёмся на k = 1 (было: вид прежний), треки не уходят под меню
+    expect(fitNext(0, 140)).toBe(1);
+    expect(fitNext(0.5, 80)).toBe(1);
+    expect(fitNext(0, 116)).toBe(0.8855);
+    expect(fitNext(1, 40)).toBe(1);
+    expect(fitNext(0.5, -20)).toBe(+(0.5 - 17 / 131).toFixed(4));
     expect(fitNext(0.1, -40)).toBe(0);
     expect(fitNext(0.5, -5)).toBe(0.5);         // без дрожания на пару пикселей
     expect(fitNext(0, -40)).toBe(0);

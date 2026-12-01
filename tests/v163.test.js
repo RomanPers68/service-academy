@@ -370,7 +370,8 @@ describe("v163 · 3: фото готовятся заранее и остают�
     const at = app.indexOf("try { await Promise.race([warmLessonPhotos(), new Promise((r) => setTimeout(r, WARM_HOLD))]); } catch (e) {}");
     expect(at).toBeGreaterThan(0);
     expect(app.slice(at, at + 260)).toMatch(/clearTimeout\(fallback\);\n\s*setStorageLoaded\(true\);/);
-    expect(app).toContain('import { warmLessonPhotos, WARM_HOLD } from "./lib/lesson-photo";');
+    // v232 (Доп. 558): из того же модуля App берёт и leanNet (экраны урока фоном — не на бережной сети)
+    expect(app).toMatch(/import \{ warmLessonPhotos, WARM_HOLD(, leanNet)? \} from "\.\/lib\/lesson-photo";/);
     expect(app).toContain("useEffect(() => { warmLessonPhotos(); warmStaffPhotos(); }, []);");
     const rs = rd("ui/screens-roleselect.jsx");
     expect(rs).toContain("<PhotosAhead first={next ? next.mod : null} lesson={next ? next.lesson : null} mods={[...(MODULES[role] || []), ...(customByRole[role] || [])]} />");

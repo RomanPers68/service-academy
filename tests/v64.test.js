@@ -113,7 +113,7 @@ describe("v64: старт одним запросом — клиент", () => {
     const sl = await rpc("schedule_load", { p_token: "tok" });
     expect(sl.direct).toBe(true);
     expect(BOOT_FNS).toContain("day_brief");
-    expect(BOOT_FNS).toContain("cms_list_lessons");
+    expect(BOOT_FNS).not.toContain("cms_list_lessons");   // v232 (Доп. 558): свои уроки — во втором пакете (app_boot_more)
     expect(BOOT_FNS).not.toContain("schedule_load");
     expect(BOOT_FNS).not.toContain("mastery_list");        // их зовут «Команда» и «Путь мастера», не главная
     expect(BOOT_FNS).not.toContain("team_achievements");
@@ -127,7 +127,7 @@ describe("v64: старт одним запросом — клиент", () => {
     startBoot("tok");
     await rpc("my_state", { p_token: "tok" });
     await p;
-    expect(calls.map((c) => c.fn)).toEqual(["save_progress", "app_bootstrap"]);
+    expect(calls.map((c) => c.fn)).toEqual(["save_progress", "app_bootstrap", "app_boot_more"]);   // v232: и второй пакет — тоже после очереди
     expect(queueLength()).toBe(0);
   });
 

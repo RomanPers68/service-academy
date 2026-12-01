@@ -190,7 +190,9 @@ describe("v157: «Смена» — кружки коллег (ui/home-hubs.jsx: 
     const app = rd("App.jsx");
     expect(app).toContain('import { shiftMates } from "./lib/shift-mates";');
     expect(app).toContain("const shiftCrew = useMemo(() => (profile ? shiftMates(profile, new Date()) : null), [profile, todayKey, screen, schedTick]);");
-    expect(app).toContain('<ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")} />');
+    // v232 (Доп. 558): в карточке смены — ещё и частые дела кнопками (quick)
+    expect(app).toContain('<ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")}');
+    expect(app).toContain('{ key: "wish", label: "Пожелания", onClick: () => { setSchedWish(true); navigate("schedule"); } }');
   });
 });
 

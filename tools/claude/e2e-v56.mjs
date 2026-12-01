@@ -12,6 +12,9 @@ import { readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
+// v232 (Доп. 558): подписи от 13 px — карточка «что сейчас» выше, и её середина попадает на строку «Опаздываю?» (своё
+// действие). Тап — по заголовку карточки, как пальцем по «Разминка перед сменой».
+const NOW_TAP = { position: { x: 60, y: 28 } };
 const SITE = process.env.E2E_SITE || "/home/claude/preview/site", PORT = Number(process.env.E2E_PORT) || 5260, OUT = process.env.E2E_OUT || "/home/claude/preview/shots-v46";
 mkdirSync(OUT, { recursive: true });
 const SRC = "/home/claude/service-academy";
@@ -524,7 +527,7 @@ if (want("BEFORE")) {
   ok("BEFORE: за 2 ч 40 мин до вечерней смены — «До смены 2 ч 40 мин», разминка", g.mode === "before" && g.tag === "До смены 2 ч 40 мин" && /Разминка перед сменой/.test(g.text) && /Начать/.test(g.text), JSON.stringify(g));
   ok("BEFORE: трек не пропал — строка «Дальше …» внизу карточки; плашек нет", g.next && /Дальше:/.test(g.text) && !g.pills, g.text);
   await shot(o.page, "before");
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   const warm = await o.page.evaluate(() => /Разминка до смены/.test(document.body.innerText));
   ok("BEFORE: тап — открылась разминка", warm);
   await o.page.keyboard.press("Escape").catch(() => {});
@@ -545,13 +548,13 @@ if (want("DURING")) {
   let g = await nowInfo(o.page);
   ok("DURING: на смене — «На смене до 24:00», в перерыв повторить ошибки (2 вопроса ждут)", g.mode === "during" && g.tag === "На смене до 24:00" && /повтори ошибки/.test(g.text) && /2 вопроса ждут/.test(g.text), JSON.stringify(g));
   await shot(o.page, "during-mistakes");
-  await o.page.locator("[data-now-card]").click(); await sleep(1300);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1300);
   ok("DURING: тап — «Работа над ошибками»", await o.page.evaluate(() => /Работа над ошибками/.test(document.body.innerText)));
   await o.ctx.close();
   const q = await openHome({ storage: { __role: "seasonal", "sa_completed{uk}": DONE6, ...recent, "sa_sched_cache_main_{mkey}": cacheWith("В") }, fixedTime: at(19, 5) });
   g = await nowInfo(q.page);
   ok("DURING: ошибок нет — «Если в зале жарко — SOS»", g.mode === "during" && /SOS/.test(g.text) && /Открыть/.test(g.text), JSON.stringify(g));
-  await q.page.locator("[data-now-card]").click(); await sleep(1300);
+  await q.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1300);
   ok("DURING: тап — шпаргалка SOS", await q.page.evaluate(() => /SOS/.test(document.body.innerText) && !document.querySelector("[data-now-card]")));
   ok("DURING: без ошибок", !q.errors.length, q.errors.join(" | "));
   await q.ctx.close();
@@ -570,7 +573,7 @@ if (want("AFTER")) {
   const sent = calls.find((c) => c.fn === "save_mood");
   ok("AFTER: «Хорошо» — ответ «Хорошая смена ✦» и «Рассказать»; настрой записан (sa_mood) и ушёл на сервер (save_mood 4)", g.mode === "reply" && /Хорошая смена/.test(g.text) && /Рассказать/.test(g.text) && stored === "4" && sent && sent.body.p_mood === 4, JSON.stringify({ g: g.text, stored, sent: sent && sent.body }));
   await shot(o.page, "after-reply");
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   const chat = await o.page.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
   ok("AFTER: «Рассказать» — Наставник с готовым вопросом про смену", /хорошая смена/i.test(chat) && /Наставник/.test(chat), chat.slice(0, 160));
   await o.ctx.close();
@@ -599,7 +602,7 @@ if (want("BACK")) {
   await o.page.evaluate(() => window.__saNav("roleSelect")); await sleep(1200);
   g = await nowInfo(o.page);
   ok("BACK: перезашёл в тот же день — приветствие держится", /^С возвращением/.test(g.hello) && g.mode === "back", JSON.stringify(g));
-  await o.page.locator("[data-now-card]").click(); await sleep(1500);
+  await o.page.locator("[data-now-card]").click(NOW_TAP); await sleep(1500);
   ok("BACK: тап — разминка по пройденному", await o.page.evaluate(() => /Разминка/.test(document.body.innerText)));
   await o.ctx.close();
   const q = await openHome({ storage: { ...st, "sa_last_open{uk}": ago6(1) }, fixedTime: at(11, 0), rpcs: (fn, b) => (fn === "schedule_load" ? { ok: false, error: "auth" } : schedRpcs(FX, null)(fn, b)) });

@@ -15,7 +15,11 @@ describe("v79: экраны не с главной — по требованию
   it("App не тянет общий файл экранов: главная и урок — прямо, остальное — lazy", () => {
     expect(app).not.toMatch(/from "\.\/ui\/screens";/);
     expect(app).toContain('import { RoleSelect } from "./ui/screens-roleselect";');
-    expect(app).toContain('import { MistakesScreen, HomeScreen, ModuleScreen, LessonScreen, GlossaryScreen, loadTable, useTableModule } from "./ui/screens-learning";');
+    // v232 (Доп. 558): урок, трек, раздел, ошибки и глоссарий — тоже lazy (своя часть сборки, докачивается фоном после
+    // главной); «у стола» — из ui/table-load.js. Главная (RoleSelect) — по-прежнему прямо
+    expect(app).not.toMatch(/import \{[^}]*LessonScreen[^}]*\} from "\.\/ui\/screens-learning";/);
+    expect(app).toContain('const learnScreens = () => retryImport(() => import("./ui/screens-learning"));');
+    expect(app).toContain('import { loadTable, useTableModule } from "./ui/table-load";');
     expect(app).toContain('import { APP_SHARE_URL } from "./lib/app-url";');
     expect(app).toContain("const lazyOf = (load, name) => lazy(() => retryImport(load).then(m => ({ default: m[name] })));");
     for (const [file, names] of [["screens-gamification", ["AchievementPopup", "RoleCompleteScreen", "LeaderboardScreen", "DailyScreen", "PlayerDetailScreen", "StatsScreen"]],

@@ -101,6 +101,12 @@ export function loadOpenModules(profile) {
 let CUSTOM_BY_ROLE = {};
 export function setCustomProgram(byRole) { CUSTOM_BY_ROLE = byRole || {}; }
 export function programOf(role) { return countable([...(MODULES[role] || []), ...(CUSTOM_BY_ROLE[role] || [])]); }
+// v234 (Доп. 560): уроки роли для счёта «N из M» в «Сертификатах». Пока роль не загружена (грузится фоном), её уроки
+// берутся из MODULES_INDEX: id и тип там те же, этого хватает, чтобы посчитать пройденное.
+export function programIndexOf(role) {
+  const own = MODULES[role] && MODULES[role].length ? MODULES[role] : (MODULES_INDEX[role] || []);
+  return countable([...own, ...(CUSTOM_BY_ROLE[role] || [])]);
+}
 export function programAll() {
   const out = {};
   new Set([...Object.keys(MODULES), ...Object.keys(CUSTOM_BY_ROLE)]).forEach(r => { out[r] = programOf(r); });

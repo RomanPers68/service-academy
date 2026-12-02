@@ -133,7 +133,8 @@ describe("v233 · прогресс видно движением (lib/seen-repla
     expect(readSeen("dp|x")).toEqual({ n: 1 });
     ss.set("sa_seen_bad", "[1,2]");
     expect(readSeen("bad")).toBe(null);
-    expect(REPLAY_CSS).toContain("@media (prefers-reduced-motion: reduce){.sa-seen-up,.sa-dot-up{animation:none}");
+    // v234 (Доп. 560): в том же правиле и подскок процента в кольце «Я» (.sa-seen-up-svg)
+    expect(REPLAY_CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)\{\.sa-seen-up,\.sa-dot-up(,\.sa-seen-up-svg)?\{animation:none\}/);
     expect(rd("lib/seen-replay.js")).toContain("!key || reducedMotion() ? null :");
   });
   it("точки шагов: сначала «было» (2 из 6), раздел — свой ключ; без раздела — сразу как есть", () => {

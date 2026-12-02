@@ -1184,6 +1184,15 @@ function ServiceAcademy() {
     return lessonsDone + quizzesDone;
   }, [completed, quizDone, roleLesonIds, roleQuizIds]);
   const progress = useMemo(() => totalLessons ? Math.round((doneCount / totalLessons) * 100) : 0, [doneCount, totalLessons]);
+  // v234 (Доп. 560): ближайший непройденный тест трека — кнопка в пустой «Работе над ошибками». Тема ещё не пройдена —
+  // ведём в её следующий урок, а не в тест: тест без уроков тянет вниз средний балл в рейтинге
+  const nextQuiz = useMemo(() => {
+    for (const m of programModules) for (const l of (m.lessons || [])) if (l && l.type === "quiz" && !quizDone[l.id]) {
+      const todo = (m.lessons || []).find((x) => x && x.type !== "quiz" && x.type !== "result" && !completed[x.id]);
+      return { mod: m, lesson: todo || l, ready: !todo };
+    }
+    return null;
+  }, [programModules, quizDone, completed]);
 
   // ── Доп. 301: «Разминка до смены» — три ситуации из уже начатого, в день смены ──
   const tbMod = useTableModule();
@@ -3906,9 +3915,10 @@ function ServiceAcademy() {
           title={profile.name} subtitle={profile.restaurant || "Service Academy"}
           hero={<><MeHero a11y={a11y} streak={streak} roleLabel={ROLES.find(r => r.id === role)?.label} total={totalLessons}
             done={programModules.reduce((a, m) => a + m.lessons.filter(l => l.type !== "result" && (l.type === "quiz" ? quizDone[l.id] : completed[l.id])).length, 0)}
-            onOpen={() => navigate("stats")} />
+            onOpen={() => navigate("stats")} who={ukP} />
             {/* v157 (Доп. 481): полка значков и неделя — под кольцом прогресса; тап — «Путь мастера» */}
-            {mShown ? <MeShelf a11y={a11y} state={mShown} streak={streakLive} onOpen={() => navigate("mastery")} /> : null}</>} items={[
+            {/* v234 (Доп. 560): who — чей прирост доигрывать после урока (lib/seen-replay.js) */}
+            {mShown ? <MeShelf a11y={a11y} state={mShown} streak={streakLive} onOpen={() => navigate("mastery")} who={ukP} /> : null}</>} items={[
           // v40: «Путь мастера» — значки и главная награда; «новое», пока не открывали
           // v71: группами; итоги и настройки — строками в одной карточке
           thanksOn && { key:"thanks", group:"Мой путь", icon:"thanks", label:"Спасибо от гостей", sub: thanksSub(thanksInfo), onClick:() => openThanks("mine") },   // v84
@@ -3961,6 +3971,7 @@ function ServiceAcademy() {
           onLesson={(l, m) => { if (m && m.id !== (activeModule && activeModule.id)) setActiveModule(m); openLesson(l); }}
           nextFor={moduleNextFor} onNext={moduleOnNext} finish={moduleFinishFor()} onBookPage={(m) => { setBookFocus((m && m.id) || null); navigate("guestbook"); }} /></Suspense></div>}
         {screen === "mistakes" && <Suspense fallback={<ScreenLoader T={T} />}><MistakesScreen T={T} a11y={a11y} mistakeBank={mistakeBank} noTests={!myScores.length && !Object.keys(quizDone || {}).length} onResolve={resolveMistake} onFail={failMistake} onBack={() => goBack("home")}
+          nextTest={nextQuiz ? { title: nextQuiz.mod.title, ready: nextQuiz.ready, onOpen: () => { setActiveModule(nextQuiz.mod); openLesson(nextQuiz.lesson); } } : null}
           live={profile ? <Suspense fallback={null}><LivePractice T={T} a11y={a11y} profile={profile} uk={ukP} onFixed={() => { touchStreak(); logActivity("fix"); }} /></Suspense> : null} /></Suspense>}
         {screen === "about" && profile && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><AboutScreen T={T} a11y={a11y} profile={profile} role={role} concept={concept} onRaw={onConceptRaw} startEdit={aboutEdit} onBack={() => goBack("teamHub")} onOpenSection={conceptMods.length ? () => openModule(conceptMods[0]) : null}
           onPitch={(t) => { setPitchTrack(t || role); navigate("pitch"); }} /></Suspense></div>}
@@ -4023,7 +4034,9 @@ function ServiceAcademy() {
         {screen === "wineEditor" && <Suspense fallback={<ScreenLoader T={T} />}><WineEditor key={wineKind} kind={wineKind} T={T} a11y={a11y} profile={profile} startEditId={wineEdit} onBack={() => goBack("wines")}
           onDone={(id, msg) => { setWineStart(id); setBarTab(wineKind); setBarNote(msg || ""); goBack("wines"); }}
           onKind={(k, start) => { setWineKind(k === "spirit" ? "spirit" : "wine"); setWineEdit(start || null); }} /* v151 (Доп. 475): после «Дописать пустое» — «Проверить крепкое ›» */ /></Suspense>}
-        {screen === "certificates" && <Suspense fallback={<ScreenLoader T={T} />}><CertificatesScreen T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} examResults={examResults} completed={completed} quizDone={quizDone} onExam={openExam} onCertificate={openCertificate} onExit={() => goBack("roleSelect")} /></Suspense>}
+        {screen === "certificates" && <Suspense fallback={<ScreenLoader T={T} />}><CertificatesScreen T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} examResults={examResults} completed={completed} quizDone={quizDone} onExam={openExam} onCertificate={openCertificate} onExit={() => goBack("roleSelect")}
+          /* v234 (Доп. 560): своя роль — первой, с полоской и «Продолжить» (следующий урок трека, как в «Моей статистике») */
+          role={role} onContinue={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("home"); }} /></Suspense>}
         {screen === "exam" && <Suspense fallback={<ScreenLoader T={T} />}><ExamScreen T={T} a11y={a11y} roleObj={ROLES.find(r=>r.id===examRole)} roleId={examRole} extraQuestions={examExtra} onFinish={(id, result) => { recordExam(id, result); if (result.passed) { cheer("Экзамен сдан"); openCertificate(id); } }} onExit={() => goBack("certificates")} /></Suspense>}
         {screen === "certificate" && <Suspense fallback={<ScreenLoader T={T} />}><CertificateScreen T={T} a11y={a11y} profile={profile} roleObj={ROLES.find(r=>r.id===examRole)} result={examResults[examRole]} onExit={() => backTo("certificates")} shareUrl={APP_SHARE_URL} /></Suspense>}
         </div>

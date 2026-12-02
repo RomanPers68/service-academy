@@ -49,6 +49,7 @@ const STAFF = [ANNA, MARIA, OLGA, { id: "e-petr", name: "Пётр", surname: "О
   IRINA, { id: "e-ivan", name: "Иван", surname: "Петров", restaurant: "Порт", position: "waiter" }];
 const OFF = ["e-dina"];   // Дина сегодня не в смене
 const FROM = { "e-petr": 10, "e-vera": 12, "e-anna": 16 };   // начало смены по графику
+const QMIN = 17 * 60;   // v234: минуты дня заведения в ответе очереди — все трое уже на смене, в любое время запуска
 const TOK = { "tok-anna": ANNA, "tok-maria": MARIA, "tok-olga": OLGA, "tok-irina": IRINA };
 TOK["tok-petr"] = STAFF.find((e) => e.id === "e-petr"); TOK["tok-vera"] = STAFF.find((e) => e.id === "e-vera");
 const ukOf = (p) => "_" + p.name + "_" + p.surname;
@@ -79,7 +80,9 @@ function chatServer({ old = false, noQueue = false } = {}) {
   // очередь официантов, как этап 69 после v215: утром пустая, составляет хостес; others — по началу смены (FROM)
   S.queue = []; S.qlog = [];
   const qOrd = () => S.queue;
-  const qJson = (p) => ({ ok: true, day: "x", edit: isLead(p) || p.position === "hostess", list: qOrd().map((x) => ({ ...x, name: full(STAFF.find((e) => e.id === x.id)) })),
+  // v234 (Доп. 560): «сейчас» в заведении — с сервера (min, как этап 73), 17:00: Пётр с 10, Вера с 12, Анна с 16 уже на смене.
+  // Было по часам телефона, и днём, до 16:00, Анна стояла в «Позже по графику» — проверка падала от времени запуска
+  const qJson = (p) => ({ ok: true, day: "x", min: QMIN, edit: isLead(p) || p.position === "hostess", list: qOrd().map((x) => ({ ...x, name: full(STAFF.find((e) => e.id === x.id)) })),
     others: STAFF.filter((e) => e.restaurant === R0 && e.position === "waiter" && !qOrd().some((x) => x.id === e.id)).map((e) => ({ id: e.id, name: full(e), from: FROM[e.id] ?? null }))
       .sort((a, b) => (a.from == null) - (b.from == null) || (a.from || 0) - (b.from || 0) || a.name.localeCompare(b.name, "ru")) });
   // в конец (позвали, посадили) или первым (передал); кого в очереди нет — не трогаем

@@ -92,7 +92,23 @@ function writeCardPos(uk, id, v) {
 // v59 (Доп. 372): склонение по числу — «1 вопрос», «2 вопроса», «5 вопросов»
 const plural3 = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b > 1 && b < 5 ? few : b === 1 ? one : many; };
 // v202 (Доп. 527): live — «Повтори вслух»: вопросы живой проверки, где назвал не всё (ui/live-practice.jsx), над тестами
-export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, onBack, noTests = false, live = null }) {
+// v234 (Доп. 560): пустая «Работа над ошибками» больше не тупик — кнопка к ближайшему непройденному тесту трека.
+// nextTest: { title — тема теста, ready — уроки темы пройдены, onOpen } или null (все тесты пройдены — кнопки нет).
+// Тема не пройдена — «Продолжить тему» (её следующий урок), пройдена — «Пройти тест»
+function NextTestCta({ T, a11y, nextTest }) {
+  if (!nextTest || !nextTest.onOpen) return null;
+  const gold = a11y ? "#7A5D2A" : GOLD;
+  return (
+    <div data-mistakes-next="" style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+      <div style={{ fontSize: a11y ? 14 : 13.5, lineHeight: 1.45, color: T.modSub.color, maxWidth: 300, textWrap: "balance" }}>
+        {nextTest.ready ? "Тема «" + nextTest.title + "» пройдена, осталось сдать тест" : "Ближайший тест в конце темы «" + nextTest.title + "»"}</div>
+      <button type="button" className="sa-btn" data-lens-btn="main" data-mistakes-go={nextTest.ready ? "test" : "lesson"} onClick={nextTest.onOpen}
+        style={{ minHeight: 46, padding: "0 28px", borderRadius: 999, border: "none", background: gold, color: "#1A1008", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: a11y ? 16 : 15, cursor: "pointer" }}>{nextTest.ready ? "Пройти тест" : "Продолжить тему"}</button>
+    </div>
+  );
+}
+
+export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, onBack, noTests = false, live = null, nextTest = null }) {
   const gold = a11y ? "#7A5D2A" : GOLD;
   const [mkHint, mkHintDone] = useHintOnce("mistakes");
   const [mkStep, setMkStep] = React.useState(0);
@@ -148,6 +164,7 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
           <div style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 320, margin: "0 auto" }}>
             Сюда попадут вопросы, где ошибёшься в тестах. Они вернутся через день, три и неделю, пока не запомнятся.
           </div>
+          <NextTestCta T={T} a11y={a11y} nextTest={nextTest} />
         </div>
       </div>
     );
@@ -163,6 +180,7 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
               ? `${waiting} ${plural3(waiting, "вопрос закрепляется", "вопроса закрепляются", "вопросов закрепляются")} по интервалам 1 → 3 → 7 → 30 дней. Следующее повторение: ${nextStr}.`   // v59: склонение по числу
               : "Вопросы, заваленные в тестах, будут попадать сюда. Прорешаешь их ещё раз и закрепишь."}
           </div>
+          <NextTestCta T={T} a11y={a11y} nextTest={nextTest} />
         </div>
       </div>
     );

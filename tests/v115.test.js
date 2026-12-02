@@ -117,7 +117,9 @@ describe("v115: разметка «Учусь»", () => {
     expect(count(E, 'data-lens-btn="danger"')).toBe(1);
     // v162 (Доп. 487): + две кнопки на листе сертификата — «Поделиться картинкой» (плашка) и «Поделиться текстом» (стекло)
     expect(count(E, 'data-lens-btn="soft"')).toBe(2);
-    expect(count(E, 'data-lens-btn="main"')).toBe(2);
+    // v234 (Доп. 560): + «Продолжить» у своей роли — тоже плашка
+    expect(count(E, 'data-lens-btn="main"')).toBe(3);
+    expect(E).toContain('className="sa-btn" data-lens-btn="main" data-cert-continue=""');
     expect(E).toContain('className="sa-btn" data-lens-btn="main" data-cert-sharepic=""');
     expect(E).toContain('className="sa-btn" data-lens-btn="soft" data-cert-sharetext=""');
   });

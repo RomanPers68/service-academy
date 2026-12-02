@@ -15,6 +15,7 @@ import { Medal, tierText } from "./mastery-card";               // v157: пол�
 import { FaceImg, useStaffPhotos } from "./staff-photo";   // v158 (Доп. 483): фото сотрудника поверх букв в кружке; v162: лица в «Жизни команды»
 import { initialsOfPerson } from "../lib/staff-photo";   // v162 (Доп. 487): буквы в кружке ленты «Жизнь команды»
 import { pluralGen } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
+import { useSeenReplay, ensureReplayCss } from "../lib/seen-replay";   // v234 (Доп. 560): «Я» доигрывает прирост, как главная
 // v233 (Доп. 559): серые подписи «Смены», «Команды» и «Я» в тёмной теме — как во всём приложении (MUTED_3): было #9C8760,
 // 4,2:1 на карточке (норма — от 4,5), стало 5:1
 const SUB_DARK = "#A29679";
@@ -500,13 +501,21 @@ export function TeamHero({ a11y, leaderboard = [], profile, onOpen }) {
 }
 
 /** «Я»: кольцо прогресса роли, серия дней, счётчики. */
-export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen }) {
+export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen, who = "" }) {
   ensureTableCss();   // свеча серии (Доп. 288)
+  ensureReplayCss();
   const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
-  const pct = total ? Math.round((done / total) * 100) : 0;
+  // v234 (Доп. 560): вернулся с урока на «Я» — кольцо доливается от того, что было видно в прошлый раз, число уроков
+  // и серии подпрыгивает, свеча загорается (lib/seen-replay.js, ключ — человек, день и размер трека)
+  const liveDays = streak?.count || 0, liveLit = streak && streak.last === ymd(new Date()) ? 1 : 0;
+  const rp = useSeenReplay(who && total ? "me|" + who + "|" + ymd(new Date()) + "|" + total : "", { done, days: liveDays, lit: liveLit });
+  const F = rp.from, up = (k) => rp.ups.includes(k);
+  const shown = F ? Math.min(F.done, done) : done;
+  const pct = total ? Math.round((shown / total) * 100) : 0;
   const R = 26, C = 2 * Math.PI * R;
   const go = () => { vibrate("light"); onOpen && onOpen(); };
-  const days = streak?.count || 0;
+  const days = F ? Math.min(F.days, liveDays) : liveDays;
+  const lit = F ? !!F.lit : !!liveLit;
   const dword = days % 10 === 1 && days % 100 !== 11 ? "день" : days % 10 >= 2 && days % 10 <= 4 && (days % 100 < 12 || days % 100 > 14) ? "дня" : "дней";
   return (
     <div className="sa-card sa-pagein" data-lens-card="" onClick={go} {...onActivate(go)} style={{ ...frostOf(a11y), borderRadius: 18, padding: "14px 16px", cursor: "pointer", marginBottom: 4, display: "flex", alignItems: "center", gap: 12 }}>
@@ -514,13 +523,13 @@ export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen })
         <circle cx="34" cy="34" r={R} fill="none" stroke={a11y ? "rgba(139,106,48,0.22)" : "rgba(214,178,102,0.18)"} strokeWidth="6" />
         <circle cx="34" cy="34" r={R} fill="none" stroke={gold} strokeWidth="6" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 34 34)" style={{ transition: "stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)" }} />
-        <text x="34" y="38" textAnchor="middle" fontSize="13" fontFamily="Georgia, serif" fill={text}>{pct}%</text>
+        <text x="34" y="38" textAnchor="middle" fontSize="13" fontFamily="Georgia, serif" fill={text} className={up("done") ? "sa-seen-up-svg" : undefined} data-me-pct="">{pct}%</text>
       </svg>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={tagStyle(a11y)}>{roleLabel || "Твой трек"}</div>
-        <div style={{ fontFamily: "Georgia, serif", fontSize: 16, color: text, marginTop: 4 }}>{done} из {total} {pluralGen(total, "урока", "уроков")}</div>
+        <div data-me-done="" style={{ fontFamily: "Georgia, serif", fontSize: 16, color: text, marginTop: 4 }}><span className={up("done") ? "sa-seen-up" : undefined}>{shown}</span> из {total} {pluralGen(total, "урока", "уроков")}</div>
         <div style={{ fontSize: 12.5, color: sub, marginTop: 2 }}>
-          {days > 0 ? <><span className="tbv" style={{ color: gold, display: "inline-flex", alignItems: "center", gap: 3, verticalAlign: "-2px" }}><Candle s={15} lit={streak.last === ymd(new Date())} />{days} {dword}</span> подряд</> : "Начни серию: заходи каждый день"}
+          {days > 0 ? <><span className="tbv" data-me-streak={lit ? "lit" : ""} style={{ color: gold, display: "inline-flex", alignItems: "center", gap: 3, verticalAlign: "-2px" }}><span className={up("lit") ? "sa-seen-up" : undefined} style={{ display: "inline-flex" }}><Candle s={15} lit={lit} /></span><span className={up("days") ? "sa-seen-up" : undefined}>{days}</span> {dword}</span> подряд</> : "Начни серию: заходи каждый день"}
         </div>
       </div>
     </div>
@@ -555,18 +564,33 @@ export function shelfWeekNote(streak, now = new Date()) {
   if (streak && streak.last === ymd(now)) return "сегодня уже есть";
   return n > 0 ? "сегодня будет " + (n + 1) + "-й\u00A0подряд" : "начни серию сегодня";
 }
-export function MeShelf({ a11y, state, streak, onOpen, now }) {
+// v234 (Доп. 560): значок как одно растущее число — ступень тысячами, путь к следующей сотыми (сброс пути на новой ступени
+// не выглядит как «уменьшилось»)
+export const badgeScore = (f) => Math.max(0, Math.floor(Number(f && f.tier) || 0)) * 1000 + Math.round(Math.max(0, Math.min(1, Number(f && f.pct) || 0)) * 100);
+export function MeShelf({ a11y, state, streak, onOpen, now, who = "" }) {
   const list = shelfBadges(state, 5);
-  if (!list.length) return null;
   const at = now || new Date();
+  // v234 (Доп. 560): вернулся с урока — дуги значков дорисовываются, «N из 14» подпрыгивает, загорается сегодняшний день
+  const todayKey = ymd(at);
+  const liveToday = streak && Array.isArray(streak.days) && streak.days.includes(todayKey) ? 1 : 0;
+  const cur = { b: Number(state && state.bronze) || 0, today: liveToday };
+  list.forEach((f) => { cur["f_" + f.id] = badgeScore(f); });
+  const rp = useSeenReplay(who && list.length ? "shelf|" + who + "|" + todayKey : "", cur);
+  ensureReplayCss();
+  if (!list.length) return null;
+  const F = rp.from, up = (k) => rp.ups.includes(k);
+  const shownOf = (f) => { const v = F && typeof F["f_" + f.id] === "number" ? F["f_" + f.id] : null; return v == null || v >= badgeScore(f) ? f : { ...f, tier: Math.floor(v / 1000), pct: (v % 1000) / 100 }; };
+  const bronzeShown = F ? Math.min(F.b, cur.b) : cur.b;
   const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const line = a11y ? "rgba(122,93,42,0.25)" : "rgba(214,178,102,0.2)";
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const week = shelfWeek(streak, at);
-  const note = shelfWeekNote(streak, at), noteCut = note.lastIndexOf(" ");
-  const dot = (st) => {
+  // пока доигрываем «до урока», и подпись прежняя: «сегодня будет 4-й подряд», потом «сегодня уже есть»
+  const noteStreak = F && !F.today && streak ? { ...streak, last: null, count: Math.max(0, (Number(streak.count) || 0) - 1) } : streak;
+  const note = shelfWeekNote(noteStreak, at), noteCut = note.lastIndexOf(" ");
+  const dot = (st, pop) => {
     const base = { width: 20, height: 20, borderRadius: "50%", display: "grid", placeItems: "center", boxSizing: "border-box" };
-    if (st === "done") return <span style={{ ...base, background: a11y ? "rgba(122,93,42,0.16)" : "rgba(214,178,102,0.20)", boxShadow: "inset 0 0 0 1px " + (a11y ? "rgba(122,93,42,0.55)" : "rgba(214,178,102,0.6)") }}>
+    if (st === "done") return <span className={pop ? "sa-dot-up" : undefined} style={{ ...base, background: a11y ? "rgba(122,93,42,0.16)" : "rgba(214,178,102,0.20)", boxShadow: "inset 0 0 0 1px " + (a11y ? "rgba(122,93,42,0.55)" : "rgba(214,178,102,0.6)") }}>
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>;
     if (st === "today") return <span style={{ ...base, boxShadow: "inset 0 0 0 1.5px " + gold + ", 0 0 0 3px " + (a11y ? "rgba(122,93,42,0.14)" : "rgba(214,178,102,0.16)") }} />;
     if (st === "off") return <span style={{ ...base, border: "1px dashed " + (a11y ? "rgba(122,93,42,0.4)" : "rgba(214,178,102,0.38)") }} />;
@@ -578,16 +602,17 @@ export function MeShelf({ a11y, state, streak, onOpen, now }) {
       style={{ ...frostOf(a11y), borderRadius: 18, padding: "13px 16px 13px", cursor: "pointer", marginBottom: 4 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <div style={tagStyle(a11y)}>Мои значки</div>
-        <div style={{ fontSize: a11y ? 13.5 : 12.5, color: sub, whiteSpace: "nowrap" }}>{state.bronze} из {state.total} <span style={{ color: gold }}>›</span></div>
+        <div style={{ fontSize: a11y ? 13.5 : 12.5, color: sub, whiteSpace: "nowrap" }}><span className={up("b") ? "sa-seen-up" : undefined}>{bronzeShown}</span> из {state.total} <span style={{ color: gold }}>›</span></div>
       </div>
       <div data-me-badges="" style={{ display: "flex", justifyContent: "space-between", gap: 4, marginTop: 11 }}>
-        {list.map((f) => (
+        {list.map((f0) => { const f = shownOf(f0); return (
           <div key={f.id} data-me-badge={f.id} data-me-tier={f.tier || 0} style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
-            <Medal id={f.id} tier={f.tier} size={52} a11y={a11y} pct={f.pct} ring />
+            <span className={up("f_" + f.id) && f0.tier > (rp.was && typeof rp.was["f_" + f.id] === "number" ? Math.floor(rp.was["f_" + f.id] / 1000) : f0.tier) ? "sa-seen-up" : undefined} style={{ display: "inline-flex" }}>
+              <Medal id={f.id} tier={f.tier} size={52} a11y={a11y} pct={f.pct} ring /></span>
             <div style={{ fontFamily: "Georgia, serif", fontSize: a11y ? 12 : 11, lineHeight: 1.15, textAlign: "center", color: f.tier ? tierText(f.tier, a11y) : sub, textWrap: "balance",
               display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{f.title}</div>
           </div>
-        ))}
+        ); })}
       </div>
       {/* на узком экране (320 px) подпись и кружки дней встают в два ряда */}
       <div data-me-week="" style={{ marginTop: 12, paddingTop: 11, borderTop: "1px dashed " + line, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 10px" }}>
@@ -597,12 +622,12 @@ export function MeShelf({ a11y, state, streak, onOpen, now }) {
           <div data-me-week-note="" style={{ fontSize: a11y ? 13 : 12, color: sub, marginTop: 2, lineHeight: 1.25 }}>{noteCut > 0 ? <>{note.slice(0, noteCut)} <span style={{ whiteSpace: "nowrap" }}>{note.slice(noteCut + 1)}</span></> : note}</div>
         </div>
         <div role="img" aria-label={"Неделя. " + week.map((d) => d.dow + ": " + said[d.state]).join(", ")} style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-          {week.map((d) => (
-            <span key={d.key} data-me-day={d.state} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-              {dot(d.state)}
-              <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: a11y ? 11.5 : 10.5, lineHeight: 1, color: d.state === "today" ? gold : sub }}>{d.dow}</span>
+          {week.map((d) => { const st = d.key === todayKey && F && !F.today && d.state === "done" ? "today" : d.state; return (
+            <span key={d.key} data-me-day={st} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+              {dot(st, d.key === todayKey && up("today"))}
+              <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: a11y ? 11.5 : 10.5, lineHeight: 1, color: st === "today" ? gold : sub }}>{d.dow}</span>
             </span>
-          ))}
+          ); })}
         </div>
       </div>
     </div>

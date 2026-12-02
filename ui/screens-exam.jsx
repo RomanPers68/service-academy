@@ -8,7 +8,8 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { useWide, useColumn } from "./viewport";   // v52 (Доп. 365): сертификаты — карточками в две колонки на широком экране
 import { SUPABASE_URL, SUPABASE_KEY, rpc, saToken, rpcSync, flushQueue, supabase } from "../lib/supabase";
-import { MODULES, programOf } from "../data/modules";
+import { MODULES, programOf, programIndexOf } from "../data/modules";
+import { plural, pluralGen } from "../lib/ru-num";   // v234 (Доп. 560): «7 из 85 уроков», «ещё 78 уроков»
 import { ROLES } from "../data/roles";
 import { inkOf } from "../lib/tracks";   // v230 (Доп. 556): цвета треков в «Для чтения»
 import { GLOSSARY } from "../data/glossary";
@@ -316,7 +317,17 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
   );
 }
 
-export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(), examResults = {}, completed = {}, quizDone = {}, onExam, onCertificate, onExit }) {
+// v234 (Доп. 560): путь к сертификату — сколько уроков роли пройдено. Тот же счёт, что «7 из 85» на главной и во «Я»:
+// уроки без итоговых, тест засчитан по quizDone, остальное по completed; темы для ознакомления не считаются.
+export function certPath(id, completed = {}, quizDone = {}) {
+  const ls = programIndexOf(id).flatMap((m) => (m && m.lessons) || []).filter((l) => l && l.type !== "result");
+  const done = ls.filter((l) => (l.type === "quiz" ? quizDone[l.id] : completed[l.id])).length;
+  return { done, total: ls.length, pct: ls.length ? Math.round((done / ls.length) * 100) : 0 };
+}
+// своя роль — первой: путь к своему сертификату виден сразу
+export const certOrder = (role) => (role && _CERT_ROLE_ORDER.includes(role) ? [role, ..._CERT_ROLE_ORDER.filter((x) => x !== role)] : _CERT_ROLE_ORDER);
+
+export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(), examResults = {}, completed = {}, quizDone = {}, onExam, onCertificate, onExit, role = null, onContinue }) {
   // Роль считается пройденной, если она в completedRoles ИЛИ все её уроки фактически пройдены
   // (страховка для прогресса, сохранённого до появления флага роли)
   const roleAllDone = (id) => {
@@ -338,7 +349,7 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
         <HintBubble a11y={a11y} text={ceSteps[0]} arrow="up" step={1} total={1} onClose={ceHintDone} />
       ) : null}
       <div className="sa-g2" style={{ ...T.lessBody, padding:"14px 16px 40px", display:"flex", flexDirection:"column", gap:12 }}>
-        {_CERT_ROLE_ORDER.map(id => {
+        {certOrder(role).map(id => {
           const r = ROLES.find(x => x.id === id);
           if (!r) return null;
           // v230 (Доп. 556): цвет трека в «Для чтения» — тёмный вариант (lib/tracks.js inkOf): «Хостес» и значки были бледными
@@ -362,21 +373,46 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
           const untilStr = validUntil ? validUntil.toLocaleDateString("ru-RU") : null;
           const amber = a11y ? "#7A5D2A" : "#E0B060";
           const redC = a11y ? "#A33A2A" : "#E07878";
+          // v234 (Доп. 560): было «Сначала пройди роль» у всех шести, и не видно, сколько осталось. Теперь путь: своя роль —
+          // «Твой трек · 7 из 85 уроков», полоска и «Продолжить»; начатая — «12 из 40 уроков»; не начатая — «Не начато · 85 уроков»
+          const path = certPath(id, completed, quizDone);
+          const mine = id === role;
+          const onPath = !passed && !eligible && path.total > 0;
+          const left = path.total - path.done;
           const statusLine = !passed
-            ? (eligible ? "Доступен экзамен" : "Сначала пройди роль")
+            ? (eligible ? "Доступен экзамен"
+              : !onPath ? "Сначала пройди роль"
+              : (mine ? "Твой трек · " : "") + (path.done || mine ? `${path.done} из ${path.total} ${pluralGen(path.total, "урока", "уроков")}` : `Не начато · ${path.total} ${plural(path.total, "урок", "урока", "уроков")}`))
             : expired ? `Сдано · ${res.score}% · срок истёк, пересдай`
             : expiring ? `Сдано · ${res.score}% · до ${untilStr}, скоро переаттестация`
             : untilStr ? `Сдано · ${res.score}% · действует до ${untilStr}`
             : `Сдано · ${res.score}%`;
           return (
-            <div key={id} data-lens-card="" style={{ ...T.modCard, padding:"14px 16px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:10 }}>
+            <div key={id} data-lens-card="" style={{ ...T.modCard, padding:"14px 16px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:10 }} data-cert-role={id} data-cert-mine={mine ? "1" : undefined}>
               <div style={{ display:"flex", alignItems:"center", gap:10, width:"100%" }}>
                 <div data-lens="disc" style={{ width:36, height:36, borderRadius:"50%", background:`${color}22`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:18, "--tint": color + "55" }}>{passed ? UI_SVG.gradcap(color, 19) : (ROLE_SVG[r.id] ? ROLE_SVG[r.id](color, 19) : r.icon)}</div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ color, fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14 }}>{r.label}</div>
-                  <div style={{ ...T.modSub, fontSize:12.5, color: passed && expired ? redC : passed && expiring ? amber : T.modSub.color }}>{statusLine}</div>
+                  <div data-cert-status="" style={{ ...T.modSub, fontSize:12.5, color: passed && expired ? redC : passed && expiring ? amber : T.modSub.color }}>{statusLine}</div>
                 </div>
+                {onPath && (path.done > 0 || mine) ? <div data-cert-pct="" aria-hidden="true" style={{ flexShrink:0, color, fontFamily:"Georgia, serif", fontWeight:"bold", fontSize: a11y ? 15 : 14 }}>{path.pct}%</div> : null}
               </div>
+              {onPath && (path.done > 0 || mine) ? (
+                <div data-cert-bar="" role="progressbar" aria-label={"Пройдено уроков: " + r.label} aria-valuemin={0} aria-valuemax={path.total} aria-valuenow={path.done}
+                  style={{ width:"100%", height:4, borderRadius:2, overflow:"hidden", background: a11y ? "rgba(90,70,40,0.14)" : "rgba(243,233,210,0.09)" }}>
+                  <div style={{ width: path.pct + "%", minWidth: path.done ? 4 : 0, height:"100%", borderRadius:2, background: color }} />
+                </div>
+              ) : null}
+              {onPath && mine ? (
+                <div data-cert-left="" style={{ ...T.modSub, fontSize: a11y ? 13.5 : 13, lineHeight:1.45, color: T.modSub.color }}>
+                  {/* «ещё 78 уроков» — не разрываем строку внутри */}
+                  {`Экзамен откроется, когда пройдёшь весь трек: ещё\u00A0${left}\u00A0${plural(left, "урок", "урока", "уроков")}.`}
+                </div>
+              ) : null}
+              {onPath && mine && onContinue ? (
+                <button type="button" onClick={onContinue} {...onActivate(onContinue)} className="sa-btn" data-lens-btn="main" data-cert-continue=""
+                  style={{ alignSelf:"stretch", minHeight:44, padding:"10px", borderRadius:12, border:"none", background:color, color:"#1A1008", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, cursor:"pointer" }}>Продолжить ›</button>
+              ) : null}
               {passed && expired && hasQuestions
                 ? <button onClick={() => onExam && onExam(id)} {...onActivate(() => onExam && onExam(id))} className="sa-btn" data-lens-btn="danger" style={{ alignSelf:"stretch", padding:"10px", borderRadius:12, border:"none", background:redC, color:"#1A1008", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, cursor:"pointer" }}>Пересдать экзамен</button>
                 : passed

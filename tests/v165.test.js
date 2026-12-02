@@ -268,7 +268,8 @@ describe("v165 · 3: слово при числе (lib/ru-num.js)", () => {
     expect(rd("ui/screens-learning.jsx")).toContain('{plural3(practiceState.score, "очко", "очка", "очков")}');
     expect(rd("ui/screens-gamification.jsx")).toContain('{kk(top.pts, "очко", "очка", "очков")}');
     expect(rd("ui/screens-gamification.jsx")).toContain('{count} из {total} {pluralGen(total, "урока", "уроков")}');
-    expect(rd("ui/home-hubs.jsx")).toContain('{done} из {total} {pluralGen(total, "урока", "уроков")}');
+    // v234 (Доп. 560): число уроков — в своём span (подскок после урока), слово то же
+    expect(rd("ui/home-hubs.jsx")).toMatch(/(\{done\}|<span className=\{up\("done"\) \? "sa-seen-up" : undefined\}>\{shown\}<\/span>) из \{total\} \{pluralGen\(total, "урока", "уроков"\)\}/);
     expect(rd("ui/bar-lab.jsx")).toContain('{stamps} из {cardTotal()} {pluralGen(cardTotal(), "печати", "печатей")}');
     expect(rd("ui/month-recap.jsx")).toContain('"Календарь: в деле " + r.active + " " + plural(r.active, "день", "дня", "дней")');
   });

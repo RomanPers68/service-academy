@@ -49,7 +49,9 @@ const S = {
   cfg: { hours: [[12, 24], [12, 24], [12, 24], [12, 24], [12, 24], [12, 24], [12, 24]],
     shifts: [{ k: "Д", name: "День", from: 12, to: 20 }, { k: "В", name: "Вечер", from: 16, to: 24 }], dayShift: "Д",
     need: { 1: { ...ZERO, waiter: 2 }, 2: { ...ZERO, waiter: 2 }, 3: { ...ZERO, waiter: 3 } }, split: {},
-    rules: { peakDows: [4, 5], highDows: [], closedDows: [], maxRow: 5, minOff: 2, minRest: 11, holidayPeak: true, normMode: "floor" },
+    // v234 (Доп. 560): праздники — не пик. Проверка про часы пик, а с v227 праздник считается пиком: в январе (1–8) и мае
+    // будни следующего месяца становились пиковыми, и GEN и ATTN падали от месяца запуска
+    rules: { peakDows: [4, 5], highDows: [], closedDows: [], maxRow: 5, minOff: 2, minRest: 11, holidayPeak: false, normMode: "floor" },
     posRules: { waiter: { pattern: "even" }, manager: { pattern: "even" }, host: { pattern: "even" } },
     staff: [{ id: 1, name: "Ким Мария", pos: "manager", norm: 160 }, { id: 2, name: "Ли Ольга", pos: "host", norm: 160 },
       { id: 3, name: "Смирнова Анна", pos: "waiter", norm: 160 }, { id: 4, name: "Орлов Пётр", pos: "waiter", norm: 160 },

@@ -442,6 +442,9 @@ export function toastLine(item, state) {
   return fs.next == null || fs.tier >= 3 ? count + " · высшая ступень" : count + " · до " + TIERS_OF[fs.tier + 1] + " ещё " + fs.left;
 }
 
+// сколько плашка «Новый значок» стоит на экране, если её не трогать
+export const TOAST_MS = 6000;
+
 function TierToast({ a11y, item, state, onOpen, onClose }) {
   const c = msPal(a11y);
   const [out, setOut] = React.useState(false);
@@ -450,18 +453,23 @@ function TierToast({ a11y, item, state, onOpen, onClose }) {
   const fired = React.useRef(false);
   const cb = React.useRef({ onOpen, onClose });
   cb.current = { onOpen, onClose };
+  // v234 (Доп. 560): значок — из ref, а не из зависимостей. App при каждом переходе по вкладкам отдаёт тот же значок новым
+  // объектом, и 6 секунд начинались заново: пока человек ходит по вкладкам, плашка висела сколько угодно.
+  const itemRef = React.useRef(item);
+  itemRef.current = item;
   const finish = React.useCallback((open) => {
     if (fired.current) return;
     fired.current = true;
     setOut(true);
-    setTimeout(() => { const f = open ? cb.current.onOpen : cb.current.onClose; if (f) f(item); }, open ? 0 : 200);
-  }, [item]);
+    setTimeout(() => { const f = open ? cb.current.onOpen : cb.current.onClose; if (f) f(itemRef.current); }, open ? 0 : 200);
+  }, []);
   React.useEffect(() => { buzz(); }, []);
+  const dragging = !!drag;   // пока тянут пальцем — не уходит; отпустили — снова 6 секунд
   React.useEffect(() => {
-    if (drag) return undefined;
-    const tm = setTimeout(() => finish(false), 6000);
+    if (dragging) return undefined;
+    const tm = setTimeout(() => finish(false), TOAST_MS);
     return () => clearTimeout(tm);
-  }, [drag, finish]);
+  }, [dragging, finish]);
   const first = item.kind === "firstWeek";
   const tier = first ? 3 : Math.max(1, Math.min(3, Math.floor(Number(item.tier) || 1)));
   const title = first ? "Первые шаги" : item.title || titleOf(item.id);

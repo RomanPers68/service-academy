@@ -247,7 +247,8 @@ describe("v157: «Я» — полка значков и неделя (ui/home-hu
     const light = R(h(MeShelf, { a11y: true, state, streak, now: DAY }));
     expect(light).toContain("color:#6B5B40");
     const app = rd("App.jsx");
-    expect(app).toContain('{mShown ? <MeShelf a11y={a11y} state={mShown} streak={streakLive} onOpen={() => navigate("mastery")} /> : null}</>} items={[');
+    // v234 (Доп. 560): у полки ещё who — чей прирост доигрывать после урока
+    expect(app).toMatch(/\{mShown \? <MeShelf a11y=\{a11y\} state=\{mShown\} streak=\{streakLive\} onOpen=\{\(\) => navigate\("mastery"\)\}( who=\{ukP\})? \/> : null\}<\/>\} items=\{\[/);
   });
 });
 

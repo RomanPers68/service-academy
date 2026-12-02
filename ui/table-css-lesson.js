@@ -115,6 +115,17 @@ export const TABLE_LESSON_CSS = `
 .tb-claim{margin:0 0 14px;padding:14px 16px;border-radius:16px;border:1px solid var(--edge);background:var(--glass);font-style:italic;font-size:16px;line-height:1.5}
 .tb-claim .na{display:block;${LABEL_CSS};font-size:13px;color:var(--role-ink,var(--gold-ink));margin-bottom:5px}
 .tb-myth{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+/* v235 (Доп. 561): ситуация — сверху сцена, внизу вопрос и ответы (у большого пальца); пружина между ними забирает
+   свободное место. Места мало — пружина нулевая, отступы те же, что раньше */
+.tb-sitbody{display:flex;flex-direction:column}
+.tb-sitbody>.tb-col{flex:0 0 auto}
+.tb-sitbody>.tb-sitcol{flex:1 0 auto;display:flex;flex-direction:column}
+.tb-push{flex:1 0 0;min-height:0}
+/* пока отвечают, подвал пуст и спрятан — ответы внизу не должны лечь на полоску «домой» у iPhone */
+.tb-sitbody.tb-ask{padding-bottom:calc(22px + var(--sa-sb,env(safe-area-inset-bottom,0px)))}
+/* поля на стыках частей не схлопываются, как раньше в одном столбце: вопрос сверху вплотную, разбор — на те же 10 px */
+.tb-sa>.tb-q:first-child{margin-top:0}
+.tb-sf>.tb-note:first-child{margin-top:4px}
 .tb-myth button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 8px;border-radius:16px;border:1px solid var(--edge-gold);background:var(--glass-2);font-family:var(--font-display);font-size:19px;font-weight:700;color:var(--text)}
 .tb-myth small{font-family:var(--font-body);font-size:12px;font-weight:400;color:var(--sub)}
 .tb-myth button.right{border-color:var(--ok);background:var(--ok-wash)} .tb-myth button.wrong{border-color:var(--bad);background:var(--bad-wash)} .tb-myth button.dim{opacity:.45}

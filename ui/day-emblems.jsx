@@ -172,11 +172,12 @@ export function Medal({ pct = 0, s = 34, a11y, children, glow = false }) {
 export const STREAK_TIERS = [3, 7, 30];
 export const nextStreakTier = (n) => STREAK_TIERS.find((t) => t > n) || STREAK_TIERS[STREAK_TIERS.length - 1];
 
-export function Val({ main, of, a11y, big = 20, color }) {
+// up — число только что выросло: короткий подскок (v233, lib/seen-replay.js)
+export function Val({ main, of, a11y, big = 20, color, up = false }) {
   const p = palette(a11y);
   return (
     <span data-val="" style={{ whiteSpace: "nowrap", fontFamily: ACCENT_SERIF, lineHeight: 1, fontWeight: 700, letterSpacing: 0.2 }}>
-      <span style={{ fontSize: big, color: color || p.gold }}>{main}</span>
+      <span className={up ? "sa-seen-up" : undefined} style={{ fontSize: big, color: color || p.gold }}>{main}</span>
       {of != null ? <span style={{ fontSize: Math.round(big * 0.66), color: p.sub, fontWeight: 400 }}>/{of}</span> : null}
     </span>
   );

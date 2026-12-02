@@ -40,7 +40,7 @@ export function BreakDish({ item, female = false, onMark, onMore, onClose }) {
           <div style={{ fontSize: 12, fontStyle: "italic", color: "var(--gold-ink)" }}>Блюдо в перерыв{b.cat ? " · " + b.cat : ""}</div>
           <div style={{ fontSize: 16.5, lineHeight: 1.25, color: "var(--text)" }}>{item.name}</div>
         </div>
-        {!done ? <button type="button" aria-label="Свернуть" data-lens="back" onClick={onClose}
+        {!done ? <button type="button" aria-label="Свернуть" data-lens="disc" data-lens-x="" onClick={onClose}
           style={{ flexShrink: 0, width: 30, height: 30, borderRadius: 15, border: "1px solid var(--edge)", background: "transparent", color: "var(--sub)", cursor: "pointer", fontSize: 15, lineHeight: 1 }}>×</button> : null}
       </div>
       {done ? (

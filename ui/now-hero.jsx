@@ -19,6 +19,7 @@ import { ACCENT_SERIF } from "./styles";
 import { GOLD } from "./tokens";
 import { useLessonPhotos, useCover, CoverPhoto } from "./lesson-photo";   // v163 (Доп. 488): фото раздела в билете
 import { moduleCover } from "../lib/lesson-photo";
+import { useSeenReplay, ensureReplayCss } from "../lib/seen-replay";   // v233 (Доп. 559): точка шага загорается на глазах
 
 function useActs({ ctx, on, onReplyDone }) {
   const act = () => {
@@ -133,14 +134,18 @@ const COVER_PAPER = { w: "47%", fade: "linear-gradient(90deg, transparent 0%, rg
   scrim: "linear-gradient(180deg, rgba(255,251,240,0.10) 0%, rgba(255,251,240,0.52) 45%, rgba(255,251,240,0.86) 100%)", glow: "0 1px 3px rgba(255,252,244,0.95), 0 0 8px rgba(255,252,244,0.8)" };
 
 // v231 (Доп. 557): шаги раздела точками — пройденные залиты, оставшиеся пустые (финишная черта рядом)
-export function StepDots({ done = 0, total = 0, color, empty }) {
+export function StepDots({ done = 0, total = 0, color, empty, id = "" }) {
   const n = Math.max(0, Math.min(12, Math.floor(Number(total) || 0))), d = Math.max(0, Math.min(n, Math.floor(Number(done) || 0)));
+  // v233 (Доп. 559): вернулся с урока — точка нового шага загорается на глазах (lib/seen-replay.js); раздел — свой ключ
+  const { from, ups, was } = useSeenReplay(id && n >= 2 ? "dots|" + id + "|" + n : "", { d });
+  ensureReplayCss();
   if (n < 2) return null;
+  const shown = from ? Math.min(from.d, d) : d, lo = ups.includes("d") && was ? was.d : d;
   return (
     <span data-step-dots={d + "/" + n} aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", gap: 3, flexShrink: 0 }}>
       {Array.from({ length: n }, (_, i) => (
-        <span key={i} style={{ width: 6, height: 6, borderRadius: "50%", boxSizing: "border-box",
-          background: i < d ? color : "transparent", border: "1px solid " + (i < d ? color : empty) }} />
+        <span key={i} className={i >= lo && i < d ? "sa-dot-up" : undefined} style={{ width: 6, height: 6, borderRadius: "50%", boxSizing: "border-box",
+          background: i < shown ? color : "transparent", border: "1px solid " + (i < shown ? color : empty) }} />
       ))}
     </span>
   );
@@ -224,7 +229,7 @@ export function NowInvitation({ refEl, ctx, a11y, rows = [], foot = null, on, on
                       </span>
                       {/* v231: во всю ширину под строкой — точки раздела и «3 мин · ещё 2 шага» */}
                       <span data-now-row-sub="" style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 4, color: P.sub, whiteSpace: "nowrap", overflow: "hidden" }}>
-                        {r.dots ? <StepDots done={r.dots.done} total={r.dots.total} color={P.gold} empty={P.frame} /> : null}
+                        {r.dots ? <StepDots done={r.dots.done} total={r.dots.total} id={r.dots.id || ""} color={P.gold} empty={P.frame} /> : null}
                         <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{r.sub}</span>
                       </span>
                     </>) : (<>

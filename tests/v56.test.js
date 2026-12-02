@@ -137,7 +137,8 @@ describe("v56: главная", () => {
   it("первый день: без плашек «Разминка» и «Шаг дня»; табличка дня — «Первый день» вместо трёх нулей", () => {
     expect(home).toContain("const warm = !firstDay && warmupCard && !(warmupCard.props && warmupCard.props.done) ? warmupCard : null;");
     expect(home).toContain("const step = !firstDay ? stepLine : null;");
-    expect(day).toContain("export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mastery = null, onMastery, firstDay = false }) {");
+    // v233 (Доп. 559): и who — чей ритм (прогресс видно движением сравнивает со своим «было»)
+    expect(day).toMatch(/export function DayChips\(\{ a11y, streak, steps = 0, goal = 2, onGoal, today, mastery = null, onMastery, firstDay = false(, who = "")? \}\) \{/);
     expect(day).toContain("<Val main=\"Первый день\" a11y={a11y} big={17} />");
     // первый день — по всему прогрессу, а не по текущему треку: сменил трек — плашки и «сейчас» остаются
     expect(app).toContain("const firstDay = !Object.keys(completed || {}).length && !Object.keys(quizDone || {}).length && !(streak && streak.count) && !todaySteps;");

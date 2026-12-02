@@ -224,7 +224,7 @@ html.sa-light .tbp-cap{background:rgba(250,242,222,.62);border-color:rgba(139,10
 .tbp-nums::-webkit-scrollbar{display:none}
 .tbp-nums.over{gap:4px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent)}
 .tbp-num{flex:1 1 0;min-width:0;height:40px;padding:4px 0 0;border:0;border-radius:10px;background:transparent;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:3px;color:#9C8D70;font:400 14px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:#B3A586;font:400 14px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .2s,color .2s,box-shadow .2s}
 .tbp-nums.over .tbp-num{flex:0 0 auto;min-width:24px}
 .tbp-num .n{display:block;height:26px;line-height:26px;white-space:nowrap}

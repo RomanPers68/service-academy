@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { ensureTableCss } from "./table-css";
 import { Candle, Glass, Ic, plural } from "./table-bits";
 import { Flame, Wine, Laurel, Medal, Val, palette, nextStreakTier } from "./day-emblems";
+import { useSeenReplay, ensureReplayCss } from "../lib/seen-replay";   // v233 (Доп. 559): прогресс видно движением
 import { onActivate, vibrate } from "../lib/utils";
 import { labelStyle, LABEL_CSS } from "./tokens";   // v73 (Доп. 386): подписи курсивом вместо моноширинного капса
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
@@ -85,10 +86,16 @@ function ensureDayPanelCss() {
   st.id = "sa-day-panel-css"; st.textContent = DP_CSS;
   document.head.appendChild(st);
 }
-export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mastery = null, onMastery, firstDay = false }) {
-  ensureTableCss(); ensureDayPanelCss();
+export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mastery = null, onMastery, firstDay = false, who = "" }) {
+  ensureTableCss(); ensureDayPanelCss(); ensureReplayCss();
   const p = palette(a11y);
   const [open, setOpen] = React.useState(false);
+  // v233 (Доп. 559): вернулся с урока — свеча загорается, дуги и бокал доходят до нового значения, число подпрыгивает
+  // (lib/seen-replay.js). Ключ — человек и день: завтра и у другого человека сравнивать не с чем
+  const liveLit = streak && streak.last && streak.last === today ? 1 : 0, liveN = (streak && streak.count) || 0, liveSx = Math.min(steps, goal);
+  const liveHave = mastery ? (mastery.have != null ? Number(mastery.have) || 0 : Number(String(mastery.text || "").split("/")[0]) || 0) : 0;
+  const rp = useSeenReplay(firstDay || !who ? "" : "dp|" + who + "|" + (today || ""), { lit: liveLit, n: liveN, sx: liveSx, have: liveHave });
+  const F = rp.from, up = (k) => rp.ups.includes(k);
   // v56 (Доп. 369): самый первый день — вместо трёх нулей («0 дней · 0/2 · 0/7») одна строка: серия, цель дня и
   // значки начнутся с первого урока. После первого шага — табличка как была.
   if (firstDay) {
@@ -106,10 +113,11 @@ export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mas
       </div>
     );
   }
-  const lit = !!(streak && streak.last && streak.last === today);
-  const n = (streak && streak.count) || 0;
-  const reached = steps >= goal;
-  const sx = Math.min(steps, goal), gp = goal ? Math.min(1, steps / goal) : 0;
+  // на миг — «было» (F), потом «стало»; подписи для чтения с экрана — сразу «стало»
+  const lit = F ? !!F.lit : !!liveLit;
+  const n = F ? F.n : liveN;
+  const sx = F ? F.sx : liveSx, gp = goal ? Math.min(1, sx / goal) : 0;
+  const reached = sx >= goal;
   const pick = (g) => { vibrate("light"); setOpen(false); onGoal && onGoal(g); };
   const goMastery = () => { vibrate("light"); onMastery && onMastery(); };
   const openGoal = () => setOpen(true);
@@ -119,29 +127,32 @@ export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mas
   const mm = mastery ? (() => {
     const t = String(mastery.text || "").split("/");
     const have = mastery.have != null ? mastery.have : Number(t[0]) || 0, total = mastery.total != null ? mastery.total : Number(t[1]) || 14;
-    return { have, total, pct: mastery.pct != null ? mastery.pct : (total ? have / total : 0), mode: mastery.mode || "path" };
+    const pct = mastery.pct != null ? mastery.pct : (total ? have / total : 0);
+    if (F && F.have < have) return { have: F.have, total, pct: total ? F.have / total : 0, mode: mastery.mode || "path" };
+    return { have, total, pct, mode: mastery.mode || "path" };
   })() : null;
   const M = "var(--dp-m,32px)", I = "var(--dp-i,19px)", L = "var(--dp-l,25px)";
   return (
     <div className={"tbv sa-dp" + (a11y ? " lt" : "")} data-day-panel=""
       style={{ background: p.panel, border: "1px solid " + p.panelLine, borderTopColor: p.panelTop, boxShadow: p.shadow }}>
       <span role="img" className="sa-dp-cell st" data-dp-cell="streak" title={lit ? "Серия: сегодня занимался, свеча горит" : "Серия: пройди шаг, и свеча загорится"}
-        aria-label={"Серия " + n + " " + plural(n, "день", "дня", "дней") + (lit ? ", сегодня свеча горит" : "")}>
-        <Medal s={M} pct={Math.min(1, n / nextStreakTier(n))} glow={lit} a11y={a11y}><Flame s={I} lit={lit} a11y={a11y} /></Medal>
-        <span className="sa-dp-txt" aria-hidden="true"><Val main={n} a11y={a11y} />
+        aria-label={"Серия " + liveN + " " + plural(liveN, "день", "дня", "дней") + (liveLit ? ", сегодня свеча горит" : "")}>
+        {/* дуга серии — к следующей вехе (3, 7, 30): на вехе она начинается заново, поэтому её не проигрываем — только свечу и число */}
+        <Medal s={M} pct={Math.min(1, liveN / nextStreakTier(liveN))} glow={lit} a11y={a11y}><Flame s={I} lit={lit} a11y={a11y} /></Medal>
+        <span className="sa-dp-txt" aria-hidden="true"><Val main={n} a11y={a11y} up={up("n")} />
           <span className="sa-dp-cap" style={cap}>{plural(n, "день", "дня", "дней")}<span className="sa-dp-w"> подряд</span></span></span>
       </span>
       {sep}
-      <span role="button" tabIndex={0} className="sa-dp-cell" data-dp-cell="goal" onClick={openGoal} {...onActivate(openGoal)} aria-label={"Цель дня: " + sx + " из " + goal + ". Изменить цель"}>
+      <span role="button" tabIndex={0} className="sa-dp-cell" data-dp-cell="goal" onClick={openGoal} {...onActivate(openGoal)} aria-label={"Цель дня: " + liveSx + " из " + goal + ". Изменить цель"}>
         <Medal s={M} pct={gp} a11y={a11y}><Wine s={I} pct={gp} a11y={a11y} /></Medal>
-        <span className="sa-dp-txt" aria-hidden="true"><Val main={sx} of={goal} a11y={a11y} color={reached ? p.green : undefined} />
+        <span className="sa-dp-txt" aria-hidden="true"><Val main={sx} of={goal} a11y={a11y} color={reached ? p.green : undefined} up={up("sx")} />
           <span className="sa-dp-cap" style={cap}>цель<span className="sa-dp-x"> дня</span></span></span>
       </span>
       {mm ? (<>
         {sep}
         <span role="button" tabIndex={0} className="sa-dp-cell" data-dp-cell="mastery" data-ms-chip="" onClick={goMastery} {...onActivate(goMastery)} aria-label={mastery.aria} title="Путь мастера">
           <Medal s={M} pct={mm.pct} a11y={a11y}><Laurel s={L} have={mm.have} total={mm.total} a11y={a11y} /></Medal>
-          <span className="sa-dp-txt" aria-hidden="true"><Val main={mm.have} of={mm.total} a11y={a11y} />
+          <span className="sa-dp-txt" aria-hidden="true"><Val main={mm.have} of={mm.total} a11y={a11y} up={up("have")} />
             <span className="sa-dp-cap" style={cap}>{mm.mode === "first"
               ? <><span className="sa-dp-w">первые шаги</span><span className="sa-dp-n">старт</span></>
               : mm.mode === "master" ? "мастер" : plural(mm.total, "значок", "значка", "значков")}</span></span>

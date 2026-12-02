@@ -15,6 +15,9 @@ import { Medal, tierText } from "./mastery-card";               // v157: пол�
 import { FaceImg, useStaffPhotos } from "./staff-photo";   // v158 (Доп. 483): фото сотрудника поверх букв в кружке; v162: лица в «Жизни команды»
 import { initialsOfPerson } from "../lib/staff-photo";   // v162 (Доп. 487): буквы в кружке ленты «Жизнь команды»
 import { pluralGen } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
+// v233 (Доп. 559): серые подписи «Смены», «Команды» и «Я» в тёмной теме — как во всём приложении (MUTED_3): было #9C8760,
+// 4,2:1 на карточке (норма — от 4,5), стало 5:1
+const SUB_DARK = "#A29679";
 import { labelStyle } from "./tokens";   // v73 (Доп. 386): подписи — курсивом, без моноширинного капса   // v52 (Доп. 365): компьютер — «сегодня» слева, разделы плитками справа
 
 // ── Дополнение 133: вкладки «Смена», «Команда», «Я» ───────────────────────────
@@ -382,7 +385,7 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = nu
   // графика). Раньше здесь было «Сегодня смен нет», а квест ниже показывал «Вечер · 16:00–24:00»
   if (!label && shift) label = shift.off ? "выходной" : (shift.label || shiftLabel(shift) || null);
   const off = label === "выходной";
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const crew = !off && label && mates && Array.isArray(mates.mates) && mates.mates.length ? mates : null;
   return (
@@ -431,7 +434,7 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = nu
 /** v110 (Доп. 423): «Смена» новичка — «Первая неделя» карточкой с прогрессом под сегодняшней сменой (было: группа «Первая неделя»
  *  с единственным пунктом «Первая неделя»). line — первая смена или «План по дням…», done из total — план недели. */
 export function NewbieHero({ a11y, line = "", done = 0, total = 0, onOpen }) {
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK;
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const p = total ? Math.round((done / total) * 100) : 0;
   return (
@@ -454,7 +457,7 @@ export function NewbieHero({ a11y, line = "", done = 0, total = 0, onOpen }) {
 
 /** «Команда»: три лидера по среднему баллу тестов. */
 export function TeamHero({ a11y, leaderboard = [], profile, onOpen }) {
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const mine = profile?.restaurant;
   const pool = mine ? leaderboard.filter(p => p.restaurant === mine) : leaderboard;
   const top = pool.slice(0, 3);
@@ -499,7 +502,7 @@ export function TeamHero({ a11y, leaderboard = [], profile, onOpen }) {
 /** «Я»: кольцо прогресса роли, серия дней, счётчики. */
 export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen }) {
   ensureTableCss();   // свеча серии (Доп. 288)
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const pct = total ? Math.round((done / total) * 100) : 0;
   const R = 26, C = 2 * Math.PI * R;
   const go = () => { vibrate("light"); onOpen && onOpen(); };
@@ -556,7 +559,7 @@ export function MeShelf({ a11y, state, streak, onOpen, now }) {
   const list = shelfBadges(state, 5);
   if (!list.length) return null;
   const at = now || new Date();
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const line = a11y ? "rgba(122,93,42,0.25)" : "rgba(214,178,102,0.2)";
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const week = shelfWeek(streak, at);
@@ -640,7 +643,7 @@ export function mastersNews(rows, now = Date.now()) {
 export function MastersBanner({ a11y, rows = [], onOpen }) {
   const news = mastersNews(rows);
   if (!news) return null;
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   // «роли «Ядро»» не разрываем: название роли не остаётся одно на строке
   const line = news.who + (news.female ? " стала" : " стал") + " мастером роли" + (news.title ? "\u00A0«" + news.title + "»" : "");
@@ -673,7 +676,7 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
   const faces = useStaffPhotos();
   if (!Array.isArray(items) || !items.length) return null;
   const faceOn = !!faces && faces !== "missing";
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#9C8760", gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
   const line = a11y ? "rgba(139,106,48,0.18)" : "rgba(255,255,255,0.07)";
   const shown = open ? items : items.slice(0, first);
   const toggle = () => { vibrate("light"); setOpen((v) => !v); };

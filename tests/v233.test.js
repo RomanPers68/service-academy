@@ -87,6 +87,15 @@ describe("v233 · стрелки и крестики ровно по центр�
   });
 });
 
+describe("v233 · «Пульс недели» снова одной строкой", () => {
+  it("v232 поднимал его подписи до 13 px, и в «Для чтения» строка переносилась: теперь он в исключениях", async () => {
+    const { V232_KEEP, look232Css } = await import("../ui/look-v232.js");
+    expect(V232_KEEP).toContain("[data-pulse]");
+    expect(V232_KEEP).toContain("[data-pulse] *");
+    expect(look232Css()).toContain(":not([data-pulse]):not([data-pulse] *)");
+  });
+});
+
 describe("v233 · серые подписи светлее", () => {
   it("«Смена», «Команда», «Я»: #A29679 (как MUTED_3 во всём приложении) — от 5:1 на карточке; было 4,2", () => {
     const h = rd("ui/home-hubs.jsx");

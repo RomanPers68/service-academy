@@ -15,7 +15,9 @@ export const V232_SIZES = [["10px", "11px"], ["10.5px", "11.5px"], ["11px", "13p
 export const V232_KEEP = ["[data-stop-badge]", "[data-track-pct]", "[data-hub-badge]", "[data-badge]", "[data-sos-disc] *", "[data-tool-label]",
   "[data-step-dots] *", "[data-pulse-leader]",
   // плитка «Мой график» на главной: «День · 12:00–20:00» должно оставаться одной строкой
-  "[data-when]", "[data-when] *"];
+  "[data-when]", "[data-when] *",
+  // v233 (Доп. 559): «Пульс недели» у владельца — одна строка (v159); в «Для чтения» на 13 px она переносилась на две
+  "[data-pulse]", "[data-pulse] *"];
 
 export function look232Css(screens = V232_SCREENS, sizes = V232_SIZES, keep = V232_KEEP) {
   const not = keep.map((k) => ":not(" + k + ")").join("");

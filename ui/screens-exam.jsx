@@ -388,7 +388,9 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
             : untilStr ? `Сдано · ${res.score}% · действует до ${untilStr}`
             : `Сдано · ${res.score}%`;
           return (
-            <div key={id} data-lens-card="" style={{ ...T.modCard, padding:"14px 16px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:10 }} data-cert-role={id} data-cert-mine={mine ? "1" : undefined}>
+            /* v235 (Доп. 561): на широком экране (две колонки) своя роль с полоской и «Продолжить» — во всю ширину
+               (data-span): иначе соседняя карточка тянулась до её высоты */
+            <div key={id} data-lens-card="" style={{ ...T.modCard, padding:"14px 16px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:10 }} data-cert-role={id} data-cert-mine={mine ? "1" : undefined} data-span={mine && onPath ? "" : undefined}>
               <div style={{ display:"flex", alignItems:"center", gap:10, width:"100%" }}>
                 <div data-lens="disc" style={{ width:36, height:36, borderRadius:"50%", background:`${color}22`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:18, "--tint": color + "55" }}>{passed ? UI_SVG.gradcap(color, 19) : (ROLE_SVG[r.id] ? ROLE_SVG[r.id](color, 19) : r.icon)}</div>
                 <div style={{ flex:1, minWidth:0 }}>

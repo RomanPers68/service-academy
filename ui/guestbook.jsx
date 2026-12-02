@@ -359,7 +359,8 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
         {/* Листание */}
         {pages.length > 1 && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12, padding: "0 4px" }}>
-            <button onClick={() => go(-1)} disabled={idx === 0} data-lens={idx === 0 ? undefined : "disc"} style={{ background: "transparent", border: `1px solid ${idx === 0 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === 0 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: "6px 15px", fontSize: 14, cursor: idx === 0 ? "default" : "pointer", fontFamily: "Georgia, serif" }}>‹</button>
+            <button onClick={() => go(-1)} disabled={idx === 0} data-lens={idx === 0 ? undefined : "disc"} data-lens-chev="l" aria-label="Предыдущая страница" style={{ background: "transparent", border: `1px solid ${idx === 0 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === 0 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === 0 ? "default" : "pointer", fontFamily: "Georgia, serif",
+              width: 36, height: 36, boxSizing: "border-box", display: "grid", placeItems: "center" }}>‹</button>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "center", maxWidth: 220 }}>
               {pages.map((p, i) => {
                 const isUnread = (p.kind === "earned" || p.kind === "legend") && !readList.includes(p.key);
@@ -369,7 +370,8 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                 );
               })}
             </div>
-            <button onClick={() => go(1)} disabled={idx === pages.length - 1} data-lens={idx === pages.length - 1 ? undefined : "disc"} style={{ background: "transparent", border: `1px solid ${idx === pages.length - 1 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === pages.length - 1 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: "6px 15px", fontSize: 14, cursor: idx === pages.length - 1 ? "default" : "pointer", fontFamily: "Georgia, serif" }}>›</button>
+            <button onClick={() => go(1)} disabled={idx === pages.length - 1} data-lens={idx === pages.length - 1 ? undefined : "disc"} data-lens-chev="r" aria-label="Следующая страница" style={{ background: "transparent", border: `1px solid ${idx === pages.length - 1 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === pages.length - 1 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === pages.length - 1 ? "default" : "pointer", fontFamily: "Georgia, serif",
+              width: 36, height: 36, boxSizing: "border-box", display: "grid", placeItems: "center" }}>›</button>
           </div>
         )}
         <div style={{ ...labelStyle(13), color: T.modSub.color, textAlign: "center", marginTop: 10, opacity: .8 }}>

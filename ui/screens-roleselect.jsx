@@ -488,7 +488,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           const rows0 = ctx
             ? [...(next ? [{ key: "next", label: "Дальше:", title: nextTitle, onClick: go,
                 // v231 (Доп. 557): вторая строчка — шаги раздела точками и минуты; диктору — словами
-                sub: _estMins(next.lesson) + " мин" + (ns && !ns.first && ns.left ? " · " + finishShort(ns.left) : ""), dots: ns && !ns.first ? { done: ns.done, total: ns.total } : null,
+                sub: _estMins(next.lesson) + " мин" + (ns && !ns.first && ns.left ? " · " + finishShort(ns.left) : ""), dots: ns && !ns.first ? { done: ns.done, total: ns.total, id: (ns.mod && ns.mod.id) || "" } : null,
                 aria: "Дальше: " + nextTitle + ", " + _estMins(next.lesson) + " мин" + (fin ? ", " + fin : "") }] : []), ...extraRows]
             : [warm && warm.props ? { key: "warm", label: "Разминка:", title: warmWhen(warm.props), onClick: warm.props.onStart } : null,
                stepData ? { key: "step", label: "Шаг дня:", title: String(stepData.text).replace(/^Попробуй:\s*/, "").replace(/^./, (x) => x.toUpperCase()),

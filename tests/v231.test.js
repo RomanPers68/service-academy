@@ -128,7 +128,8 @@ describe("v231 · «Дальше» на главной: минуты и коне
   it("строка «Дальше» — вторая строчка с минутами, точки раздела, диктору словами", () => {
     const home = rd("ui/screens-roleselect.jsx");
     expect(home).toContain('sub: _estMins(next.lesson) + " мин" + (ns && !ns.first && ns.left ? " · " + finishShort(ns.left) : "")');
-    expect(home).toContain("dots: ns && !ns.first ? { done: ns.done, total: ns.total } : null");
+    // v233 (Доп. 559): у точек ещё и раздел (id) — чтобы новая точка загоралась на глазах только в своём разделе
+    expect(home).toMatch(/dots: ns && !ns\.first \? \{ done: ns\.done, total: ns\.total(, id: [^}]+)? \} : null/);
     expect(home).toContain('aria: "Дальше: " + nextTitle');
     // карточка трека (обычный день): вместо числа вопросов — конец раздела
     expect(home).toContain("fin || null,");

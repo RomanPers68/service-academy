@@ -529,7 +529,9 @@ if (want("DESK")) {
   await nav(p, "certificates");
   G = await g52(p, ".sa-g2 > *");
   const certs = G.kids.filter((k) => k.h > 40);
-  ok("DESK сертификаты: две колонки, карточки по содержимому (не растянуты на весь экран)", G.lefts.length === 2 && certs.length >= 6 && certs.every((k) => k.h < 120), JSON.stringify(certs.map((k) => k.h)));
+  // v235 (Доп. 561): своя роль с полоской и «Продолжить» (v234) — во всю ширину и выше остальных; остальные — по содержимому
+  const wideC = certs.filter((k) => k.w > G.col.w * 0.75), restC = certs.filter((k) => k.w <= G.col.w * 0.75);
+  ok("DESK сертификаты: две колонки, карточки по содержимому (не растянуты на весь экран)", G.lefts.length === 2 && certs.length >= 6 && restC.every((k) => k.h < 120) && wideC.length <= 1 && wideC.every((k) => k.h < 200), JSON.stringify(certs.map((k) => [k.w, k.h])));
   await nav(p, "menuTrainer");
   G = await g52(p, ".sa-g2 > *");
   ok("DESK меню-тренажёр: тренировки в две колонки", G.lefts.length === 2 && G.n >= 6 && inCol(G), JSON.stringify({ lefts: G.lefts, n: G.n }));

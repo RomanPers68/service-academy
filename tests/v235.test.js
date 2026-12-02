@@ -34,9 +34,18 @@ describe("v235 · версия и журнал", () => {
     expect(n).toBeGreaterThanOrEqual(235);
     const c = rd("CHANGES.md"), part = c.slice(c.indexOf("# Дополнение 561"));
     expect(part).toMatch(/^# Дополнение 561 — .*\(v235\)/);
-    for (const w of ["Подписи не подходят", "большого пальца", "0,34 с", "Уменьшить движение", "полоску «домой»"]) expect(part, w).toContain(w);
+    for (const w of ["Подписи не подходят", "большого пальца", "0,34 с", "Уменьшить движение", "полоску «домой»", "data-span", "e2e-v54 SE"]) expect(part, w).toContain(w);
     const end = part.indexOf("\n# Дополнение", 10), own = end > 0 ? part.slice(0, end) : part;
     for (const line of own.split("\n")) expect(line.length, line).toBeLessThanOrEqual(120);
+  });
+});
+
+describe("v235 · сертификаты на компьютере: своя роль во всю ширину", () => {
+  it("карточка своей роли на пути — data-span (сетка sa-g2 растягивает её на обе колонки); e2e-v52 знает про неё", () => {
+    expect(rd("ui/screens-exam.jsx")).toContain('data-cert-mine={mine ? "1" : undefined} data-span={mine && onPath ? "" : undefined}>');
+    expect(rd("ui/css.js")).toContain("html.sa-wide .sa-g2 > [data-span] { grid-column: 1 / -1; }");
+    const e = rd("tools/claude/e2e-v52.mjs");
+    expect(e).toContain("restC.every((k) => k.h < 120) && wideC.length <= 1 && wideC.every((k) => k.h < 200)");
   });
 });
 

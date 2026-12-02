@@ -583,6 +583,9 @@ if (want("TEXT")) {
         const b = el.getBoundingClientRect(); if (b.width < 2 || b.height < 2 || b.bottom < 0 || b.top > innerHeight) continue;
         const cs = getComputedStyle(el); if (cs.visibility === "hidden" || +cs.opacity === 0) continue;
         const fs = parseFloat(cs.fontSize);
+        // v234 (Доп. 560): с v233 стрелки «назад», месяцев и крестик фото рисуются по центру картинкой, а буква («‹», «×»)
+        // осталась только для чтения с экрана — размером 0. Её не видно, мелкой надписью она не считается
+        if (fs === 0) continue;
         if (fs < 10.5 - 0.01) bad.push(fs + "px «" + own.slice(0, 24) + "»");
       }
       return bad;

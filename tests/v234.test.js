@@ -201,5 +201,9 @@ describe("v234 · автопроверки не зависят от даты и 
     const g = rd("tools/claude/e2e-v219.mjs");
     expect(g).toContain("holidayPeak: false");
     expect(g).not.toContain("holidayPeak: true");
+    // буква стрелки размером 0 (v233) — не мелкая надпись; NO51 у первого раздела с роликом — в известных
+    expect(rd("tools/claude/e2e-v58.mjs")).toContain("if (fs === 0) continue;");
+    const known = JSON.parse(rd("tools/claude/e2e-known.json"))["e2e-v163.mjs"];
+    expect(known.some((g) => g.includes("NO51: раздел трека — без обложки и без места под неё"))).toBe(true);
   });
 });

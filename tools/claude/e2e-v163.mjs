@@ -534,7 +534,9 @@ if (want("LOOK")) {
     const log = await takeLog(page);
     const f = fadeOf(log, (r) => r.mod);
     const op = await page.evaluate(() => { const i = document.querySelector(".tbp-cur .tbm-cover img"); return i ? getComputedStyle(i).opacity : ""; });
-    ok("LOOK light: в «Для чтения» фото раздела проявилось и встало со своей прозрачностью (.96), а не 1", got && f.soft && !f.popped && op === "0.96", [f, op]);
+    // v233 (Доп. 559): с v232 экраны трека — своей частью сборки. Если перейти сразу после заставки, часть может приехать
+    // позже фото: раздел тогда появляется уже с фото на своих .96, проявлять нечего. Главное — фото не «выскакивает»
+    ok("LOOK light: в «Для чтения» фото раздела проявилось (или было в первом же кадре раздела) и встало со своей прозрачностью (.96), а не 1", got && (f.soft || !f.late) && !f.popped && op === "0.96", [f, op]);
     ok("LOOK light: вбок ничего не вылезло", (await overflowX(page)) <= 0);
     await shot(page, "look-light-track");
     ok("LOOK light: без ошибок страницы", !errs.length, errs.join(" | "));

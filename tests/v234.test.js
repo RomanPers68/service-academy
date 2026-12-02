@@ -31,7 +31,8 @@ describe("v234 · версия и журнал", () => {
     expect(n).toBeGreaterThanOrEqual(234);
     const c = rd("CHANGES.md"), part = c.slice(c.indexOf("# Дополнение 560"));
     expect(part).toMatch(/^# Дополнение 560 — .*\(v234\)/);
-    for (const w of ["Может где-то ещё можно подправить", "6,3 с", "Твой трек", "Продолжить тему", "сегодня уже есть", "holidayPeak"]) expect(part, w).toContain(w);
+    for (const w of ["Может где-то ещё можно подправить", "6,3 с", "Твой трек", "Продолжить тему", "сегодня уже есть", "holidayPeak",
+      "добавленные кнопки были линзами", "ничего не просвечивает"]) expect(part, w).toContain(w);
     const end = part.indexOf("\n# Дополнение", 10), own = end > 0 ? part.slice(0, end) : part;
     for (const line of own.split("\n")) expect(line.length, line).toBeLessThanOrEqual(120);
   });
@@ -96,6 +97,7 @@ describe("v234 · путь к сертификату (ui/screens-exam.jsx)", () 
     expect(html).toContain(`aria-valuemax="${total}"`);
     expect(html).toMatch(new RegExp(`Экзамен откроется, когда пройдёшь весь трек: ещё\u00A0${left}\u00A0урок(а|ов)?\\.`));
     expect(html).toContain('data-cert-continue=""');
+    expect(html).toMatch(/class="sa-btn" data-lens-btn="main" data-cert-continue=""/);
     expect(html).toContain("Продолжить ›");
     // «Хостес» не начата: без полоски, «Не начато · N уроков»
     const spg = indexCount("spg").length;
@@ -124,6 +126,9 @@ describe("v234 · пустая «Работа над ошибками» ведё
     expect(test).toContain("Тема «Мышление сервиса» пройдена, осталось сдать тест");
     expect(test).toContain('data-mistakes-go="test"');
     expect(test).toContain(">Пройти тест</button>");
+    // владелец: «добавленные кнопки были линзами» — главная линза, как остальные главные кнопки
+    expect(test).toMatch(/class="sa-btn" data-lens-btn="main" data-mistakes-go="test"/);
+    expect(go).toMatch(/class="sa-btn" data-lens-btn="main" data-mistakes-go="lesson"/);
     expect(R(h(MistakesScreen, { ...base, nextTest: null }))).not.toContain("data-mistakes-next");
     expect(R(h(MistakesScreen, { ...base, noTests: true }))).not.toContain("data-mistakes-next");
   });

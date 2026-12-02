@@ -216,17 +216,55 @@ function SoundBtn() {
 
 // Ситуация у стола: место, сцена, вопрос, варианты. После ответа варианты
 // уходят — остаётся то, что ты сделал, и реакция (children).
+// v235 (Доп. 561): вопрос и ответы — внизу, у большого пальца (владелец: «Кнопки «Правда» и «Миф» стоят посередине
+// экрана, а ниже пусто» — «Да, покажи демо»). Каркас: сверху сцена или утверждение (tb-sq), пружина (tb-push),
+// внизу вопрос и ответы (tb-sa), под ними разбор (tb-sf). Не хватает места — пружина нулевая, всё как раньше.
+// Ответил — пружина плавно сжимается: кнопки (или твой ответ) поднимаются к вопросу, под ними разбор, утверждение
+// остаётся на экране, как раньше. «Уменьшить движение» — сразу, без перехода.
+const useLayout = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;   // на сервере (проверки) раскладки нет
+export const SETTLE_MS = 340;
+export function usePushSettle(asking) {
+  const ref = React.useRef(null), h = React.useRef(0);
+  useLayout(() => {
+    const el = ref.current; if (!el) return;
+    if (asking) { el.style.transition = ""; el.style.flex = ""; el.style.height = ""; el.removeAttribute("data-settling"); h.current = el.getBoundingClientRect().height; return; }
+    if (el.style.height) return;   // уже осела
+    el.style.flex = "0 0 auto";
+    if (reducedMotion() || h.current < 2) { el.style.height = "0px"; return; }
+    el.style.height = Math.round(h.current) + "px";
+    el.getBoundingClientRect();   // высота «до» зафиксирована — дальше переход
+    el.setAttribute("data-settling", "");
+    el.style.transition = "height " + SETTLE_MS + "ms cubic-bezier(.2,.8,.2,1)";
+    el.style.height = "0px";
+    const done = () => el.removeAttribute("data-settling");
+    el.addEventListener("transitionend", done, { once: true });
+    setTimeout(done, SETTLE_MS + 80);
+  });
+  return ref;
+}
 function Situation({ sit, asking, pick, removed = [], second, timer, timerKey = 0, timerPaused = false, onPick, children }) {
   const g = genreOf(sit);
   const opts = (sit.options || []).map((_, i) => i).filter((i) => removed.indexOf(i) < 0);
+  const push = usePushSettle(asking);
   const where = <div className="tb-scene-row"><span className="tb-where role">{PLACE[g] || "в зале"}</span></div>;
+  const clock = timer ? <div className={"tb-timer" + (timerPaused ? " stop" : "")} role="timer" aria-label={"На решение " + timer + " секунд"}><i key={timerKey} style={{ animationDuration: timer + "s" }} /></div> : null;
+  const frame = (top, bottom) => (
+    <>
+      <div className="tb-sq">{top}</div>
+      <div className="tb-push" ref={push} aria-hidden="true" />
+      <div className="tb-sa">{bottom}</div>
+      {children ? <div className="tb-sf">{children}</div> : null}
+    </>
+  );
   if (g === "truefalse") {
     const fb = !asking;
-    return (
+    return frame(
       <>
         {where}
         <div className="tb-claim"><span className="na">Наставник спрашивает: правда или миф?</span>«{String(sit.statement || "").replace(/^«|»$/g, "")}»</div>
-        {timer && asking ? <div className={"tb-timer" + (timerPaused ? " stop" : "")} role="timer" aria-label={"На решение " + timer + " секунд"}><i key={timerKey} style={{ animationDuration: timer + "s" }} /></div> : null}
+      </>,
+      <>
+        {asking ? clock : null}
         <div className="tb-myth">
           {(sit.options || []).map((o, i) => {
             const L = tfLabel(o);
@@ -234,50 +272,47 @@ function Situation({ sit, asking, pick, removed = [], second, timer, timerKey = 
             return <button type="button" key={i} className={cls || undefined} disabled={fb} onClick={() => onPick(i)}>{L.t}<small>{L.s}</small></button>;
           })}
         </div>
-        {children}
       </>
     );
   }
   if (g === "complete") {
     const fb = !asking;
-    return (
+    return frame(
       <>
         {where}
         <div className="tb-note cloze">
           <div className="nt">Собери правило</div>
-          <p>{sit.start} <span className={"tb-blank" + (fb ? (pick === sit.correct ? " right" : " wrong") : "")}>{fb && pick >= 0 ? sit.options[pick] : " "}</span></p>
+          <p>{sit.start} <span className={"tb-blank" + (fb ? (pick === sit.correct ? " right" : " wrong") : "")}>{fb && pick >= 0 ? sit.options[pick] : " "}</span></p>
         </div>
-        {asking ? (
-          <>
-            <h3 className="tb-q">{sit.question || "Выбери продолжение"}</h3>
-            {timer ? <div className={"tb-timer" + (timerPaused ? " stop" : "")} role="timer" aria-label={"На решение " + timer + " секунд"}><i key={timerKey} style={{ animationDuration: timer + "s" }} /></div> : null}
-            <div className="tb-chips">{opts.map((i) => <button type="button" key={i} className="tb-chip2" onClick={() => onPick(i)}>{sit.options[i]}</button>)}</div>
-          </>
-        ) : null}
-        {children}
-      </>
+      </>,
+      asking ? (
+        <>
+          <h3 className="tb-q">{sit.question || "Выбери продолжение"}</h3>
+          {clock}
+          <div className="tb-chips">{opts.map((i) => <button type="button" key={i} className="tb-chip2" onClick={() => onPick(i)}>{sit.options[i]}</button>)}</div>
+        </>
+      ) : null
     );
   }
   const speech = allSpeech(sit.options);
-  return (
+  return frame(
     <>
       {where}
       {g === "empathy" && sit.guestThought ? <div className="tb-thought"><span className="tb-who">Мысли гостя</span>{sit.guestThought}</div> : null}
       {sit.scene ? <div className="tb-scene"><span className="em" aria-hidden="true"><SitIcon name={iconForSituation(sit)} s={20} /></span><p>{sit.scene}</p></div> : null}
-      {asking ? (
-        <>
-          {second ? <div className="tb-second"><Ic n="refresh" s={16} /><span>Второй шанс: гость ещё ждёт. Как исправишь?</span></div> : null}
-          <h3 className="tb-q">{sit.question}</h3>
-          {timer ? <div className={"tb-timer" + (timerPaused ? " stop" : "")} role="timer" aria-label={"На решение " + timer + " секунд"}><i key={timerKey} style={{ animationDuration: timer + "s" }} /></div> : null}
-          {speech ? (
-            <div className="tb-replies">{opts.map((i) => <button type="button" key={i} className="tb-reply" onClick={() => onPick(i)} aria-label={"Сказать: " + sit.options[i]}><span>{sit.options[i]}</span><Ic n="send" s={16} /></button>)}</div>
-          ) : (
-            <div className="tb-acts">{opts.map((i) => <button type="button" key={i} className="tb-actc" onClick={() => onPick(i)}><span>{sit.options[i]}</span><Ic n="chev" s={16} /></button>)}</div>
-          )}
-        </>
-      ) : null}
-      {children}
-    </>
+    </>,
+    asking ? (
+      <>
+        {second ? <div className="tb-second"><Ic n="refresh" s={16} /><span>Второй шанс: гость ещё ждёт. Как исправишь?</span></div> : null}
+        <h3 className="tb-q">{sit.question}</h3>
+        {clock}
+        {speech ? (
+          <div className="tb-replies">{opts.map((i) => <button type="button" key={i} className="tb-reply" onClick={() => onPick(i)} aria-label={"Сказать: " + sit.options[i]}><span>{sit.options[i]}</span><Ic n="send" s={16} /></button>)}</div>
+        ) : (
+          <div className="tb-acts">{opts.map((i) => <button type="button" key={i} className="tb-actc" onClick={() => onPick(i)}><span>{sit.options[i]}</span><Ic n="chev" s={16} /></button>)}</div>
+        )}
+      </>
+    ) : null
   );
 }
 
@@ -297,7 +332,9 @@ function useScrollBody(dep) {
   const toEnd = React.useCallback(() => {
     const el = ref.current; if (!el) return;
     const go = () => { const top = Math.max(0, el.scrollHeight - el.clientHeight); if (el.scrollTo && !reducedMotion()) el.scrollTo({ top, behavior: "smooth" }); else el.scrollTop = top; };
-    requestAnimationFrame(go);
+    // v235 (Доп. 561): ответы поднимаются к вопросу (usePushSettle) — докручиваем, когда они встали
+    const settling = el.querySelector && el.querySelector(".tb-push[data-settling]");
+    if (settling) setTimeout(() => requestAnimationFrame(go), SETTLE_MS + 40); else requestAnimationFrame(go);
   }, []);
   React.useEffect(() => { toTop(); }, [dep, toTop]);
   return [ref, toEnd];
@@ -603,7 +640,7 @@ export function TablePractice({ lesson, mod, color, a11y, practiceState: ps, set
           {onClassic && !preview ? <button type="button" className="tb-tool" onClick={onClassic} aria-label="Классический вид практики"><Ic n="list" s={17} /></button> : null}
         </div>
       </div></div>
-      <div className="tb-body" ref={bodyRef} onPointerDown={cancelAuto} onWheel={cancelAuto}><div className="tb-col" key={"s" + step}>
+      <div className={"tb-body tb-sitbody" + (answered ? "" : " tb-ask")} ref={bodyRef} onPointerDown={cancelAuto} onWheel={cancelAuto}><div className="tb-col tb-sitcol" key={"s" + step}>
         <Situation sit={sit} asking={!answered} pick={ps.choice} timer={g === "timer" && !answered ? TIMER_S : 0} timerKey={tRun} timerPaused={sheet || !!peek} onPick={pick}>
           {answered ? (
             <>
@@ -1089,7 +1126,7 @@ export function TableCheck({ mode = "check", lesson = null, mod = null, situatio
           <SoundBtn />
         </div>
       </div></div>
-      <div className="tb-body" ref={bodyRef} onPointerDown={cancelAuto} onWheel={cancelAuto}><div className="tb-col" key={"c" + pos}>
+      <div className={"tb-body tb-sitbody" + (!isBank && !isDish && c.phase === "ask" ? " tb-ask" : "")} ref={bodyRef} onPointerDown={cancelAuto} onWheel={cancelAuto}><div className={"tb-col" + (isBank || isDish ? "" : " tb-sitcol")} key={"c" + pos}>
         {isBank ? bankBody : isDish ? <DishCard item={stp.item} flipped={dflip} onFlip={flipDish} /> : (
           <Situation sit={sit} asking={c.phase === "ask"} pick={c.pick} removed={c.removed} second={c.tries > 0} timer={tSecs && c.phase === "ask" ? tSecs : 0} timerKey={tRun} timerPaused={sheet || !!peek} onPick={settle}>
             {c.phase !== "ask" ? (

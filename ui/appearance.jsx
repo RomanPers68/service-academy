@@ -32,6 +32,7 @@ import { GOLD, GOLD_INK, labelStyle } from "./tokens";
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH } from "../lib/backdrop.js";
+import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
 
 export const REOPEN_KEY = "sa_reopen";
@@ -54,6 +55,10 @@ const CSS = pcss`
 .sa-ap-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--thumb);border:2.5px solid #FFF8E8;box-shadow:0 2px 7px rgba(0,0,0,0.45)}
 html.sa-lens .sa-ap-range::-webkit-slider-thumb{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),inset 0 0 10px rgba(255,255,255,0.25),0 2px 7px rgba(0,0,0,0.45)}
 html.sa-lens .sa-ap-range::-moz-range-thumb{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),0 2px 7px rgba(0,0,0,0.45)}
+/* v242: ручка ползунка размера (SizeSlider) — как у ползунков цвета; в «Линзе» — стекло с кольцом */
+[data-size-thumb]{box-shadow:0 2px 7px rgba(0,0,0,0.45);outline:none}
+html.sa-lens [data-size-thumb]{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),inset 0 0 10px rgba(255,255,255,0.25),0 2px 7px rgba(0,0,0,0.45)}
+[data-size-thumb]:focus-visible{box-shadow:0 0 0 3px rgba(255,248,232,0.85),0 2px 7px rgba(0,0,0,0.45)}
 html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(232,201,131,0.24),rgba(200,169,110,0.11) 62%)!important;
   box-shadow:inset 0 0 0 1px rgba(232,201,131,0.68),inset 0 0 14px var(--lk-glow),inset 0 1.5px 0 var(--lk-hl),0 3px 10px rgba(0,0,0,0.25)!important}
@@ -81,6 +86,75 @@ const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["aut
 const BG_OPTS = BACKDROPS.map((v) => [v, BG_NAMES[v]]);   // v240: Тёплый, Графит, Чёрный
 const TEXT_NAMES = ["Обычный", "Крупный", "Очень крупный"];
 
+/** v242 (Доп. 568): ползунок размера текста тянется пальцем (владелец: «не только нажимать… но и пальцем двигать не
+ *  отрывая»). Пока тянешь — ручка идёт за пальцем, образец «Аа» и название меняются на ходу, на отметках лёгкий
+ *  отклик. Отпустил — ручка плавно встаёт на ближайшую отметку, потом размер меняется плавно (lib/smooth.js).
+ *  Касание по дорожке — ручка едет туда же; вертикальное движение — прокрутка страницы, ползунок не трогается.
+ *  Клавиши ← → тоже. Раньше был <input type="range">: смена размера пересобирала экран вместе с ним, и тянуть
+ *  было нельзя — только нажимать. */
+const SIZE_R = 14;   // радиус ручки: дорожка — от центра первой отметки до центра последней
+function SizeSlider({ level, light, gold, onPick, onPreview }) {
+  const N = TEXT_NAMES.length - 1;
+  const [pos, setPos] = React.useState(null);   // null — покой; число 0…N — где ручка сейчас (палец или переезд)
+  const [glide, setGlide] = React.useState(false);   // ручка едет на отметку
+  const ref = React.useRef(null), drag = React.useRef(null), timer = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const at = pos == null ? level : pos;
+  const near = Math.max(0, Math.min(N, Math.round(at)));
+  React.useEffect(() => { if (onPreview) onPreview(pos); }, [pos]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const posAt = (x) => { const el = ref.current; if (!el) return level; const r = el.getBoundingClientRect(); const w = Math.max(1, r.width - 2 * SIZE_R);
+    return Math.max(0, Math.min(N, ((x - r.left - SIZE_R) / w) * N)); };
+  // ручка — на отметку to; когда доехала — размер (если он другой)
+  const settle = (to) => {
+    clearTimeout(timer.current); setGlide(true); setPos(to);
+    timer.current = setTimeout(() => { setGlide(false); if (to !== level) onPick(TEXT_LEVELS[to]); else setPos(null); }, 210);
+  };
+  const down = (e) => {
+    if (e.button != null && e.button > 0) return;
+    drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, last: near };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+  const move = (e) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) {
+      const dx = Math.abs(e.clientX - d.x0), dy = Math.abs(e.clientY - d.y0);
+      if (dx < 4 && dy < 4) return;
+      if (dy > dx) { drag.current = null; return; }   // вертикально — это прокрутка страницы
+      d.moved = true; clearTimeout(timer.current); setGlide(false);
+    }
+    const p = posAt(e.clientX); setPos(p);
+    const r = Math.round(p); if (r !== d.last) { d.last = r; vibrate("light"); }
+  };
+  const up = (e) => {
+    const d = drag.current; drag.current = null; if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) vibrate("light");
+    settle(Math.round(posAt(e.clientX)));
+  };
+  const cancel = () => { if (!drag.current) return; drag.current = null; settle(level); };
+  const key = (e) => {
+    const k = e.key, to = k === "ArrowLeft" || k === "ArrowDown" ? near - 1 : k === "ArrowRight" || k === "ArrowUp" ? near + 1 : k === "Home" ? 0 : k === "End" ? N : null;
+    if (to == null) return; e.preventDefault(); if (to < 0 || to > N || to === near) return; vibrate("light"); settle(to);
+  };
+  const span = "(100% - " + 2 * SIZE_R + "px)";
+  const ease = glide ? ".21s cubic-bezier(.2,.8,.2,1)" : null;
+  const off = rgba(light ? "#000000" : "#FFFFFF", light ? 0.1 : 0.12);
+  return (
+    <div ref={ref} data-size-slider="" data-level={near} data-drag={pos != null && !glide ? "1" : undefined}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+      style={{ position: "relative", height: 36, marginTop: 6, touchAction: "pan-y", cursor: "pointer", userSelect: "none", WebkitUserSelect: "none", WebkitTapHighlightColor: "transparent" }}>
+      <div style={{ position: "absolute", left: SIZE_R - 6, right: SIZE_R - 6, top: 12, height: 12, borderRadius: 999, background: off, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.22)" }} />
+      <div data-size-fill="" style={{ position: "absolute", left: SIZE_R - 6, top: 12, height: 12, borderRadius: 999, width: "calc(" + span + " * " + (at / N).toFixed(4) + " + 12px)",
+        background: rgba(gold, 0.85), transition: ease ? "width " + ease : "none" }} />
+      {TEXT_NAMES.map((n, i) => (
+        <span key={n} aria-hidden="true" style={{ position: "absolute", top: 15, width: 6, height: 6, borderRadius: "50%", left: "calc(" + (SIZE_R - 3) + "px + " + span + " * " + (i / N) + ")",
+          background: i <= at + 0.01 ? "rgba(255,248,232,0.92)" : rgba(light ? "#000000" : "#FFFFFF", light ? 0.22 : 0.3), transition: "background .15s" }} />))}
+      <span role="slider" tabIndex={0} aria-label="Размер текста" aria-valuemin={0} aria-valuemax={N} aria-valuenow={near} aria-valuetext={TEXT_NAMES[near]} onKeyDown={key} data-size-thumb=""
+        style={{ position: "absolute", top: 4, width: 2 * SIZE_R, height: 2 * SIZE_R, boxSizing: "border-box", borderRadius: "50%", background: gold, border: "2.5px solid #FFF8E8",
+          left: "calc(" + span + " * " + (at / N).toFixed(4) + ")", transform: pos != null && !glide ? "scale(1.1)" : "none",
+          transition: (ease ? "left " + ease + ", " : "") + "transform .15s ease" }} />
+    </div>);
+}
+
 /** v240: переключатель «вкл/выкл», как в «Аккаунте»; в «Линзе» — стекло с кольцом (data-lens-switch, ui/home-look.jsx). */
 function Toggle({ on, light, gold }) {
   return (
@@ -91,17 +165,29 @@ function Toggle({ on, light, gold }) {
     </span>);
 }
 
-/** Кружок палитры: цвет акцента в этой теме, у выбранного — галочка. id — готовая палитра или свой цвет (объект). */
+/** Кружок палитры — линза, в обеих темах (v242, владелец: «В светлой и в тёмной кружки с палитрой давай сделаем
+ *  линзами»): цветное стекло с ободком, бликом и полоской света сверху, вокруг — тонкое кольцо, как у линз
+ *  приложения. У выбранного кольцо цвета палитры и ярче, внутри — галочка. id — готовая палитра или свой цвет. */
 function Swatch({ id, light, on, size = 30, rainbow = false }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const c = toneOf(id, base.accent), hi = toneOf(id, base.hi);
-  const ring = rainbow ? `conic-gradient(from 0deg, ${RAINBOW(light).join(", ")})` : null;
+  const body = rainbow ? `conic-gradient(from 0deg, ${RAINBOW(light).join(", ")})`
+    : `radial-gradient(circle at 50% 30%, ${rgba(hi, light ? 0.78 : 0.9)} 0%, ${rgba(c, light ? 0.9 : 0.94)} 58%, ${c} 100%)`;
+  const ringC = rainbow ? rgba(light ? pcolor("#8B6A30") : pcolor("#D6B266"), on ? 0.9 : 0.45) : rgba(c, on ? 1 : light ? 0.5 : 0.55);
   return (
-    <span aria-hidden="true" style={{ position: "relative", width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center",
-      background: ring || `radial-gradient(circle at 34% 30%, ${rgba(light ? "#FFFFFF" : hi, light ? 0.55 : 0.85)}, ${c} 58%, ${c})`,
-      boxShadow: `inset 0 0 0 1px ${rgba(light ? "#000000" : "#FFFFFF", light ? 0.12 : 0.18)}, 0 2px 6px rgba(0,0,0,${light ? 0.12 : 0.35})` }}>
-      {rainbow && !on ? <span style={{ width: size * 0.42, height: size * 0.42, borderRadius: "50%", background: light ? "#F4EDDD" : "#1E1810" }} /> : null}
-      {on ? <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke={light ? "#FFFFFF" : "#1A1008"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
+    <span aria-hidden="true" data-swatch-lens={on ? "on" : ""} style={{ position: "relative", width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center",
+      background: body,
+      boxShadow: `inset 0 0 0 1px ${rgba("#FFFFFF", light ? 0.55 : 0.32)}, inset 0 1.5px 0 ${rgba("#FFFFFF", light ? 0.95 : 0.55)}, inset 0 0 12px ${rgba("#FFFFFF", light ? 0.28 : 0.16)}, `
+        + `inset 0 -7px 10px -5px rgba(0,0,0,${light ? 0.2 : 0.35}), 0 2px 7px rgba(0,0,0,${light ? 0.14 : 0.4})` }}>
+      {/* кольцо вокруг — как у линз приложения; у выбранного — цвета палитры, толще и со свечением */}
+      <span style={{ position: "absolute", inset: -4, borderRadius: "50%", border: (on ? 1.8 : 1) + "px solid " + ringC, pointerEvents: "none",
+        boxShadow: on && !rainbow ? `0 0 10px ${rgba(c, 0.45)}` : "none" }} />
+      {/* блик стекла */}
+      <span style={{ position: "absolute", inset: 0, borderRadius: "50%", pointerEvents: "none",
+        background: `radial-gradient(ellipse 62% 38% at 40% 20%, ${rgba("#FFFFFF", light ? 0.7 : 0.42)} 0%, ${rgba("#FFFFFF", 0)} 72%)` }} />
+      {rainbow && !on ? <span style={{ position: "relative", width: size * 0.42, height: size * 0.42, borderRadius: "50%", background: light ? "#F4EDDD" : "#1E1810",
+        boxShadow: `inset 0 1px 2px rgba(0,0,0,${light ? 0.18 : 0.5})` }} /> : null}
+      {on ? <svg style={{ position: "relative" }} width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke={light ? "#FFFFFF" : "#1A1008"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
     </span>
   );
 }
@@ -226,6 +312,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const now = paletteNow();
   const curPal = now.id === CUSTOM_ID ? now : now.id;
   const lv = level == null ? (big ? 1 : 0) : level;   // v240: 0 — обычный, 1 — крупный, 2 — очень крупный
+  const [sizeLive, setSizeLive] = React.useState(null);   // v242: где ручка ползунка, пока его тянут
+  const sizeAt = sizeLive == null ? lv : sizeLive, sizeNear = Math.round(sizeAt);
   const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg };
   const [draft, setDraft] = React.useState(null);
   // v241: блоки главной — сразу, без примерки и плашки
@@ -259,10 +347,10 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // черновик: поле, которое поменяли «сразу», из него уходит (иначе плашка звала бы вернуть только что выбранное)
   const drop = (k) => setDraft((d) => { if (!d || d[k] == null) return d; const n = { ...d }; delete n[k]; return n; });
   const put = (fields, label = null) => setDraft((d) => ({ ...(d || {}), ...fields, label }));
-  const pickTheme = (v) => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); };
+  const pickTheme = (v) => smoothly(() => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); }, '[data-ql-seg="Тема"]');   // v242: плавно
   const pickText = (v) => { if (onBig) onBig(level == null ? v !== "normal" : v); drop("text"); };   // v240: имя размера
-  const pickBg = (v) => { if (onBg) onBg(v); drop("bg"); };
-  const pickLook = (v) => { if (v === look) return; vibrate("light"); setHomeLook(v); drop("look"); };
+  const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');   // v242: плавно
+  const pickLook = (v) => { if (v === look) return; vibrate("light"); smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]'); };   // v242: плавно
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
   const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name }); };   // v240: и фон (у светлых его нет)
@@ -272,21 +360,25 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     if (!pending) { setDraft(null); return; }
     vibrate("light");
     const d = draft;
-    if (diff.includes("theme")) {
-      if (d.theme === "auto") { if (onThemeAuto) onThemeAuto(true); }
-      else { if (onA11y) onA11y(d.theme === "light"); try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {} }
-    }
-    if (diff.includes("text") && onBig) onBig(level == null ? d.text !== "normal" : d.text);
-    if (diff.includes("bg") && onBg) onBg(d.bg);
-    if (diff.includes("look")) setHomeLook(d.look);
+    const act = () => {
+      if (diff.includes("theme")) {
+        if (d.theme === "auto") { if (onThemeAuto) onThemeAuto(true); }
+        else { if (onA11y) onA11y(d.theme === "light"); try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {} }
+      }
+      if (diff.includes("text") && onBig) onBig(level == null ? d.text !== "normal" : d.text);
+      if (diff.includes("bg") && onBg) onBg(d.bg);
+      if (diff.includes("look")) setHomeLook(d.look);
+    };
     if (diff.includes("palette")) {
+      act();
       try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}
       const p = paletteOf(d.palette);
       if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);
       return;
     }
-    setDraft(null);
+    smoothly(() => { act(); setDraft(null); });   // v242: стиль и «как было» — плавно, всё разом
   };
+
 
   const isStyle = styleOf(view);
   const atDefaults = matchStyle(current, DEFAULTS);
@@ -409,21 +501,20 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             {onBig && level == null ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
                 <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
-                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={pickText} sub={T.modSub.color} />
+                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => smoothly(() => pickText(v), '[data-ql-seg="Размер текста"]')} sub={T.modSub.color} />
               </div>) : null}
             {/* v240: три размера — ползунок с образцом «Аа» */}
             {onBig && level != null ? (
               <div data-appear-size="" style={{ marginTop: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 26 }}>
                   <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
-                  <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[lv]}</span>
-                  <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: [16, 19, 22][lv], lineHeight: 1, color: T.modTitle.color, transition: "font-size .2s" }}>Аа</span>
+                  <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[sizeNear]}</span>
+                  <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: 16 + 3 * sizeAt, lineHeight: 1, color: T.modTitle.color, transition: sizeLive == null ? "font-size .2s" : "none",
+                    height: 24, minWidth: 32, display: "inline-flex", alignItems: "center", justifyContent: "flex-end", flexShrink: 0 }}>Аа</span>
                 </div>
-                <input type="range" className="sa-ap-range sa-ap-steps" data-size-slider="" min={0} max={2} step={1} value={lv} aria-label="Размер текста" aria-valuetext={TEXT_NAMES[lv]}
-                  onChange={(e) => { const v = TEXT_LEVELS[+e.target.value] || "normal"; if (v !== current.text) { vibrate("light"); pickText(v); } }}
-                  style={{ marginTop: 6, "--trk": `linear-gradient(90deg, ${rgba(gold, 0.85)} 0%, ${rgba(gold, 0.85)} ${lv * 50}%, ${rgba(light ? "#000000" : "#FFFFFF", light ? 0.1 : 0.12)} ${lv * 50}%)`, "--thumb": gold }} />
+                <SizeSlider level={lv} light={light} gold={gold} onPreview={setSizeLive} onPick={(v) => { if (v !== current.text) smoothly(() => pickText(v), "[data-size-slider]"); }} />
                 <div style={{ display: "flex", justifyContent: "space-between", ...T.modSub, fontSize: tsize(11.5, 12.5), marginTop: 2 }}>
-                  {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === lv ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1 }}>{n}</span>)}
+                  {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === sizeNear ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1, transition: "color .15s" }}>{n}</span>)}
                 </div>
               </div>) : null}
           </div>) : null}

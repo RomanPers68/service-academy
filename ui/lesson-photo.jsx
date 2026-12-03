@@ -7,6 +7,7 @@
 // фото» и, у владельца и руководящего состава, куда ставить: для всей сети или только для своего заведения. Сотрудник
 // видит фото своего заведения, а если его нет — фото сети. Фото без подписи: заголовок урока и так над карточкой.
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -160,7 +161,7 @@ export function LessonPhotoSheet({ lessonId, lessonTitle, profile, a11y, list, o
   };
   const c = a11y
     ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", gold: pcolor("#7A5A1E"), veil: "rgba(70,52,24,0.42)", err: "#9A3B24" }
-    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A" };
+    : { ...sheetDark(), edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A" };
   // видно сейчас (своё заведение или сеть) — когда ставят туда, где фото ещё нет: «твоё заменит его для …»
   const seen = !missing && e ? e.best : null;
   const two = !missing && list.can.net && list.can.venue && list.restaurant;

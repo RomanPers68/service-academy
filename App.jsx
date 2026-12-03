@@ -1,5 +1,6 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf } from "./lib/backdrop.js";   // v240 (Доп. 566): фон тёмной темы
+import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf } from "./lib/backdrop.js";
+import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
 import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
@@ -465,6 +466,12 @@ injectStyles();
 // v240 (Доп. 566): спокойный режим — правила класса sa-calm и ответ «уменьшить движение» для проверок в коде
 installCalmMatch(); applyCalmClass();
 try { if (!document.getElementById("sa-calm-css")) { const st = document.createElement("style"); st.id = "sa-calm-css"; st.textContent = CALM_CSS; document.head.appendChild(st); } } catch (e) {}
+// v242 (Доп. 568): графит и чёрный — и у слоёв на переменных CSS (чат, «Живой диалог», столы, их шторки); класс на
+// <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
+try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS; document.head.appendChild(st); } } catch (e) {}
+try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop()); } catch (e) {}
+// v242: смена темы, фона, размера и вида — плавно (lib/smooth.js, View Transitions): длительность и ход проявления
+try { if (!document.getElementById("sa-smooth-css")) { const st = document.createElement("style"); st.id = "sa-smooth-css"; st.textContent = SMOOTH_CSS; document.head.appendChild(st); } } catch (e) {}
 
 
 
@@ -717,6 +724,7 @@ function ServiceAcademy() {
       // Класс темы на корне: позволяет CSS красить псевдоэлементы
       // (плейсхолдеры, каретки) под тему во всём приложении разом
       try { document.documentElement.classList.toggle("sa-light", a11y); } catch (e) {}
+      applyBgClass(!a11y, bgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме
       const tg = window.Telegram?.WebApp;
       const bg = a11y ? "#E8DEC8" : solidOf(bgMode);   // v240: фон тёмной темы — тёплый, графит или чёрный
       // Сцена: фиксированный слой-фон под всем приложением. Не зависит от
@@ -2779,7 +2787,10 @@ function ServiceAcademy() {
   const T = useMemo(() => {
     let t = vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
       lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0;
-    if (!a11y && bgMode !== "warm") t = { ...t, app: { ...t.app, background: sceneOf(bgMode) } };   // v240: фон тёмной темы
+    if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках (были тёплыми на чёрном)
+      const nb = surf("note", null, bgMode);
+      t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note: { ...t.note, background: nb }, explain: { ...t.explain, background: nb }, simFb: { ...t.simFb, background: nb } };
+    }
     return t;
   }, [T0, vp.short, a11y, bgMode]);
 
@@ -3529,7 +3540,7 @@ function ServiceAcademy() {
               boxShadow: a11y
                 ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 14px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)")
                 : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 14px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.16)") }}
-              onClick={() => setA11y(!a11y)} aria-label={a11y ? "Тёмная тема" : "Для чтения: светлая тема"}>
+              onClick={() => smoothly(() => setA11y(!a11y))} aria-label={a11y ? "Тёмная тема" : "Для чтения: светлая тема"}>
               <span style={{ display:"inline-flex", alignItems:"center", gap:5 }}>{a11y ? UI_SVG.moon("currentColor", 12) : UI_SVG.eye("currentColor", 12)}<span className="sa-topbar-lbl">{a11y ? "Тёмная" : "Для чтения"}</span></span>
             </button>
           </div>

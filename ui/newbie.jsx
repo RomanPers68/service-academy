@@ -7,6 +7,7 @@
 // v111 (Доп. 424): в виде «Линза» карточки, кружки с инициалами, кнопки, поля и «закрыть» листа — линзой (метки
 // data-lens-*, правила — ui/home-look.jsx); галочки шагов, плашки тем, выбор минут и полоски — прежние.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { createPortal } from "react-dom";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
@@ -30,7 +31,7 @@ const P = (a11y) => (a11y
   ? { ok: "#2C6B48", warn: "#8B5A12", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), gold: pcolor("#7A5D2A"), soft: pcolor("rgba(139,106,48,0.16)"), bad: "#A33A2A",
       track: pcolor("rgba(140,105,40,0.16)"), sheet: "#F6EEDC", veil: "rgba(70,52,24,0.35)", ring: pcolor("rgba(122,93,42,0.5)") }
   : { ok: "#8AD8AF", warn: "#E4B36A", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), gold: pcolor("#D9B87C"), soft: pcolor("rgba(200,169,110,0.22)"), bad: "#E07878",
-      track: pcolor("rgba(160,120,60,0.2)"), sheet: "#1C1710", veil: "rgba(8,6,3,0.62)", ring: pcolor("rgba(217,184,124,0.55)") });
+      track: pcolor("rgba(160,120,60,0.2)"), sheet: surf("sheet", "#1C1710"), veil: "rgba(8,6,3,0.62)", ring: pcolor("rgba(217,184,124,0.55)") });
 const errText = (r) => (r && r.error === "auth" ? "Сессия устарела. Войди заново." : r && r.error === "forbidden" ? "Это могут руководитель и наставник." : "Нет связи. Попробуй ещё раз.");
 const ini = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
 const dayMon = (iso) => { const s = dLong(iso); return s ? s.split(", ")[1] || s : ""; };

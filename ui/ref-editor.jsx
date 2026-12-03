@@ -13,6 +13,7 @@
 // «Гид по приложению» здесь не правится: он обновляется вместе со сборками. Ассистент под текстом главы — ui/ref-assist.jsx (v168).
 // «Главы из документа» в экране раздела — ui/ref-split.jsx (v169): большой документ раскладывается на несколько глав.
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -115,7 +116,7 @@ export const illKeys = () => { const all = Object.keys(ILL); return { art: all.f
 function Sheet({ a11y, label, onClose, children, attrs = null }) {
   const c = a11y
     ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", veil: "rgba(70,52,24,0.42)" }
-    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", veil: "rgba(8,6,3,0.66)" };
+    : { ...sheetDark(), edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", veil: "rgba(8,6,3,0.66)" };
   React.useEffect(() => {
     const k = (ev) => { if (ev.key === "Escape") onClose(); };
     window.addEventListener("keydown", k);

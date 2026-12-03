@@ -10,6 +10,7 @@
 //   flow    — цепочка стадий: для процессов без предмета (путь льда, закрытие смены)
 
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { BUILDS } from "../data/builds";
 import { GLOSSARY } from "../data/glossary";
@@ -665,7 +666,7 @@ function Shell({ title, onClose, accent, T, children }) {
     <div className="sa-bld-buildwrap sa-safex" style={{
       // v69 (Доп. 382): в полноэкранном Telegram слой начинается под его кнопками (--sa-st, lib/tg-screen.js)
       position: "fixed", inset: 0, top: "var(--sa-st, 0px)", zIndex: 1000, display: "flex", flexDirection: "column",
-      background: T.a11y ? "#E8DEC8" : "linear-gradient(160deg,#1A1008 0%,#1A1008 50%,#1A1008 100%)",
+      background: T.a11y ? "#E8DEC8" : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 50%,#1A1008 100%)"),   // v242: графит, чёрный
       overflowY: "auto", WebkitOverflowScrolling: "touch", overscrollBehavior: "contain",
     }}>
       <div className="sa-tophead" style={{ display: "flex", alignItems: "center", gap: 10, padding: "max(14px, calc(44px - var(--sa-st, 0px))) 18px 4px" }}>

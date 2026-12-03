@@ -19,6 +19,7 @@
 // v181 (Доп. 506): между соседними столами проход (рисунок стола чуть меньше клетки); по фото — второй проход: стулья
 // у каждого стола крупно.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -336,7 +337,7 @@ export function TableSheet({ a11y, c = C(a11y), t, zoneName = "", row, staff, sh
     <div className="sa-layer" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: "Georgia, serif" }}>
       <div data-table-sheet={t.id} role="dialog" aria-modal="true" aria-label={"Стол " + t.n} onClick={(e) => e.stopPropagation()}
         style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", padding: "16px 18px calc(18px + env(safe-area-inset-bottom, 0px))",
-          borderRadius: "22px 22px 0 0", background: a11y ? "#F3EADA" : "#1F170C", borderTop: `1px solid ${c.line}`, boxShadow: "0 -10px 30px rgba(0,0,0,0.4)" }}>
+          borderRadius: "22px 22px 0 0", background: a11y ? "#F3EADA" : surf("sheet", "#1F170C"), borderTop: `1px solid ${c.line}`, boxShadow: "0 -10px 30px rgba(0,0,0,0.4)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 21, color: c.text }}>Стол {t.n}{zoneName ? <span style={{ fontSize: 14, color: c.sub }}> · {zoneName}</span> : null}</div>
@@ -770,7 +771,7 @@ function FloorEditor({ c, a11y, plan0, floor2 = false, tall = false, restaurant 
       {sureLeave ? portal(
         <div data-leave-ask="" role="alertdialog" aria-label="Схема не сохранена" data-lens-card=""
           style={{ ...c.frost, position: "fixed", left: 12, right: 12, bottom: "calc(18px + env(safe-area-inset-bottom, 0px))", zIndex: 950, maxWidth: 536, margin: "0 auto", padding: "12px 14px",
-            background: a11y ? "#F3EADA" : "#1F170C", boxShadow: "0 10px 30px rgba(0,0,0,0.45)", fontFamily: "Georgia, serif" }}>
+            background: a11y ? "#F3EADA" : surf("sheet", "#1F170C"), boxShadow: "0 10px 30px rgba(0,0,0,0.45)", fontFamily: "Georgia, serif" }}>
           <div style={{ fontSize: 14, color: c.text, lineHeight: 1.45, marginBottom: 10 }}>Схема не сохранена. Сохранить или выйти без изменений?</div>
           <div style={{ display: "flex", gap: 10 }}>
             <button type="button" data-leave-save="" onClick={save} disabled={busy} data-lens-btn="main" style={{ ...btn(c, true), flex: 1, padding: "10px 12px", fontSize: 14 }}>Сохранить</button>

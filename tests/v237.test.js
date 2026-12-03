@@ -140,7 +140,8 @@ describe("v237 · кисть «Внешний вид» в верхней стр�
   it("«Аккаунт»: «Для чтения» — светлый фон, «Крупный текст» — отдельной строкой", () => {
     const team = rd("ui/screens-team.jsx");
     expect(team).toContain('row("theme", "Для чтения", "светлый фон, удобно читать днём"');
-    expect(team).toContain('row("big", "Крупный текст", "буквы крупнее в тёмной и в светлой теме", big, () => { vibrate("light"); setTextSize(!big); })');
+    // v242 (Доп. 568): то же, но плавно (smoothly) и с якорем на строке
+    expect(team).toContain('row("big", "Крупный текст", "буквы крупнее в тёмной и в светлой теме", big, () => { vibrate("light"); smoothly(() => setTextSize(!big), \'[data-set="big"]\'); })');
   });
   it("«Внешний вид»: «Тема и текст» — два переключателя, выбранное отмечено", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");

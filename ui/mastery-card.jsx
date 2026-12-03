@@ -11,6 +11,7 @@
 //   BadgeToast            — новый значок (плашка снизу, над вкладками) и «Мастер роли» (окно по центру).
 // Грузится сразу с главной — держим маленьким: только React, lib/mastery.js, lib/utils.js, ui/tokens.js.
 import { bigText, tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -489,7 +490,7 @@ function TierToast({ a11y, item, state, onOpen, onClose }) {
     <div className={"ms-toast-pos" + (out ? " out" : "")} data-ms-toast="">
       <div className="ms-toast" role="status" aria-live="polite" data-lens-card="" data-lens-float="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         style={{ padding: "14px 14px 14px", borderRadius: 20, fontFamily: BODY,
-          background: a11y ? "linear-gradient(180deg,#FFF9EC,#F4E8CD)" : "linear-gradient(180deg,#2E2312,#1E170C)",
+          background: a11y ? "linear-gradient(180deg,#FFF9EC,#F4E8CD)" : sheetDark().bg,   // v242: графит, чёрный
           border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.42)") : pcolor("rgba(214,178,102,0.45)")),
           boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 14px 34px rgba(90,66,20,0.28)") : pcss("inset 0 1px 0 rgba(255,236,190,0.14), 0 18px 44px rgba(0,0,0,0.6)"),
           transform: drag ? "translate(" + dx + "px," + dy + "px)" : undefined, opacity: drag ? Math.max(0.3, 1 - Math.abs(dx) / 260 - dy / 160) : 1,

@@ -3,6 +3,7 @@
 // этап 61. Владелец (26.11): «Как думаешь как это можно сделать удобно и красиво?» — один экран со списками в
 // «Команде» и пунктирные «+» прямо в форме: добавил, и новое сразу выбрано.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate, onActivate } from "../lib/utils";
@@ -17,7 +18,7 @@ import { UI_SVG } from "./icons";
 const SERIF = "Georgia, serif";
 const palette = (a11y) => (a11y
   ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", gold: pcolor("#7A5A1E"), veil: "rgba(70,52,24,0.42)", err: "#9A3B24", pit: pcolor("rgba(139,106,48,0.08)"), ok: "#2A6B45" }
-  : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: pcolor("rgba(226,186,116,0.07)"), ok: "#5DBB8A" });
+  : { ...sheetDark(), edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: pcolor("rgba(226,186,116,0.07)"), ok: "#5DBB8A" });
 
 /** Чип выбора — как в форме нового сотрудника */
 export const orgChip = (a11y, active) => ({

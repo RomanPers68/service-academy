@@ -219,7 +219,8 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(src).toContain('try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {}');
     expect(src).toContain('try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}');
     // «сразу»-переключатели убирают своё поле из черновика
-    expect(src).toContain('const pickTheme = (v) => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); };');
+    // v242 (Доп. 568): то же, но плавно (smoothly) и с якорем на переключателе темы
+    expect(src).toContain('const pickTheme = (v) => smoothly(() => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); }, \'[data-ql-seg="Тема"]\');');
   });
   it("App передаёт «Авто»", () => {
     expect(rd("App.jsx")).toContain('<AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} ');   // v240: и фон, размер, режим

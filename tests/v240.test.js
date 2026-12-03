@@ -132,7 +132,9 @@ describe("v240 · фон тёмной темы (lib/backdrop.js)", () => {
     expect(app).toContain('const bg = a11y ? "#E8DEC8" : solidOf(bgMode);');
     expect(app).toContain(": sceneOf(bgMode);");
     expect(app).toContain("}, [a11y, bgMode]);");
-    expect(app).toContain('if (!a11y && bgMode !== "warm") t = { ...t, app: { ...t.app, background: sceneOf(bgMode) } };');
+    // v242 (Доп. 568): и пояснения в уроках — в тон фона (блок с nb)
+    expect(app).toContain('if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках');
+    expect(app).toContain("t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note:");
     const html = rd("index.html");
     expect(html).toContain('try{var sbg={graphite:"#121215",black:"#000000"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}');
     expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');
@@ -188,7 +190,9 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     const html = R(h(AppearanceScreen, props));
     for (const v of ["warm", "graphite", "black"]) expect(html, v).toContain('data-ql="Фон:' + v + '"');
     expect(html).toContain('role="radio" aria-checked="true" data-ql="Фон:graphite" data-lens-btn="tab"');
-    expect(html).toMatch(/<input type="range" class="sa-ap-range sa-ap-steps" data-size-slider="" min="0" max="2" step="1" aria-label="Размер текста" aria-valuetext="Очень крупный"[^>]* value="2"\/>/);
+    // v242 (Доп. 568): ползунок — свой, тянется пальцем (SizeSlider): ручка role="slider" на третьей отметке
+    expect(html).toContain('data-size-slider="" data-level="2"');
+    expect(html).toContain('role="slider" tabindex="0" aria-label="Размер текста" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2" aria-valuetext="Очень крупный"');
     expect(html).toContain('data-appear-aa=""');
     for (const w of ["Обычный", "Крупный", "Очень крупный", "Удобство", "Спокойный режим", "Без огней, пульса и лишнего движения."]) expect(html, w).toContain(w);
     expect(html).toContain('data-set="calm" role="switch" aria-checked="true" aria-label="Спокойный режим"');

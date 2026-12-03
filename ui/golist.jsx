@@ -8,6 +8,7 @@
 // GoResult   — «Итог гоу-листа»: сколько продано каждой позиции (по отчёту iiko), этап 50 (brief_go_save).
 // Расчёт — lib/golist.js; цвета и стекло — те же, что у брифинга (палитра приходит из ui/briefing.jsx).
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate } from "../lib/utils";
@@ -18,7 +19,7 @@ import { GO_MAX, GO_KINDS, GO_KIND_WORD, GO_LIMITS, goCandidates, goSearch, goIt
 
 const portal = (el) => (typeof document !== "undefined" && document.body && document.body.nodeType === 1 ? createPortal(el, document.body) : el);
 const SHELL = (a11y) => ({ position: "fixed", inset: 0, top: "var(--sa-st, 0px)", zIndex: 1000, boxSizing: "border-box", fontFamily: "Georgia, serif",
-  background: a11y ? "#E8DEC8" : "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)", paddingBottom: "env(safe-area-inset-bottom, 0px)", display: "flex", flexDirection: "column" });
+  background: a11y ? "#E8DEC8" : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)"), paddingBottom: "env(safe-area-inset-bottom, 0px)", display: "flex", flexDirection: "column" });   // v242
 const field = (c) => ({ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: 10, border: `1px solid ${c.line}`, background: c.a11y ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.25)",
   color: c.text, fontFamily: "Georgia, serif", fontSize: 14, outline: "none" });
 const pill = (c, main) => ({ padding: "8px 14px", borderRadius: 999, border: main ? 0 : `1px solid ${c.gold}`, background: main ? c.gold : "transparent", color: main ? "#1A1008" : c.gold,

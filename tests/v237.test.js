@@ -134,7 +134,7 @@ describe("v237 · кисть «Внешний вид» в верхней стр�
     expect(app).toContain("const T0 = themeOf(a11y, big);");
     expect(app).toContain("const [big, setBig] = useState(() => bigText());");
     expect(app).toContain('(a11y ? "|r" : "|d") + (big ? "+" : "")');
-    expect(app).toContain("<AppearanceScreen T={T} a11y={a11y} look={look} big={big} onA11y={setA11y} onBig={setTextSize}");
+    expect(app).toContain("<AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize}");   // v239: и «Авто»
     expect(rd("tools/claude/demo-app/boot.js")).toContain('keep.add("sa_text");');
   });
   it("«Аккаунт»: «Для чтения» — светлый фон, «Крупный текст» — отдельной строкой", () => {

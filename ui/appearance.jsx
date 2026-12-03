@@ -3,14 +3,30 @@
 // стиля заведения, этап 3), вид «Линза» или прежний, дальше — размер текста и блоки главной.
 // Цвет: золото интерфейса меняется на выбранный оттенок (lib/palette.js), яркость та же — контраст не меняется.
 // Медали, треки, вино, смены и шкала настроения остаются своими: это смысл, а не украшение.
-// Смена цвета — перезапуск (стили собираются при запуске): образец показывает выбранный цвет заранее, «Применить»
+// Смена цвета — перезапуск (стили собираются при запуске): примерка показывает выбранный цвет заранее, «Применить»
 // перезапускает и возвращает сюда же (sessionStorage sa_reopen, App.jsx). Вид — сразу, без перезапуска.
+//
+// v239 (Доп. 565), владелец: «Давай сделаем его более гибким и удобным. Что бы вариаций настройки было больше и
+// разнообразнее. Ну и при этом должно все настраиваться интуитивно понятно» — «Да, давай все». И: «появились элементы
+// без эффекта линзы» (переключатели «Тема» и «Текст» были плоские).
+// • Примерка: мини-главная сверху — тема, текст, цвет и вид в том виде, как будет; не применённое — с пометкой.
+// • Готовые стили (lib/appearance.js): тап ставит стиль в примерку, снизу плашка «Применить» с тем, что поменяется.
+// • Свой цвет: радуга (любой оттенок) и «спокойный — сочный» на том же движке палитр.
+// • Тема: Тёмная, Светлая, Авто (как на телефоне). Тема, текст и вид по отдельности — сразу, как раньше.
+// • «Вернуть как было»: тёмная, обычный текст, золото, «Линза» — тоже через примерку.
+// • Плитки стилей и цветов — сколько влезает в ряд: на узком телефоне (320) стили по два, цвета по три — названия целиком.
+// • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
+//   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
 import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import React from "react";
-import { PALETTES, paletteId, toneOf, setPalette, SAMPLE, pcolor, pcss } from "../lib/palette.js";
+import { createPortal } from "react-dom";
+import { PALETTES, paletteNow, toneOf, swatchOf, setPalette, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
 import { LOOKS, setHomeLook } from "../lib/home-look";
+import { STYLES, DEFAULTS, draftDiff, describeDraft, needsRestart, styleOf, matchStyle } from "../lib/appearance.js";
 import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
+import { UI_SVG, GAME_SVG } from "./icons";
+import { homeBarPx } from "./viewport";
 
 export const REOPEN_KEY = "sa_reopen";
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -21,151 +37,334 @@ const LOOK_TEXT = {
   now: { name: "Классика", sub: "плоские кнопки, без стекла" },
 };
 
-/** Переключатель из двух-трёх вариантов (тема, размер текста, вид): выбранный — залит цветом приложения. */
+// Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
+// (ui/home-look.jsx). Дорожка и ручка ползунка — цвета примерки, приходят переменными --trk и --thumb.
+const CSS = pcss`
+.sa-ap-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.sa-ap-range:focus{outline:none}
+.sa-ap-range::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:var(--trk);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.22)}
+.sa-ap-range::-moz-range-track{height:12px;border-radius:999px;background:var(--trk);box-shadow:inset 0 0 0 1px rgba(0,0,0,0.22)}
+.sa-ap-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:var(--thumb);border:2.5px solid #FFF8E8;box-shadow:0 2px 7px rgba(0,0,0,0.45)}
+.sa-ap-range::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--thumb);border:2.5px solid #FFF8E8;box-shadow:0 2px 7px rgba(0,0,0,0.45)}
+html.sa-lens .sa-ap-range::-webkit-slider-thumb{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),inset 0 0 10px rgba(255,255,255,0.25),0 2px 7px rgba(0,0,0,0.45)}
+html.sa-lens .sa-ap-range::-moz-range-thumb{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),0 2px 7px rgba(0,0,0,0.45)}
+html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
+html.sa-lens [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(232,201,131,0.24),rgba(200,169,110,0.11) 62%)!important;
+  box-shadow:inset 0 0 0 1px rgba(232,201,131,0.68),inset 0 0 14px var(--lk-glow),inset 0 1.5px 0 var(--lk-hl),0 3px 10px rgba(0,0,0,0.25)!important}
+html.sa-lens.sa-light [data-appear-tile]{background:rgba(255,255,255,0.55)!important}
+html.sa-lens.sa-light [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(255,255,255,0.95),rgba(176,138,70,0.2) 70%)!important;
+  box-shadow:inset 0 0 0 1px rgba(139,106,48,0.62),inset 0 1.5px 0 var(--lk-hl),0 3px 8px rgba(120,85,25,0.16)!important}
+`;
+
+/** Переключатель из двух-трёх вариантов (тема, размер текста). В «Линзе» — капсула с кольцом, выбранный — стеклянная
+ *  плашка с ободком (как «График / Настройки»); в «Классике» — залит цветом приложения. */
 function Seg({ light, label, opts, value, onPick, sub }) {
   const gold = light ? GOLD_INK : GOLD;
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   return (
-    <div role="radiogroup" aria-label={label} data-ql-seg={label} style={{ display: "flex", flex: 1, minWidth: 0, padding: 3, borderRadius: 999,
+    <div role="radiogroup" aria-label={label} data-ql-seg={label} data-lens-seg="" style={{ display: "flex", flex: 1, minWidth: 0, padding: 3, borderRadius: 999,
       background: light ? pcolor("rgba(139,106,48,0.08)") : "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px " + line }}>
       {opts.map(([v, lab]) => { const on = v === value; return (
-        <button key={v} type="button" role="radio" aria-checked={on} data-ql={label + ":" + v} onClick={() => { if (!on && onPick) { vibrate("light"); onPick(v); } }}
-          style={{ flex: 1, minWidth: 0, padding: "7px 6px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, whiteSpace: "nowrap",
+        <button key={v} type="button" role="radio" aria-checked={on} data-ql={label + ":" + v} data-lens-btn={on ? "tab" : undefined} onClick={() => { if (!on && onPick) { vibrate("light"); onPick(v); } }}
+          style={{ flex: 1, minWidth: 0, padding: "7px 4px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, whiteSpace: "nowrap",
             color: on ? (light ? "#FFF8E8" : "#1A1008") : sub, fontWeight: on ? "bold" : "normal",
             background: on ? (light ? gold : pcss("linear-gradient(180deg,#E4C88C,#C8A96E)")) : "transparent", transition: "background .2s, color .2s" }}>{lab}</button>); })}
     </div>);
 }
-const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]], LOOK_OPTS = [["lens", "Линза"], ["now", "Классика"]];
+const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["auto", "Авто"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]];
 
-/** Кружок палитры: цвет акцента в этой теме, у выбранного — галочка. */
-function Swatch({ id, light, on, size = 30 }) {
+/** Кружок палитры: цвет акцента в этой теме, у выбранного — галочка. id — готовая палитра или свой цвет (объект). */
+function Swatch({ id, light, on, size = 30, rainbow = false }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const c = toneOf(id, base.accent), hi = toneOf(id, base.hi);
+  const ring = rainbow ? `conic-gradient(from 0deg, ${RAINBOW(light).join(", ")})` : null;
   return (
     <span aria-hidden="true" style={{ position: "relative", width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center",
-      background: `radial-gradient(circle at 34% 30%, ${rgba(light ? "#FFFFFF" : hi, light ? 0.55 : 0.85)}, ${c} 58%, ${c})`,
+      background: ring || `radial-gradient(circle at 34% 30%, ${rgba(light ? "#FFFFFF" : hi, light ? 0.55 : 0.85)}, ${c} 58%, ${c})`,
       boxShadow: `inset 0 0 0 1px ${rgba(light ? "#000000" : "#FFFFFF", light ? 0.12 : 0.18)}, 0 2px 6px rgba(0,0,0,${light ? 0.12 : 0.35})` }}>
+      {rainbow && !on ? <span style={{ width: size * 0.42, height: size * 0.42, borderRadius: "50%", background: light ? "#F4EDDD" : "#1E1810" }} /> : null}
       {on ? <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke={light ? "#FFFFFF" : "#1A1008"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
     </span>
   );
 }
+// радуга своего цвета: те же цвета, что выйдут в приложении (яркость золота), через каждые 30°
+const RAINBOW = (light, chroma = 0.9) => Array.from({ length: 13 }, (_, i) => swatchOf(makeCustom((i * 30) % 360, chroma), light));
 
-/** Образец: как выглядят подпись, полоса и кнопка в выбранном цвете (только свои стили — линза текущего цвета не трогает). */
-function Sample({ id, light }) {
+// ── примерка: мини-главная в выбранных теме, тексте, цвете и виде ───────────────────────────────────────────
+const ic = (d, c, s = 14, w = 1.8) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+const I_TIMER = <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10M10 3.5h4" /></>;
+const I_BOOK = <><path d="M5 19.5V5.5A2 2 0 0 1 7 3.5h12v14H7a2 2 0 0 0-2 2z" /><path d="M5 19.5A2 2 0 0 0 7 21.5h12" /></>;
+const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6.5 0 8.5V21" /></>;
+const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
+const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
+
+function Fitting({ light, big, look, pal, pending }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
-  const acc = toneOf(id, base.accent), fill = toneOf(id, base.fill);
+  const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
+  const lens = look === "lens";
+  const f = (a, b) => (big ? b : a);
+  const hl = light ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.18)";
+  // стекло «Линзы»: свет слева сверху, ободок и тонкое кольцо; «Классика» — плоский ободок
+  const glass = (ring = true) => (lens
+    ? { background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.2)"}, ${rgba(acc, light ? 0.14 : 0.13)} 64%)`,
+      boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.5)}, inset 0 1.5px 0 ${hl}` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.15)}` : "") }
+    : { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.62)}` });
+  const disc = (size, icon, extra = null) => (
+    <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
+  const sos = light ? "#A33A2A" : "#E88C8C";
   return (
-    <div data-appear-sample={id} style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16,
-      background: light ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.035)", border: "1px solid " + (light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.09)") }}>
-      <div style={{ ...labelStyle(bigText() ? 13.5 : 12.5), color: acc }}>Сегодня · четверг</div>
-      <div style={{ fontFamily: "Georgia, serif", fontSize: bigText() ? 17 : 16, color: ink, marginTop: 3 }}>День · 12:00–20:00</div>
-      <div style={{ height: 4, borderRadius: 2, marginTop: 10, background: light ? rgba(fill, 0.18) : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
-        <div style={{ width: "62%", height: "100%", borderRadius: 2, background: fill }} />
+    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={big ? "big" : "normal"} data-fit-look={look} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
+      style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
+        background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : "linear-gradient(180deg,#231C11,#120E07)",
+        boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14), 0 6px 16px rgba(60,45,20,0.16)" : "inset 0 0 0 1px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+        <span style={{ fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 2, color: logo }}>SA</span>
+        <span style={{ flex: 1 }} />
+        {disc(22, GAME_SVG.search(acc, 10))}
+        {disc(22, UI_SVG.brush(acc, 12))}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 10.5, color: acc, whiteSpace: "nowrap", ...glass(false) }}>
+          {light ? UI_SVG.moon(acc, 9) : UI_SVG.eye(acc, 9)}{light ? "Тёмная" : "Для чтения"}
+        </span>
       </div>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 11 }}>
-        <span style={{ color: sub, fontSize: bigText() ? 13.5 : 12.5 }}>5 из 8 уроков</span>
-        <span style={{ padding: "7px 16px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, fontWeight: "bold", color: acc,
-          background: rgba(fill, light ? 0.12 : 0.14), boxShadow: `inset 0 0 0 1px ${rgba(fill, light ? 0.45 : 0.5)}` }}>Продолжить ›</span>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: f(15, 17), color: ink, marginTop: 9 }}>Доброе утро, <span style={{ color: acc }}>Анна</span></div>
+      <div style={{ marginTop: 8, borderRadius: 14, padding: "9px 10px", display: "flex", alignItems: "center", gap: 10,
+        ...(lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
+          : { background: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.035)", boxShadow: `inset 0 0 0 1px ${light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.08)"}` }) }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: f(10.5, 12), color: acc }}>До смены 1 ч</div>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: f(13.5, 15.5), color: ink, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Разминка перед сменой</div>
+          <div style={{ fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: sub, marginTop: 2 }}>3 ситуации · 2 мин</div>
+          <div style={{ height: 3, borderRadius: 2, marginTop: 7, background: light ? rgba(fill, 0.16) : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+            <div style={{ width: "62%", height: "100%", borderRadius: 2, background: fill }} />
+          </div>
+        </div>
+        <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flexShrink: 0 }}>
+          {disc(f(32, 36), ic(I_TIMER, acc, f(15, 17)))}
+          <span style={{ fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: acc, fontWeight: "bold" }}>Начать</span>
+        </span>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 9 }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
+          {disc(20, ic(I_BOOK, acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}Справочник
+        </span>
+        {disc(26, ic(I_FORK, acc, 13))}
+        {disc(26, ic(I_GLASS, acc, 13))}
+        {disc(26, ic(I_LIST, acc, 13))}
+        <span style={{ flex: 1 }} />
+        <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+          fontFamily: "Georgia, serif", fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
       </div>
     </div>
   );
 }
 
-export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, onA11y = null, onBig = null, onBack }) {
+/** Значок стиля: маленькая главная — фон темы, строки текста (крупнее у крупного), полоса и кружок в цвете стиля. */
+function StyleThumb({ st }) {
+  const light = st.theme === "light", base = light ? SAMPLE.light : SAMPLE.dark;
+  const acc = toneOf(st.palette, base.accent), fill = toneOf(st.palette, base.fill), rim = toneOf(st.palette, base.rim);
+  const big = st.text === "big", lens = st.look === "lens";
+  const inkA = (a) => (light ? `rgba(42,31,14,${a})` : `rgba(239,228,200,${a})`);
+  return (
+    <span aria-hidden="true" style={{ display: "block", position: "relative", height: 46, borderRadius: 10, overflow: "hidden",
+      background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : "linear-gradient(180deg,#231C11,#120E07)",
+      boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
+      <span style={{ position: "absolute", left: 8, top: 9, width: big ? "50%" : "42%", height: big ? 6 : 4.5, borderRadius: 3, background: inkA(0.78) }} />
+      <span style={{ position: "absolute", left: 8, top: big ? 20 : 18, width: "28%", height: big ? 4 : 3, borderRadius: 2, background: inkA(0.3) }} />
+      <span style={{ position: "absolute", left: 8, bottom: 9, width: "50%", height: 3, borderRadius: 2, background: rgba(fill, 0.25) }}>
+        <span style={{ display: "block", width: "64%", height: "100%", borderRadius: 2, background: fill }} />
+      </span>
+      <span style={{ position: "absolute", right: 9, top: 11, width: 22, height: 22, borderRadius: "50%",
+        ...(lens ? { background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.22)"}, ${rgba(acc, 0.16)} 64%)`,
+          boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.55)}, 0 0 0 2.5px ${rgba(acc, 0.16)}` } : { boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.7)}` }) }} />
+    </span>
+  );
+}
+
+export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null, onBack }) {
   const light = !!a11y;
-  const cur = paletteId();
-  const [picked, setPicked] = React.useState(cur);
+  const now = paletteNow();
+  const curPal = now.id === CUSTOM_ID ? now : now.id;
+  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: big ? "big" : "normal", palette: curPal, look };
+  const [draft, setDraft] = React.useState(null);
+  // свой цвет: с чего начать ползунки — сохранённый свой, иначе оттенок текущей палитры (у золота — бирюза, чтобы сразу видно)
+  const [mine, setMine] = React.useState(() => (now.id === CUSTOM_ID ? { hue: now.hue, chroma: now.chroma } : { hue: now.hue != null ? now.hue : 200, chroma: now.hue != null ? now.chroma : 0.8 }));
+  const diff = draftDiff(current, draft);
+  const pending = diff.length > 0;
+  const view = { ...current };
+  for (const k of diff) view[k] = draft[k];
+  const vLight = view.theme === "auto" ? light : view.theme === "light";
+  const vPal = view.palette;
+  const vCustom = !!(paletteOf(vPal) && paletteOf(vPal).id === CUSTOM_ID);
   const gold = light ? GOLD_INK : GOLD;
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
-  const pickedName = (PALETTES.find((p) => p.id === picked) || {}).name || "";
-  const apply = () => {
-    vibrate("light");
-    try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}
-    setPalette(picked);
-  };
-  const pickLook = (v) => { if (v === look) return; vibrate("light"); setHomeLook(v); };
+  const card = { ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 };
+  const head = (t) => <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>{t}</div>;
+  const note = (t) => <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>{t}</div>;
   const optBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "11px 4px 9px", borderRadius: 14, cursor: "pointer",
     background: "transparent", fontFamily: "Georgia, serif", WebkitTapHighlightColor: "transparent", minWidth: 0 };
+  const tile = (on, edge) => ({ border: "1px solid " + (on ? rgba(edge, light ? 0.75 : 0.8) : line), background: on ? rgba(edge, 0.1) : "transparent" });
+
+  // черновик: поле, которое поменяли «сразу», из него уходит (иначе плашка звала бы вернуть только что выбранное)
+  const drop = (k) => setDraft((d) => { if (!d || d[k] == null) return d; const n = { ...d }; delete n[k]; return n; });
+  const put = (fields, label = null) => setDraft((d) => ({ ...(d || {}), ...fields, label }));
+  const pickTheme = (v) => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); };
+  const pickText = (v) => { if (onBig) onBig(v === "big"); drop("text"); };
+  const pickLook = (v) => { if (v === look) return; vibrate("light"); setHomeLook(v); drop("look"); };
+  const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
+  const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
+  const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, label: st.name }); };
+  const reset = () => { vibrate("light"); setDraft({ ...DEFAULTS, label: "Как было" }); };
+  const cancel = () => { vibrate("light"); setDraft(null); };
+  const apply = () => {
+    if (!pending) { setDraft(null); return; }
+    vibrate("light");
+    const d = draft;
+    if (diff.includes("theme")) {
+      if (d.theme === "auto") { if (onThemeAuto) onThemeAuto(true); }
+      else { if (onA11y) onA11y(d.theme === "light"); try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {} }
+    }
+    if (diff.includes("text") && onBig) onBig(d.text === "big");
+    if (diff.includes("look")) setHomeLook(d.look);
+    if (diff.includes("palette")) {
+      try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}
+      const p = paletteOf(d.palette);
+      if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);
+      return;
+    }
+    setDraft(null);
+  };
+
+  const isStyle = styleOf(view);
+  const atDefaults = matchStyle(current, DEFAULTS);
+  const mineSpec = makeCustom(mine.hue, mine.chroma);
+  const mineSwatch = swatchOf(mineSpec, light);
+  const hueTrack = `linear-gradient(90deg, ${RAINBOW(light, mine.chroma).join(", ")})`;
+  const chromaTrack = `linear-gradient(90deg, ${swatchOf(makeCustom(mine.hue, CHROMA_MIN), light)}, ${swatchOf(makeCustom(mine.hue, (CHROMA_MIN + CHROMA_MAX) / 2), light)}, ${swatchOf(makeCustom(mine.hue, CHROMA_MAX), light)})`;
+  const what = describeDraft(current, draft);
+  const barBg = light ? "rgba(244,237,221,0.96)" : "rgba(22,17,10,0.95)";
+
   return (
-    <div style={T.screen} className="sa-screen" data-appearance="">
+    <div style={{ ...T.screen, paddingBottom: pending ? 150 : undefined }} className="sa-screen" data-appearance="">
+      <style>{CSS}</style>
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
         <div style={T.lessHeadTitle}>Внешний вид</div>
       </div>
       <div style={{ flex: 1, padding: "16px 18px 24px" }}>
-        {/* ── v237 (Доп. 563): тема и размер текста — отдельно, меняются сразу ── */}
-        {onA11y || onBig ? (
-          <div data-lens-card="" data-appear="text" style={{ ...T.modCard, display: "block", padding: "12px 14px 12px", marginBottom: 12 }}>
-            <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Тема и текст</div>
-            <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>Светлая тема и крупный текст в любом сочетании, меняются сразу.</div>
-            {onA11y ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Тема</span>
-                <Seg light={light} label="Тема" opts={THEME_OPTS} value={light ? "light" : "dark"} onPick={(v) => onA11y(v === "light")} sub={T.modSub.color} />
-              </div>) : null}
-            {onBig ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Текст</span>
-                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => onBig(v === "big")} sub={T.modSub.color} />
-              </div>) : null}
-          </div>) : null}
-
-        {/* ── цвет приложения ── */}
-        <div data-lens-card="" data-appear="color" style={{ ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 }}>
-          <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Цвет приложения</div>
-          <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>
-            Меняется цвет кнопок, подписей и полос. Медали, треки, вино и смены в графике остаются своими.
+        {/* ── примерка ── */}
+        <div data-appear="preview" style={{ marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 2px 8px" }}>
+            {head("Примерка")}
+            <span style={{ ...T.modSub, fontStyle: "italic", fontSize: bigText() ? 13 : 12, color: pending ? gold : T.modSub.color }}>
+              {pending ? "так будет, пока не применено" : "так выглядит главная"}
+            </span>
           </div>
-          <div role="radiogroup" aria-label="Цвет приложения" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
-            {PALETTES.map((p) => {
-              const on = p.id === picked;
-              const edge = toneOf(p.id, (light ? SAMPLE.light : SAMPLE.dark).fill);
-              const choose = () => { if (!on) { vibrate("light"); setPicked(p.id); } };
+          <Fitting light={vLight} big={view.text === "big"} look={view.look} pal={vPal} pending={pending} />
+        </div>
+
+        {/* ── готовые стили ── */}
+        <div data-lens-card="" data-appear="styles" style={card}>
+          {head("Готовые стили")}
+          {note("Тема, цвет и вид одним касанием. Сначала примерка, потом «Применить».")}
+          <div role="radiogroup" aria-label="Готовые стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
+            {STYLES.map((st) => {
+              const on = !!isStyle && isStyle.id === st.id;
+              const nowSt = matchStyle(current, st);
+              const choose = () => { if (on && !pending) return; if (nowSt) { vibrate("light"); setDraft(null); return; } pickStyle(st); };
               return (
-                <div key={p.id} data-palette={p.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={p.name + (p.id === cur ? ", сейчас" : "")}
+                <div key={st.id} data-style={st.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={st.name + (nowSt ? ", сейчас" : "")} data-appear-tile=""
                   tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                  style={{ ...optBase, border: "1px solid " + (on ? rgba(edge, light ? 0.75 : 0.8) : line),
-                    background: on ? rgba(edge, light ? 0.1 : 0.1) : "transparent" }}>
-                  <Swatch id={p.id} light={light} on={on} />
-                  <span style={{ fontSize: bigText() ? 13.5 : 12.5, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%" }}>{p.name}</span>
+                  style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+                  <StyleThumb st={st} />
+                  <span style={{ fontSize: bigText() ? 13.5 : 12.5, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
                 </div>
               );
             })}
           </div>
-          <Sample id={picked} light={light} />
-          {picked !== cur ? (
-            <div data-appear-apply="" className="sa-fast" style={{ marginTop: 12 }}>
-              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginBottom: 10 }}>
-                Приложение перезапустится в цвете «{pickedName}». Это пара секунд, всё сохранится.
+        </div>
+
+        {/* ── цвет приложения ── */}
+        <div data-lens-card="" data-appear="color" style={card}>
+          {head("Цвет приложения")}
+          {note("Меняется цвет кнопок, подписей и полос. Медали, треки, вино и смены в графике остаются своими.")}
+          <div role="radiogroup" aria-label="Цвет приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))", gap: 8, marginTop: 12 }}>
+            {PALETTES.map((p) => {
+              const on = !vCustom && paletteOf(vPal) && paletteOf(vPal).id === p.id;
+              const edge = toneOf(p.id, (light ? SAMPLE.light : SAMPLE.dark).fill);
+              const choose = () => { if (!on) pickPalette(p.id); };
+              return (
+                <div key={p.id} data-palette={p.id} data-on={on ? "1" : undefined} role="radio" aria-checked={!!on} aria-label={p.name + (now.id === p.id ? ", сейчас" : "")} data-appear-tile=""
+                  tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+                  style={{ ...optBase, ...tile(on, edge) }}>
+                  <Swatch id={p.id} light={light} on={on} />
+                  <span style={{ fontSize: bigText() ? 13 : 12, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
+                </div>
+              );
+            })}
+            {(() => {
+              const on = vCustom;
+              const choose = () => { if (!on) { vibrate("light"); pickMine(mine.hue, mine.chroma); } };
+              return (
+                <div data-palette={CUSTOM_ID} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={"Свой цвет" + (now.id === CUSTOM_ID ? ", сейчас" : "")} data-appear-tile=""
+                  tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+                  style={{ ...optBase, gridColumn: "span 2", flexDirection: "row", gap: 10, padding: "10px 12px", justifyContent: "flex-start", ...tile(on, mineSwatch) }}>
+                  <Swatch id={mineSpec} light={light} on={on} rainbow={!on} />
+                  <span style={{ minWidth: 0, textAlign: "left" }}>
+                    <span style={{ display: "block", fontSize: bigText() ? 14 : 13, color: on ? T.modTitle.color : T.modSub.color }}>Свой цвет</span>
+                    <span style={{ display: "block", fontSize: bigText() ? 12.5 : 11.5, color: T.modSub.color, marginTop: 1 }}>любой оттенок</span>
+                  </span>
+                </div>
+              );
+            })()}
+          </div>
+          {vCustom ? (
+            <div data-appear-custom="" style={{ marginTop: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: bigText() ? 13.5 : 12.5 }}>
+                <span>Оттенок</span><span style={{ width: 14, height: 14, borderRadius: "50%", background: mineSwatch, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.2)" }} />
               </div>
-              <div style={{ display: "flex", gap: 10 }}>
-                <button className="sa-btn" data-lens-btn="soft" onClick={() => { vibrate("light"); setPicked(cur); }}
-                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: bigText() ? 15 : 14, fontFamily: "Georgia, serif", cursor: "pointer" }}>
-                  Оставить
-                </button>
-                <button className="sa-btn" data-lens-btn="main" onClick={apply}
-                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: bigText() ? 15 : 14, fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
-                  Применить
-                </button>
+              <input type="range" className="sa-ap-range" data-hue-slider="" min={0} max={359} step={1} value={mine.hue} aria-label="Оттенок"
+                onChange={(e) => pickMine(+e.target.value, mine.chroma)} style={{ "--trk": hueTrack, "--thumb": mineSwatch }} />
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: bigText() ? 13.5 : 12.5, marginTop: 8 }}>
+                <span>Спокойный</span><span>Сочный</span>
               </div>
+              <input type="range" className="sa-ap-range" data-chroma-slider="" min={Math.round(CHROMA_MIN * 100)} max={Math.round(CHROMA_MAX * 100)} step={1} value={Math.round(mine.chroma * 100)}
+                aria-label="Насыщенность: спокойный или сочный" onChange={(e) => pickMine(mine.hue, +e.target.value / 100)} style={{ "--trk": chromaTrack, "--thumb": mineSwatch }} />
+              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginTop: 6, fontSize: bigText() ? 13 : 12 }}>Яркость остаётся как у золота, поэтому текст читается при любом цвете.</div>
             </div>
           ) : null}
         </div>
 
+        {/* ── тема и текст: сразу ── */}
+        {onA11y || onBig ? (
+          <div data-lens-card="" data-appear="text" style={card}>
+            {head("Тема и текст")}
+            {note("Светлая тема и крупный текст в любом сочетании, меняются сразу.")}
+            {onA11y ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Тема</span>
+                <Seg light={light} label="Тема" opts={onThemeAuto ? THEME_OPTS : THEME_OPTS.slice(0, 2)} value={current.theme} onPick={pickTheme} sub={T.modSub.color} />
+              </div>) : null}
+            {onA11y && themeAuto ? <div style={{ ...T.modSub, fontSize: bigText() ? 13 : 12, margin: "6px 0 0 68px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
+            {onBig ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Текст</span>
+                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={pickText} sub={T.modSub.color} />
+              </div>) : null}
+          </div>) : null}
+
         {/* ── вид: «Линза» или прежний ── */}
-        <div data-lens-card="" data-appear="look" style={{ ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 }}>
-          <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Вид</div>
-          <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>Меняется сразу, на всех экранах.</div>
+        <div data-lens-card="" data-appear="look" style={card}>
+          {head("Вид")}
+          {note("Меняется сразу, на всех экранах.")}
           <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
             {["lens", "now"].filter((v) => LOOKS.includes(v)).map((v) => {
               const on = v === look;
               const pick = () => pickLook(v);
               return (
-                <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name}
+                <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
                   tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
-                  style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left",
-                    border: "1px solid " + (on ? rgba(gold, 0.75) : line), background: on ? rgba(gold, 0.08) : "transparent" }}>
+                  style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
                   <LookGlyph kind={v} gold={gold} light={light} />
                   <span style={{ minWidth: 0 }}>
                     <span style={{ display: "block", fontSize: bigText() ? 15 : 14, color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
@@ -176,7 +375,44 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             })}
           </div>
         </div>
+
+        {/* ── вернуть как было ── */}
+        {!atDefaults ? (
+          <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
+            <button className="sa-btn" data-appear-reset="" data-lens-btn="soft" onClick={reset}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 999, border: "1px solid " + line, background: "transparent",
+                color: T.modSub.color, fontSize: bigText() ? 14.5 : 13.5, fontFamily: "Georgia, serif", cursor: "pointer" }}>
+              {ic(<><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></>, T.modSub.color, 14)}Вернуть как было
+            </button>
+          </div>) : null}
       </div>
+
+      {/* ── плашка «Применить»: что поменяется; перезапуск — только при смене цвета. В портале: у экрана при появлении
+          сдвиг (transform), и fixed внутри него держался бы низа экрана, а не окна — плашка уезжала вниз под список ── */}
+      {pending && typeof document !== "undefined" ? createPortal(
+        <div data-appear-apply="" className="sa-fast" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 16px " + (12 + homeBarPx()) + "px",
+          background: barBg, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderTop: "1px solid " + line,
+          boxShadow: light ? pcss("0 -6px 18px rgba(120,85,25,0.12)") : "0 -8px 22px rgba(0,0,0,0.5)" }}>
+          <div style={{ maxWidth: 520, margin: "0 auto" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+              {diff.includes("palette") ? <Swatch id={vPal} light={vLight} size={22} /> : null}
+              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, fontSize: bigText() ? 14 : 13 }}>
+                <b style={{ color: T.modTitle.color, fontWeight: "normal" }}>{draft && draft.label === "Как было" ? "Вернуть как было" : draft && draft.label ? "Стиль «" + draft.label + "»" : "Новое"}</b>
+                {what ? ": " + what + "." : "."}{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button className="sa-btn" data-lens-btn="soft" onClick={cancel}
+                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: bigText() ? 15 : 14, fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                Оставить
+              </button>
+              <button className="sa-btn" data-lens-btn="main" onClick={apply}
+                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: bigText() ? 15 : 14, fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                Применить
+              </button>
+            </div>
+          </div>
+        </div>, document.body) : null}
     </div>
   );
 }

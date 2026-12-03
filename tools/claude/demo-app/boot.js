@@ -692,6 +692,7 @@ function seed() {
   keep.add("__demo_qday");   // v193: «Вопрос дня» в демо — тоже
   keep.add("__demo_no65");   // v202: «сервер без этапа 65» — тоже
   keep.add("sa_palette"); keep.add("sa_palette_venue");   // v236 (Доп. 562): цвет приложения — настройка телефона, не человека
+  keep.add("sa_palette_custom");   // v239 (Доп. 565): свой цвет — тоже
   keep.add("sa_text");   // v237 (Доп. 563): размер текста — тоже настройка телефона
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки

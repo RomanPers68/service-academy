@@ -15,18 +15,19 @@ const mem = (init = {}) => { const m = { ...init }; return { getItem: (k) => (k 
 
 describe("v101: выбор вида главной", () => {
   it("«Линза» — вид по умолчанию; «как сейчас» — запасной; неизвестное (и показанные «Хрусталь», «Оправа», «Меню») — «Линза»", () => {
-    expect(LOOKS).toEqual(["now", "lens"]);
-    expect(LOOK_NAMES).toEqual({ now: "как сейчас", lens: "Линза" });
+    // v243 (Доп. 569): ещё пять видов поверх «Линзы» — владелец: «Все 5»
+    expect(LOOKS).toEqual(["now", "lens", "frost", "paper", "brass", "neon", "line"]);
+    expect(LOOK_NAMES).toEqual({ now: "как сейчас", lens: "Линза", frost: "Матовое стекло", paper: "Бумага", brass: "Латунь", neon: "Неон", line: "Контур" });
     expect(LOOK_DEFAULT).toBe("lens");
     expect(homeLook(mem())).toBe("lens");
     expect(homeLook(mem({ [LOOK_KEY]: "now" }))).toBe("now");
-    for (const v of ["crystal", "bezel", "menu", "stitch", "neon"]) expect(homeLook(mem({ [LOOK_KEY]: v }))).toBe("lens");
+    for (const v of ["crystal", "bezel", "menu", "stitch"]) expect(homeLook(mem({ [LOOK_KEY]: v }))).toBe("lens");   // v243: «neon» — теперь вид
     const s = mem();
     expect(setHomeLook("now", s)).toBe("now"); expect(s.m[LOOK_KEY]).toBe("now");
     expect(setHomeLook("x", s)).toBe("lens");
   });
   it("класс на корне: «Линза» — sa-look sa-look-lens; «как сейчас» — без класса (вид прежний до пикселя)", () => {
-    expect([nextLook("now"), nextLook("lens"), nextLook("?")]).toEqual(["lens", "now", "now"]);
+    expect([nextLook("now"), nextLook("lens"), nextLook("?"), nextLook("line")]).toEqual(["lens", "frost", "frost", "now"]);   // v243: по кругу через новые виды
     expect(lookClass("lens")).toBe(" sa-look sa-look-lens");
     expect(lookClass("now")).toBe("");
     expect(lookClass("crystal")).toBe("");

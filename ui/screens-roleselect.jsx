@@ -43,7 +43,7 @@ import { calmOn } from "../lib/motion.js";   // v240 (Доп. 566): спокой
 import { homeBlocks, BLOCKS_EVENT, ORDERABLE, blockOrder, TAIL_ORDER } from "../lib/home-blocks.js";   // v241 (Доп. 567): главная под себя
 import { IntroWarm } from "./intro-video";   // v177 (Доп. 502): видео-знакомство первого урока — заранее
 import { introUk } from "../lib/intro-video";
-import { lookClass } from "../lib/home-look";   // v101 (Доп. 414): вид главной с общим элементом
+import { lookClass, lensOn } from "../lib/home-look";   // v101 (Доп. 414): вид главной с общим элементом
 import { ensureLookCss } from "./home-look";
 import { fitValues, fitOver, fitNext, fitTailFor, fitTail, fitBudget, FIT_ABOVE, FIT_NONE } from "../lib/home-fit";   // v101: главная целиком на экране
 
@@ -329,7 +329,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           проходит насквозь и открывает экран (passTap), тап мимо закрывает. Пузырь — поверх всего (портал); не нашлась
           кисть — встанет здесь, в начале главной, рядом с верхней строкой */}
       {brushHint && hintsReady && !homeHint && !orbHint ? (
-        <HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={look === "lens"} passTap onClose={brushHintDone} />
+        <HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={lensOn(look)} passTap onClose={brushHintDone} />
       ) : null}
       <div style={{ ...T.roleHeader, position:"relative", overflow:"hidden", ...(custom ? { display:"flex", flexDirection:"column" } : null) }}>
         {/* Доп. 146: свет по времени суток — утром теплее и светлее, вечером глубже и золотистее */}
@@ -536,7 +536,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                   v163 (Доп. 488): билет зовёт в урок трека — на фоне фото его раздела (coverMod); билет о смене — без фото */}
               <div ref={refTrack}>
                 <NowInvitation key={card.mode} ctx={card} a11y={a11y} rows={rows} foot={foot} on={ctx ? nowOn : { go }}
-                  lens={look === "lens"} fade={(() => { if (nowModeRef.current === null) nowModeRef.current = card.mode; return card.mode !== nowModeRef.current; })()}
+                  lens={lensOn(look)} fade={(() => { if (nowModeRef.current === null) nowModeRef.current = card.mode; return card.mode !== nowModeRef.current; })()}
                   onMood={(lvl) => { setMoodReply(lvl); if (nowOn) nowOn.mood(lvl); }} onReplyDone={() => setMoodReply(null)} coverMod={!ctx && next ? next.mod : null} />
               </div>
               {/* v40: карточка «Путь мастера» (из App) — сразу под главной карточкой, по её краям */}

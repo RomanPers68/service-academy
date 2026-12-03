@@ -174,14 +174,14 @@ describe("v240 · спокойный режим (lib/motion.js)", () => {
 
 describe("v240 · стили и экран «Внешний вид»", () => {
   it("девять стилей; у тёмных — фон, у светлых фона нет (его не трогают)", () => {
-    expect(AP.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно"]);
+    expect(AP.STYLES.map((s) => s.name).slice(0, 9)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно"]);   // v244: и ещё три
     for (const s of AP.STYLES) { if (s.theme === "light") expect(s.bg, s.id).toBeUndefined(); else expect(BG.BACKDROPS, s.id).toContain(s.bg); }
     expect(AP.STYLES.find((s) => s.id === "night")).toMatchObject({ bg: "black", look: "now" });
     expect(AP.STYLES.find((s) => s.id === "large")).toMatchObject({ theme: "light", text: "huge" });
     const cur = { theme: "light", text: "big", palette: "gold", look: "lens", bg: "graphite" };
     expect(AP.matchStyle(cur, AP.STYLES[1])).toBe(true);   // «Для чтения» не смотрит на фон
     expect(AP.describeDraft({ ...cur, theme: "dark", text: "normal" }, { bg: "black", text: "huge" })).toBe("текст очень крупный, фон чёрный");
-    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm" });
+    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy" });   // v244: и углы с плотностью
   });
   it("экран: фон — три варианта; текст — ползунок на три шага с образцом «Аа»; «Удобство» — спокойный режим", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
@@ -198,7 +198,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     expect(html).toContain('data-set="calm" role="switch" aria-checked="true" aria-label="Спокойный режим"');
     expect(html).toContain('data-lens-switch="on"');
     expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="huge" data-fit-look="lens" data-fit-bg="graphite"/);
-    expect((html.match(/data-style="/g) || []).length).toBe(9);
+    expect((html.match(/data-style="/g) || []).length).toBe(12);   // v244: «Полночь», «Бистро», «Вывеска»
     // светлая тема: фон запоминается до тёмной
     const lt = R(h(AppearanceScreen, { ...props, a11y: true }));
     expect(lt).toContain("Фон виден в тёмной теме.");
@@ -213,7 +213,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     const src = rd("ui/appearance.jsx");
     expect(src).toContain("setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name });");
     expect(src).toContain('setDraft({ ...DEFAULTS, label: "Как было" })');
-    expect(src).toContain('if (diff.includes("bg") && onBg) onBg(d.bg);');
+    expect(rd("lib/look-apply.js")).toContain('if (diff.includes("bg")) setBackdrop(to.bg);');   // v244: «Применить» — lib/look-apply.js
   });
   it("переключатели в «Линзе» — стекло: «Аккаунт» и «Удобство»; App передаёт фон, размер и режим", () => {
     expect(rd("ui/home-look.jsx")).toContain('html.sa-lens [data-lens-switch]{background:var(--lk-glass)!important;');

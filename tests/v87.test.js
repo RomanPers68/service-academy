@@ -120,7 +120,7 @@ describe("v87: страница гостя — кремово-золотая, с
     expect(src).toContain('<path className="gt-draw" d={HEART} pathLength="1"');
     expect(src).toContain("const HEART = HEART_PATH;");
     expect(src).toContain('animationDelay: Math.max(0, 1500 - (Date.now() - doneAt.current)) + "ms"');
-    expect(src).toContain('document.documentElement.style.colorScheme = "light"');
+    expect(src).toContain('document.documentElement.style.colorScheme = "only light"');   // v244: «only» — тёмный режим браузера не перекрашивает
     expect(HEART_PATH).toMatch(/^M66 100C/);
   });
   it("тёмной вспышки нет: заставка светлая по ссылке ?thanks=, фон страницы — кремовый", () => {

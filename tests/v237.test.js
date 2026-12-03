@@ -118,7 +118,8 @@ describe("v237 · кисть «Внешний вид» в верхней стр�
   it("кисть рядом с поиском, «Для чтения» на месте (только тема); значок — широкая кисть для стен", () => {
     const app = rd("App.jsx");
     // v238 (Доп. 564): у кисти id для подсказки, нажатие отмечает подсказку «видел»
-    expect(app).toContain('<button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}');
+    // v244 (Доп. 570): после долгого нажатия (свои стили по кругу) обычное нажатие не срабатывает
+    expect(app).toContain('<button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { if (brushHold.current.fired) { brushHold.current.fired = false; return; } vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}');
     expect(app).toContain('{UI_SVG.brush(a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"), 16)}');
     // там же, где поиск (не в тесте, экзамене, у кандидата, на поиске), и не на самом «Внешнем виде»
     expect(app).toContain('{profile && !["search", "exam", "certificate", "candidate", "appearance"].includes(screen) && !(screen === "lesson" && activeLesson && activeLesson.type === "quiz") ? (\n              <button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush');

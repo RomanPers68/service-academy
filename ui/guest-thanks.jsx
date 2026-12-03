@@ -123,8 +123,9 @@ export function GuestThanksPage({ code }) {
   React.useEffect(() => {
     try { const sp = document.getElementById("sa-splash"); if (sp) sp.remove(); } catch (e) {}
     try { document.title = "Сказать спасибо"; } catch (e) {}
-    // v87: светлая страница — светлые поля ввода и полоса браузера в тон бумаги
-    try { document.documentElement.style.colorScheme = "light"; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", GUEST_PAPER.page); } catch (e) {}
+    // v87: светлая страница — светлые поля ввода и полоса браузера в тон бумаги; v244: «only» — тёмный режим браузера
+    // (Chrome, Samsung Internet) страницу гостя не перекрашивает
+    try { document.documentElement.style.colorScheme = "only light"; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", GUEST_PAPER.page); } catch (e) {}
     if (!code) { setSt({ status: "gone" }); return; }   // битый код в ссылке — не спрашиваем сервер
     rpc("guest_thanks_card", { p_code: code }).then((r) => {
       if (r && r.ok) setSt({ status: "ok", name: String(r.name || "").trim(), pos: posLabel(r.pos), restaurant: String(r.restaurant || "").trim() });

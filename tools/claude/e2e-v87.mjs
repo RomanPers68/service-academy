@@ -259,7 +259,8 @@ if (want("GUEST")) {
   await sleep(1300);
   const look = await o.page.evaluate(() => ({ body: getComputedStyle(document.body).backgroundColor, theme: (document.querySelector('meta[name="theme-color"]') || {}).content, scheme: document.documentElement.style.colorScheme, splash: window.__splash,
     card: getComputedStyle(document.querySelector(".gt-card")).backgroundImage, name: getComputedStyle(document.querySelector("[data-guest-name]")).color }));
-  ok("GUEST: страница кремовая: фон, полоса браузера, светлые поля ввода", look.body === "rgb(244, 234, 213)" && look.theme === "#F4EAD5" && look.scheme === "light" && /linear-gradient/.test(look.card), JSON.stringify(look));
+  // v244: «light only» — тёмный режим браузера страницу гостя не перекрашивает
+  ok("GUEST: страница кремовая: фон, полоса браузера, светлые поля ввода", look.body === "rgb(244, 234, 213)" && look.theme === "#F4EAD5" && (look.scheme === "light" || look.scheme === "light only") && /linear-gradient/.test(look.card), JSON.stringify(look));
   ok("GUEST: заставка по ссылке ?thanks= — светлая (без тёмной вспышки)", look.splash === "light", String(look.splash));
   ok("GUEST: имя — тёмными чернилами по бумаге", look.name === "rgb(42, 31, 14)", look.name);
   await shot(o.page, "guest-form");

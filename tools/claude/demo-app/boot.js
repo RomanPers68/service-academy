@@ -572,6 +572,7 @@ const srv = makeServer({ today: TODAY, rest: R0, people: PEOPLE, tok: TOK, sstaf
   noStage68: lsGet("__demo_no68") === "1",   // v212 (Доп. 538): __demo_no68 = "1" — сервер без этапа 68 (после любого вызова полминуты)
   noStage69: lsGet("__demo_no69") === "1",   // v213 (Доп. 539): __demo_no69 = "1" — сервер без этапа 69 (очереди официантов нет)
   noStage75: lsGet("__demo_no75") === "1",   // v221 (Доп. 547): __demo_no75 = "1" — сервер без этапа 75 («Утро» каждый день всем, выбора дней нет)
+  looks: lsGet("__demo_looks") === "1",   // v244 (Доп. 570): __demo_looks = "1" — «Внешний вид» в профиле (этап 83); без него вид — настройка телефона
   qday: lsGet("__demo_qday") === "1",   // v193: __demo_qday = "1" — «Вопрос дня» на главной (очередь с телефона, каждый второй — о блюде)
   progress: { "e-anna": DONE, "u-maria": [...DONE, "s1-3", "s1-4", "s2-1"], "e-petr": DONE.slice(0, 4), "e-vera": DONE, "u-roman": DONE, "e-ksenia": ["s0-1"] }, quizzes: { "e-anna": ["s0-q"], "u-maria": ["s0-q", "s1-q"], "u-roman": ["s0-q"] },
   wishes: [{ sid: 6, at: 3, kind: "hard" }, { sid: 4, at: 12, kind: "off" }],
@@ -697,6 +698,7 @@ function seed() {
   keep.add("sa_home_blocks");   // v241 (Доп. 567): порядок и блоки главной — тоже
   keep.add("sa_corners"); keep.add("sa_density");   // v243 (Доп. 569): углы и плотность — тоже
   keep.add("sa_text");   // v237 (Доп. 563): размер текста — тоже настройка телефона
+  keep.add("sa_my_styles"); keep.add("__demo_looks");   // v244 (Доп. 570): свои стили — тоже; «вид в профиле» в демо — флажок
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки
   try { sessionStorage.removeItem("sa_tg_skip"); } catch (e) {}
@@ -1097,6 +1099,7 @@ window.fetch = function (input, init) {
   if (m) {
     let body = {}; try { body = JSON.parse((init && init.body) || "{}"); } catch (e) {}
     let res; try { res = srv.rpc(m[1], body); } catch (e) { res = { ok: false, error: "demo" }; }
+    if (/^look_/.test(m[1])) (window.__demoLooks = window.__demoLooks || []).push(m[1]);   // v244: проверки видят сверку вида
     save();
     try { after(m[1], body, res); } catch (e) {}
     // вход через Telegram — чуть дольше, чтобы было видно «Узнаю тебя по Telegram…»

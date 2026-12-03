@@ -163,7 +163,7 @@ describe("v242 · смена вида — плавно (lib/smooth.js)", () => {
     expect(ap).toContain(`const pickTheme = (v) => smoothly(() => {`);
     expect(ap).toContain(`const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');`);
     expect(ap).toContain(`smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]');`);
-    expect(ap).toContain("smoothly(() => { act(); setDraft(null); });");
+    expect(rd("lib/look-apply.js")).toContain("const run = () => { act(); if (also) also(); };\n  if (smooth) smoothly(run, anchor); else run();");   // v244: «Применить» — lib/look-apply.js
     expect(app).toContain("onClick={() => smoothly(() => setA11y(!a11y))}");
     expect(app).toContain('st.id = "sa-smooth-css"; st.textContent = SMOOTH_CSS;');
     expect(team).toContain(`smoothly(() => { if (onA11y) onA11y(!a11y); }, '[data-set="theme"]');`);

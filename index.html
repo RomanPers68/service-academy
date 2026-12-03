@@ -14,6 +14,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="SA" />
     <meta name="theme-color" content="#171208" />
+    <!-- v244 (Доп. 570): у приложения своя тёмная и своя светлая тема — браузеру их не перекрашивать. Chrome смотрит на
+         color-scheme в ui/css.js («only»), Samsung Internet — на эту строку, если в его настройках сайтам оставлена
+         своя тёмная тема (по умолчанию он перекрашивает всё, поэтому APK открывается в Chrome: android/) -->
+    <meta name="color-scheme" content="dark light" />
     <!-- v137 (Доп. 452), v138 (Доп. 453): приложение с экрана «Домой» на iPhone (navigator.standalone): класс sa-pwa на <html>.
          Окно — как было, без viewport-fit=cover: с ним iOS 26 держит окно на 62 точки (строка с часами) короче экрана, и
          панель вкладок со строкой ввода чата висели на 100 точек над краем, а шапку переписки система размывала (v137,

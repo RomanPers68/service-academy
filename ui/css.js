@@ -267,9 +267,12 @@ export const injectStyles = () => {
        теме элементы которые должны быть светлыми». Браузер рисует часть полей сам — стрелки у чисел, календарь у даты,
        выпадающий список, галочки, полосы прокрутки — и без color-scheme считал тему светлой: в тёмной стрелки выходили
        тёмными на тёмном. Тёмная — dark, «Для чтения» — light, экран входа (всегда тёмный) — dark */
-    html { color-scheme: dark; }
-    html.sa-light { color-scheme: light; }
-    html.sa-light [data-lens-dark] { color-scheme: dark; }
+    /* v244 (Доп. 570): «only» — браузеру не перекрашивать: Chrome на Android с «Тёмной темой для сайтов» затемнял светлую
+       тему (светлый фон становился бурым, логотип и календарик чёрными), Samsung Internet — и тёмную. Тёмная от этого не
+       меняется, светлая остаётся светлой */
+    html { color-scheme: only dark; }
+    html.sa-light { color-scheme: only light; }
+    html.sa-light [data-lens-dark] { color-scheme: only dark; }
     /* Поля чатов (Наставник, AI-интервью): инеевый плейсхолдер в тёмной —
        в тон ледяным пузырям */
     .sa-aiinput-dark::placeholder { color: rgba(216, 206, 190, 0.58); opacity: 1; }

@@ -19,14 +19,20 @@
 // v241 (Доп. 567): «Главная» — порядок блоков стрелками и что показывать (lib/home-blocks.js), сразу; примерка — в том же
 // порядке. Инструменты с SOS не прячутся.
 // • Плитки стилей и цветов — сколько влезает в ряд: на узком телефоне (320) стили по два, цвета по три — названия целиком.
+// v244 (Доп. 570): «Мои стили» — свой вид под своим именем (lib/my-styles.js): плитки над готовыми, тап — в примерку,
+// «Изменить» — переименовать и удалить (с «Вернуть»). Долгое нажатие на кисть наверху переключает их по кругу (App.jsx).
+// Готовых стилей двенадцать («Полночь», «Бистро», «Вывеска»). Углы и плотность — тоже поля примерки: «Вернуть как было»
+// и свои стили — через неё. «Применить» — lib/look-apply.js (то же, что у кисти).
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
 import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import React from "react";
 import { createPortal } from "react-dom";
-import { PALETTES, paletteNow, toneOf, swatchOf, setPalette, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
+import { PALETTES, paletteNow, toneOf, swatchOf, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
 import { LOOKS, setHomeLook, lensOn, corners, density, setCorners, setDensity, SHAPE_EVENT } from "../lib/home-look";
 import { STYLES, DEFAULTS, draftDiff, describeDraft, needsRestart, styleOf, matchStyle } from "../lib/appearance.js";
+import { myStyles, writeMyStyles, addMyStyle, renameMyStyle, removeMyStyle, restoreMyStyle, myStyleOf, autoName, MY_EVENT, MY_MAX, NAME_MAX } from "../lib/my-styles.js";   // v244
+import { applyLook, REOPEN_KEY } from "../lib/look-apply.js";   // v244: «Применить» — одно место с кистью
 import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
 import { UI_SVG, GAME_SVG } from "./icons";
@@ -35,7 +41,7 @@ import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH } from "../lib/backdrop.js";
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
 
-export const REOPEN_KEY = "sa_reopen";
+export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
 const rgba = (hex, a) => { const v = /^#([0-9A-Fa-f]{6})/.exec(hex || ""); if (!v) return hex; const n = parseInt(v[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
@@ -312,24 +318,35 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   );
 }
 
-/** Значок стиля: маленькая главная — фон темы, строки текста (крупнее у крупного), полоса и кружок в цвете стиля. */
-function StyleThumb({ st }) {
-  const light = st.theme === "light", base = light ? SAMPLE.light : SAMPLE.dark;
+/** Значок стиля: маленькая главная — фон темы, строки текста (крупнее у крупного), полоса и кружок в цвете и материале
+ *  стиля (v244: и виды v243), у строгих углов — углы строже. «Авто» — как тема сейчас (autoLight). */
+function StyleThumb({ st, autoLight = false, h = 46 }) {
+  const light = st.theme === "light" || (st.theme === "auto" && autoLight), base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(st.palette, base.accent), fill = toneOf(st.palette, base.fill), rim = toneOf(st.palette, base.rim);
-  const big = st.text === "big" || st.text === "huge", lens = st.look === "lens", bgs = BG_SWATCH[st.bg] || BG_SWATCH.warm;
+  const big = st.text === "big" || st.text === "huge", bgs = BG_SWATCH[st.bg] || BG_SWATCH.warm, strict = st.corners === "strict";
   const inkA = (a) => (light ? `rgba(42,31,14,${a})` : `rgba(239,228,200,${a})`);
+  const lk = st.look;
+  const disc = lk === "lens" ? { background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.22)"}, ${rgba(acc, 0.16)} 64%)`,
+      boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.55)}, 0 0 0 2.5px ${rgba(acc, 0.16)}` }
+    : lk === "frost" ? { background: light ? "rgba(255,255,255,0.78)" : "rgba(255,250,240,0.14)",
+      boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.3) : "rgba(255,250,240,0.32)"}, 0 0 0 2.5px ${light ? rgba(acc, 0.1) : "rgba(255,250,240,0.1)"}` }
+    : lk === "paper" ? { background: rgba(acc, 0.07), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.6)}, 0 0 0 2px ${light ? "#EDE4D0" : bgs.b}, 0 0 0 3px ${rgba(acc, 0.5)}` }
+    : lk === "brass" ? { background: `linear-gradient(155deg, ${rgba(acc, 0.6)}, ${rgba(fill, 0.25)} 55%, ${rgba(acc, 0.45)})`,
+      boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.8)}, inset 0 1.5px 0 rgba(255,244,214,0.6)` }
+    : lk === "neon" ? { background: light ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.3)", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.95)}, 0 0 7px ${rgba(acc, 0.55)}` }
+    : lk === "line" ? { boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.7)}` }
+    : { boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.7)}` };
+  const k = h / 46;
   return (
-    <span aria-hidden="true" style={{ display: "block", position: "relative", height: 46, borderRadius: 10, overflow: "hidden",
+    <span aria-hidden="true" data-thumb-look={lk} style={{ display: "block", position: "relative", height: h, borderRadius: strict ? 4 : 10, overflow: "hidden",
       background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : `linear-gradient(180deg,${bgs.a},${bgs.b})`,
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
-      <span style={{ position: "absolute", left: 8, top: 9, width: st.text === "huge" ? "58%" : big ? "50%" : "42%", height: st.text === "huge" ? 7.5 : big ? 6 : 4.5, borderRadius: 3, background: inkA(0.78) }} />
-      <span style={{ position: "absolute", left: 8, top: big ? 20 : 18, width: "28%", height: big ? 4 : 3, borderRadius: 2, background: inkA(0.3) }} />
-      <span style={{ position: "absolute", left: 8, bottom: 9, width: "50%", height: 3, borderRadius: 2, background: rgba(fill, 0.25) }}>
+      <span style={{ position: "absolute", left: 8 * k, top: 9 * k, width: st.text === "huge" ? "58%" : big ? "50%" : "42%", height: (st.text === "huge" ? 7.5 : big ? 6 : 4.5) * k, borderRadius: 3, background: inkA(0.78) }} />
+      <span style={{ position: "absolute", left: 8 * k, top: (big ? 20 : 18) * k, width: "28%", height: (big ? 4 : 3) * k, borderRadius: 2, background: inkA(0.3) }} />
+      <span style={{ position: "absolute", left: 8 * k, bottom: 9 * k, width: "50%", height: 3, borderRadius: 2, background: rgba(fill, 0.25) }}>
         <span style={{ display: "block", width: "64%", height: "100%", borderRadius: 2, background: fill }} />
       </span>
-      <span style={{ position: "absolute", right: 9, top: 11, width: 22, height: 22, borderRadius: "50%",
-        ...(lens ? { background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.22)"}, ${rgba(acc, 0.16)} 64%)`,
-          boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.55)}, 0 0 0 2.5px ${rgba(acc, 0.16)}` } : { boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.7)}` }) }} />
+      <span style={{ position: "absolute", right: 9 * k, top: 11 * k, width: 22 * k, height: 22 * k, borderRadius: "50%", ...disc }} />
     </span>
   );
 }
@@ -342,8 +359,19 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const lv = level == null ? (big ? 1 : 0) : level;   // v240: 0 — обычный, 1 — крупный, 2 — очень крупный
   const [sizeLive, setSizeLive] = React.useState(null);   // v242: где ручка ползунка, пока его тянут
   const sizeAt = sizeLive == null ? lv : sizeLive, sizeNear = Math.round(sizeAt);
-  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg };
+  // v243: углы и плотность (v244: и в примерке — поля как остальные)
+  const [shape, setShapeSt] = React.useState(() => ({ c: corners(), d: density() }));
+  React.useEffect(() => { const on = () => setShapeSt({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
+  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d };
   const [draft, setDraft] = React.useState(null);
+  // v244: свои стили — список, ввод имени нового, правка (переименовать, удалить), удалённый с «Вернуть»
+  const [myList, setMyList] = React.useState(() => myStyles());
+  React.useEffect(() => { const on = () => setMyList(myStyles()); window.addEventListener(MY_EVENT, on); return () => window.removeEventListener(MY_EVENT, on); }, []);
+  const [naming, setNaming] = React.useState(null);
+  const [editing, setEditing] = React.useState(false);
+  const [gone, setGone] = React.useState(null);
+  const goneT = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(goneT.current), []);
   // v241: блоки главной — сразу, без примерки и плашки
   const [blocks, setBlocks] = React.useState(() => homeBlocks());
   React.useEffect(() => { const on = () => setBlocks(homeBlocks()); window.addEventListener(BLOCKS_EVENT, on); return () => window.removeEventListener(BLOCKS_EVENT, on); }, []);
@@ -371,6 +399,9 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const optBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "11px 4px 9px", borderRadius: 14, cursor: "pointer",
     background: "transparent", fontFamily: "Georgia, serif", WebkitTapHighlightColor: "transparent", minWidth: 0 };
   const tile = (on, edge) => ({ border: "1px solid " + (on ? rgba(edge, light ? 0.75 : 0.8) : line), background: on ? rgba(edge, 0.1) : "transparent" });
+  // v244: поле имени своего стиля; 16px — иначе iPhone приближает страницу при вводе
+  const field = { flex: 1, minWidth: 0, boxSizing: "border-box", padding: "9px 12px", borderRadius: 12, border: "1px solid " + rgba(gold, 0.45), outline: "none",
+    background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)", color: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16 };
 
   // черновик: поле, которое поменяли «сразу», из него уходит (иначе плашка звала бы вернуть только что выбранное)
   const drop = (k) => setDraft((d) => { if (!d || d[k] == null) return d; const n = { ...d }; delete n[k]; return n; });
@@ -380,39 +411,36 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');   // v242: плавно
   const pickLook = (v) => { if (v === look) return; vibrate("light"); smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]'); };   // v242: плавно
   // v243: углы и плотность — сразу и плавно
-  const [shape, setShapeSt] = React.useState(() => ({ c: corners(), d: density() }));
-  React.useEffect(() => { const on = () => setShapeSt({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
-  const pickCorners = (v) => smoothly(() => setCorners(v), '[data-ql-seg="Углы"]');
-  const pickDensity = (v) => smoothly(() => setDensity(v), '[data-ql-seg="Плотность"]');
+  const pickCorners = (v) => smoothly(() => { setCorners(v); drop("corners"); }, '[data-ql-seg="Углы"]');
+  const pickDensity = (v) => smoothly(() => { setDensity(v); drop("density"); }, '[data-ql-seg="Плотность"]');
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
   const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name }); };   // v240: и фон (у светлых его нет)
-  // v243: «Вернуть как было» — и углы с плотностью (сразу, как сам вид); остальное — через примерку, как было
-  const shapeOff = shape.c !== "soft" || shape.d !== "airy";
-  const reset = () => { vibrate("light"); if (shapeOff) smoothly(() => { setCorners("soft"); setDensity("airy"); }); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };
+  // v244: «Вернуть как было» — и углы с плотностью: всё через примерку (раньше углы и плотность возвращались сразу)
+  const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };
   const cancel = () => { vibrate("light"); setDraft(null); };
+  const setTheme = (t) => { if (t === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(t === "light"); };
+  // v244: «Применить» — lib/look-apply.js (то же, что у кисти): цвет — перезапуск с возвратом сюда, остальное — плавно, разом
   const apply = () => {
     if (!pending) { setDraft(null); return; }
     vibrate("light");
-    const d = draft;
-    const act = () => {
-      if (diff.includes("theme")) {
-        if (d.theme === "auto") { if (onThemeAuto) onThemeAuto(true); }
-        else { if (onA11y) onA11y(d.theme === "light"); try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {} }
-      }
-      if (diff.includes("text") && onBig) onBig(level == null ? d.text !== "normal" : d.text);
-      if (diff.includes("bg") && onBg) onBg(d.bg);
-      if (diff.includes("look")) setHomeLook(d.look);
-    };
-    if (diff.includes("palette")) {
-      act();
-      try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}
-      const p = paletteOf(d.palette);
-      if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);
-      return;
-    }
-    smoothly(() => { act(); setDraft(null); });   // v242: стиль и «как было» — плавно, всё разом
+    const to = {};
+    for (const k of diff) to[k] = draft[k];
+    applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });
   };
+  // v244: свои стили
+  const writeMy = (list) => setMyList(writeMyStyles(list));
+  const myOn = myStyleOf(myList, view);
+  const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate("success"); writeMy(l); } setNaming(null); };
+  const pickMy = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, bg: st.bg, corners: st.corners, density: st.density, label: st.name }); };
+  const delMy = (st) => {
+    vibrate("light");
+    const at = myList.findIndex((x) => x.id === st.id);
+    writeMy(removeMyStyle(myList, st.id)); setGone({ st, at });
+    clearTimeout(goneT.current); goneT.current = setTimeout(() => setGone(null), 6000);
+  };
+  const undoDel = () => { if (!gone) return; vibrate("light"); writeMy(restoreMyStyle(myList, gone.st, gone.at)); setGone(null); clearTimeout(goneT.current); };
+  React.useEffect(() => { if (!myList.length && editing) setEditing(false); }, [myList.length, editing]);
 
 
   const isStyle = styleOf(view);
@@ -440,7 +468,85 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={shape} />
+          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }} />
+        </div>
+
+        {/* ── v244: мои стили — над готовыми ── */}
+        <div data-lens-card="" data-appear="mine" style={card}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 22 }}>
+            {head("Мои стили")}
+            <span style={{ flex: 1 }} />
+            {myList.length ? (
+              <button type="button" data-my-edit={editing ? "on" : ""} onClick={() => { vibrate("light"); setEditing(!editing); setNaming(null); }}
+                style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer" }}>
+                {editing ? "Готово" : "Изменить"}
+              </button>) : null}
+          </div>
+          {note(myList.length ? "Твои сочетания под своим именем. Долгое нажатие на кисть наверху переключает их по кругу."
+            : "Сохрани свой вид под именем: тема, текст, цвет, вид, углы и плотность. Потом свои стили переключаются долгим нажатием на кисть наверху.")}
+          {editing ? (
+            <div data-my-edit-list="" style={{ marginTop: 8 }}>
+              {myList.map((st, i) => (
+                <div key={st.id} data-my-row={st.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none" }}>
+                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} /></span>
+                  <input type="text" data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX} aria-label={"Название стиля «" + st.name + "»"} enterKeyHint="done"
+                    onBlur={(e) => { if (e.target.value.trim() !== st.name) writeMy(renameMyStyle(myList, st.id, e.target.value)); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                    style={field} />
+                  <button type="button" data-my-del={st.id} aria-label={"Удалить стиль «" + st.name + "»"} onClick={() => delMy(st)} data-lens="disc"
+                    style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid " + line, background: "transparent", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                    {ic(<><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7" /><path d="M10.5 10.5v6M13.5 10.5v6" /></>, T.modSub.color, 15)}
+                  </button>
+                </div>))}
+            </div>
+          ) : myList.length ? (
+            <div role="radiogroup" aria-label="Мои стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
+              {myList.map((st) => {
+                const on = !!myOn && myOn.id === st.id;
+                const nowSt = matchStyle(current, st);
+                const choose = () => { if (on && !pending) return; if (nowSt) { vibrate("light"); setDraft(null); return; } pickMy(st); };
+                return (
+                  <div key={st.id} data-my-style={st.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={st.name + (nowSt ? ", сейчас" : "")} data-appear-tile=""
+                    tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+                    style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+                    <StyleThumb st={st} autoLight={light} />
+                    <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+          {gone ? (
+            <div role="status" data-my-gone="" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, ...T.modSub, fontSize: tsize(13, 14), lineHeight: 1.4 }}>
+              <span style={{ flex: 1, minWidth: 0 }}>Стиль «{gone.st.name}» удалён.</span>
+              <button type="button" data-my-undo="" onClick={undoDel} style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0 }}>Вернуть</button>
+            </div>) : null}
+          {editing ? null : naming != null ? (
+            <div data-my-naming="" style={{ marginTop: 12 }}>
+              <input type="text" data-my-name="" value={naming} maxLength={NAME_MAX} autoFocus aria-label="Название нового стиля" enterKeyHint="done"
+                onFocus={(e) => { try { e.target.select(); } catch (_) {} }} onChange={(e) => setNaming(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") saveMine(); if (e.key === "Escape") setNaming(null); }} style={{ ...field, width: "100%" }} />
+              <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+                <button className="sa-btn" data-lens-btn="soft" data-my-cancel="" onClick={() => { vibrate("light"); setNaming(null); }}
+                  style={{ flex: 1, padding: "11px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(14, 15), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  Отмена
+                </button>
+                <button className="sa-btn" data-lens-btn="main" data-my-ok="" onClick={saveMine}
+                  style={{ flex: 1, padding: "11px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: tsize(14, 15), fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  Сохранить
+                </button>
+              </div>
+            </div>
+          ) : myOn ? (
+            <div data-my-saved="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>{pending ? "В примерке" : "Сейчас"} твой стиль «{myOn.name}».</div>
+          ) : myList.length >= MY_MAX ? (
+            <div data-my-full="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>Здесь до шести стилей. Чтобы сохранить новый, удали ненужный в «Изменить».</div>
+          ) : (
+            <button className="sa-btn" data-my-save="" data-lens-btn="soft" onClick={() => { vibrate("light"); setNaming(autoName(myList)); }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "100%", marginTop: 12, padding: "11px 14px", borderRadius: 14, border: "1px solid " + rgba(gold, 0.5),
+                background: "transparent", color: T.modTitle.color, fontSize: tsize(14, 15), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+              {ic(<path d="M12 5v14M5 12h14" />, gold, 15, 2)}{pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}
+            </button>
+          )}
         </div>
 
         {/* ── готовые стили ── */}
@@ -648,7 +754,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         </div>
 
         {/* ── вернуть как было ── */}
-        {!atDefaults || shapeOff ? (
+        {!atDefaults ? (
           <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
             <button className="sa-btn" data-appear-reset="" data-lens-btn="soft" onClick={reset}
               style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 999, border: "1px solid " + line, background: "transparent",

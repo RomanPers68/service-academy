@@ -183,7 +183,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain("Внешний вид");
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(27);   // v239: 6 цветов + свой + готовые стили (v240: 9) + виды (v243: 7) + углы и плотность (v243: 2 + 2)
+    expect((html.match(/role="radio"/g) || []).length).toBe(30);   // v239: 6 цветов + свой + готовые стили (v240: 9; v244: 12) + виды (v243: 7) + углы и плотность (v243: 2 + 2)
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");
@@ -198,8 +198,11 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(now).toMatch(/data-look-opt="now" data-on="1" role="radio" aria-checked="true"/);
     expect(now).toContain("Меняется сразу, на всех экранах.");
     const src = rd("ui/appearance.jsx");
-    expect(src).toContain('try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}');
-    expect(src).toContain("if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);");   // v239: и свой цвет
+    // v244 (Доп. 570): «Применить» — lib/look-apply.js (то же, что у кисти): перезапуск с возвратом сюда
+    expect(src).toContain('applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });');
+    const la = rd("lib/look-apply.js");
+    expect(la).toContain("try { if (reopen) sessionStorage.setItem(REOPEN_KEY, reopen); if (toast) sessionStorage.setItem(LOOK_TOAST_KEY, toast); } catch (e) {}");
+    expect(la).toContain("if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);");   // v239: и свой цвет
     expect(src).toContain("setHomeLook(v);");
   });
   it("вход — карточка в «Аккаунте»; экран в App; после перезапуска — снова «Внешний вид»; меню пишет «Цвет и вид»", () => {

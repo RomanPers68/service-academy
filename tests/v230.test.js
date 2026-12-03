@@ -104,9 +104,10 @@ describe("v230 · термин глоссария в первом абзаце �
 describe("v230 · тёмная тема без «светлых» частей", () => {
   it("системная тема как у приложения: тёмная — dark, «Для чтения» — light, вход (всегда тёмный) — dark", () => {
     const css = rd("ui/css.js");
-    expect(css).toContain("html { color-scheme: dark; }");
-    expect(css).toContain("html.sa-light { color-scheme: light; }");
-    expect(css).toContain("html.sa-light [data-lens-dark] { color-scheme: dark; }");
+    // v244 (Доп. 570): с «only» — тёмный режим браузера (Chrome, Samsung Internet) не перекрашивает
+    expect(css).toContain("html { color-scheme: only dark; }");
+    expect(css).toContain("html.sa-light { color-scheme: only light; }");
+    expect(css).toContain("html.sa-light [data-lens-dark] { color-scheme: only dark; }");
     expect(css).toContain("Увидел в темной");
   });
   // «Линза» перекрашивает главную кнопку в стекло со светлой надписью (color — !important), а цвет значка или подписи,

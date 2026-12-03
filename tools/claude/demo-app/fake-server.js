@@ -1656,6 +1656,24 @@ export function makeServer(opts) {
         tg: { bot: true, name: "akademiya_demo_bot", hook: !!S.srv.hook, last: S.srv.last, linked: 5, auth: Object.values(S.tgAuth).filter((a) => !a.off).length + 2 },
         app: S.srv.app, staff: PEOPLE.length, tz: "Europe/Moscow", now: now() };
     }
+    // ── v244 (этап 83): «Внешний вид» в профиле — как supabase-stage83-looks.sql. В демо — только с opts.looks: без него
+    //    этапа будто нет (в демо один телефон, а человека меняют строкой демо: вид — настройка телефона, как раньше) ──
+    if (fn === "look_get" || fn === "look_set") {
+      if (!opts.looks) return { code: "PGRST202", message: "Could not find the function public." + fn };
+      if (!p) return { ok: false, error: "auth" };
+      S.looks = S.looks || {};
+      const r = S.looks[p.id] || null;
+      if (fn === "look_get") return r ? { ok: true, data: clone(r.data), at: r.at } : { ok: true, data: null };
+      const d = b.p_data;
+      if (!d || typeof d !== "object" || Array.isArray(d) || JSON.stringify(d).length > 16384) return { ok: false, error: "bad_request" };
+      const t = clock();
+      let at = Number(b.p_at);
+      if (!isFinite(at) || at > t + 300000 || at < t - 365 * 864e5) at = t;
+      at = Math.floor(at);
+      if (r && r.at > at) return { ok: true, kept: true, data: clone(r.data), at: r.at };
+      S.looks[p.id] = { data: clone(d), at };
+      return { ok: true, kept: false, at };
+    }
     // ── v106 (этап 40): «Утро руководителя» и вчерашние чек-листы для него ──
     if (fn === "morning_brief") {
       if (!p) return { ok: false, error: "auth" };

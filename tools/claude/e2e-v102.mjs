@@ -90,7 +90,7 @@ const lensProbe = (p) => p.evaluate(() => {
   const pick = (sel) => [...document.querySelectorAll(sel)].filter(vis).map(one);
   return {
     lens: document.documentElement.classList.contains("sa-lens"),
-    back: pick('[data-lens="back"]'), disc: pick('[data-lens="disc"]:not([data-top-search])'), sos: pick('[data-lens="sos"]'), avatar: pick('[data-lens="avatar"]'),
+    back: pick('[data-lens="back"]'), disc: pick('[data-lens="disc"]:not([data-top-search]):not([data-top-brush])'), sos: pick('[data-lens="sos"]'), avatar: pick('[data-lens="avatar"]'),
     hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   };
 });
@@ -153,7 +153,8 @@ if (want("CALM")) {
   for (const s of ["shift", "teamHub", "me"]) { await nav(o.page, s); hubs.push(await o.page.evaluate(() => document.querySelectorAll("[data-hub-ic] [data-lens], [data-hub-ic][data-lens]:not([data-hub-disc]), [data-hub-compact] [data-lens]").length)); }   // v111: значки кнопок-групп — линзы (e2e-v111)
   ok("CALM: значки в списках «Смены», «Команды» и «Я» — без кружков (плашки убраны в v78)", hubs.every((n) => n === 0), JSON.stringify(hubs));
   await nav(o.page, "checklist");
-  const ck = await o.page.evaluate(() => document.querySelectorAll("[data-lens]").length);
+  // v237 (Доп. 563): в верхней строке рядом с поиском — кисть «Внешний вид» (своя линза), её не считаем
+  const ck = await o.page.evaluate(() => document.querySelectorAll("[data-lens]:not([data-top-brush])").length);
   ok("CALM: чек-лист — кружки-галочки прежние (линза только у «назад» и поиска)", ck === 2, String(ck));
   await o.ctx.close();
 }

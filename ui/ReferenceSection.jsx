@@ -1,6 +1,7 @@
 // ui/ReferenceSection.jsx
 // Раздел «Справочник»: хаб → курс → глава → фото-тест.
 // Использует реальные токены темы приложения (T = S | A), чтобы выглядеть родным.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { RefArt } from "./reference-art";
 import React from "react";
@@ -134,9 +135,9 @@ function RefCard({ c, T, gold, dark, a11y, onGo, photos, profile }) {
       )}
       <div style={{ position: "relative", zIndex: 1, flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: "0 0 14px" }}>
         {/* v78 (Доп. 391): метки «Курс» и «Колода» над названием убраны — и так понятно; «Скоро» — у закрытого */}
-        {c.tag || !c.on ? <div style={{ ...T.modTag, ...labelStyle(a11y ? 15 : 13), color: gold }}>{c.tag || "Скоро"}</div> : null}
-        <div style={{ ...T.modTitle, fontSize: a11y ? 20 : 19, marginBottom: 3, color: photo ? ink : T.modTitle.color }}>{c.t}</div>
-        <div style={{ ...T.modSub, fontSize: a11y ? 14.5 : 12.5, color: photo ? sub : T.modSub.color, display: "flex", alignItems: "center", gap: 4 }}>{!c.on && Ico.lock(T.modSub.color, 12)}{c.s}</div>
+        {c.tag || !c.on ? <div style={{ ...T.modTag, ...labelStyle(bigText() ? 15 : 13), color: gold }}>{c.tag || "Скоро"}</div> : null}
+        <div style={{ ...T.modTitle, fontSize: bigText() ? 20 : 19, marginBottom: 3, color: photo ? ink : T.modTitle.color }}>{c.t}</div>
+        <div style={{ ...T.modSub, fontSize: bigText() ? 14.5 : 12.5, color: photo ? sub : T.modSub.color, display: "flex", alignItems: "center", gap: 4 }}>{!c.on && Ico.lock(T.modSub.color, 12)}{c.s}</div>
       </div>
       <div style={{ ...T.modArrow, position: "relative", zIndex: 1, alignSelf: "flex-end", paddingBottom: 16, fontSize: 18, color: photo ? (dark ? "rgba(244,236,216,0.75)" : "#5E4E34") : T.modArrow.color }}>{c.on ? "›" : ""}</div>
       <CoverEditButton id={id} title={c.t} profile={profile} a11y={!!a11y} list={photos} note={note} onPhoto={!!photo} />
@@ -173,7 +174,7 @@ function Hub({ T, gold, dark, a11y, openCourse, onSearch, onExit, isLeader, onBa
       {hintNode}
     <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "14px 14px 0" }}>
       <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onExit}>‹</button>
-      <span style={{ ...T.modTag, ...labelStyle(a11y ? 15 : 13), color: gold }}>Раздел</span>
+      <span style={{ ...T.modTag, ...labelStyle(bigText() ? 15 : 13), color: gold }}>Раздел</span>
       {/* v167 (Доп. 492): владельцу — вход в редактор справочника: разделы, главы, текст, фото */}
       {onEdit ? <button type="button" data-ref-edit="" data-lens-btn="soft" onClick={() => onEdit(null)}
         style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, minHeight: 36, padding: "0 14px", borderRadius: 999, border: `1px solid ${gold}66`,
@@ -232,7 +233,7 @@ function ChapterTile({ lesson, n, isQuiz, photos, T, gold, dark }) {
         ? <img src={photo} alt="" loading="lazy" decoding="async" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         : kind === "art" ? <div className="ref-mini" style={{ display: "grid", placeItems: "center", lineHeight: 0 }}>{renderIllMini(th.key, gold, dark)}</div>
         : kind === "quiz" ? Ico.cam(gold, 20)
-        : <span style={{ fontFamily: SERIF, fontSize: T.lessNumColor ? 21 : 19, fontWeight: T.lessNumColor ? "bold" : "normal", lineHeight: 1 }}>{n}</span>}
+        : <span style={{ fontFamily: SERIF, fontSize: bigText() ? 21 : 19, fontWeight: T.lessNumColor ? "bold" : "normal", lineHeight: 1 }}>{n}</span>}
       <div style={{ position: "absolute", inset: 0, borderRadius: 14, boxShadow: "inset 0 0 0 1px " + edge, pointerEvents: "none" }} />
     </div>
   );
@@ -249,7 +250,7 @@ function Course({ T, gold, dark, course, openLesson, onBack }) {
       <div style={{ fontFamily: SERIF, fontSize: 25, fontWeight: "bold", color: T.modTitle.color }}>{course.title}</div>
       <div style={{ color: T.modSub.color, fontSize: 12.5, marginTop: 4, lineHeight: 1.5 }}>{course.subtitle}</div>
     </div>
-    <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Программа</div>
+    <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Программа</div>
     <div className="sa-g2" style={T.lessList}>
       {course.lessons.map((l, i) => {
         const isQuiz = l.type === "quiz";
@@ -320,7 +321,7 @@ function Quiz({ T, gold, dark, lesson, onBack, onNext, nextLabel }) {
   return (<div style={T.screen}>
     <Head T={T} title={lesson.title} onBack={onBack} />
     <div style={T.quizWrap}>
-      <div style={{ ...T.quizProgress, ...labelStyle(dark ? 13 : 16) }}>Вопрос {step + 1} / {qs.length}</div>
+      <div style={{ ...T.quizProgress, ...labelStyle(bigText() ? 16 : 13) }}>Вопрос {step + 1} / {qs.length}</div>
       {q.img && <div style={{ marginBottom: 16 }}><Figure T={T}>{renderIll(q.img, gold, dark)}</Figure></div>}
       <div style={T.quizQ}>{q.q}</div>
       {q.options.map((opt, i) => {

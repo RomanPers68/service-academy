@@ -5,8 +5,9 @@
 // Медали, треки, вино, смены и шкала настроения остаются своими: это смысл, а не украшение.
 // Смена цвета — перезапуск (стили собираются при запуске): образец показывает выбранный цвет заранее, «Применить»
 // перезапускает и возвращает сюда же (sessionStorage sa_reopen, App.jsx). Вид — сразу, без перезапуска.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import React from "react";
-import { PALETTES, paletteId, toneOf, setPalette, SAMPLE, pcolor } from "../lib/palette.js";
+import { PALETTES, paletteId, toneOf, setPalette, SAMPLE, pcolor, pcss } from "../lib/palette.js";
 import { LOOKS, setHomeLook } from "../lib/home-look";
 import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
@@ -19,6 +20,22 @@ const LOOK_TEXT = {
   lens: { name: "Линза", sub: "стекло и мягкий свет" },
   now: { name: "Классика", sub: "плоские кнопки, без стекла" },
 };
+
+/** Переключатель из двух-трёх вариантов (тема, размер текста, вид): выбранный — залит цветом приложения. */
+function Seg({ light, label, opts, value, onPick, sub }) {
+  const gold = light ? GOLD_INK : GOLD;
+  const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
+  return (
+    <div role="radiogroup" aria-label={label} data-ql-seg={label} style={{ display: "flex", flex: 1, minWidth: 0, padding: 3, borderRadius: 999,
+      background: light ? pcolor("rgba(139,106,48,0.08)") : "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px " + line }}>
+      {opts.map(([v, lab]) => { const on = v === value; return (
+        <button key={v} type="button" role="radio" aria-checked={on} data-ql={label + ":" + v} onClick={() => { if (!on && onPick) { vibrate("light"); onPick(v); } }}
+          style={{ flex: 1, minWidth: 0, padding: "7px 6px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, whiteSpace: "nowrap",
+            color: on ? (light ? "#FFF8E8" : "#1A1008") : sub, fontWeight: on ? "bold" : "normal",
+            background: on ? (light ? gold : pcss("linear-gradient(180deg,#E4C88C,#C8A96E)")) : "transparent", transition: "background .2s, color .2s" }}>{lab}</button>); })}
+    </div>);
+}
+const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]], LOOK_OPTS = [["lens", "Линза"], ["now", "Классика"]];
 
 /** Кружок палитры: цвет акцента в этой теме, у выбранного — галочка. */
 function Swatch({ id, light, on, size = 30 }) {
@@ -41,21 +58,21 @@ function Sample({ id, light }) {
   return (
     <div data-appear-sample={id} style={{ marginTop: 12, padding: "12px 14px", borderRadius: 16,
       background: light ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.035)", border: "1px solid " + (light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.09)") }}>
-      <div style={{ ...labelStyle(12.5), color: acc }}>Сегодня · четверг</div>
-      <div style={{ fontFamily: "Georgia, serif", fontSize: 16, color: ink, marginTop: 3 }}>День · 12:00–20:00</div>
+      <div style={{ ...labelStyle(bigText() ? 13.5 : 12.5), color: acc }}>Сегодня · четверг</div>
+      <div style={{ fontFamily: "Georgia, serif", fontSize: bigText() ? 17 : 16, color: ink, marginTop: 3 }}>День · 12:00–20:00</div>
       <div style={{ height: 4, borderRadius: 2, marginTop: 10, background: light ? rgba(fill, 0.18) : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
         <div style={{ width: "62%", height: "100%", borderRadius: 2, background: fill }} />
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 11 }}>
-        <span style={{ color: sub, fontSize: 12.5 }}>5 из 8 уроков</span>
-        <span style={{ padding: "7px 16px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 13, fontWeight: "bold", color: acc,
+        <span style={{ color: sub, fontSize: bigText() ? 13.5 : 12.5 }}>5 из 8 уроков</span>
+        <span style={{ padding: "7px 16px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, fontWeight: "bold", color: acc,
           background: rgba(fill, light ? 0.12 : 0.14), boxShadow: `inset 0 0 0 1px ${rgba(fill, light ? 0.45 : 0.5)}` }}>Продолжить ›</span>
       </div>
     </div>
   );
 }
 
-export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
+export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, onA11y = null, onBig = null, onBack }) {
   const light = !!a11y;
   const cur = paletteId();
   const [picked, setPicked] = React.useState(cur);
@@ -77,9 +94,26 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
         <div style={T.lessHeadTitle}>Внешний вид</div>
       </div>
       <div style={{ flex: 1, padding: "16px 18px 24px" }}>
+        {/* ── v237 (Доп. 563): тема и размер текста — отдельно, меняются сразу ── */}
+        {onA11y || onBig ? (
+          <div data-lens-card="" data-appear="text" style={{ ...T.modCard, display: "block", padding: "12px 14px 12px", marginBottom: 12 }}>
+            <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Тема и текст</div>
+            <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>Светлая тема и крупный текст в любом сочетании, меняются сразу.</div>
+            {onA11y ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Тема</span>
+                <Seg light={light} label="Тема" opts={THEME_OPTS} value={light ? "light" : "dark"} onPick={(v) => onA11y(v === "light")} sub={T.modSub.color} />
+              </div>) : null}
+            {onBig ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Текст</span>
+                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => onBig(v === "big")} sub={T.modSub.color} />
+              </div>) : null}
+          </div>) : null}
+
         {/* ── цвет приложения ── */}
         <div data-lens-card="" data-appear="color" style={{ ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 }}>
-          <div style={{ ...labelStyle(light ? 14 : 13), color: gold }}>Цвет приложения</div>
+          <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Цвет приложения</div>
           <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>
             Меняется цвет кнопок, подписей и полос. Медали, треки, вино и смены в графике остаются своими.
           </div>
@@ -94,7 +128,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
                   style={{ ...optBase, border: "1px solid " + (on ? rgba(edge, light ? 0.75 : 0.8) : line),
                     background: on ? rgba(edge, light ? 0.1 : 0.1) : "transparent" }}>
                   <Swatch id={p.id} light={light} on={on} />
-                  <span style={{ fontSize: 12.5, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%" }}>{p.name}</span>
+                  <span style={{ fontSize: bigText() ? 13.5 : 12.5, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%" }}>{p.name}</span>
                 </div>
               );
             })}
@@ -107,11 +141,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
               </div>
               <div style={{ display: "flex", gap: 10 }}>
                 <button className="sa-btn" data-lens-btn="soft" onClick={() => { vibrate("light"); setPicked(cur); }}
-                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: 14, fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: bigText() ? 15 : 14, fontFamily: "Georgia, serif", cursor: "pointer" }}>
                   Оставить
                 </button>
                 <button className="sa-btn" data-lens-btn="main" onClick={apply}
-                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: 14, fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: bigText() ? 15 : 14, fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
                   Применить
                 </button>
               </div>
@@ -121,7 +155,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
 
         {/* ── вид: «Линза» или прежний ── */}
         <div data-lens-card="" data-appear="look" style={{ ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 }}>
-          <div style={{ ...labelStyle(light ? 14 : 13), color: gold }}>Вид</div>
+          <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>Вид</div>
           <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>Меняется сразу, на всех экранах.</div>
           <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
             {["lens", "now"].filter((v) => LOOKS.includes(v)).map((v) => {
@@ -134,8 +168,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", onBack }) {
                     border: "1px solid " + (on ? rgba(gold, 0.75) : line), background: on ? rgba(gold, 0.08) : "transparent" }}>
                   <LookGlyph kind={v} gold={gold} light={light} />
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 14, color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
-                    <span style={{ display: "block", fontSize: 12, color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
+                    <span style={{ display: "block", fontSize: bigText() ? 15 : 14, color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
+                    <span style={{ display: "block", fontSize: bigText() ? 13 : 12, color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
                   </span>
                 </div>
               );

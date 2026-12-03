@@ -7,6 +7,7 @@
 // v128 (Доп. 441), владелец: «Как ещё проще и удобнее мы можем сделать?» — «Да, давай». Поиск находит всю «Барную карту»:
 // коктейли, вина и крепкое; касание открывает карточку там же, в «Барной карте» (onCocktail, onDrink).
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GLOSSARY } from "../data/glossary";
@@ -65,7 +66,7 @@ export function SearchScreen({ T, a11y, role, modules = [], profile, onOpen, onR
   const textColor = a11y ? "#2e211a" : "#F5EFE2";
   // v73 (Доп. 386): подписи разделов — курсивом обычными буквами (T.secTitle — моноширинный капс); цветные полоски
   // слева у результатов убраны: смысл красной (найдено по аллергену) виден в строке «Содержит:», цвет модуля — в подписи.
-  const secT = { ...T.secTitle, ...labelStyle(a11y ? 15 : 13) };
+  const secT = { ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) };
   const query = norm(q.trim());
 
   const dishes = React.useMemo(() => dishesFor(profile?.restaurant), [profile?.restaurant]);

@@ -12,6 +12,7 @@
 // v126 (Доп. 439): выученное до v125 телефон досылает сам (lib/wine-sync.js); что ушло, помнит.
 // v127 (Доп. 440): «Барная карта» — те же экраны для крепкого. Вид напитка K (lib/drinks.js): поля, слова, ключи на
 // телефоне и функции сервера (крепкое — этап 45); без K — вина, как было.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { titleParts } from "../lib/bar-view";   // v128: «Русское / Original» — в две строки
@@ -279,7 +280,7 @@ export function WineDeck({ T, a11y, gold, green, red, wines, dishes = [], restau
                   <div style={{ display: "flex", flexDirection: "column", minHeight: "100%" }}>
                   {w.stop ? <div style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", borderRadius: "inherit" }}><div style={{ position: "absolute", top: 16, right: -36, transform: "rotate(35deg)", background: red, color: "#fff", fontSize: 10.5, letterSpacing: 1.5, padding: "4px 42px" }}>СЕГОДНЯ НЕТ</div></div> : null}
                   <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: reverse ? 150 : 200, margin: "2px 0 14px" }}>
-                    {w.img && !reverse ? <img src={w.img} alt="" decoding="async" data-wine-deck-photo="" style={{ display: "block", maxWidth: "100%", maxHeight: a11y ? 230 : 210, objectFit: "contain", borderRadius: 12 }} />
+                    {w.img && !reverse ? <img src={w.img} alt="" decoding="async" data-wine-deck-photo="" style={{ display: "block", maxWidth: "100%", maxHeight: bigText() ? 230 : 210, objectFit: "contain", borderRadius: 12 }} />
                       : <DrinkArt K={K} w={w} gold={gold} h={reverse ? 140 : 170} />}
                   </div>
                   <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 6 }}>{reverse ? K.t.whatIs : ""}{K.oneLabel(w)}{K.pathTest(w) ? " · " + K.t.pathBadge : ""}</div>
@@ -393,7 +394,7 @@ export function WineQuiz({ T, a11y, gold, green, red, wines, dishes = [], restau
     <div style={T.screen} className="sa-screen" data-wine-quiz={step} data-wine-quiz-kind={qq.kind}>
       {Head(K.t.quiz)}
       <div key={step} className="sa-cardpage-r" style={T.quizWrap}>
-        <div style={{ ...T.quizProgress, ...labelStyle(T.a11y ? 16 : 13) }}>Вопрос {step + 1} из {questions.length} · {restaurant}</div>
+        <div style={{ ...T.quizProgress, ...labelStyle(bigText() ? 16 : 13) }}>Вопрос {step + 1} из {questions.length} · {restaurant}</div>
         <div style={T.quizQ}>{qq.q}</div>
         {qq.options.map((opt, i) => {
           let st = { ...T.quizOpt, cursor: pick == null ? "pointer" : "default" };
@@ -454,7 +455,7 @@ export function WinePairQuiz({ T, a11y, gold, green, red, wines, dishes = [], re
     <div style={T.screen} className="sa-screen" data-wine-pairq={step}>
       {Head(K.t.pair)}
       <div key={step} className="sa-cardpage-r" style={T.quizWrap}>
-        <div style={{ ...T.quizProgress, ...labelStyle(T.a11y ? 16 : 13) }}>Блюдо {step + 1} из {questions.length} · {restaurant}</div>
+        <div style={{ ...T.quizProgress, ...labelStyle(bigText() ? 16 : 13) }}>Блюдо {step + 1} из {questions.length} · {restaurant}</div>
         {qq.img ? <img src={qq.img} alt="" data-wine-pairq-photo="" style={{ display: "block", width: "100%", height: 150, objectFit: "cover", borderRadius: 14, marginBottom: 12 }} /> : null}
         <div style={T.quizQ}>{qq.q}</div>
         {qq.options.map((opt, i) => {

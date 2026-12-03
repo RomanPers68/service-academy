@@ -34,6 +34,7 @@
 // цветом шумели, «Сервис-менеджер» уходил в две строки, «8 %» у своего трека упиралась в подпись. Название трека — в панели
 // по тапу (с «Ступенью» и описанием), весь список — «подробнее ›», свой трек — в строке приветствия; новичку при первом
 // входе — «Твоя роль. Тапни».
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { ROLES } from "../data/roles";
@@ -221,7 +222,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
             backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", transition: "box-shadow .3s ease, background .3s ease" }} />
           <span style={{ position: "relative", display: "inline-flex", opacity: x.open ? 1 : 0.45 }}>{roleIcon(x.r, ic, Math.round(d * 0.42))}</span>
           {badge ? (
-            <span data-track-pct="" style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%)", fontFamily: "monospace", fontSize: a11y ? 11 : 10.5, letterSpacing: 1, whiteSpace: "nowrap",
+            <span data-track-pct="" style={{ position: "absolute", bottom: -5, left: "50%", transform: "translateX(-50%)", fontFamily: "monospace", fontSize: bigText() ? 11 : 10.5, letterSpacing: 1, whiteSpace: "nowrap",
               color: x.cur ? gold : ic, padding: "1px 6px", borderRadius: 999, background: pageBg, border: `1px solid ${x.cur ? gold : ic}66`, lineHeight: 1.3 }}>{badge}</span>
           ) : !x.open ? (
             <span aria-hidden style={{ position: "absolute", bottom: -6, left: "50%", transform: "translateX(-50%)", width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center",
@@ -240,8 +241,8 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
     const c = x.open ? (a11y ? inkOf(x.r.color, true) : x.r.color) : "#8A8070";
     const pct = Math.max(0, Math.min(100, x.pct || 0));
     // v73 (Доп. 386): подписи («Ступень 2/4», «твой», «не начат») — курсивом, обычными буквами; моноширинный — только проценту
-    const label = { ...labelStyle(a11y ? 13.5 : 13), whiteSpace: "nowrap" };
-    const mono = { fontFamily: "monospace", fontSize: a11y ? 11 : 10.5, letterSpacing: 0.6, whiteSpace: "nowrap" };
+    const label = { ...labelStyle(bigText() ? 13.5 : 13), whiteSpace: "nowrap" };
+    const mono = { fontFamily: "monospace", fontSize: bigText() ? 11 : 10.5, letterSpacing: 0.6, whiteSpace: "nowrap" };
     return (<>
       <div data-track-head="" style={{ display: "flex", alignItems: "baseline", gap: 6, minWidth: 0, paddingRight: 28 }}>
         <span style={{ fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 17, lineHeight: 1.2, color: x.open ? inkOf(x.r.color, a11y) : T.modSub.color, whiteSpace: "nowrap", flexShrink: 0 }}>{x.r.label}</span>

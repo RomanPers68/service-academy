@@ -79,6 +79,8 @@ html.sa-lens [data-lens="back"]{width:32px!important;height:32px!important;min-w
   font-size:21px!important;line-height:1!important;color:var(--lk-gold)!important;padding:0 1px 3px 0!important}
 /* поиск в верхней строке — круглая линза 28 px (был скруглённый квадрат 28 × 26) */
 html.sa-lens [data-top-search][data-lens]{height:28px!important;border-radius:50%!important}
+/* v237: кисточка «Оформление» рядом с поиском — такая же круглая линза */
+html.sa-lens [data-top-brush][data-lens]{width:28px!important;height:28px!important;border-radius:50%!important}
 
 /* ── v103: чат (ui/chat.jsx, ui/chat-cards.jsx — стили по классам): кружок чата и людей (в шапке, списке, поиске,
    упоминаниях), «назад» в шапке, кружки листа действий («Фото» … «Опаздываю»), «вниз», колокольчик — линзы.

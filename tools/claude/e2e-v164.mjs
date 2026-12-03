@@ -129,7 +129,7 @@ async function open({ who = "roman", light = false, width = 390, height = 844, h
   await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase("sa_photos"); q.onsuccess = q.onerror = q.onblocked = () => r(); }));
   await page.goto(URL0, { waitUntil: "load" });
   await ready(page, errs); await page.waitForTimeout(wait);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 // приложение закрыли и открыли на том же телефоне: память пуста, телефон (IndexedDB, localStorage) прежний
@@ -160,7 +160,7 @@ async function roman(o = {}) {
   if (!Object.values(done).every(Boolean)) r.errs.push("обложки не встали: " + JSON.stringify(done));
   await wipePhone(r.page);
   await relaunch(r.page, r.errs, { flags: o.flags || {}, wait: o.wait === undefined ? 1300 : o.wait });
-  if (o.light) { await r.page.getByText("Для чтения").first().click().catch(() => r.errs.push("нет «Для чтения»")); await r.page.waitForTimeout(1200); }
+  if (o.light) { await r.page.getByText("Для чтения").first().click().catch(() => r.errs.push("нет «Для чтения»")); await r.page.waitForTimeout(1200); await r.page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return r;
 }
 const ticket = (page) => page.evaluate(() => { const c = document.querySelector("[data-now-card]"); if (!c) return null; const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -215,7 +215,7 @@ if (want("LIGHT")) {
   { const { ctx, page, errs } = await roman({ width: 393, height: 852, wait: 600 });
     await page.evaluate(() => localStorage.setItem("sa_home_look", "now"));
     await relaunch(page, errs, { wait: 2400 });
-    await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1500); await top(page);
+    await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1500); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ await top(page);
     const t = await ticket(page);
     ok("LIGHT «Как сейчас»: бумажный билет с фото, на фото сургучная печать и слово кнопки", !!t && t.hero === "paper" && !!t.img && t.img.nw > 0 && t.seal === "wax" && /^(Начать|Дальше)$/.test(t.cta) && t.scrim === 1, t && [t.hero, t.img, t.seal, t.cta]);
     if (t && t.img) { const L = await lumOf(page, boxesOf(t)); ok("LIGHT «Как сейчас»: название и слово на кнопке читаются", L.title.mean >= 185 && L.title.min <= 80 && L.cta.mean >= 150 && L.cta.min <= 110, L); }

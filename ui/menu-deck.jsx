@@ -1,3 +1,4 @@
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
@@ -205,7 +206,7 @@ export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant,
                       не видна; теперь она поверх фото, в левом углу — в правом кнопка «фото на весь экран» */}
                   {d.stop && <div data-deck-stop="" style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", borderRadius: "inherit", zIndex: 2 }}><div style={{ position: "absolute", top: 16, left: -36, transform: "rotate(-35deg)", background: a11y ? "#A33A2A" : "#B8352A", color: "#fff", fontSize: 10.5, letterSpacing: 1.5, padding: "4px 42px", boxShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>СЕГОДНЯ НЕТ</div></div>}
                   <div style={{ position: "relative" }}>
-                    <DishPhoto src={d.img} h={a11y ? 270 : 230} />
+                    <DishPhoto src={d.img} h={bigText() ? 270 : 230} />
                     {d.img && <span onClick={(e) => { e.stopPropagation(); setZoom(d.img); vibrate("light"); }} aria-label="Фото на весь экран"
                       style={{ position: "absolute", right: 10, top: 10, width: 34, height: 34, borderRadius: 18, background: "rgba(0,0,0,0.55)", color: "#EFE4C8", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, cursor: "pointer" }}>⤢</span>}
                   </div>
@@ -348,7 +349,7 @@ export function AllergenSprint({ T, a11y, gold = GOLD, green = "#5DBB8A", red = 
             </div>
             <div style={{ height: 4, borderRadius: 3, background: a11y ? pcolor("rgba(139,106,48,0.2)") : pcolor("rgba(214,178,102,0.16)"), marginBottom: 12 }}><div style={{ width: `${(left / 30) * 100}%`, height: "100%", borderRadius: 3, background: left <= 5 ? red : gold, transition: "width 1s linear" }} /></div>
             <div onTouchStart={onTS} onTouchEnd={onTE} className="sa-fadein" key={q.d.id + q.al} data-lens-card={flash ? (flash.ok ? "ok" : "bad") : ""} style={{ ...frost, padding: 16, position: "relative", overflow: "hidden", borderColor: flash ? (flash.ok ? green : red) : undefined, transition: "border-color .15s" }}>
-              <DishPhoto src={q.d.img} h={a11y ? 200 : 170} />
+              <DishPhoto src={q.d.img} h={bigText() ? 200 : 170} />
               <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: text, lineHeight: 1.2 }}>{q.d.name}</div>
               <div style={{ fontSize: 12.5, color: sub, marginTop: 2 }}>{(q.d.ingredients || []).slice(0, 5).join(", ")}</div>
               <div style={{ marginTop: 12, textAlign: "center" }}>

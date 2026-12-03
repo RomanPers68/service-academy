@@ -55,7 +55,7 @@ async function open({ who = "anna", light = false, cards = true } = {}) {
   await page.evaluate((w) => { localStorage.clear(); localStorage.setItem("__demo_who", w); }, who);
   await page.goto(URL0, { waitUntil: "load" });
   await boot(page, errs, cards);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 const reload = async (page, errs, cards = false) => { await page.goto(URL0, { waitUntil: "load" }); await boot(page, errs, cards); };

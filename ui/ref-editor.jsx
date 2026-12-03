@@ -12,6 +12,7 @@
 //   • Черновик главы сам сохраняется на телефоне: закрыл не дописав, открыл и продолжил.
 // «Гид по приложению» здесь не правится: он обновляется вместе со сборками. Ассистент под текстом главы — ui/ref-assist.jsx (v168).
 // «Главы из документа» в экране раздела — ui/ref-split.jsx (v169): большой документ раскладывается на несколько глав.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -485,7 +486,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
   const arrow = (on) => ({ width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0, cursor: on ? "pointer" : "default", background: "transparent",
     border: `1px solid ${brd}`, opacity: on ? 1 : 0.3, padding: 0 });
   const chip = (c) => ({ display: "inline-block", padding: "2px 8px", borderRadius: 999, fontSize: 11.5, lineHeight: 1.5, color: c, border: `1px solid ${c}77`, whiteSpace: "nowrap" });
-  const fieldLab = { ...labelStyle(dark ? 13 : 13.5), color: muted, margin: "10px 2px 5px" };
+  const fieldLab = { ...labelStyle(bigText() ? 13.5 : 13), color: muted, margin: "10px 2px 5px" };
   const header = (title, back, right = null) => (
     <div style={T.lessHead}><button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={back}>‹</button><div style={T.lessHeadTitle}>{title}</div>{right}</div>);
   const status = (<>

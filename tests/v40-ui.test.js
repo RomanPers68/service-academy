@@ -4,6 +4,7 @@
 // картинкой (lib/master-image.js). Здесь — разметка и тексты; вид в обеих темах на 320–430 px —
 // в браузере: /home/claude/preview/mastery-harness (shoot.mjs, interact.mjs).
 import { describe, it, expect } from "vitest";
+import { asRead } from "./_legacy-read.js";   // v237: «Для чтения» как было — светлая тема с крупным текстом
 import React from "react";
 import { renderToString } from "react-dom/server";
 
@@ -167,7 +168,7 @@ describe("v40 UI: карточка на главной", () => {
 
   it("длинный шаг — до трёх строк, подпись — одна; светлая тема — текст от 13 px, метки от 11 px", () => {
     const step = { id: "tier:fixes", text: "Ещё 12 исправленных ошибок до серебра «Работа над ошибками»", sub: "Открой «Работу над ошибками» и ответь верно там, где раньше ошибся.", go: "mistakes", done: false, kind: "tier", fam: "fixes" };
-    const html = R(h(MasteryHomeCard, { a11y: true, step, state: stateOf("mid"), newCount: 2 }));
+    const html = asRead(true, () => R(h(MasteryHomeCard, { a11y: true, step, state: stateOf("mid"), newCount: 2 })));
     expect(html).toContain('class="ms-clamp ms-l3"');
     expect(html).toContain('class="ms-clamp ms-l1"');
     for (const f of fontSizes(html)) expect(f.px).toBeGreaterThanOrEqual(f.mono ? 11 : 13);
@@ -411,7 +412,7 @@ describe("v40 UI: экран «Путь мастера»", () => {
   it("светлая тема «Для чтения»: текст от 13 px, метки от 11 px; тёмная — от 12 и 10 px; нет «эмодзи» семейств", () => {
     for (const fx of ["newbie", "mid", "master"]) {
       const props = { masters: { ...MASTERS, can_prize: true }, focus: fx === "master" ? "certificate" : "fresh", earned: { tiers: {}, fw: false, master: fx === "master" ? { core: "2026-10-12" } : {} } };
-      const lt = screen(fx, { ...props, a11y: true, T: A });
+      const lt = asRead(true, () => screen(fx, { ...props, a11y: true, T: A }));
       for (const f of fontSizes(lt)) expect([fx, f.px >= (f.mono ? 11 : 13)]).toEqual([fx, true]);
       const dk = screen(fx, props);
       for (const f of fontSizes(dk)) expect([fx, f.px >= (f.mono ? 10 : 12)]).toEqual([fx, true]);

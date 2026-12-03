@@ -50,10 +50,10 @@ describe("v73: подпись-метка — курсив с засечками"
 describe("v73: главная и вкладки", () => {
   const home = rd("ui/screens-roleselect.jsx");
   it("главная: заведение, «пульс недели», ранг книги, «бета», «новое» и «скоро» — курсивом; ✦ нет; полосок у треков нет", () => {
-    expect(home).toContain('<div style={{ ...labelStyle(a11y ? 14 : 13), color: T.modSub.color, whiteSpace:"nowrap" }}>{profile.restaurant}</div>');
+    expect(home).toContain('<div style={{ ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color, whiteSpace:"nowrap" }}>{profile.restaurant}</div>');
     expect(home).toContain('>хорошей смены</div> : null}');
     expect(home).toContain('const MOOD_TITLE = { good: "Хорошая смена", ok:');
-    expect(home).toContain('<span style={{ ...labelStyle(a11y ? 13.5 : 12.5), color: a11y ? "#7A5D2A" : "#C8A96E" }}>Пульс недели</span>');
+    expect(home).toContain('<span style={{ ...labelStyle(bigText() ? 13.5 : 12.5), color: a11y ? "#7A5D2A" : "#C8A96E" }}>Пульс недели</span>');
     expect(home).toContain("{bs.rank.label}</span>");
     expect(home).toContain(">бета</span>}");
     expect(home).toContain(">новое</div>");

@@ -18,6 +18,7 @@
 //
 // Модуль ленивый: грузится фоном, без него работает классический вид.
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -178,7 +179,7 @@ function SayAloud({ phrase, onVoice, a11y }) {
           ) : (
             // v40: размер — как в CSS: в светлой теме («Для чтения», a11y) 13 px — то же, что правило
             // html.sa-light .tb-say>div:not([class]) в ui/table-css-lesson.js; в тёмной — 12,5 px, как было
-            <div style={{ fontSize: a11y ? 13 : 12.5, color: "var(--sub)", margin: "0 0 10px", lineHeight: 1.45 }}>Проговори фразу вслух, как живому гостю. Получилось?</div>
+            <div style={{ fontSize: bigText() ? 13 : 12.5, color: "var(--sub)", margin: "0 0 10px", lineHeight: 1.45 }}>Проговори фразу вслух, как живому гостю. Получилось?</div>
           )}
           {err ? <p className="tb-heard">{err}</p> : null}
           <div className="row">

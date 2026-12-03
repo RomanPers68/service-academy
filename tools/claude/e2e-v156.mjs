@@ -45,7 +45,7 @@ async function open({ who = "maria", light = false, width = 390, height = 844 } 
   await page.evaluate(() => { setInterval(() => { const b = document.querySelector("[data-ms-moment] [data-sa-back], .ms-toast [data-lens-x]"); if (b) b.click();
     const g = [...document.querySelectorAll("#demo-tgchat button, #demo-tgchat [role=button]")].find((x) => /Готово/.test(x.textContent)); if (g) g.click(); }, 150); });
   await page.addStyleTag({ content: "#demo-tg{display:none!important}" });
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   // тихая подгрузка сводки меню (lib/tip-sync.js) — через 5 с после старта
   await page.waitForFunction(() => !!localStorage.getItem("sa_tip_avail") && !!localStorage.getItem("sa_tip_sync"), null, { timeout: 20000 }).catch(() => {});
   return { ctx, page, errs };

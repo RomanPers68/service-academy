@@ -6,6 +6,7 @@
 // только последние реплики для контекста. Пока функция не развёрнута,
 // экран честно объясняет, что настроить (supabase/AI-SETUP.md).
 // ─────────────────────────────────────────────────────────────────────
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { hintsFor } from "../data/hints";
@@ -688,10 +689,10 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
                 {UI_SVG.ai(gold, 26)}
               </div>
             </div>
-            <div data-mentor-hello="" style={{ color: T.lessHeadTitle?.color, fontFamily: ACCENT_SERIF, fontSize: a11y ? 20 : 18, fontWeight: "bold", textAlign: "center", marginBottom: 8 }}>
+            <div data-mentor-hello="" style={{ color: T.lessHeadTitle?.color, fontFamily: ACCENT_SERIF, fontSize: bigText() ? 20 : 18, fontWeight: "bold", textAlign: "center", marginBottom: 8 }}>
               Привет, {profile?.name || "коллега"}!
             </div>
-            <div style={{ color: sub, fontSize: a11y ? 15 : 14, lineHeight: 1.65, textAlign: "center", marginBottom: 4 }}>
+            <div style={{ color: sub, fontSize: bigText() ? 15 : 14, lineHeight: 1.65, textAlign: "center", marginBottom: 4 }}>
               Я знаю стандарты Service Academy и помогу с любой рабочей ситуацией:
               гости, конфликты, подача, запара. Спрашивай как коллегу или начни с готового вопроса:
             </div>
@@ -702,7 +703,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {quickFor(profile?.position).map((q, i) => (
               <button key={i} className="sa-btn sa-pagein" data-lens-card="" onClick={() => send(q)}
-                style={{ ...glass, animationDelay: (i * 0.06) + "s", padding: "12px 14px", textAlign: "left", cursor: "pointer", color: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: a11y ? 14.5 : 13.5, lineHeight: 1.45 }}>
+                style={{ ...glass, animationDelay: (i * 0.06) + "s", padding: "12px 14px", textAlign: "left", cursor: "pointer", color: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: bigText() ? 14.5 : 13.5, lineHeight: 1.45 }}>
                 {q}
               </button>
             ))}
@@ -713,7 +714,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
           <div key={i} style={{ display: "flex", justifyContent: m.role === "user" ? "flex-end" : "flex-start" }}>
             <div className="dlg-in" style={{
               // Размер как у читаемого текста приложения (правка 170): в тёмной теме было 13,5 — мелко
-        maxWidth: "86%", padding: "12px 15px", fontSize: a11y ? 16 : 15, lineHeight: 1.7,
+        maxWidth: "86%", padding: "12px 15px", fontSize: bigText() ? 16 : 15, lineHeight: 1.7,
               fontFamily: "Georgia, serif",
               ...frost(m.role === "user"),
               borderRadius: RADIUS.lg,
@@ -727,7 +728,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
                   {cards.map((card, k) => <VisualCard key={k} card={card} />)}
                   {/* v152 (Доп. 476): ответ с поиском — откуда взято */}
                   {m.role === "assistant" && Array.isArray(m.web) && m.web.length ? (
-                    <div data-ai-web={m.web.length} style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${gold}33`, fontSize: a11y ? 14 : 13, color: sub, lineHeight: 1.6 }}>
+                    <div data-ai-web={m.web.length} style={{ marginTop: 10, paddingTop: 8, borderTop: `1px solid ${gold}33`, fontSize: bigText() ? 14 : 13, color: sub, lineHeight: 1.6 }}>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 5, verticalAlign: "-2px" }}>{WEB_ICON(gold)}{m.check ? "Проверил в интернете:" : "Нашёл в интернете:"}</span>{" "}
                       {oneSite(m.web).map((s, k) => (
                         <React.Fragment key={k}>{k ? " · " : ""}<button type="button" data-ai-web-src={s.url} onClick={() => openOut(s.url)} title={s.title || s.url}
@@ -735,7 +736,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
                     </div>) : null}
                   {/* v154: искали в интернете, но поиск не ответил — ответ без него (причина — по «Проверить в интернете») */}
                   {m.role === "assistant" && m.webMiss ? (
-                    <div data-ai-web-miss="" title={m.webMiss} style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6, fontSize: a11y ? 13.5 : 12.5, color: sub, lineHeight: 1.5 }}>
+                    <div data-ai-web-miss="" title={m.webMiss} style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 6, fontSize: bigText() ? 13.5 : 12.5, color: sub, lineHeight: 1.5 }}>
                       {WEB_ICON(sub)}<span>Ответ без интернета: поиск сейчас не ответил</span></div>) : null}
                   {/* v152: последний ответ о напитке — проверить в интернете (каждый поиск стоит денег: только по нажатию) */}
                   {m.role === "assistant" && !m.viaWeb && i === msgs.length - 1 && !sending && webCheckable((msgs.slice(0, i).reverse().find(x => x.role === "user") || {}).content) ? (

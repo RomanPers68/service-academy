@@ -70,7 +70,7 @@ async function open({ who = "anna", light = false, cards = true, width = 390, he
   await boot(page, errs, cards);
   // v175: видео первым экраном — не здесь (e2e-v175.mjs): все шесть роликов — «выбрала текст»
   await page.evaluate(() => localStorage.setItem("sa_intro_seen_Анна_Смирнова", JSON.stringify({ "spg-0-1": "text", "s0-1": "text", "c0-1": "text", "m0-1": "text", "sm0-1": "text", "bar0-1": "text" })));
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 const lesson = async (page, id, ms = 1800) => { const r = await page.evaluate((x) => (window.__saLesson ? window.__saLesson(x) : false), id); await page.waitForTimeout(ms); return r; };

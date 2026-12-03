@@ -1,6 +1,7 @@
 // ui/lesson-done.jsx — v158 (Доп. 483): тихая строка под кнопкой после «Урок пройден».
 // Бокал цели дня доливается на глазах (тот же бокал, что в табличке на главной и в шапке трека), рядом — сколько шагов
 // до конца раздела. Слова и счёт — lib/lesson-done.js. Ни шторок, ни затемнений (Доп. 205).
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import React from "react";
 import { Wine, palette } from "./day-emblems";
 import { doneNote } from "../lib/lesson-done";
@@ -19,7 +20,7 @@ export function DoneNote({ goal, left = null, a11y = false, sub }) {
   const p = palette(a11y);
   return (
     <div data-done-note="" role="status" className="sa-fadein" style={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: "3px 14px",
-      marginTop: 12, fontSize: a11y ? 14.5 : 13.5, lineHeight: 1.35, color: sub || p.sub }}>
+      marginTop: 12, fontSize: bigText() ? 14.5 : 13.5, lineHeight: 1.35, color: sub || p.sub }}>
       {n.goal ? (
         <span data-done-goal={n.goal.reached ? "reached" : "going"} style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap", color: p.gold, fontWeight: "bold" }}>
           <Wine s={22} pct={pct} a11y={a11y} />{n.goal.text}

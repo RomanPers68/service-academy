@@ -5,6 +5,7 @@
 //   3) «Опиши за 60 секунд» — расскажи о блюде вслух, сравни с эталоном
 // Плюс редактор блюд для менеджеров (localStorage: sa_menu_custom).
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
@@ -233,7 +234,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
   if (!restaurant) return (
     <div style={T.screen} className="sa-screen">
       {Head("Меню ресторана")}
-      <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Выбери ресторан</div>
+      <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Выбери ресторан</div>
       <div style={{ padding: "0 14px" }}>
         {venues.map(r => (
           <div key={r} className="sa-card" data-lens-card="" style={{ ...T.modCard, margin: "0 0 10px" }} onClick={() => setRestaurant(r)} {...onActivate(() => setRestaurant(r))}>
@@ -306,7 +307,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
       <div style={{ padding: "8px 18px 0", color: T.modSub.color, fontSize: 12.5, lineHeight: 1.5 }}>
         {/* v224 (Доп. 550): служебная строка (сколько блюд, откуда, номер сборки, пищевая ценность) — только тем, кто правит
             меню. Официанту она ни о чём не говорит: владелец увидел её на снимке экрана сотрудника. */}
-        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v236</span></span> : null}
+        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v237</span></span> : null}
         {/* Доп. 274: видно, у каких блюд ИМЕННО ВАШЕГО меню нет пищевой ценности */}
         {canEdit && dishes.length > 0 && (() => {
           const miss = dishes.filter(d => !dishNutrition(d));
@@ -349,7 +350,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
         {shareStale && <div style={{ color: T.modSub.color, fontSize: 12.5, marginTop: 4 }}>Нет связи. Показываю меню, сохранённое при прошлом открытии. Обновится, когда появится сеть.</div>}
       </div>
 
-      <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Тренировка</div>
+      <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Тренировка</div>
       <div className="sa-g2" style={{ padding: "0 14px" }}>
         {newDishes.length > 0 && (
           <div className="sa-card" data-span="" data-lens-card={learned ? "ok" : "hi"} style={{ ...T.modCard, margin: "0 0 12px", border: `1px solid ${learned ? green : gold}${learned ? "77" : "AA"}` }}
@@ -787,7 +788,7 @@ function MenuQuiz({ T, gold, green, red, dishes, Head, restaurant }) {
     <div style={T.screen} className="sa-screen">
       {Head("Викторина")}
       <div key={step} className="sa-cardpage-r" style={T.quizWrap}>
-        <div style={{ ...T.quizProgress, ...labelStyle(T.a11y ? 16 : 13) }}>Вопрос {step + 1} из {questions.length} · {restaurant}</div>
+        <div style={{ ...T.quizProgress, ...labelStyle(bigText() ? 16 : 13) }}>Вопрос {step + 1} из {questions.length} · {restaurant}</div>
         <div style={T.quizQ}>{q.q}</div>
         {q.options.map((opt, i) => {
           let st = { ...T.quizOpt, cursor: pick === null ? "pointer" : "default" };
@@ -1535,7 +1536,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
         </div>
         )}
       </div>
-      <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Свои блюда ({vis(list).length}{eq || ecat ? ` из ${list.length}` : ""})</div>
+      <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Свои блюда ({vis(list).length}{eq || ecat ? ` из ${list.length}` : ""})</div>
       <div style={{ padding: "0 14px 14px" }}>
         {!list.length && <div style={{ color: T.modSub.color, fontSize: 12.5, padding: "6px 4px" }}>Пока пусто. Добавь реальные блюда, и команда будет тренироваться на них.</div>}
         {groupByCat(vis(list)).map(g => (
@@ -1568,7 +1569,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
       </div>
       {/* Доп. 154: серверное меню и примеры — тоже поштучно: тап — править (копия уходит в свои), ✕ — удалить */}
       {orphanShared.length > 0 && (<>
-        <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Меню команды на сервере ({orphanShared.length})</div>
+        <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Меню команды на сервере ({orphanShared.length})</div>
         <div style={{ padding: "0 14px 14px" }}>
           <div style={{ color: T.modSub.color, fontSize: 12.5, padding: "0 4px 8px", lineHeight: 1.5 }}>По тапу поправишь (копия появится в своих), ✕ удалит. Изменения уйдут команде после «Опубликовать».</div>
           {vis(orphanShared).map(d => (
@@ -1591,7 +1592,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
         </div>
       )}
       {archived.length > 0 && (<>
-        <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Архив ({archived.length})</div>
+        <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Архив ({archived.length})</div>
         <div style={{ padding: "0 14px 14px" }}>
           <div style={{ color: T.modSub.color, fontSize: 12.5, padding: "0 4px 8px", lineHeight: 1.5 }}>Убранные позиции. Официанты и Наставник их не видят. «Вернуть» вернёт в меню, «Навсегда» удалит без возврата.</div>
           {archived.map(d => (
@@ -1608,7 +1609,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
         </div>
       </>)}
       {sampleList.length > 0 && (<>
-        <div style={{ ...T.secTitle, ...labelStyle(T.a11y ? 15 : 13) }}>Примеры-заготовки ({sampleList.length})</div>
+        <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Примеры-заготовки ({sampleList.length})</div>
         <div style={{ padding: "0 14px 24px" }}>
           <div style={{ color: T.modSub.color, fontSize: 12.5, padding: "0 4px 8px", lineHeight: 1.5 }}>Учебные блюда для старта. По тапу переделаешь под своё, ✕ уберёт с этого телефона. После публикации меню команды они скроются сами.</div>
           {vis(sampleList).map(d => (

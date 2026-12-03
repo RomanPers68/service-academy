@@ -6,6 +6,7 @@
 //                 под главной карточкой, после разминки пропадает);
 //   WeekCard    — «Чек недели готов» (по понедельникам);
 //   RemindSheet — «Напоминания» за час до смены (этап 22б); v137 — и уведомления на телефон (этап 48).
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -108,7 +109,7 @@ export function DayChips({ a11y, streak, steps = 0, goal = 2, onGoal, today, mas
           <Medal s="var(--dp-m,32px)" pct={0} a11y={a11y}><Flame s="var(--dp-i,19px)" lit={false} a11y={a11y} /></Medal>
           <span className="sa-dp-txt" aria-hidden="true">
             <Val main="Первый день" a11y={a11y} big={17} />
-            <span style={{ fontSize: a11y ? 13 : 12, color: p.sub, marginTop: 4, lineHeight: 1.35 }}>серия, цель дня и значки начнутся с первого урока</span>
+            <span style={{ fontSize: bigText() ? 13 : 12, color: p.sub, marginTop: 4, lineHeight: 1.35 }}>серия, цель дня и значки начнутся с первого урока</span>
           </span>
         </span>
       </div>
@@ -213,7 +214,7 @@ export function WarmupCard({ a11y, shift, known = true, done, onStart, compact =
           border: "1px solid " + c.line, background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,240,205,0.05)" }}>
         <span style={{ color: c.gold, display: "inline-flex", flexShrink: 0 }}><Ic n="clock" s={16} /></span>
         <span style={{ flex: 1, minWidth: 0 }} aria-hidden="true">
-          <span style={{ display: "block", ...labelStyle(a11y ? 14 : 13), color: c.gold, lineHeight: 1.3 }}>Разминка</span>
+          <span style={{ display: "block", ...labelStyle(bigText() ? 14 : 13), color: c.gold, lineHeight: 1.3 }}>Разминка</span>
           <span style={{ display: "block", fontSize: 12.5, color: c.text, lineHeight: 1.3, marginTop: 1 }}>{when}</span>
         </span>
         <span aria-hidden="true" style={{ color: c.gold, fontSize: 15, lineHeight: 1, flexShrink: 0 }}>›</span>

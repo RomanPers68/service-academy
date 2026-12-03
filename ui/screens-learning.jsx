@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
@@ -101,10 +102,10 @@ function NextTestCta({ T, a11y, nextTest }) {
   const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   return (
     <div data-mistakes-next="" style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-      <div style={{ fontSize: a11y ? 14 : 13.5, lineHeight: 1.45, color: T.modSub.color, maxWidth: 300, textWrap: "balance" }}>
+      <div style={{ fontSize: bigText() ? 14 : 13.5, lineHeight: 1.45, color: T.modSub.color, maxWidth: 300, textWrap: "balance" }}>
         {nextTest.ready ? "Тема «" + nextTest.title + "» пройдена, осталось сдать тест" : "Ближайший тест в конце темы «" + nextTest.title + "»"}</div>
       <button type="button" className="sa-btn" data-lens-btn="main" data-mistakes-go={nextTest.ready ? "test" : "lesson"} onClick={nextTest.onOpen}
-        style={{ minHeight: 46, padding: "0 28px", borderRadius: 999, border: "none", background: gold, color: "#1A1008", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: a11y ? 16 : 15, cursor: "pointer" }}>{nextTest.ready ? "Пройти тест" : "Продолжить тему"}</button>
+        style={{ minHeight: 46, padding: "0 28px", borderRadius: 999, border: "none", background: gold, color: "#1A1008", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: bigText() ? 16 : 15, cursor: "pointer" }}>{nextTest.ready ? "Пройти тест" : "Продолжить тему"}</button>
     </div>
   );
 }
@@ -1556,7 +1557,7 @@ export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComple
                 : highlightTerms(leadInfo.lead, undefined, line);
               return (
                 <React.Fragment key={i}>
-                  <div data-lesson-first="" style={{ ...T.para, fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: T.a11y ? 21.5 : 19.5, lineHeight: 1.36,
+                  <div data-lesson-first="" style={{ ...T.para, fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: bigText() ? 21.5 : 19.5, lineHeight: 1.36,
                     letterSpacing: -0.1, color: T.a11y ? "#2A1F0E" : "#F2E8D2", margin: "0 0 12px" }}>{lead}</div>
                   {leadInfo.rest ? <div style={T.para}>{inline(leadInfo.rest, T.para)}</div> : null}
                 </React.Fragment>
@@ -1943,7 +1944,7 @@ export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComple
       <div style={T.screen}>
         <div style={{ ...T.lessHead, gap: 8 }}><button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={() => { commitPending(); onBack(); }}>‹</button>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div data-quiz-kind style={{ ...labelStyle(light ? 14.5 : 13), color: light ? pcolor("#7A5A1E") : GOLD, marginBottom: 2 }}>{isInfo(mod) ? "Самопроверка" : "Тест"} · {nQ} {nQ % 10 === 1 && nQ % 100 !== 11 ? "вопрос" : (nQ % 10 >= 2 && nQ % 10 <= 4 && (nQ % 100 < 10 || nQ % 100 >= 20)) ? "вопроса" : "вопросов"}</div>
+            <div data-quiz-kind style={{ ...labelStyle(bigText() ? 14.5 : 13), color: light ? pcolor("#7A5A1E") : GOLD, marginBottom: 2 }}>{isInfo(mod) ? "Самопроверка" : "Тест"} · {nQ} {nQ % 10 === 1 && nQ % 100 !== 11 ? "вопрос" : (nQ % 10 >= 2 && nQ % 10 <= 4 && (nQ % 100 < 10 || nQ % 100 >= 20)) ? "вопроса" : "вопросов"}</div>
             <div data-quiz-title style={{ ...T.lessHeadTitle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{quizTopic(lesson.title)}</div>
           </div>
           <QuizPlates mistakes={mistakesNow} light={light} justBroke={pendingBad} />
@@ -1954,7 +1955,7 @@ export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComple
           {quizState.step === 0 && !quizState.answers.length ? <QuizRuleNote n={nQ} light={light} self={isInfo(mod)} /> : null}
           <div style={{ height: 14 }} />
           {q.img && <img src={q.img} alt="" loading="lazy" decoding="async" style={{ width:"100%", maxHeight:210, objectFit:"cover", borderRadius:14, display:"block", margin:"0 0 14px" }} />}
-          <div style={{ ...T.quizQ, fontSize: light ? 19 : 17, lineHeight: light ? 1.6 : 1.55 }}>{q.q}</div>
+          <div style={{ ...T.quizQ, fontSize: bigText() ? 19 : 17, lineHeight: bigText() ? 1.6 : 1.55 }}>{q.q}</div>
           {q.options.map((opt,i) => {
             // Подсветка ровно как в «Работе над ошибками» — единый язык ответов
             let st = { ...T.quizOpt, cursor: reveal === null ? "pointer" : "default", transition:"background 0.2s, opacity 0.2s", display:"flex", alignItems:"center", gap:12, minHeight:52, marginBottom:9, padding: light ? "12px 14px" : "11px 13px" };

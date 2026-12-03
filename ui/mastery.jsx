@@ -5,6 +5,7 @@
 // для новичков, коллекция из 14 значков (тап — шторка «как получить» и «Показать ›»), мастера
 // заведения. У мастера — «Сертификат мастера»: картинкой (lib/master-image.js) или текстом.
 // Всё считает lib/mastery.js; экран только показывает и ведёт в инструмент (onGo).
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -24,7 +25,7 @@ const CSS = pcss`
 .ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:359px){.ms-grid.ms-grid-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ms-hero-t{font-size:clamp(18px,5.6vw,21px)}
-html.sa-light .ms-hero-t{font-size:clamp(19px,5.9vw,22px)}
+html.sa-big .ms-hero-t{font-size:clamp(19px,5.9vw,22px)}
 .ms-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;margin:0;padding:12px 4px 10px;border-radius:16px;cursor:pointer;text-align:center;font:inherit;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 .ms-tile-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 .ms-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0;font:inherit;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
@@ -69,8 +70,8 @@ const card = (a11y, rich) => ({
     : "inset 0 0 22px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.11), 0 6px 20px rgba(0,0,0,0.38)",
 });
 const ghostBtn = (a11y, c) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
-  background: "transparent", border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.5)")), color: c.text, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14 });
-const linkBtn = (a11y, c) => ({ display: "inline-flex", alignItems: "center", minHeight: 44, padding: 0, border: 0, background: "none", cursor: "pointer", color: c.gold, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14 });
+  background: "transparent", border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.5)")), color: c.text, fontFamily: BODY, fontWeight: "bold", fontSize: bigText() ? 15 : 14 });
+const linkBtn = (a11y, c) => ({ display: "inline-flex", alignItems: "center", minHeight: 44, padding: 0, border: 0, background: "none", cursor: "pointer", color: c.gold, fontFamily: BODY, fontWeight: "bold", fontSize: bigText() ? 15 : 14 });
 
 // «12 окт» из «2026-10-12» или ISO-времени. Время сервера (UTC) — через Date: на Камчатке «2026-10-14T21:30Z» —
 // это уже 15 октября (раньше бралась дата из строки — день назад)
@@ -112,7 +113,7 @@ function MasterRing({ have, need, a11y, c }) {
       {segs.map((d, i) => <path key={i} d={d} fill="none" strokeWidth="7" strokeLinecap="butt" stroke={i < have ? tierColor(3, a11y) : c.faint} />)}
       <circle cx="52" cy="52" r="33" fill={a11y ? "rgba(255,252,244,0.6)" : "rgba(255,248,230,0.04)"} stroke={c.line} strokeWidth="1" />
       <text x="52" y="55" textAnchor="middle" fontFamily={SERIF} fontWeight="700" fontSize="29" fill={c.text}>{have}</text>
-      <text x="52" y="73" textAnchor="middle" fontFamily={BODY} fontSize={a11y ? 13 : 12} fill={c.sub}>{"из " + n}</text>
+      <text x="52" y="73" textAnchor="middle" fontFamily={BODY} fontSize={bigText() ? 13 : 12} fill={c.sub}>{"из " + n}</text>
     </svg>
   );
 }
@@ -199,7 +200,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
               </span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-                  <span style={{ fontFamily: BODY, fontSize: a11y ? 16 : 15, color: c.text }}>{label}</span>
+                  <span style={{ fontFamily: BODY, fontSize: bigText() ? 16 : 15, color: c.text }}>{label}</span>
                   {!(achieved && !p.done) ? <span style={{ marginLeft: "auto", fontSize: small(13), color: done ? c.ok : c.sub, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{val}</span> : null}
                 </span>
                 {!done && p.need ? (
@@ -214,7 +215,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
       </div>
       {achieved ? (
         <button type="button" className="sa-btn" data-ms-certopen="" onClick={() => { vibrate("light"); setCert(true); }}
-          data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 52, marginTop: 12, fontSize: a11y ? 17 : 16 }}>Сертификат мастера</button>
+          data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 52, marginTop: 12, fontSize: bigText() ? 17 : 16 }}>Сертификат мастера</button>
       ) : null}
       {prize || (masters && masters.can_prize) ? (
         <div data-ms-prize="" style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid " + c.line }}>
@@ -238,7 +239,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
                 <button type="button" className="sa-btn" disabled={busy || !draft.trim()} onClick={() => savePrize(draft)}
-                  data-lens-btn="main" style={{ ...msPrimary, minHeight: 44, padding: "0 20px", fontSize: a11y ? 16 : 15, opacity: busy || !draft.trim() ? 0.55 : 1 }}>{busy ? "Минуту…" : "Сохранить"}</button>
+                  data-lens-btn="main" style={{ ...msPrimary, minHeight: 44, padding: "0 20px", fontSize: bigText() ? 16 : 15, opacity: busy || !draft.trim() ? 0.55 : 1 }}>{busy ? "Минуту…" : "Сохранить"}</button>
                 {prize ? <button type="button" className="sa-btn" disabled={busy} onClick={() => savePrize("")} data-lens-btn="soft" style={ghostBtn(a11y, c)}>Убрать приз</button> : null}
                 <button type="button" onClick={() => { setEdit(false); setPmsg(null); }} style={{ ...linkBtn(a11y, c), color: c.sub, padding: "0 6px" }}>Отмена</button>
               </div>
@@ -261,12 +262,12 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
           {stepDone ? <Check size={20} color={c.ok} /> : <FamIcon id={step.kind === "first" ? "first" : step.fam || "track"} size={22} color={c.gold} />}
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: BODY, fontSize: a11y ? 18 : 17, lineHeight: 1.3, color: c.text, overflowWrap: "anywhere" }}>{stepDone ? "Шаг дня сделан ✓" : msTie(step.text)}</div>
+          <div style={{ fontFamily: BODY, fontSize: bigText() ? 18 : 17, lineHeight: 1.3, color: c.text, overflowWrap: "anywhere" }}>{stepDone ? "Шаг дня сделан ✓" : msTie(step.text)}</div>
           <div style={{ fontSize: small(13.5), lineHeight: 1.45, color: c.sub, marginTop: 4 }}>{stepDone ? "Завтра будет новый" : msTie(step.sub)}</div>
         </div>
       </div>
       {!stepDone ? (
-        <button type="button" className="sa-btn" onClick={() => go(step.go, step.payload)} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 48, marginTop: 12, fontSize: a11y ? 17 : 16 }}>Сделать ›</button>
+        <button type="button" className="sa-btn" onClick={() => go(step.go, step.payload)} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 48, marginTop: 12, fontSize: bigText() ? 17 : 16 }}>Сделать ›</button>
       ) : null}
     </section>
   ) : null;
@@ -277,7 +278,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
     firstBlock = (
       <section data-ms-first="" data-ms-first-got="" data-lens-card="" style={{ ...card(a11y, false), display: "flex", alignItems: "center", gap: 12, padding: "10px 14px" }}>
         <Medal id="first" tier={3} size={40} a11y={a11y} ring={false} />
-        <span style={{ flex: 1, minWidth: 0, fontFamily: BODY, fontSize: a11y ? 16 : 15, lineHeight: 1.35, color: c.text }}>Значок «Первые шаги» получен</span>
+        <span style={{ flex: 1, minWidth: 0, fontFamily: BODY, fontSize: bigText() ? 16 : 15, lineHeight: 1.35, color: c.text }}>Значок «Первые шаги» получен</span>
       </section>
     );
   } else if (fwOpen) {
@@ -287,7 +288,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span aria-hidden="true" data-lens="glyph" style={{ width: 44, height: 44, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", border: "1.5px solid " + c.line }}><FamIcon id="first" size={24} color={c.gold} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: a11y ? 18 : 17, lineHeight: 1.25, color: c.text }}>Первые шаги в академии</div>
+            <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: bigText() ? 18 : 17, lineHeight: 1.25, color: c.text }}>Первые шаги в академии</div>
             <div style={{ fontSize: small(13), color: c.sub, marginTop: 2 }}>{fw.done + " из " + fw.total + (dl ? " · " + (plural(dl, "остался ", "осталось ", "осталось ") + dl + " " + plural(dl, "день", "дня", "дней")) : "")}</div>
           </div>
         </div>
@@ -303,7 +304,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
               return (
                 <div key={it.id} role="listitem" data-ms-mission={it.id} data-ms-done="" style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: line }}>
                   <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", boxSizing: "border-box", background: a11y ? "rgba(44,107,72,0.14)" : "rgba(93,187,138,0.16)", border: "1.5px solid " + c.okLine }}><Check size={13} color={c.ok} /></span>
-                  <span style={{ flex: 1, minWidth: 0, fontFamily: BODY, fontSize: a11y ? 16 : 15, color: c.sub }}>{msTie(it.title)}</span>
+                  <span style={{ flex: 1, minWidth: 0, fontFamily: BODY, fontSize: bigText() ? 16 : 15, color: c.sub }}>{msTie(it.title)}</span>
                   <span style={{ fontSize: small(12.5), color: c.ok, flexShrink: 0 }}>сделано</span>
                 </div>
               );
@@ -314,9 +315,9 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
                   style={{ padding: "10px 0", border: 0, background: "none", color: c.text, cursor: "pointer", alignItems: "flex-start" }}>
                   <span aria-hidden="true" style={{ width: 26, height: 26, borderRadius: "50%", flexShrink: 0, boxSizing: "border-box", border: "1.5px dashed " + c.muted, marginTop: 1 }} />
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontFamily: BODY, fontSize: a11y ? 16.5 : 15.5, lineHeight: 1.3, color: c.text }}>{msTie(it.title)}</span>
+                    <span style={{ display: "block", fontFamily: BODY, fontSize: bigText() ? 16.5 : 15.5, lineHeight: 1.3, color: c.text }}>{msTie(it.title)}</span>
                     <span style={{ display: "block", fontSize: small(13), lineHeight: 1.42, color: c.sub, marginTop: 2 }}>{msTie(it.how)}</span>
-                    <span style={{ display: "block", marginTop: 5, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14, color: c.gold }}>Открыть ›</span>
+                    <span style={{ display: "block", marginTop: 5, fontFamily: BODY, fontWeight: "bold", fontSize: bigText() ? 15 : 14, color: c.gold }}>Открыть ›</span>
                   </span>
                 </button>
               </div>
@@ -364,7 +365,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
     mastersBlock = (
       <section data-ms-masters="" aria-label="Мастера заведения" data-lens-card="" style={card(a11y, false)}>
         <div style={{ ...eye, color: c.gold }}>{"Мастера заведения" + (rows.length ? " · " + rows.length : "")}</div>
-        {!rows.length ? <div style={{ fontFamily: BODY, fontSize: a11y ? 16 : 15, color: c.text, marginTop: 8 }}>Пока никого. Первым мастером в заведении можешь стать ты</div> : null}
+        {!rows.length ? <div style={{ fontFamily: BODY, fontSize: bigText() ? 16 : 15, color: c.text, marginTop: 8 }}>Пока никого. Первым мастером в заведении можешь стать ты</div> : null}
         {rows.length ? (
           <div role="list" style={{ marginTop: 4 }}>
             {rows.map((r, i) => (
@@ -372,7 +373,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
                 <span aria-hidden="true" style={{ color: tierColor(3, a11y), width: 22, display: "inline-flex", justifyContent: "center", flexShrink: 0 }}><FamIcon id="master" size={19} color={tierColor(3, a11y)} strokeWidth={1.8} /></span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                    <span style={{ fontFamily: BODY, fontSize: a11y ? 16 : 15, color: c.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.who || r.name || "Коллега"}</span>
+                    <span style={{ fontFamily: BODY, fontSize: bigText() ? 16 : 15, color: c.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.who || r.name || "Коллега"}</span>
                     {r.me ? <span style={{ flexShrink: 0, padding: "1px 8px", borderRadius: 999, background: c.chipBg, color: c.chip, fontSize: small(12), fontWeight: "bold" }}>ты</span> : null}
                   </span>
                   <span style={{ display: "block", fontSize: small(12.5), color: c.sub }}>{ROLE_TITLE[r.role] ? "мастер роли «" + ROLE_TITLE[r.role] + "»" : "мастер роли"}</span>
@@ -453,7 +454,7 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
           <Medal id={fam.id} tier={fam.tier} size={92} a11y={a11y} pct={fam.pct} ring />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ ...msEye(a11y), color: fam.tier ? tierText(fam.tier, a11y) : c.sub }}>{fam.tier ? "Значок · " + TIERS[fam.tier] : "Значок ещё не получен"}</div>
-            <h3 style={{ margin: "4px 0 2px", fontFamily: SERIF, fontWeight: 700, fontSize: a11y ? 23 : 22, lineHeight: 1.18, color: c.text }}>{msTie(fam.title)}</h3>
+            <h3 style={{ margin: "4px 0 2px", fontFamily: SERIF, fontWeight: 700, fontSize: bigText() ? 23 : 22, lineHeight: 1.18, color: c.text }}>{msTie(fam.title)}</h3>
             <div style={{ fontSize: msSmall(a11y, 14), color: c.sub }}>{count}</div>
             {fresh ? <span style={{ display: "inline-block", marginTop: 6, padding: "2px 9px", borderRadius: 999, background: c.chipBg, color: c.chip, fontSize: msSmall(a11y, 12), fontWeight: "bold" }}>новое</span> : null}
           </div>
@@ -467,7 +468,7 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
                 style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderTop: k > 1 ? "1px solid " + c.line : "none",
                   background: isNext ? (a11y ? pcolor("rgba(201,154,46,0.10)") : pcolor("rgba(232,197,106,0.07)")) : "transparent" }}>
                 <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: "50%", flexShrink: 0, background: got ? tierColor(k, a11y) : "transparent", border: "2px solid " + tierColor(k, a11y), boxSizing: "border-box" }} />
-                <span style={{ flex: 1, minWidth: 0, fontSize: a11y ? 16 : 15, lineHeight: 1.35, color: got ? c.text : c.sub, fontWeight: got ? "bold" : "normal" }}>{T3[k - 1] + " — " + n(k) + " " + plural(n(k), unit[0], unit[1], unit[2])}</span>
+                <span style={{ flex: 1, minWidth: 0, fontSize: bigText() ? 16 : 15, lineHeight: 1.35, color: got ? c.text : c.sub, fontWeight: got ? "bold" : "normal" }}>{T3[k - 1] + " — " + n(k) + " " + plural(n(k), unit[0], unit[1], unit[2])}</span>
                 {got ? <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0, fontSize: msSmall(a11y, 13), color: c.ok }}><Check size={14} color={c.ok} />есть</span>
                   : isNext ? <span style={{ flexShrink: 0, fontSize: msSmall(a11y, 13), color: c.sub }}>следующая</span> : null}
               </div>
@@ -475,7 +476,7 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
           })}
         </div>
         <div style={{ marginTop: 12 }}>
-          <div style={{ fontFamily: BODY, fontSize: a11y ? 16.5 : 15.5, fontWeight: "bold", color: fam.tier >= 3 ? tierText(3, a11y) : c.text }}>{nextLine}</div>
+          <div style={{ fontFamily: BODY, fontSize: bigText() ? 16.5 : 15.5, fontWeight: "bold", color: fam.tier >= 3 ? tierText(3, a11y) : c.text }}>{nextLine}</div>
           {fam.tier < 3 && fam.next != null ? (
             <div aria-hidden="true" style={{ height: 5, borderRadius: 3, marginTop: 7, background: c.faint, overflow: "hidden" }}>
               <div style={{ height: "100%", width: Math.round(100 * Math.max(0, Math.min(1, fam.pct || 0))) + "%", borderRadius: 3, background: tierColor(fam.tier + 1, a11y) }} />
@@ -483,8 +484,8 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
           ) : null}
         </div>
         <div style={{ ...msEye(a11y), color: c.gold, marginTop: 16 }}>Как получить</div>
-        <p style={{ margin: "5px 0 0", fontSize: a11y ? 16 : 15, lineHeight: 1.5, color: c.text }}>{msTie(fam.how || F.how)}</p>
-        <button type="button" className="sa-btn" data-ms-show="" onClick={onShow} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 50, marginTop: 16, fontSize: a11y ? 17 : 16 }}>Показать ›</button>
+        <p style={{ margin: "5px 0 0", fontSize: bigText() ? 16 : 15, lineHeight: 1.5, color: c.text }}>{msTie(fam.how || F.how)}</p>
+        <button type="button" className="sa-btn" data-ms-show="" onClick={onShow} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 50, marginTop: 16, fontSize: bigText() ? 17 : 16 }}>Показать ›</button>
       </div>
     </div>
   );
@@ -564,29 +565,29 @@ function MasterCertificate({ a11y, profile, role, state, earned, shareUrl, onClo
           boxShadow: a11y ? pcss("0 16px 40px rgba(90,66,20,0.25), inset 0 1px 0 #fff") : pcss("0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,236,190,0.15)") }}>
           <div style={{ borderRadius: 16, border: "1px solid " + ink.inner, padding: "20px 14px 18px", textAlign: "center", fontFamily: BODY }}>
             {/* v73 (Доп. 386): знак, как на логотипе — прописные с засечками вразрядку (без ✦ по краям и без моноширинного) */}
-            <div style={{ fontFamily: "Georgia, serif", fontSize: a11y ? 13 : 12, letterSpacing: 3, textTransform: "uppercase", color: ink.gold }}>Service Academy</div>
+            <div style={{ fontFamily: "Georgia, serif", fontSize: bigText() ? 13 : 12, letterSpacing: 3, textTransform: "uppercase", color: ink.gold }}>Service Academy</div>
             <div className="ms-cert-h" style={{ fontFamily: SERIF, fontWeight: 700, color: ink.text, marginTop: 6, whiteSpace: "nowrap" }}>СЕРТИФИКАТ МАСТЕРА</div>
             <div style={{ display: "flex", justifyContent: "center", margin: "14px 0 10px" }}><Medal id="master" tier={3} size={88} a11y={a11y} ring={false} title={"Мастер роли" + roleQ} /></div>
-            <div style={{ fontStyle: "italic", fontSize: a11y ? 15 : 14, color: ink.sub }}>настоящим подтверждается, что</div>
+            <div style={{ fontStyle: "italic", fontSize: bigText() ? 15 : 14, color: ink.sub }}>настоящим подтверждается, что</div>
             <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 27, lineHeight: 1.2, color: ink.text, margin: "6px 0 4px", overflowWrap: "anywhere" }}>{name || "Сотрудник"}</div>
             <div style={{ fontFamily: BODY, fontSize: 19, color: ink.gold }}>{"мастер роли" + roleQ}</div>
-            <div style={{ fontSize: a11y ? 15 : 14, color: ink.sub, marginTop: 6 }}>{[pf.restaurant, dateStr].filter(Boolean).join(" · ")}</div>
+            <div style={{ fontSize: bigText() ? 15 : 14, color: ink.sub, marginTop: 6 }}>{[pf.restaurant, dateStr].filter(Boolean).join(" · ")}</div>
             {badges.length ? (
               <div role="list" aria-label="Лучшие значки" className="ms-cert-badges">
                 {badges.map((f) => <span key={f.id} role="listitem"><Medal id={f.id} tier={f.tier} size={40} a11y={a11y} ring={false} /></span>)}
               </div>
             ) : null}
             <div style={{ height: 1, background: ink.inner, margin: "14px 18px 12px" }} />
-            <div style={{ fontSize: a11y ? 14 : 13, lineHeight: 1.5, color: ink.sub }}>{MASTER_PARTS.split(" · ").map((x) => x.replace(/ (?=\S+$)|(?<=^\S+) /g, "\u00A0")).join("\u00A0· ")}</div>
+            <div style={{ fontSize: bigText() ? 14 : 13, lineHeight: 1.5, color: ink.sub }}>{MASTER_PARTS.split(" · ").map((x) => x.replace(/ (?=\S+$)|(?<=^\S+) /g, "\u00A0")).join("\u00A0· ")}</div>
           </div>
         </div>
-        <button type="button" className="sa-btn" data-ms-sharepic="" onClick={sharePic} disabled={busy} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 52, marginTop: 16, fontSize: a11y ? 17 : 16, opacity: busy ? 0.65 : 1 }}>
+        <button type="button" className="sa-btn" data-ms-sharepic="" onClick={sharePic} disabled={busy} data-lens-btn="main" style={{ ...msPrimary, width: "100%", minHeight: 52, marginTop: 16, fontSize: bigText() ? 17 : 16, opacity: busy ? 0.65 : 1 }}>
           <ShareIc />{busy ? "Рисуем картинку…" : "Поделиться картинкой"}
         </button>
         <button type="button" className="sa-btn" data-ms-sharetext="" onClick={shareText} data-lens-btn="soft" style={{ ...ghostBtn(a11y, c), width: "100%", minHeight: 48, marginTop: 8, color: a11y ? "#2A1F0E" : "#F3E9D2" }}>Поделиться текстом</button>
-        {sent ? <p role="status" style={{ margin: "10px 0 0", textAlign: "center", fontSize: a11y ? 14 : 13.5, color: a11y ? "#2A1F0E" : "rgba(243,233,210,0.86)" }}>{sent}</p> : null}
+        {sent ? <p role="status" style={{ margin: "10px 0 0", textAlign: "center", fontSize: bigText() ? 14 : 13.5, color: a11y ? "#2A1F0E" : "rgba(243,233,210,0.86)" }}>{sent}</p> : null}
         <button type="button" className="sa-btn" data-sa-back={pv ? undefined : ""} onClick={onClose}
-          style={{ display: "block", width: "100%", minHeight: 46, marginTop: 4, border: 0, background: "none", cursor: "pointer", color: a11y ? "#5E4E30" : "rgba(243,233,210,0.8)", fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 16 : 15 }}>Закрыть</button>
+          style={{ display: "block", width: "100%", minHeight: 46, marginTop: 4, border: 0, background: "none", cursor: "pointer", color: a11y ? "#5E4E30" : "rgba(243,233,210,0.8)", fontFamily: BODY, fontWeight: "bold", fontSize: bigText() ? 16 : 15 }}>Закрыть</button>
       </div>
     </div>
   );

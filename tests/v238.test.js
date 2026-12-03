@@ -54,7 +54,7 @@ describe("v238 · главная: когда и как показывается"
   });
   it("пузырь привязан к кисти (id sa-top-brush), в «Линзе» обводка круглая, тап по кисти проходит насквозь", () => {
     expect(rs).toContain('{brushHint && hintsReady && !homeHint && !orbHint ? (');
-    expect(rs).toContain('<HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={look === "lens"} passTap onClose={brushHintDone} />');
+    expect(rs).toContain('<HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={lensOn(look)} passTap onClose={brushHintDone} />');   // v243: и виды поверх «Линзы»
     // пузырь — в начале главной (портал поверх всего; не нашлась кисть — встанет рядом с верхней строкой)
     const root = rs.indexOf("data-home-tail={fitOn && fit.tail !== null ? fit.tail : undefined}>");
     expect(rs.indexOf('anchorId="sa-top-brush"')).toBeGreaterThan(root);

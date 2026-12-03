@@ -197,11 +197,11 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("«Линза» на всём экране: переключатели — капсула с кольцом и стеклянная плашка выбранного, плитки — стекло", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
-    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(2);
+    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v243: и «Углы», «Плотность»
     expect(html).toContain('aria-checked="true" data-ql="Тема:dark" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:normal" data-lens-btn="tab"');
     expect(html).not.toMatch(/aria-checked="false" data-ql="[^"]*" data-lens-btn/);
-    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7 + 2);
+    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7 + 7);   // v243: видов семь (было 2)
     const src = rd("ui/appearance.jsx");
     expect(src).toContain('html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;');
     expect(src).toContain("html.sa-lens .sa-ap-range::-webkit-slider-thumb{box-shadow:0 0 0 3.5px var(--lk-ring)");
@@ -213,7 +213,8 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain('data-appear-reset=""');
     expect(html).toContain("Вернуть как было");
     const src = rd("ui/appearance.jsx");
-    expect(src).toContain('const reset = () => { vibrate("light"); setDraft({ ...DEFAULTS, label: "Как было" }); };');
+    // v243 (Доп. 569): «Вернуть как было» — и углы с плотностью; остальное — через примерку, как было
+    expect(src).toContain('const reset = () => { vibrate("light"); if (shapeOff) smoothly(() => { setCorners("soft"); setDensity("airy"); }); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };');
     expect(src).toContain('{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}');
     // тема пишется до перезапуска (App сохраняет её после отрисовки — перезапуск бы опередил)
     expect(src).toContain('try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {}');

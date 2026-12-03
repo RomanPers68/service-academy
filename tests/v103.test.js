@@ -59,7 +59,7 @@ describe("v103: «Начать» на белой бумаге — линза в 
     }
   });
   it("главная передаёт вид в приглашение", () => {
-    expect(rd("ui/screens-roleselect.jsx")).toContain('<NowInvitation key={card.mode} ctx={card} a11y={a11y} rows={rows} foot={foot} on={ctx ? nowOn : { go }}\n                  lens={look === "lens"} fade={');
+    expect(rd("ui/screens-roleselect.jsx")).toContain('<NowInvitation key={card.mode} ctx={card} a11y={a11y} rows={rows} foot={foot} on={ctx ? nowOn : { go }}\n                  lens={lensOn(look)} fade={');   // v243: и виды поверх «Линзы»
     expect(rd("ui/now-hero.jsx")).toContain('{dark ? <Lens size={44} icon={icon} /> : lens ? <Lens size={44} icon={icon} light /> : <WaxSeal size={50} icon={icon} />}');
   });
 });

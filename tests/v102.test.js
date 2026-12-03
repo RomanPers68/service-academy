@@ -18,7 +18,8 @@ describe("v102: класс на <html>", () => {
   });
   it("App ставит и снимает класс вместе с видом и подключает стили", () => {
     const APP = rd("App.jsx");
-    expect(APP).toContain('import { homeLook, LOOK_EVENT, LENS_CLASS, lensOn } from "./lib/home-look";');
+    // v243 (Доп. 569): и виды поверх «Линзы», углы и плотность
+    expect(APP).toContain('import { homeLook, LOOK_EVENT, LENS_CLASS, lensOn, SKINS, skinClass, corners, density, SHAPE_EVENT, CORNER_CLASS, DENSE_CLASS } from "./lib/home-look";');
     expect(APP).toContain('import { ensureLookCss } from "./ui/home-look";');
     expect(APP).toContain("try { document.documentElement.classList.toggle(LENS_CLASS, on); } catch (e) {}");
     expect(APP).toContain("if (on) ensureLookCss();");

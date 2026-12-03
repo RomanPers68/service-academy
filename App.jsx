@@ -1,6 +1,7 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf } from "./lib/backdrop.js";
-import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
+import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
+import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
 import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
@@ -374,7 +375,7 @@ import { hintsFor, hintKey } from "./data/hints";
 // файл попадали экраны руководителя, «Команды», экзамена, рейтинга и живого диалога (около 250 КБ кода); теперь они
 // грузятся при первом открытии, а фоновый прогрев (ниже) подтягивает их заранее, когда главная уже на экране.
 import { RoleSelect } from "./ui/screens-roleselect";
-import { homeLook, LOOK_EVENT, LENS_CLASS, lensOn } from "./lib/home-look";   // v101 (Доп. 414): вид главной; v102 — на всех экранах
+import { homeLook, LOOK_EVENT, LENS_CLASS, lensOn, SKINS, skinClass, corners, density, SHAPE_EVENT, CORNER_CLASS, DENSE_CLASS } from "./lib/home-look";   // v101 (Доп. 414): вид главной; v102 — на всех экранах
 import { ensureLookCss } from "./ui/home-look";
 import { ensureLookV232Css } from "./ui/look-v232";   // v232 (Доп. 558): подписи от 13 px — в обоих видах главной
 import { loadTable, useTableModule } from "./ui/table-load";   // v232 (Доп. 558): «у стола» — без экрана урока
@@ -1616,7 +1617,18 @@ function ServiceAcademy() {
     // в обоих видах та же (v101)
     ensureLookV232Css();
     try { document.documentElement.classList.toggle(LENS_CLASS, on); } catch (e) {}
+    // v243 (Доп. 569): виды поверх «Линзы» — класс материала sa-lk-<вид> (ui/look-skins.js)
+    const sk = skinClass(look);
+    if (sk) ensureSkinsCss();
+    try { for (const v of SKINS) document.documentElement.classList.toggle("sa-lk-" + v, "sa-lk-" + v === sk); } catch (e) {}
   }, [look]);
+  // v243: углы и плотность — классы на <html>; плотность ещё и в стилях экранов (T, ниже)
+  const [shape, setShape] = useState(() => ({ c: corners(), d: density() }));
+  useEffect(() => { const on = () => setShape({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
+  React.useLayoutEffect(() => {
+    if (shape.c === "strict" || shape.d === "dense") ensureSkinsCss();
+    try { document.documentElement.classList.toggle(CORNER_CLASS, shape.c === "strict"); document.documentElement.classList.toggle(DENSE_CLASS, shape.d === "dense"); } catch (e) {}
+  }, [shape]);
   const [hallInbox, setHallInbox] = useState(0);
   React.useEffect(() => {
     if (!isLead || !storageLoaded || !["teamHub", "roleSelect"].includes(screen)) return undefined;
@@ -2785,14 +2797,15 @@ function ServiceAcademy() {
       if (t && el.contains(t) && isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }); } catch (e) {}
   }, [pageKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const T = useMemo(() => {
-    let t = vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
-      lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0;
+    const T1 = shape.d === "dense" ? denseT(T0) : T0;   // v243: компактно — меньше воздуха в карточках и шапках
+    let t = vp.short ? { ...T1, modHead: { ...T1.modHead, padding: "14px 18px 12px" },
+      lessHead: { ...T1.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T1.homeHead, padding: "14px 18px 8px" } } : T1;
     if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках (были тёплыми на чёрном)
       const nb = surf("note", null, bgMode);
       t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note: { ...t.note, background: nb }, explain: { ...t.explain, background: nb }, simFb: { ...t.simFb, background: nb } };
     }
     return t;
-  }, [T0, vp.short, a11y, bgMode]);
+  }, [T0, vp.short, a11y, bgMode, shape.d]);
 
   // Тяжёлые данные (СПГ-модули, живые диалоги) догружаются после первой
   // отрисовки — старт приложения их не ждёт. Тик состояния перерисовывает

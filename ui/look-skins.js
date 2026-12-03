@@ -1,0 +1,128 @@
+// ui/look-skins.js — v243 (Доп. 569): ещё пять видов приложения поверх «Линзы» + углы и плотность.
+// Владелец: «мне кажется нужно добавить больше вариаций вида» → на предложение (Матовое стекло, Бумага, Латунь, Неон,
+// Контур; «Углы» и «Плотность») — «Все 5😉 И 2 строки к виду😉».
+// Как. Раскладка и метки — те же, что у «Линзы» (data-lens…, data-lens-card, data-lens-btn, .sa-look на главной):
+// класс sa-lens на <html> остаётся, и сверху ставится sa-lk-<вид>. Вид меняет переменные стекла (--lk-glass, --lk-rim,
+// --lk-glow, --lk-hl, --lk-ring, --lk-edge, --lk-light, --lk-cglow, --lk-shadow) на <html> и на .sa-look (главная
+// объявляет их у себя заново) и добавляет немного своего: двойную рамку бумаги, металл латуни, свечение неона.
+// Плотные фоны карточек и слоёв не трогаем: шторки, тосты и диалоги должны оставаться читаемыми в любом виде.
+// Без размытия под карточками (backdrop-filter): на десятке карточек сразу прокрутка на слабых телефонах дёргалась бы,
+// а фон под карточками ровный — молочное стекло видно и без него.
+// Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
+// воздуха у карточек (App: T) и в карточках «Внешнего вида».
+import { pcss } from "../lib/palette.js";
+
+// карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
+// фоном, их вид не трогает: поверх экрана они должны читаться
+const CARD = '[data-lens-card]:not([data-lens-float]):not([role="dialog"]):not([role="alertdialog"]):not([role="status"])';
+// бумажная фактура (как у карты «Приглашения», ui/now-hero.jsx): шум поверх цвета, едва заметный
+const GRAIN_DARK = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.94  0 0 0 0 0.82  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
+const GRAIN = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.1  0 0 0 .5 0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.35'/></svg>\")";
+
+export const SKINS_CSS = pcss`
+/* ── Матовое стекло: стекло молочное, без бликов и полосок света, кромки мягче ── */
+html.sa-lens.sa-lk-frost,html.sa-lk-frost .sa-look{--lk-glass:rgba(255,250,240,0.085);--lk-rim:rgba(255,250,240,0.22);--lk-glow:rgba(255,250,240,0.06);
+  --lk-hl:rgba(255,255,255,0.06);--lk-ring:rgba(255,250,240,0.16);--lk-card:rgba(255,250,240,0.06);--lk-edge:rgba(255,250,240,0.15);
+  --lk-light:rgba(255,250,240,0.05);--lk-cglow:rgba(255,250,240,0.05);--lk-shadow:0 6px 18px rgba(0,0,0,0.32)}
+html.sa-lens.sa-light.sa-lk-frost,html.sa-light.sa-lk-frost .sa-look{--lk-glass:rgba(255,255,255,0.55);--lk-rim:rgba(139,106,48,0.2);--lk-glow:rgba(255,255,255,0.35);
+  --lk-hl:rgba(255,255,255,0.55);--lk-ring:rgba(139,106,48,0.16);--lk-card:rgba(255,255,255,0.5);--lk-edge:rgba(139,106,48,0.18);
+  --lk-light:rgba(255,255,255,0.3);--lk-cglow:rgba(255,255,255,0.3);--lk-shadow:0 4px 14px rgba(120,85,25,0.12)}
+html.sa-lk-frost ${CARD}{background-color:rgba(255,255,255,0.06)!important;background-image:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.012))!important;
+  border-color:rgba(255,255,255,0.13)!important;
+  box-shadow:inset 0 0 0 0.5px rgba(255,255,255,0.05),inset 0 0 26px rgba(255,255,255,0.035),0 8px 24px rgba(0,0,0,0.28)!important}
+html.sa-light.sa-lk-frost ${CARD}{background-color:rgba(255,255,255,0.5)!important;background-image:linear-gradient(180deg,rgba(255,255,255,0.45),rgba(255,255,255,0.08))!important;
+  border-color:rgba(255,255,255,0.75)!important;box-shadow:0 6px 18px rgba(120,85,25,0.1)!important}
+html.sa-lk-frost [data-lens-btn="main"]{background:rgba(255,250,240,0.1)!important;color:#F3E9D2!important;
+  box-shadow:inset 0 0 0 1px rgba(255,250,240,0.26),inset 0 0 18px rgba(255,250,240,0.06),0 4px 14px rgba(0,0,0,0.25)!important}
+html.sa-light.sa-lk-frost [data-lens-btn="main"]{background:rgba(255,255,255,0.7)!important;color:#5C4419!important;
+  box-shadow:inset 0 0 0 1px rgba(139,106,48,0.3),0 3px 10px rgba(120,85,25,0.12)!important}
+html.sa-lk-frost [data-lens-btn="main"]::after{border-color:rgba(255,250,240,0.16)!important}
+
+/* ── Бумага: как карта меню — матовая, без свечения; у карточек тонкая вторая рамка внутри, у кружков — двойное кольцо ── */
+html.sa-lens.sa-lk-paper,html.sa-lk-paper .sa-look{--lk-glass:rgba(226,186,116,0.05);--lk-rim:rgba(214,178,102,0.42);--lk-glow:transparent;
+  --lk-hl:transparent;--lk-ring:rgba(214,178,102,0.32);--lk-card:rgba(226,186,116,0.06);--lk-edge:rgba(214,178,102,0.36);
+  --lk-light:transparent;--lk-cglow:transparent;--lk-shadow:0 1px 2px rgba(0,0,0,0.4)}
+html.sa-lens.sa-light.sa-lk-paper,html.sa-light.sa-lk-paper .sa-look{--lk-glass:rgba(139,106,48,0.05);--lk-rim:rgba(139,106,48,0.46);--lk-glow:transparent;
+  --lk-hl:transparent;--lk-ring:rgba(139,106,48,0.32);--lk-card:rgba(251,246,234,0.86);--lk-edge:rgba(139,106,48,0.36);
+  --lk-light:transparent;--lk-cglow:transparent;--lk-shadow:0 1px 3px rgba(120,85,25,0.16)}
+html.sa-lk-paper ${CARD}{background-image:${GRAIN_DARK}!important;border-color:rgba(214,178,102,0.42)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,0.45)!important;outline:1px solid rgba(214,178,102,0.34);outline-offset:-5px}
+html.sa-light.sa-lk-paper ${CARD}{background-color:#FBF6EA!important;background-image:${GRAIN}!important;border-color:rgba(139,106,48,0.34)!important;
+  box-shadow:0 1px 3px rgba(120,85,25,0.18)!important;outline-color:rgba(139,106,48,0.32)}
+html.sa-lk-paper [data-lens]::after,html.sa-lk-paper [data-lens-btn="main"]::after{border-style:double!important;border-width:3px!important;inset:-5px!important}
+html.sa-lk-paper [data-lens-btn="main"]{background:rgba(226,186,116,0.1)!important;box-shadow:inset 0 0 0 1px var(--lk-rim)!important}
+html.sa-light.sa-lk-paper [data-lens-btn="main"]{background:rgba(251,246,234,0.95)!important;color:#5C4419!important}
+
+/* ── Латунь: металл с отливом — у линз и кнопок градиент латуни, чёткое кольцо, буквы на кнопке как гравировка ── */
+html.sa-lens.sa-lk-brass,html.sa-lk-brass .sa-look{--lk-glass:linear-gradient(155deg,rgba(240,212,150,0.28),rgba(150,110,45,0.12) 50%,rgba(232,200,130,0.24));
+  --lk-rim:rgba(236,206,140,0.72);--lk-glow:rgba(255,226,160,0.1);--lk-hl:rgba(255,244,214,0.5);--lk-ring:rgba(226,190,120,0.66);
+  --lk-card:rgba(226,186,116,0.1);--lk-edge:rgba(226,190,120,0.46);--lk-light:rgba(240,212,150,0.14);--lk-cglow:rgba(255,240,200,0.06)}
+html.sa-lens.sa-light.sa-lk-brass,html.sa-light.sa-lk-brass .sa-look{--lk-glass:linear-gradient(155deg,rgba(255,246,222,0.95),rgba(214,180,110,0.45) 52%,rgba(250,234,196,0.9));
+  --lk-rim:rgba(139,106,48,0.62);--lk-glow:rgba(255,255,255,0.4);--lk-hl:rgba(255,255,255,0.95);--lk-ring:rgba(139,106,48,0.5);
+  --lk-card:rgba(250,242,222,0.66);--lk-edge:rgba(139,106,48,0.42);--lk-light:rgba(255,255,255,0.6);--lk-cglow:rgba(255,255,255,0.45)}
+html.sa-lk-brass [data-lens-btn="main"],html.sa-light.sa-lk-brass [data-lens-btn="main"]{background:linear-gradient(180deg,#F2DA9E 0%,#D3AE63 46%,#A27A36 100%)!important;color:#2A1C08!important;
+  text-shadow:0 1px 0 rgba(255,240,200,0.55);box-shadow:inset 0 1px 0 rgba(255,250,230,0.75),inset 0 -1px 0 rgba(90,60,20,0.45),0 4px 12px rgba(0,0,0,0.3)!important}
+html.sa-lk-brass [data-lens-btn="main"]::after{border-color:rgba(226,190,120,0.7)!important}
+html.sa-lk-brass ${CARD}{border-color:transparent!important;
+  background-image:linear-gradient(160deg,rgba(240,212,150,0.11),rgba(150,110,45,0.03) 42%,rgba(240,212,150,0.08))!important;
+  box-shadow:inset 0 0 0 1.5px rgba(214,178,102,0.55),inset 0 2px 0 rgba(255,236,190,0.22),inset 0 -2px 0 rgba(0,0,0,0.25),0 6px 18px rgba(0,0,0,0.4)!important}
+html.sa-light.sa-lk-brass ${CARD}{background-image:linear-gradient(160deg,rgba(255,246,222,0.7),rgba(214,180,110,0.16) 45%,rgba(250,234,196,0.6))!important;
+  box-shadow:inset 0 0 0 1.5px rgba(139,106,48,0.5),inset 0 2px 0 rgba(255,255,255,0.9),inset 0 -2px 0 rgba(120,85,25,0.15),0 4px 12px rgba(120,85,25,0.16)!important}
+
+/* ── Неон: тёмное стекло и светящиеся контуры, как вывеска бара; лучше всего на чёрном фоне ── */
+html.sa-lens.sa-lk-neon,html.sa-lk-neon .sa-look{--lk-glass:rgba(0,0,0,0.24);--lk-rim:rgba(244,206,120,0.86);--lk-glow:rgba(244,206,120,0.1);
+  --lk-hl:transparent;--lk-ring:rgba(244,206,120,0.56);--lk-card:rgba(0,0,0,0.2);--lk-edge:rgba(244,206,120,0.44);
+  --lk-light:transparent;--lk-cglow:rgba(244,206,120,0.04);--lk-shadow:0 0 14px rgba(244,206,120,0.1)}
+html.sa-lens.sa-light.sa-lk-neon,html.sa-light.sa-lk-neon .sa-look{--lk-glass:rgba(255,255,255,0.4);--lk-rim:rgba(160,110,30,0.78);--lk-glow:rgba(214,170,80,0.1);
+  --lk-hl:transparent;--lk-ring:rgba(160,110,30,0.5);--lk-card:rgba(255,252,244,0.55);--lk-edge:rgba(160,110,30,0.42);
+  --lk-light:transparent;--lk-cglow:rgba(214,170,80,0.06);--lk-shadow:0 0 12px rgba(214,170,80,0.16)}
+html.sa-lk-neon [data-lens]::after,html.sa-lk-neon [data-lens-btn="main"]::after{box-shadow:0 0 7px rgba(244,206,120,0.55)}
+html.sa-light.sa-lk-neon [data-lens]::after,html.sa-light.sa-lk-neon [data-lens-btn="main"]::after{box-shadow:0 0 6px rgba(214,170,80,0.45)}
+html.sa-lk-neon ${CARD}{background-color:rgba(0,0,0,0.34)!important;background-image:none!important;border-color:rgba(244,206,120,0.62)!important;
+  box-shadow:0 0 10px rgba(244,206,120,0.24),inset 0 0 12px rgba(244,206,120,0.07)!important}
+html.sa-light.sa-lk-neon ${CARD}{background-color:rgba(255,255,255,0.55)!important;border-color:rgba(160,110,30,0.62)!important;
+  box-shadow:0 0 10px rgba(214,170,80,0.28),inset 0 0 10px rgba(214,170,80,0.06)!important}
+html.sa-lk-neon [data-lens-btn="main"]{background:rgba(0,0,0,0.25)!important;text-shadow:0 0 8px rgba(244,206,120,0.65);
+  box-shadow:inset 0 0 0 1px rgba(244,206,120,0.85),0 0 12px rgba(244,206,120,0.3),inset 0 0 12px rgba(244,206,120,0.12)!important}
+html.sa-light.sa-lk-neon [data-lens-btn="main"]{background:rgba(255,255,255,0.6)!important;text-shadow:0 0 6px rgba(214,170,80,0.5);
+  box-shadow:inset 0 0 0 1px rgba(160,110,30,0.8),0 0 10px rgba(214,170,80,0.3)!important}
+
+/* ── Контур: только тонкие линии и воздух — без стекла, свечения и теней ── */
+html.sa-lens.sa-lk-line,html.sa-lk-line .sa-look{--lk-glass:transparent;--lk-rim:rgba(214,178,102,0.58);--lk-glow:transparent;--lk-hl:transparent;
+  --lk-ring:transparent;--lk-card:transparent;--lk-edge:rgba(214,178,102,0.32);--lk-light:transparent;--lk-cglow:transparent;--lk-shadow:0 0 0 transparent}
+html.sa-lens.sa-light.sa-lk-line,html.sa-light.sa-lk-line .sa-look{--lk-rim:rgba(139,106,48,0.6);--lk-edge:rgba(139,106,48,0.32)}
+html.sa-lk-line ${CARD}{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:rgba(214,178,102,0.36)!important}
+html.sa-light.sa-lk-line ${CARD}{border-color:rgba(139,106,48,0.36)!important}
+html.sa-lk-line [data-lens-btn="main"],html.sa-light.sa-lk-line [data-lens-btn="main"]{background:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim)!important}
+
+/* ── Углы строгие: карточки, плитки, плашки и кнопки скруглены меньше; кружки и линзы — круги ── */
+html.sa-corner-strict [data-lens-card],html.sa-corner-strict .sa-card,html.sa-corner-strict [data-appear-tile]{border-radius:6px!important}
+html.sa-corner-strict [data-lens-btn],html.sa-lens.sa-corner-strict [data-lens-btn]{border-radius:8px!important}
+html.sa-corner-strict [data-lens-btn="main"]::after{border-radius:11px!important}
+html.sa-corner-strict [data-lens-seg]{border-radius:10px!important}
+html.sa-corner-strict [data-lens-seg] [data-lens-btn],html.sa-corner-strict [data-lens-seg] button{border-radius:7px!important}
+
+/* ── Плотность «компактно»: меньше воздуха в строках вкладок, настроек и карточках «Внешнего вида» (остальное — T) ── */
+html.sa-dense [data-hub-toggle]{padding-top:10px!important;padding-bottom:10px!important;min-height:50px!important}
+html.sa-dense [data-set][role="switch"]{padding-top:9px!important;padding-bottom:9px!important}
+html.sa-dense [data-appear][data-lens-card]{padding-top:10px!important;padding-bottom:11px!important;margin-bottom:9px!important}
+`;
+
+/** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
+export function denseT(t) {
+  const out = { ...t };
+  if (t.modCard) out.modCard = { ...t.modCard, padding: "8px 12px" };
+  if (t.homeHead) out.homeHead = { ...t.homeHead, padding: "24px 16px 8px" };
+  if (t.modHead) out.modHead = { ...t.modHead, padding: "30px 16px 12px" };
+  if (t.lessHead) out.lessHead = { ...t.lessHead, padding: "10px 16px 10px" };
+  if (t.para) out.para = { ...t.para, lineHeight: 1.7, marginBottom: 3 };
+  return out;
+}
+
+/** Вставить стили видов (один раз). */
+export function ensureSkinsCss() {
+  try {
+    if (typeof document === "undefined" || document.getElementById("sa-skins-css")) return;
+    const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS; document.head.appendChild(st);
+  } catch (e) {}
+}

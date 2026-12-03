@@ -25,7 +25,7 @@ import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (До
 import React from "react";
 import { createPortal } from "react-dom";
 import { PALETTES, paletteNow, toneOf, swatchOf, setPalette, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
-import { LOOKS, setHomeLook } from "../lib/home-look";
+import { LOOKS, setHomeLook, lensOn, corners, density, setCorners, setDensity, SHAPE_EVENT } from "../lib/home-look";
 import { STYLES, DEFAULTS, draftDiff, describeDraft, needsRestart, styleOf, matchStyle } from "../lib/appearance.js";
 import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
@@ -42,7 +42,15 @@ const rgba = (hex, a) => { const v = /^#([0-9A-Fa-f]{6})/.exec(hex || ""); if (!
 const LOOK_TEXT = {
   lens: { name: "Линза", sub: "стекло и мягкий свет" },
   now: { name: "Классика", sub: "плоские кнопки, без стекла" },
+  // v243 (Доп. 569): ещё пять — «Все 5»
+  frost: { name: "Матовое стекло", sub: "стекло без бликов, мягче" },
+  paper: { name: "Бумага", sub: "как карта меню, двойная рамка" },
+  brass: { name: "Латунь", sub: "металл с отливом, гравировка" },
+  neon: { name: "Неон", sub: "светящийся контур, как вывеска" },
+  line: { name: "Контур", sub: "только тонкие линии и воздух" },
 };
+const LOOK_ORDER = ["lens", "frost", "paper", "brass", "neon", "line", "now"];
+const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
 // (ui/home-look.jsx). Дорожка и ручка ползунка — цвета примерки, приходят переменными --trk и --thumb.
@@ -202,20 +210,40 @@ const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6
 const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
 const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
-  const lens = look === "lens";
+  const lens = lensOn(look);   // v243: и виды поверх «Линзы»
+  const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
+  const R = (r) => (strict ? Math.min(r, 6) : r), gap = dense ? 5 : 8;
   const big = level >= 1;
   const f = (a, b) => (level === 0 ? a : level === 1 ? b : hugeOf(a, b));
   const bgs = BG_SWATCH[bg] || BG_SWATCH.warm;
   const hl = light ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.18)";
   // стекло «Линзы»: свет слева сверху, ободок и тонкое кольцо; «Классика» — плоский ободок
-  const glass = (ring = true) => (lens
+  const gapC = light ? "#EDE4D0" : bgs.b;   // цвет щели между двумя кольцами бумаги
+  const glass = (ring = true) => (look === "frost"
+    ? { background: light ? "rgba(255,255,255,0.72)" : "rgba(255,250,240,0.11)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.25) : "rgba(255,250,240,0.26)"}` + (ring ? `, 0 0 0 3px ${light ? rgba(acc, 0.1) : "rgba(255,250,240,0.1)"}` : "") }
+    : look === "paper"
+    ? { background: rgba(acc, 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.55)}` + (ring ? `, 0 0 0 2px ${gapC}, 0 0 0 3px ${rgba(acc, 0.45)}` : "") }
+    : look === "brass"
+    ? { background: `linear-gradient(155deg, ${rgba(acc, 0.42)}, ${rgba(fill, 0.22)} 50%, ${rgba(acc, 0.34)})`, boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.75)}, inset 0 1.5px 0 rgba(255,244,214,0.6)` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.3)}` : "") }
+    : look === "neon"
+    ? { background: light ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.3)", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.95)}, 0 0 8px ${rgba(acc, 0.5)}` }
+    : look === "line"
+    ? { background: "transparent", boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.65)}` }
+    : lens
     ? { background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.2)"}, ${rgba(acc, light ? 0.14 : 0.13)} 64%)`,
       boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.5)}, inset 0 1.5px 0 ${hl}` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.15)}` : "") }
     : { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.62)}` });
+  // карточка «Следующий шаг» в примерке — по виду
+  const cardLook = look === "frost" ? { background: light ? "rgba(255,255,255,0.55)" : "rgba(255,250,240,0.06)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.2) : "rgba(255,250,240,0.14)"}, 0 4px 12px rgba(0,0,0,${light ? 0.08 : 0.3})` }
+    : look === "paper" ? { background: light ? "#FBF6EA" : rgba(acc, 0.05), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.4)}, inset 0 0 0 4px ${light ? "#FBF6EA" : bgs.a}, inset 0 0 0 5px ${rgba(rim, 0.28)}` }
+    : look === "brass" ? { background: rgba(acc, 0.08), boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.5)}, inset 0 1.5px 0 rgba(255,244,214,0.4), 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
+    : look === "neon" ? { background: light ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.22)", boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.6)}, 0 0 12px ${rgba(acc, 0.22)}` }
+    : look === "line" ? { background: "transparent", boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.38)}` }
+    : null;
   const disc = (size, icon, extra = null) => (
     <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
   const sos = light ? "#A33A2A" : "#E88C8C";
@@ -238,7 +266,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       {(blocks ? blocks.order : ["now", "tools"]).map((id) => {
         const hid = (x) => !!blocks && blocks.hidden.includes(x);
         if (id === "day") return hid("day") ? null : (
-          <div key="day" data-fit-block="day" style={{ display: "flex", gap: 6, marginTop: 8 }}>
+          <div key="day" data-fit-block="day" style={{ display: "flex", gap: 6, marginTop: gap }}>
             {[["3", "дня"], ["0/2", "цель"], ["1/7", "старт"]].map(([n, w]) => (
               <span key={w} style={{ flex: 1, display: "inline-flex", alignItems: "baseline", justifyContent: "center", gap: 4, padding: "4px 6px", borderRadius: 10, ...glass(false) }}>
                 <span style={{ fontFamily: "Georgia, serif", fontSize: f(12, 13.5), color: acc, fontWeight: "bold" }}>{n}</span>
@@ -246,13 +274,13 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
               </span>))}
           </div>);
         if (id === "tiles") return hid("schedule") && hid("book") ? null : (
-          <div key="tiles" data-fit-block="tiles" style={{ display: "flex", gap: 6, marginTop: 8 }}>
-            {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 11, fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
-            {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 11, fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
+          <div key="tiles" data-fit-block="tiles" style={{ display: "flex", gap: 6, marginTop: gap }}>
+            {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
+            {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
           </div>);
         if (id === "now") return hid("now") ? null : (
-      <div key="now" data-fit-block="now" style={{ marginTop: 8, borderRadius: 14, padding: "9px 10px", display: "flex", alignItems: "center", gap: 10,
-        ...(lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
+      <div key="now" data-fit-block="now" style={{ marginTop: gap, borderRadius: R(14), padding: dense ? "6px 9px" : "9px 10px", display: "flex", alignItems: "center", gap: 10,
+        ...(cardLook ? cardLook : lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
           : { background: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.035)", boxShadow: `inset 0 0 0 1px ${light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.08)"}` }) }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: f(10.5, 12), color: acc }}>До смены 1 ч</div>
@@ -268,7 +296,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
         </span>
       </div>);
         return (
-      <div key="tools" data-fit-block="tools" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 9 }}>
+      <div key="tools" data-fit-block="tools" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1 }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
           {disc(20, ic(I_BOOK, acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}Справочник
         </span>
@@ -351,10 +379,17 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const pickText = (v) => { if (onBig) onBig(level == null ? v !== "normal" : v); drop("text"); };   // v240: имя размера
   const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');   // v242: плавно
   const pickLook = (v) => { if (v === look) return; vibrate("light"); smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]'); };   // v242: плавно
+  // v243: углы и плотность — сразу и плавно
+  const [shape, setShapeSt] = React.useState(() => ({ c: corners(), d: density() }));
+  React.useEffect(() => { const on = () => setShapeSt({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
+  const pickCorners = (v) => smoothly(() => setCorners(v), '[data-ql-seg="Углы"]');
+  const pickDensity = (v) => smoothly(() => setDensity(v), '[data-ql-seg="Плотность"]');
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
   const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name }); };   // v240: и фон (у светлых его нет)
-  const reset = () => { vibrate("light"); setDraft({ ...DEFAULTS, label: "Как было" }); };
+  // v243: «Вернуть как было» — и углы с плотностью (сразу, как сам вид); остальное — через примерку, как было
+  const shapeOff = shape.c !== "soft" || shape.d !== "airy";
+  const reset = () => { vibrate("light"); if (shapeOff) smoothly(() => { setCorners("soft"); setDensity("airy"); }); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };
   const cancel = () => { vibrate("light"); setDraft(null); };
   const apply = () => {
     if (!pending) { setDraft(null); return; }
@@ -405,7 +440,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} />
+          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={shape} />
         </div>
 
         {/* ── готовые стили ── */}
@@ -534,12 +569,12 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </div>
           </div>) : null}
 
-        {/* ── вид: «Линза» или прежний ── */}
+        {/* ── вид: семь видов (v243), углы и плотность ── */}
         <div data-lens-card="" data-appear="look" style={card}>
           {head("Вид")}
-          {note("Меняется сразу, на всех экранах.")}
-          <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginTop: 12 }}>
-            {["lens", "now"].filter((v) => LOOKS.includes(v)).map((v) => {
+          {note("Материал кнопок и карточек. Меняется сразу, на всех экранах.")}
+          <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 12 }}>
+            {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
               const on = v === look;
               const pick = () => pickLook(v);
               return (
@@ -555,6 +590,16 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               );
             })}
           </div>
+          {/* v243: две строки к виду — углы и плотность, сразу */}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
+            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Углы</span>
+            <Seg light={light} label="Углы" opts={CORNER_OPTS} value={shape.c} onPick={pickCorners} sub={T.modSub.color} />
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Плотность</span>
+            <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
+          </div>
+          <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха в карточках: на экран влезает больше." : "Карточкам свободно, как было."}</div>
         </div>
 
         {/* ── v241: главная под себя ── */}
@@ -603,7 +648,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         </div>
 
         {/* ── вернуть как было ── */}
-        {!atDefaults ? (
+        {!atDefaults || shapeOff ? (
           <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
             <button className="sa-btn" data-appear-reset="" data-lens-btn="soft" onClick={reset}
               style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 999, border: "1px solid " + line, background: "transparent",
@@ -645,13 +690,23 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
 
 /** Значок вида: «Линза» — стеклянный кружок с ободком и кольцом, «Классика» — плоский кружок с рамкой. */
 function LookGlyph({ kind, gold, light }) {
-  const s = 30;
+  const s = 30, base = { position: "relative", width: s, height: s, borderRadius: "50%", flexShrink: 0, boxSizing: "border-box" };
+  const ring = (c, w = 1, extra = null) => <span style={{ position: "absolute", inset: -4, borderRadius: "50%", border: w + "px solid " + c, pointerEvents: "none", ...extra }} />;
   if (kind === "lens") {
     return (
-      <span aria-hidden="true" style={{ position: "relative", width: s, height: s, borderRadius: "50%", flexShrink: 0,
+      <span aria-hidden="true" style={{ ...base,
         background: `radial-gradient(circle at 35% 28%, ${light ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.22)"}, ${rgba(gold, light ? 0.16 : 0.14)} 62%)`,
         boxShadow: `inset 0 0 0 1px ${rgba(gold, 0.55)}, inset 0 0 10px ${rgba(gold, 0.22)}, 0 0 0 3px ${rgba(gold, 0.16)}` }} />
     );
   }
+  // v243 (Доп. 569): образцы новых видов — тот же кружок, другой материал
+  if (kind === "frost") return <span aria-hidden="true" style={{ ...base, background: light ? "rgba(255,255,255,0.75)" : "rgba(255,250,240,0.13)",
+    boxShadow: `inset 0 0 0 1px ${light ? rgba(gold, 0.25) : "rgba(255,250,240,0.28)"}, inset 0 0 10px ${light ? "rgba(255,255,255,0.6)" : "rgba(255,250,240,0.08)"}` }}>{ring(light ? rgba(gold, 0.2) : "rgba(255,250,240,0.2)")}</span>;
+  if (kind === "paper") return <span aria-hidden="true" style={{ ...base, background: light ? "#FBF6EA" : rgba(gold, 0.06), border: "3px double " + rgba(gold, 0.6) }} />;
+  if (kind === "brass") return <span aria-hidden="true" style={{ ...base, background: pcss("linear-gradient(160deg, #F2DA9E 0%, #D3AE63 48%, #9C7634 100%)"),
+    boxShadow: "inset 0 1.5px 0 rgba(255,250,230,0.8), inset 0 -2px 3px rgba(80,50,15,0.45), 0 2px 5px rgba(0,0,0,0.3)" }}>{ring(rgba(gold, 0.65))}</span>;
+  if (kind === "neon") return <span aria-hidden="true" style={{ ...base, background: light ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.35)",
+    boxShadow: `inset 0 0 0 1.5px ${rgba(gold, 0.95)}, inset 0 0 8px ${rgba(gold, 0.35)}, 0 0 10px ${rgba(gold, 0.55)}` }} />;
+  if (kind === "line") return <span aria-hidden="true" style={{ ...base, border: "1px solid " + rgba(gold, 0.75) }} />;
   return <span aria-hidden="true" style={{ width: s, height: s, borderRadius: "50%", flexShrink: 0, border: "1.5px solid " + rgba(gold, 0.7), boxSizing: "border-box" }} />;
 }

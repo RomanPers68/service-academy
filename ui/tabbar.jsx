@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React, { useRef, useState, useEffect } from "react";
 import { NAV_ICONS } from "./icons";
 import { GOLD } from "./tokens";
@@ -67,8 +68,8 @@ export function LiquidTabBar({ tabs, activeId, onTab, a11y, onAi = null, aiMode 
   const litIdx = litVis >= 0 ? tabOf(litVis) : -1;
   const lensVisible = cellW > 0 && (dragX !== null || activeIdx >= 0) && !(aiIn && dragX !== null && litVis === AI_AT);
 
-  const accent = a11y ? "#6B4E1A" : GOLD;
-  const dim = a11y ? "#5C3D10" : "#A6926C";   // v59 (Доп. 372): неактивная вкладка читаема — контраст 6,2:1 (было #7A654C — 3,4:1)
+  const accent = a11y ? pcolor("#6B4E1A") : GOLD;
+  const dim = a11y ? pcolor("#5C3D10") : pcolor("#A6926C");   // v59 (Доп. 372): неактивная вкладка читаема — контраст 6,2:1 (было #7A654C — 3,4:1)
   const spring = "cubic-bezier(0.3,1.3,0.45,1)";
 
   const evX = (e) => {
@@ -119,9 +120,9 @@ export function LiquidTabBar({ tabs, activeId, onTab, a11y, onAi = null, aiMode 
         style={{ position:"relative", height:BAR_H, borderRadius:999, display:"flex", alignItems:"stretch", ...(row ? { flex:1, minWidth:0 } : null),
           background: a11y ? "rgba(255,252,244,0.22)" : "rgba(255,250,238,0.05)",
           backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-          border: a11y ? "1px solid rgba(139,106,48,0.32)" : "1px solid rgba(255,255,255,0.13)",
+          border: a11y ? pcss("1px solid rgba(139,106,48,0.32)") : "1px solid rgba(255,255,255,0.13)",
           boxShadow: a11y
-            ? "inset 0 0 22px rgba(255,255,255,0.5), inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 20px rgba(120,90,30,0.14)"
+            ? pcss("inset 0 0 22px rgba(255,255,255,0.5), inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 20px rgba(120,90,30,0.14)")
             : "inset 0 0 24px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 30px rgba(0,0,0,0.55)",
 
           userSelect:"none", WebkitUserSelect:"none" }}>
@@ -171,17 +172,17 @@ export function LiquidTabBar({ tabs, activeId, onTab, a11y, onAi = null, aiMode 
               transform: pressed ? "scale(1.04)" : "scale(1)",
               transition:"transform 0.25s ease",
               background: a11y
-                ? "linear-gradient(180deg, rgba(139,106,48,0.15), rgba(139,106,48,0.07))"
-                : "linear-gradient(180deg, rgba(200,169,110,0.14), rgba(200,169,110,0.08))",
+                ? pcss("linear-gradient(180deg, rgba(139,106,48,0.15), rgba(139,106,48,0.07))")
+                : pcss("linear-gradient(180deg, rgba(200,169,110,0.14), rgba(200,169,110,0.08))"),
               // Капелька в стиле кнопки AI: золотое кольцо + изморозь + блик
               boxShadow: a11y
-                ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)"
-                : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)",
+                ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)")
+                : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)"),
             }}>
               {/* хроматическая (радужная) кромка */}
               <div style={{
                 position:"absolute", inset:0, borderRadius:999, padding:1.5, opacity: a11y ? 0.4 : 0.3,
-                background:"conic-gradient(from 210deg, rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6))",
+                background:pcss("conic-gradient(from 210deg, rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6))"),
                 WebkitMask:"linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
                 WebkitMaskComposite:"xor", maskComposite:"exclude",
                 filter:"blur(0.6px)",
@@ -218,17 +219,17 @@ const CHAT_ICON = (<>
   <path d="M8.7 10.6A1.6 1.6 0 0 1 10.3 9h8.4a1.6 1.6 0 0 1 1.6 1.6v5a1.6 1.6 0 0 1-1.6 1.6h-.9v2.5l-3.1-2.5h-4.4a1.6 1.6 0 0 1-1.6-1.6z" />
 </>);
 export function ChatDisc({ a11y, size = 54, label = "", glass = true }) {
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   return (
     <span data-chat-disc="" style={{ position:"relative", width:size, height:size, borderRadius:"50%", display:"grid", placeItems:"center", flexShrink:0,
-      background: a11y ? "rgba(139,106,48,0.12)" : "rgba(200,169,110,0.12)",
+      background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.12)"),
       ...(glass ? { backdropFilter:"blur(16px)", WebkitBackdropFilter:"blur(16px)" } : null),
-      boxShadow: `inset 0 0 0 1px ${a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.45)"}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : "rgba(255,230,170,0.12)"}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}${glass ? `, 0 10px 30px rgba(0,0,0,${a11y ? 0.16 : 0.55})` : ""}` }}>
+      boxShadow: `inset 0 0 0 1px ${a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.45)")}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : pcolor("rgba(255,230,170,0.12)")}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}${glass ? `, 0 10px 30px rgba(0,0,0,${a11y ? 0.16 : 0.55})` : ""}` }}>
       <svg width={Math.round(size * 0.46)} height={Math.round(size * 0.46)} viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{CHAT_ICON}</svg>
       {label ? <span data-chat-dock-n={label} aria-hidden="true" style={{ position:"absolute", top:-3, right:-4, boxSizing:"border-box", minWidth:20, height:20, padding:"0 5px", borderRadius:10,
         display:"inline-flex", alignItems:"center", justifyContent:"center", fontFamily:"system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize:11, fontWeight:700, lineHeight:1,
-        color:"#1A1008", background:"linear-gradient(180deg, #E4C88C, #C8A96E)", fontVariantNumeric:"tabular-nums",
-        boxShadow: a11y ? "0 0 0 2px #F3EBDA" : "0 0 0 2px #16110A, 0 0 12px rgba(228,200,140,0.45)" }}>{label}</span> : null}
+        color:"#1A1008", background:pcss("linear-gradient(180deg, #E4C88C, #C8A96E)"), fontVariantNumeric:"tabular-nums",
+        boxShadow: a11y ? "0 0 0 2px #F3EBDA" : pcss("0 0 0 2px #16110A, 0 0 12px rgba(228,200,140,0.45)") }}>{label}</span> : null}
     </span>
   );
 }
@@ -237,12 +238,12 @@ export function ChatDisc({ a11y, size = 54, label = "", glass = true }) {
 // изморозь изнутри, значок «AI» в облачке. glass — своя подложка с размытием (кнопка стоит отдельно от панели);
 // pulse — золотое кольцо, пока Наставника ни разу не открывали.
 export function AiDisc({ a11y, size = 46, glass = false, pulse = false }) {
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   return (
     <span data-ai-disc="" style={{ position:"relative", width:size, height:size, borderRadius:"50%", display:"grid", placeItems:"center", flexShrink:0,
-      background: a11y ? "rgba(139,106,48,0.12)" : "rgba(200,169,110,0.12)",
+      background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.12)"),
       ...(glass ? { backdropFilter:"blur(16px)", WebkitBackdropFilter:"blur(16px)" } : null),
-      boxShadow: `inset 0 0 0 1px ${a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.45)"}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : "rgba(255,230,170,0.12)"}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}${glass ? `, 0 10px 30px rgba(0,0,0,${a11y ? 0.16 : 0.55})` : ""}` }}>
+      boxShadow: `inset 0 0 0 1px ${a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.45)")}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : pcolor("rgba(255,230,170,0.12)")}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}${glass ? `, 0 10px 30px rgba(0,0,0,${a11y ? 0.16 : 0.55})` : ""}` }}>
       {pulse ? <span className="sa-pulse" data-ai-pulse="" style={{ position:"absolute", inset:-4, borderRadius:"50%", border:`1.5px solid ${gold}`, pointerEvents:"none" }} /> : null}
       <svg width={Math.round(size * 0.48)} height={Math.round(size * 0.48)} viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         <path d="M21 11.5a8 8 0 0 1-8 8H6l-3 2.5v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 7.5z"/>
@@ -268,9 +269,9 @@ export function NavRail({ tabs, activeId, onTab, a11y, onAi, compact, chat = nul
   const restIdx = activeIdx >= 0 ? activeIdx : lastIdxRef.current;
   const [aiNew, setAiNew] = useState(() => { try { return localStorage.getItem("sa_ai_fab") !== "1"; } catch (e) { return false; } });
   const ITEM = compact ? 54 : 62, PAD = 5, W = 68;
-  const accent = a11y ? "#6B4E1A" : GOLD;
-  const dim = a11y ? "#5C3D10" : "#A6926C";   // v59 (Доп. 372): неактивная вкладка читаема — контраст 6,2:1 (было #7A654C — 3,4:1)
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const accent = a11y ? pcolor("#6B4E1A") : GOLD;
+  const dim = a11y ? pcolor("#5C3D10") : pcolor("#A6926C");   // v59 (Доп. 372): неактивная вкладка читаема — контраст 6,2:1 (было #7A654C — 3,4:1)
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   const spring = "cubic-bezier(0.3,1.3,0.45,1)";
   const ai = () => {
     try { localStorage.setItem("sa_ai_fab", "1"); } catch (e) {}
@@ -286,9 +287,9 @@ export function NavRail({ tabs, activeId, onTab, a11y, onAi, compact, chat = nul
         maxHeight:"calc(100vh - 16px - var(--sa-st, 0px))", overflowY:"auto", scrollbarWidth:"none",
         background: a11y ? "rgba(255,252,244,0.22)" : "rgba(255,250,238,0.05)",
         backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)",
-        border: a11y ? "1px solid rgba(139,106,48,0.32)" : "1px solid rgba(255,255,255,0.13)",
+        border: a11y ? pcss("1px solid rgba(139,106,48,0.32)") : "1px solid rgba(255,255,255,0.13)",
         boxShadow: a11y
-          ? "inset 0 0 22px rgba(255,255,255,0.5), inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 20px rgba(120,90,30,0.14)"
+          ? pcss("inset 0 0 22px rgba(255,255,255,0.5), inset 0 1px 0 rgba(255,255,255,0.85), 0 6px 20px rgba(120,90,30,0.14)")
           : "inset 0 0 24px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 30px rgba(0,0,0,0.55)",
         userSelect:"none", WebkitUserSelect:"none" }}>
         {/* Линза — та же «капелька», что в нижней панели, только едет по вертикали */}
@@ -296,11 +297,11 @@ export function NavRail({ tabs, activeId, onTab, a11y, onAi, compact, chat = nul
           <div aria-hidden data-rail-lens={restIdx} style={{ position:"absolute", left:PAD + 2, right:PAD + 2, top:PAD + restIdx * ITEM + 3, height:ITEM - 6,
             zIndex:1, pointerEvents:"none", borderRadius:24, overflow:"hidden", transition:`top 0.5s ${spring}`,
             background: a11y
-              ? "linear-gradient(180deg, rgba(139,106,48,0.15), rgba(139,106,48,0.07))"
-              : "linear-gradient(180deg, rgba(200,169,110,0.14), rgba(200,169,110,0.08))",
+              ? pcss("linear-gradient(180deg, rgba(139,106,48,0.15), rgba(139,106,48,0.07))")
+              : pcss("linear-gradient(180deg, rgba(200,169,110,0.14), rgba(200,169,110,0.08))"),
             boxShadow: a11y
-              ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)"
-              : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)" }}>
+              ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)")
+              : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)") }}>
             <div style={{ position:"absolute", top:1, left:"14%", right:"14%", height:1.5, borderRadius:999,
               background:`linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,${a11y ? 0.4 : 0.18}), rgba(255,255,255,0))` }} />
           </div>
@@ -327,12 +328,12 @@ export function NavRail({ tabs, activeId, onTab, a11y, onAi, compact, chat = nul
             оба 44 px вместо 46 и 42 — высота меню та же, целиком входит в 340 px (iPhone в Telegram); на большом экране — 50 */}
         {onAi ? (<>
           <div aria-hidden style={{ height:1, margin: compact ? "4px 12px" : "6px 12px",
-            background: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)" }} />
+            background: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)") }} />
           <div role="button" tabIndex={0} aria-label="AI-ассистент" data-rail-ai="" className="sa-railitem sa-pop" onClick={ai} {...onActivate(ai)}
             style={{ position:"relative", zIndex:2, width: RAIL_DISC(compact), height: RAIL_DISC(compact), borderRadius:"50%", margin:"2px auto",
               display:"grid", placeItems:"center", cursor:"pointer",
-              background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.10)",
-              boxShadow: `inset 0 0 0 1px ${a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.40)"}, inset 0 0 16px ${a11y ? "rgba(255,255,255,0.45)" : "rgba(255,230,170,0.10)"}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}` }}>
+              background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.10)"),
+              boxShadow: `inset 0 0 0 1px ${a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.40)")}, inset 0 0 16px ${a11y ? "rgba(255,255,255,0.45)" : pcolor("rgba(255,230,170,0.10)")}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}` }}>
             {aiNew ? <span className="sa-pulse" style={{ position:"absolute", inset:-4, borderRadius:"50%", border:`1.5px solid ${gold}`, pointerEvents:"none" }} /> : null}
             <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 11.5a8 8 0 0 1-8 8H6l-3 2.5v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 7.5z"/>

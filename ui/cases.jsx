@@ -10,6 +10,7 @@
 // v113 (Доп. 426): в виде «Линза» карточки — стекло с золотой кромкой и светом сверху, «Разобрать», «Отправить
 // руководителю», «Опубликовать» — плашки с кольцом, «Рассказать случай», «Черновик от ИИ» — стекло, поля — стекло (метки
 // data-lens-*, правила — ui/home-look.jsx); «Удалить», переключатели и «Чем закончилось» — прежние.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { vibrate } from "../lib/utils";
@@ -26,17 +27,17 @@ const MONTHS = ["января", "февраля", "марта", "апреля", 
 const dayOf = (iso) => { const d = new Date(iso || 0); return isNaN(d) ? "" : d.getDate() + " " + MONTHS[d.getMonth()]; };
 const pl = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
   red: a11y ? "#A0412F" : "#E08A7A",
   green: a11y ? "#2F6B45" : "#8FB890",
   field: a11y ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.25)",
   frost: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18,
   },
 });
@@ -71,8 +72,8 @@ function Toggle({ c, a11y, on, label, sub, onChange, disabled, name }) {
         <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 14.5, color: c.text }}>{label}</span>
         {sub ? <span style={{ display: "block", fontSize: 12, color: c.sub, marginTop: 2, lineHeight: 1.4 }}>{sub}</span> : null}
       </span>
-      <span aria-hidden="true" style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.25)" : "rgba(200,169,110,0.35)") : "transparent", flexShrink: 0 }}>
-        <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: on ? (a11y ? "#8B6A30" : "#E4C88C") : c.sub, transform: on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+      <span aria-hidden="true" style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(200,169,110,0.35)")) : "transparent", flexShrink: 0 }}>
+        <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: on ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : c.sub, transform: on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
       </span>
     </button>
   );
@@ -212,7 +213,7 @@ function Tell({ c, a11y, onSent }) {
         {CASE_OUTCOMES.map(([k, label]) => {
           const on = f.outcome === k;
           return <button key={k} type="button" role="radio" aria-checked={on} data-case-outcome={k} onClick={() => { vibrate("light"); setF((x) => ({ ...x, outcome: on ? "" : k })); }}
-            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+            style={{ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
               color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" }}>{label}</button>;
         })}
       </div>

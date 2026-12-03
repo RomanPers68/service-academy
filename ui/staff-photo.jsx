@@ -9,6 +9,7 @@
 //     фотоаппарат (не навязываем, но подсказываем).
 //   • StaffPhotoSheet — лист: выбрать фото с телефона, подвинуть и приблизить в круге, сохранить; убрать своё фото.
 //     Руководителю — строка «Фото команды»: фото своих сотрудников и кнопка «Убрать» (неудачное фото).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { decodePhoto } from "../lib/chat-photo";
@@ -102,7 +103,7 @@ export function FaceZoomHint({ who, size = 18 }) {
   if (!e) return null;
   return (
     <span data-face-hint="" aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -4, width: size, height: size, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-      color: "#E8C983", background: "#261D10", boxShadow: "0 0 0 1px rgba(214,178,102,0.6)" }}>
+      color: pcolor("#E8C983"), background: "#261D10", boxShadow: pcss("0 0 0 1px rgba(214,178,102,0.6)") }}>
       <svg width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6" /><path d="M10 20H4v-6" /><path d="M20 4l-7 7" /><path d="M4 20l7-7" /></svg>
     </span>
   );
@@ -116,7 +117,7 @@ export function FaceChip({ who, size = 36, sub = "", hint = true }) {
   const e = useFace(who);
   if (!e) return null;
   return (
-    <span data-face-chip={e.id} style={{ position: "relative", width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-block", boxShadow: "0 0 0 1.5px rgba(214,178,102,0.6)" }}>
+    <span data-face-chip={e.id} style={{ position: "relative", width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-block", boxShadow: pcss("0 0 0 1.5px rgba(214,178,102,0.6)") }}>
       <FaceImg who={{ id: e.id }} zoom sub={sub} />
       {hint ? <FaceZoomHint who={{ id: e.id }} size={16} /> : null}
     </span>
@@ -134,7 +135,7 @@ export function CrownFace({ who, sub = "", crown = 16 }) {
     <FaceImg who={{ id: e.id }} zoom sub={sub} />
     <span data-face-crown="" aria-hidden="true" style={{ position: "absolute", top: -Math.round(crown * 0.56), left: "50%", marginLeft: -crown / 2, lineHeight: 0, transform: "rotate(-9deg)", pointerEvents: "none",
       filter: "drop-shadow(0 1px 1.5px rgba(0,0,0,0.6))" }}>
-      <svg width={crown} height={crown} viewBox="0 0 24 24"><path d="M5 16.4L3.3 7.7l4.9 3.5L12 5.3l3.8 5.9 4.9-3.5L19 16.4z" fill="#F2D89A" stroke="#3A2A0E" strokeWidth="1.5" strokeLinejoin="round" /><path d="M5.4 19.7h13.2" stroke="#F2D89A" strokeWidth="2.3" strokeLinecap="round" /></svg>
+      <svg width={crown} height={crown} viewBox="0 0 24 24"><path d="M5 16.4L3.3 7.7l4.9 3.5L12 5.3l3.8 5.9 4.9-3.5L19 16.4z" fill={pcolor("#F2D89A")} stroke="#3A2A0E" strokeWidth="1.5" strokeLinejoin="round" /><path d="M5.4 19.7h13.2" stroke={pcolor("#F2D89A")} strokeWidth="2.3" strokeLinecap="round" /></svg>
     </span>
   </>);
 }
@@ -159,7 +160,7 @@ const inkOn = (hex) => { const m = /^#([0-9a-f]{6})$/i.exec(String(hex || "")); 
 export function RankFace({ who, n, medal = "", a11y = false, size = 38, zoom = false, sub = "", children = null }) {
   const e = useFace(who);
   if (!e) return children;
-  const rim = medal || (a11y ? "rgba(122,93,42,0.6)" : "rgba(214,178,102,0.55)");
+  const rim = medal || (a11y ? pcolor("rgba(122,93,42,0.6)") : pcolor("rgba(214,178,102,0.55)"));
   return (
     <span data-rank-face={e.id} style={{ position: "relative", width: size, height: size, flexShrink: 0, display: "inline-block", borderRadius: "50%", boxShadow: `0 0 0 1.5px ${rim}` }}>
       <FaceImg who={{ id: e.id }} zoom={zoom} sub={sub} />
@@ -219,11 +220,11 @@ export function FaceView({ view }) {
         boxSizing: "border-box", background: "rgba(8,6,3,0.9)", WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", opacity: shown ? 1 : 0, transition: "opacity .18s ease",
         touchAction: "none", overscrollBehavior: "contain", WebkitTapHighlightColor: "transparent" }}>
       <button ref={xRef} type="button" data-sa-back="" data-face-x="" aria-label="Закрыть" onClick={close}
-        style={{ position: "absolute", top: "calc(10px + var(--sa-st, env(safe-area-inset-top, 0px)))", right: 12, width: 44, height: 44, borderRadius: "50%", border: "1px solid rgba(232,201,131,0.4)",
-          background: "rgba(30,23,12,0.7)", color: "#E8C983", fontSize: 24, lineHeight: 1, cursor: "pointer", display: "grid", placeItems: "center", padding: 0 }}>×</button>
+        style={{ position: "absolute", top: "calc(10px + var(--sa-st, env(safe-area-inset-top, 0px)))", right: 12, width: 44, height: 44, borderRadius: "50%", border: pcss("1px solid rgba(232,201,131,0.4)"),
+          background: "rgba(30,23,12,0.7)", color: pcolor("#E8C983"), fontSize: 24, lineHeight: 1, cursor: "pointer", display: "grid", placeItems: "center", padding: 0 }}>×</button>
       <div data-face-photo={full ? "full" : thumb ? "thumb" : "none"} onClick={(ev) => ev.stopPropagation()}
         style={{ position: "relative", width: "min(82vw, 54vh, 380px)", aspectRatio: "1 / 1", flexShrink: 0, borderRadius: "50%", overflow: "hidden", background: "#2A2114",
-          boxShadow: "0 0 0 2px rgba(232,201,131,0.75), 0 0 0 7px rgba(232,201,131,0.12), 0 24px 70px rgba(0,0,0,0.65)", transform: shown ? "scale(1)" : "scale(0.94)", transition: "transform .22s cubic-bezier(.2,.9,.3,1)" }}>
+          boxShadow: pcss("0 0 0 2px rgba(232,201,131,0.75), 0 0 0 7px rgba(232,201,131,0.12), 0 24px 70px rgba(0,0,0,0.65)"), transform: shown ? "scale(1)" : "scale(0.94)", transition: "transform .22s cubic-bezier(.2,.9,.3,1)" }}>
         {thumb ? <img src={thumb} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", filter: full ? "none" : "blur(1.5px)", WebkitTouchCallout: "none", userSelect: "none" }} /> : null}
         {full ? <img data-face-full="" src={full} alt={view.name} draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", WebkitTouchCallout: "none", userSelect: "none" }} /> : null}
       </div>
@@ -246,7 +247,7 @@ export function MyFaceLayer({ profile, a11y = false }) {
   // Пока не известно, есть ли на сервере этап 52 (список ещё не пришёл и копии на телефоне нет), кружок прежний: иначе у
   // сотрудника при каждом запуске на миг появлялся бы и пропадал фотоаппарат.
   if (!profile || !list || (missing && !isOwner(profile))) return null;
-  const gold = a11y ? "#7A5D2A" : "#E8C983";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#E8C983");
   const has = !!me && !!src;
   const open = (e) => { if (e) e.stopPropagation(); vibrate("light"); setSheet(true); };
   return (<>
@@ -255,15 +256,15 @@ export function MyFaceLayer({ profile, a11y = false }) {
       style={{ position: "absolute", inset: -4, borderRadius: "50%", border: 0, padding: 0, background: "transparent", cursor: "pointer", WebkitTapHighlightColor: "transparent" }} />
     {!has ? (
       <span data-my-face-badge="" aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -4, width: 20, height: 20, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-        color: gold, background: a11y ? "#F6ECD6" : "#261D10", boxShadow: "0 0 0 1px " + (a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.55)") }}><CamIcon s={12} /></span>
+        color: gold, background: a11y ? "#F6ECD6" : "#261D10", boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.55)")) }}><CamIcon s={12} /></span>
     ) : null}
     {sheet ? <StaffPhotoSheet profile={profile} a11y={a11y} list={list} onClose={() => setSheet(false)} /> : null}
   </>);
 }
 
 const palette = (a11y) => (a11y
-  ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: "rgba(139,106,48,0.42)", text: "#2A2113", sub: "#6B5A3E", gold: "#7A5A1E", veil: "rgba(70,52,24,0.42)", err: "#9A3B24", pit: "#E9DEC4" }
-  : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: "rgba(214,178,102,0.45)", text: "#EFE4C8", sub: "#B3A58A", gold: "#E8C983", veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: "#2A2114" });
+  ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", gold: pcolor("#7A5A1E"), veil: "rgba(70,52,24,0.42)", err: "#9A3B24", pit: "#E9DEC4" }
+  : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: "#2A2114" });
 
 // открыть фото с телефона и уменьшить до рабочего размера (кадр двигаем по нему, из него же режем итог)
 const WORK_SIDE = 1600;
@@ -372,7 +373,7 @@ export function StaffPhotoSheet({ profile, a11y = false, list, onClose }) {
   const scale = work && crop ? size / cropSide(work.w, work.h, crop.z) : 1;
 
   const btnMain = { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, borderRadius: 999, border: 0, width: "100%",
-    background: "linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)", color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 };
+    background: pcss("linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)"), color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 };
   const btnSoft = (hot) => ({ minHeight: 44, borderRadius: 999, border: "1px solid " + (hot ? c.err : c.edge), background: "transparent", color: hot ? c.err : c.sub, fontFamily: SERIF, fontSize: 15, cursor: "pointer", width: "100%" });
   const ini = initialsOfPerson(profile && profile.name, profile && profile.surname);
   const fullName = profile ? [profile.name, profile.surname].filter(Boolean).join(" ") : "";

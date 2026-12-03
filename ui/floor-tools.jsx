@@ -15,6 +15,7 @@
 // v188 (Доп. 513): FineNudge — «Точнее» в карточке стола: сдвинуть на четверть клетки стрелками, «Ровно» — назад в клетку
 // (сервер с этапом 56).
 // Схема и экран — ui/seating.jsx, расчёт — lib/seating.js и lib/floor-scan.js, фото на телефоне — lib/floor-photo.js.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { labelStyle } from "./tokens";
 import { TABLE_KINDS } from "../lib/seating";
@@ -22,7 +23,7 @@ import { SIDE_MAX, tableGeom, seatsOfSides } from "../lib/floor-art";
 import { KindIcon, TableArt } from "./table-art";
 
 const pl = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
-const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
   color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" });
 const btn = (c, main) => ({ padding: "12px 14px", borderRadius: 16, fontFamily: "Georgia, serif", fontSize: 15, cursor: "pointer",
   ...(main ? { border: 0, background: c.gold, color: "#1A1008", fontWeight: "bold" } : { border: `1px solid ${c.gold}`, background: "transparent", color: c.text }) });

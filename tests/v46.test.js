@@ -18,12 +18,13 @@ import { ShiftHero, NoShiftHero, MonthMedals, nextShift, shiftStatus, staffMonth
 import { CalendarPage } from "../ui/schedule-tile";
 import { palette } from "../ui/day-emblems";
 import { attnDays, holesIn, conflictsIn, holeShiftOf, planChanges, changesText } from "../lib/schedule-attn";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
 const h = React.createElement;
 const RAW = (el) => renderToString(el).replace(/<!-- -->/g, "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 const R = (el) => RAW(el).replace(/ /g, " ");
 const text = (html) => html.replace(/<[^>]+>/g, "");
-const src = readFileSync("ui/schedule.jsx", "utf8");
+const src = unpc(readFileSync("ui/schedule.jsx", "utf8"));
 const SH = { "У": { k: "У", name: "Утро", from: 10, to: 18 }, "Д": { k: "Д", name: "День", from: 12, to: 20 }, "В": { k: "В", name: "Вечер", from: 16, to: 24 }, "Н": { k: "Н", name: "Ночь", from: 19, to: 3 } };
 const shiftOf = (k) => SH[k] || null;
 const at = (hh, mm = 0) => { const d = new Date(2026, 9, 17); d.setHours(hh, mm, 0, 0); return d; };   // суббота, 17 октября 2026
@@ -290,12 +291,12 @@ describe("v46: в графике (исходник)", () => {
     expect(src).toMatch(/style=\{\{ \.\.\.ghostInk, flex:"0 0 auto", fontSize:12\.5, padding:"9px 13px" \}\} className="sa-btn" onClick=\{undo\}/);
   });
   it("подсказки — про новое место; метка сборки — v46; CHANGES — «Дополнение 359»", () => {
-    const hints = readFileSync("data/hints.js", "utf8");
+    const hints = unpc(readFileSync("data/hints.js", "utf8"));
     expect(hints).toContain("Первая карточка показывает ближайшую смену: время, старшего и чек-лист.");   // v74
     expect(hints).toContain("Выходные отмечай прямо в календаре");   // v74
     expect(hints).toContain("плашка с этой кнопкой появится внизу");
     expect(src).toContain("Передумал? «↩» рядом с «Заполнить черновик» вернёт как было.");   // v74
-    expect(readFileSync("ui/menu-trainer.jsx", "utf8")).toMatch(/· сборка v\d{2,}<\/span>/);   // v47 — следующая метка
-    expect(readFileSync("CHANGES.md", "utf8")).toContain("# Дополнение 359 — график: карточка смены и медальоны у персонала");
+    expect(unpc(readFileSync("ui/menu-trainer.jsx", "utf8"))).toMatch(/· сборка v\d{2,}<\/span>/);   // v47 — следующая метка
+    expect(unpc(readFileSync("CHANGES.md", "utf8"))).toContain("# Дополнение 359 — график: карточка смены и медальоны у персонала");
   });
 });

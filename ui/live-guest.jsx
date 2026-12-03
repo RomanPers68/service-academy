@@ -13,6 +13,7 @@
 // v113 (Доп. 426): в виде «Линза» — оболочка tb-guest: «закрыть», значок гостя, звук и «сказать» — линзы, «Подойти к гостю» —
 // плашка с кольцом, поле реплики — стекло, реплики — стекло с ободком (правила — ui/home-look.jsx, раздел v113); карточка гостя
 // и чек разбора — бумага, как были; настроение гостя — прежнее.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { TableCheck, TableMood, TableLine, TableEdge, tableShell, tableVars, TableSound, TABLE_MOOD_WORD } from "./table";
 import { Ic } from "./table-bits";
@@ -35,7 +36,7 @@ import { splitActions } from "../lib/reply-clean";   // v76 (Доп. 389): *де
 // v73 (Доп. 386): имя гостя над репликой, «Шёпот наставника» и теги гостя — курсивом, обычными буквами.
 // Моноширинный остался там, где он часть бумаги: чек разбора (.lg-sec, .lg-was), шапка карточки стола (.ey),
 // подписи на схеме стола (.tt-cap, .tt-num).
-const CSS = `
+const CSS = pcss`
 .lg-card{position:relative;margin:6px 0 14px;padding:16px 16px 14px;border-radius:6px;background:var(--paper);color:var(--paper-ink);box-shadow:0 10px 26px var(--drop);font-family:var(--font-body)}
 .lg-card .ey{font-family:var(--font-mono);font-size:10.5px;letter-spacing:2.4px;color:var(--paper-sub);display:flex;justify-content:space-between;gap:8px}
 .lg-card h2{margin:10px 0 2px;font-family:var(--font-display);font-size:24px;line-height:1.15;color:var(--paper-ink)}

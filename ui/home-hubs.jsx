@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { shiftLabel } from "../lib/streak";
 import { Candle } from "./table-bits";
@@ -132,15 +133,15 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
   // справа разделы плитками в две-три колонки. Портрет — прежний список.
   const wide = useViewport().wide;
   useColumn(wide ? 1080 : 0);
-  const gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const text = T.modTitle?.color || (a11y ? "#2A1F0E" : "#EFE4C8");
-  const sub = T.modSub?.color || (a11y ? "#6B5B40" : "#9C8760");
+  const sub = T.modSub?.color || (a11y ? "#6B5B40" : pcolor("#9C8760"));
   // «Морозный след»: иней без блюра
   const frost = {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
     boxShadow: a11y
-      ? "inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)"
+      ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
       : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
   };
   // v150 (Доп. 474): знак у заголовка — линза, как значки групп ниже: у «Смены» и «Команды» — значок вкладки, у «Я» — инициалы
@@ -154,7 +155,7 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
       <div style={{ padding: "18px 16px 8px", display: "flex", alignItems: "center", gap: 12 }}>
         {markIc ? (
           <span data-hub-mark={meMark ? "avatar" : hubId} data-lens="disc" aria-hidden={meMark && avatarLayer ? undefined : "true"} style={{ width: 44, height: 44, boxSizing: "border-box", borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center",
-            background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.13)", border: `1px solid ${gold}55`, ...(meMark && avatarLayer ? { position: "relative" } : null) }}>{markIc}{/* v158 (Доп. 483): своё фото и лист «Моё фото» (ui/staff-photo.jsx MyFaceLayer) */}{meMark && avatarLayer ? avatarLayer : null}</span>
+            background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)"), border: `1px solid ${gold}55`, ...(meMark && avatarLayer ? { position: "relative" } : null) }}>{markIc}{/* v158 (Доп. 483): своё фото и лист «Моё фото» (ui/staff-photo.jsx MyFaceLayer) */}{meMark && avatarLayer ? avatarLayer : null}</span>
         ) : <img src={LOGO_SRC_DARK} alt="" aria-hidden="true" decoding="sync" style={{ width: 44, height: 36, objectFit: "contain", filter: a11y ? "none" : "brightness(0) saturate(100%) invert(95%) sepia(10%) saturate(400%) hue-rotate(340deg) brightness(98%)" }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "Georgia, serif", fontSize: 25, color: text, lineHeight: 1.15 }}>{title}</div>
@@ -214,7 +215,7 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
               return (
                 <div key={it.key} className="sa-card" onClick={go} {...onActivate(go)} aria-label={it.label}
                   style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", minHeight: 48, boxSizing: "border-box", cursor: "pointer", WebkitTapHighlightColor: "transparent",
-                    borderTop: j ? `1px solid ${a11y ? "rgba(139,106,48,0.16)" : "rgba(255,240,210,0.08)"}` : "none" }}>
+                    borderTop: j ? `1px solid ${a11y ? pcolor("rgba(139,106,48,0.16)") : "rgba(255,240,210,0.08)"}` : "none" }}>
                   <span data-hub-ic="" style={{ width: 24, height: 24, flexShrink: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", transform: "scale(0.86)" }}>{(ICON[it.icon] || ICON.book)(c)}</span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontFamily: "Georgia, serif", fontSize: 15.5, color: it.red ? c : text, lineHeight: 1.25 }}>{it.label}</div>
@@ -266,7 +267,7 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
                 <svg className="sa-hubchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
                   style={{ flexShrink: 0, opacity: 0.8, transform: open ? "rotate(180deg)" : "none" }}><path d="M6 9.5l6 6 6-6"/></svg>
               </button>
-              {open ? <div id={rid} data-hub-compact="" className="sa-hubrows" style={{ borderTop: `1px solid ${a11y ? "rgba(139,106,48,0.16)" : "rgba(255,240,210,0.08)"}` }}>{rowList(run)}</div> : null}
+              {open ? <div id={rid} data-hub-compact="" className="sa-hubrows" style={{ borderTop: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.16)") : "rgba(255,240,210,0.08)"}` }}>{rowList(run)}</div> : null}
             </div>
           );
         };
@@ -332,17 +333,17 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
 
 // ── Дополнение 145: живые блоки над списками хабов и скелет ──────────────────
 export const frostOf = (a11y) => ({
-  background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-  border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
+  background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+  border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
   boxShadow: a11y
-    ? "inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)"
+    ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
     : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
 });
-const tagStyle = (a11y) => ({ ...labelStyle(a11y ? 14.5 : 13.5), color: a11y ? "#7A5D2A" : "#D2A85A" });
+const tagStyle = (a11y) => ({ ...labelStyle(a11y ? 14.5 : 13.5), color: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A") });
 
 /** Скелет карточки — пока данные едут (мерцание из css: .sa-skel). */
 export function SkeletonCard({ a11y, h = 74, style }) {
-  return <div className="sa-skel" aria-hidden="true" style={{ height: h, borderRadius: 18, border: a11y ? "1px solid rgba(139,106,48,0.18)" : "1px solid rgba(255,255,255,0.07)", ...style }} />;
+  return <div className="sa-skel" aria-hidden="true" style={{ height: h, borderRadius: 18, border: a11y ? pcss("1px solid rgba(139,106,48,0.18)") : "1px solid rgba(255,255,255,0.07)", ...style }} />;
 }
 
 const DAYS = WEEKDAY, MONTHS = MONTH_GEN;   // v59: один словарь дат (lib/dates.js)
@@ -351,9 +352,9 @@ const DAYS = WEEKDAY, MONTHS = MONTH_GEN;   // v59: один словарь да
 // v158 (Доп. 483): who — строка графика («Ким Мария»): есть у человека фото — оно ложится поверх букв (ui/staff-photo.jsx)
 const MateDisc = ({ a11y, text, lead = false, more = false, who = null, zoom = false }) => (
   <span data-lens="disc" data-mate={lead ? "lead" : more ? "more" : "one"} style={{ position: "relative", width: lead ? 34 : 30, height: lead ? 34 : 30, boxSizing: "border-box", borderRadius: "50%", flexShrink: 0,
-    display: "grid", placeItems: "center", fontFamily: "Georgia, serif", fontSize: lead ? 12.5 : 11.5, lineHeight: 1, letterSpacing: 0.2, color: a11y ? "#7A5D2A" : "#E8C983",
-    background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.13)",
-    border: "1px solid " + (a11y ? (lead ? "rgba(122,93,42,0.8)" : "rgba(139,106,48,0.42)") : (lead ? "rgba(232,201,131,0.85)" : "rgba(214,178,102,0.4)")) }}>{text}{who && !more ? <FaceImg who={who} zoom={zoom} quiet sub={lead ? "Старший смены" : ""} /> : null}</span>
+    display: "grid", placeItems: "center", fontFamily: "Georgia, serif", fontSize: lead ? 12.5 : 11.5, lineHeight: 1, letterSpacing: 0.2, color: a11y ? pcolor("#7A5D2A") : pcolor("#E8C983"),
+    background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)"),
+    border: "1px solid " + (a11y ? (lead ? pcolor("rgba(122,93,42,0.8)") : pcolor("rgba(139,106,48,0.42)")) : (lead ? pcolor("rgba(232,201,131,0.85)") : pcolor("rgba(214,178,102,0.4)"))) }}>{text}{who && !more ? <FaceImg who={who} zoom={zoom} quiet sub={lead ? "Старший смены" : ""} /> : null}</span>
 );
 
 /** «Смена»: сегодняшняя смена из офлайн-сводки графика (sa_today_shift). */
@@ -362,10 +363,10 @@ const MateDisc = ({ a11y, text, lead = false, more = false, who = null, zoom = f
 export function ShiftQuick({ a11y, quick = [] }) {
   const list = (quick || []).filter((q) => q && q.label && q.onClick);
   if (!list.length) return null;
-  const gold = a11y ? "#7A5D2A" : "#D9B87C";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C");
   const pill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 13px", borderRadius: 999, fontFamily: "Georgia, serif",
     fontSize: a11y ? 14 : 13, color: gold, cursor: "pointer", WebkitTapHighlightColor: "transparent", whiteSpace: "nowrap", flex: "1 1 auto",
-    border: "1px solid " + (a11y ? "rgba(139,106,48,0.45)" : "rgba(200,169,110,0.45)"), background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)" };
+    border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(200,169,110,0.45)")), background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)" };
   return (
     <div data-shift-quick={list.length} role="group" aria-label="Частые дела смены" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
       {list.map((q) => (
@@ -386,7 +387,7 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = nu
   // графика). Раньше здесь было «Сегодня смен нет», а квест ниже показывал «Вечер · 16:00–24:00»
   if (!label && shift) label = shift.off ? "выходной" : (shift.label || shiftLabel(shift) || null);
   const off = label === "выходной";
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const crew = !off && label && mates && Array.isArray(mates.mates) && mates.mates.length ? mates : null;
   return (
@@ -401,7 +402,7 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = nu
         {/* v157 (Доп. 481): кто сегодня со мной — кружки коллег и кто старший, из копии графика на телефоне (lib/shift-mates.js);
             копии нет или сегодня один — прежняя строка */}
         {crew ? (
-          <div data-shift-mates={crew.mates.length} style={{ marginTop: 12, paddingTop: 11, borderTop: "1px dashed " + (a11y ? "rgba(122,93,42,0.25)" : "rgba(214,178,102,0.2)"), display: "flex", alignItems: "center", gap: 11 }}>
+          <div data-shift-mates={crew.mates.length} style={{ marginTop: 12, paddingTop: 11, borderTop: "1px dashed " + (a11y ? pcolor("rgba(122,93,42,0.25)") : pcolor("rgba(214,178,102,0.2)")), display: "flex", alignItems: "center", gap: 11 }}>
             <span aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
               {crew.mates.slice(0, crew.mates.length > 3 ? 2 : 3).map((m) => <MateDisc key={m.id} a11y={a11y} text={m.ini} lead={m.lead} who={{ full: m.full }} zoom />)}
               {crew.mates.length > 3 ? <MateDisc a11y={a11y} text={"+" + (crew.mates.length - 2)} more /> : null}
@@ -446,11 +447,11 @@ export function NewbieHero({ a11y, line = "", done = 0, total = 0, onOpen }) {
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
         <div style={{ flex: 1, minWidth: 0, fontFamily: "Georgia, serif", fontSize: 18, color: text, lineHeight: 1.3 }}>{line}</div>
-        <span aria-hidden="true" style={{ color: a11y ? "#7A5D2A" : "#D2A85A", fontSize: 21, opacity: 0.7, flexShrink: 0 }}>›</span>
+        <span aria-hidden="true" style={{ color: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"), fontSize: 21, opacity: 0.7, flexShrink: 0 }}>›</span>
       </div>
       {total ? (
-        <div aria-hidden="true" style={{ height: 6, borderRadius: 6, marginTop: 10, overflow: "hidden", background: a11y ? "rgba(140,105,40,0.16)" : "rgba(160,120,60,0.2)" }}>
-          <div style={{ width: p + "%", height: "100%", borderRadius: 6, background: "linear-gradient(90deg,#C8A96E,#7A5D2A)" }} />
+        <div aria-hidden="true" style={{ height: 6, borderRadius: 6, marginTop: 10, overflow: "hidden", background: a11y ? pcolor("rgba(140,105,40,0.16)") : pcolor("rgba(160,120,60,0.2)") }}>
+          <div style={{ width: p + "%", height: "100%", borderRadius: 6, background: pcss("linear-gradient(90deg,#C8A96E,#7A5D2A)") }} />
         </div>) : null}
     </div>
   );
@@ -458,7 +459,7 @@ export function NewbieHero({ a11y, line = "", done = 0, total = 0, onOpen }) {
 
 /** «Команда»: три лидера по среднему баллу тестов. */
 export function TeamHero({ a11y, leaderboard = [], profile, onOpen }) {
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const mine = profile?.restaurant;
   const pool = mine ? leaderboard.filter(p => p.restaurant === mine) : leaderboard;
   const top = pool.slice(0, 3);
@@ -504,7 +505,7 @@ export function TeamHero({ a11y, leaderboard = [], profile, onOpen }) {
 export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen, who = "" }) {
   ensureTableCss();   // свеча серии (Доп. 288)
   ensureReplayCss();
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   // v234 (Доп. 560): вернулся с урока на «Я» — кольцо доливается от того, что было видно в прошлый раз, число уроков
   // и серии подпрыгивает, свеча загорается (lib/seen-replay.js, ключ — человек, день и размер трека)
   const liveDays = streak?.count || 0, liveLit = streak && streak.last === ymd(new Date()) ? 1 : 0;
@@ -520,7 +521,7 @@ export function MeHero({ a11y, done = 0, total = 0, streak, roleLabel, onOpen, w
   return (
     <div className="sa-card sa-pagein" data-lens-card="" onClick={go} {...onActivate(go)} style={{ ...frostOf(a11y), borderRadius: 18, padding: "14px 16px", cursor: "pointer", marginBottom: 4, display: "flex", alignItems: "center", gap: 12 }}>
       <svg width="68" height="68" viewBox="0 0 68 68" aria-hidden="true" style={{ flexShrink: 0 }}>
-        <circle cx="34" cy="34" r={R} fill="none" stroke={a11y ? "rgba(139,106,48,0.22)" : "rgba(214,178,102,0.18)"} strokeWidth="6" />
+        <circle cx="34" cy="34" r={R} fill="none" stroke={a11y ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(214,178,102,0.18)")} strokeWidth="6" />
         <circle cx="34" cy="34" r={R} fill="none" stroke={gold} strokeWidth="6" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 34 34)" style={{ transition: "stroke-dashoffset .8s cubic-bezier(.16,1,.3,1)" }} />
         <text x="34" y="38" textAnchor="middle" fontSize="13" fontFamily="Georgia, serif" fill={text} className={up("done") ? "sa-seen-up-svg" : undefined} data-me-pct="">{pct}%</text>
@@ -581,8 +582,8 @@ export function MeShelf({ a11y, state, streak, onOpen, now, who = "" }) {
   const F = rp.from, up = (k) => rp.ups.includes(k);
   const shownOf = (f) => { const v = F && typeof F["f_" + f.id] === "number" ? F["f_" + f.id] : null; return v == null || v >= badgeScore(f) ? f : { ...f, tier: Math.floor(v / 1000), pct: (v % 1000) / 100 }; };
   const bronzeShown = F ? Math.min(F.b, cur.b) : cur.b;
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
-  const line = a11y ? "rgba(122,93,42,0.25)" : "rgba(214,178,102,0.2)";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
+  const line = a11y ? pcolor("rgba(122,93,42,0.25)") : pcolor("rgba(214,178,102,0.2)");
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   const week = shelfWeek(streak, at);
   // пока доигрываем «до урока», и подпись прежняя: «сегодня будет 4-й подряд», потом «сегодня уже есть»
@@ -590,11 +591,11 @@ export function MeShelf({ a11y, state, streak, onOpen, now, who = "" }) {
   const note = shelfWeekNote(noteStreak, at), noteCut = note.lastIndexOf(" ");
   const dot = (st, pop) => {
     const base = { width: 20, height: 20, borderRadius: "50%", display: "grid", placeItems: "center", boxSizing: "border-box" };
-    if (st === "done") return <span className={pop ? "sa-dot-up" : undefined} style={{ ...base, background: a11y ? "rgba(122,93,42,0.16)" : "rgba(214,178,102,0.20)", boxShadow: "inset 0 0 0 1px " + (a11y ? "rgba(122,93,42,0.55)" : "rgba(214,178,102,0.6)") }}>
+    if (st === "done") return <span className={pop ? "sa-dot-up" : undefined} style={{ ...base, background: a11y ? pcolor("rgba(122,93,42,0.16)") : pcolor("rgba(214,178,102,0.20)"), boxShadow: "inset 0 0 0 1px " + (a11y ? pcolor("rgba(122,93,42,0.55)") : pcolor("rgba(214,178,102,0.6)")) }}>
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>;
-    if (st === "today") return <span style={{ ...base, boxShadow: "inset 0 0 0 1.5px " + gold + ", 0 0 0 3px " + (a11y ? "rgba(122,93,42,0.14)" : "rgba(214,178,102,0.16)") }} />;
-    if (st === "off") return <span style={{ ...base, border: "1px dashed " + (a11y ? "rgba(122,93,42,0.4)" : "rgba(214,178,102,0.38)") }} />;
-    return <span style={{ ...base, boxShadow: "inset 0 0 0 1px " + (a11y ? "rgba(122,93,42,0.22)" : "rgba(214,178,102,0.2)"), opacity: st === "ahead" ? 0.55 : 1 }} />;
+    if (st === "today") return <span style={{ ...base, boxShadow: "inset 0 0 0 1.5px " + gold + ", 0 0 0 3px " + (a11y ? pcolor("rgba(122,93,42,0.14)") : pcolor("rgba(214,178,102,0.16)")) }} />;
+    if (st === "off") return <span style={{ ...base, border: "1px dashed " + (a11y ? pcolor("rgba(122,93,42,0.4)") : pcolor("rgba(214,178,102,0.38)")) }} />;
+    return <span style={{ ...base, boxShadow: "inset 0 0 0 1px " + (a11y ? pcolor("rgba(122,93,42,0.22)") : pcolor("rgba(214,178,102,0.2)")), opacity: st === "ahead" ? 0.55 : 1 }} />;
   };
   const said = { done: "занятие было", today: "сегодня", off: "выходной", past: "без занятия", ahead: "впереди" };
   return (
@@ -668,7 +669,7 @@ export function mastersNews(rows, now = Date.now()) {
 export function MastersBanner({ a11y, rows = [], onOpen }) {
   const news = mastersNews(rows);
   if (!news) return null;
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const go = () => { vibrate("light"); onOpen && onOpen(); };
   // «роли «Ядро»» не разрываем: название роли не остаётся одно на строке
   const line = news.who + (news.female ? " стала" : " стал") + " мастером роли" + (news.title ? "\u00A0«" + news.title + "»" : "");
@@ -701,8 +702,8 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
   const faces = useStaffPhotos();
   if (!Array.isArray(items) || !items.length) return null;
   const faceOn = !!faces && faces !== "missing";
-  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? "#7A5D2A" : "#D2A85A";
-  const line = a11y ? "rgba(139,106,48,0.18)" : "rgba(255,255,255,0.07)";
+  const text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : SUB_DARK, gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
+  const line = a11y ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.07)";
   const shown = open ? items : items.slice(0, first);
   const toggle = () => { vibrate("light"); setOpen((v) => !v); };
   return (
@@ -715,15 +716,15 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
             // v162: кружок с лицом — буквы человека, поверх фото (касание открывает его крупно), значок события в углу
             <span aria-hidden="true" data-lens="disc" data-feed-face="" style={{ position: "relative", width: 32, height: 32, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center",
               fontFamily: "Georgia, serif", fontSize: 11.5, fontWeight: "bold", color: gold,
-              border: "1px solid " + (a11y ? "rgba(122,93,42,0.4)" : "rgba(214,178,102,0.4)"), background: a11y ? "rgba(255,250,238,0.6)" : "rgba(214,178,102,0.07)" }}>
+              border: "1px solid " + (a11y ? pcolor("rgba(122,93,42,0.4)") : pcolor("rgba(214,178,102,0.4)")), background: a11y ? "rgba(255,250,238,0.6)" : pcolor("rgba(214,178,102,0.07)") }}>
               {initialsOfPerson(it.face.name, it.face.surname)}
               <FaceImg who={it.face} zoom quiet />
               <span data-feed-kind={it.kind} style={{ position: "absolute", right: -5, bottom: -4, width: 16, height: 16, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-                background: a11y ? "#FBF5E6" : "#241B0E", boxShadow: "0 0 0 1px " + (a11y ? "rgba(122,93,42,0.5)" : "rgba(214,178,102,0.5)") }}>{(FEED_ICON[it.kind] || FEED_ICON.test)(gold, 10)}</span>
+                background: a11y ? "#FBF5E6" : "#241B0E", boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(122,93,42,0.5)") : pcolor("rgba(214,178,102,0.5)")) }}>{(FEED_ICON[it.kind] || FEED_ICON.test)(gold, 10)}</span>
             </span>
           ) : (
             <span aria-hidden="true" data-lens="disc" style={{ width: 24, height: 24, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center",
-              border: "1px solid " + (a11y ? "rgba(122,93,42,0.4)" : "rgba(214,178,102,0.4)"), background: a11y ? "rgba(255,250,238,0.6)" : "rgba(214,178,102,0.07)" }}>
+              border: "1px solid " + (a11y ? pcolor("rgba(122,93,42,0.4)") : pcolor("rgba(214,178,102,0.4)")), background: a11y ? "rgba(255,250,238,0.6)" : pcolor("rgba(214,178,102,0.07)") }}>
               {(FEED_ICON[it.kind] || FEED_ICON.test)(gold)}
             </span>
           )}

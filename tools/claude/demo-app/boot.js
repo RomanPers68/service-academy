@@ -24,7 +24,7 @@ import { LESSON_PHOTOS } from "./lesson-photo-seed.js";   // v146 (Доп. 467):
 import { DEMO_MENUS as RESTAURANT_MENUS } from "./menu-seed.js";   // v210: меню демо — здесь, в приложении встроенных нет
 import { HINTS, HINTS_VERSION } from "../../../data/hints.js";
 import { calPage } from "../../../lib/ical.js";
-import { LOOKS, LOOK_NAMES, LOOK_KEY, homeLook, setHomeLook } from "../../../lib/home-look.js";
+import { LOOKS, LOOK_NAMES, LOOK_KEY, LOOK_EVENT, homeLook, setHomeLook } from "../../../lib/home-look.js";
 import { morningText, morningKb } from "../../../lib/morning.js";   // v106: «Утро руководителя» — сообщение бота
 import { eveText, eveKb } from "../../../lib/newbie.js";
 import { normWine, TEMP_HINT } from "../../../lib/wine.js";
@@ -691,6 +691,7 @@ function seed() {
   keep.add("__demo_no59");   // v193: «сервер без этапа 59» — тоже
   keep.add("__demo_qday");   // v193: «Вопрос дня» в демо — тоже
   keep.add("__demo_no65");   // v202: «сервер без этапа 65» — тоже
+  keep.add("sa_palette"); keep.add("sa_palette_venue");   // v236 (Доп. 562): цвет приложения — настройка телефона, не человека
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки
   try { sessionStorage.removeItem("sa_tg_skip"); } catch (e) {}
@@ -1399,6 +1400,7 @@ function strip() {
   const lookUpd = () => { const v = homeLook(); sel.value = v; lab.textContent = LOOK_NAMES[v].replace(/^./, (c) => c.toUpperCase()); };
   sel.addEventListener("change", () => { setHomeLook(sel.value); lookUpd(); });
   lookUpd();
+  window.addEventListener(LOOK_EVENT, lookUpd);   // v236 (Доп. 562): вид сменили в «Внешнем виде» приложения — строка демо следом
   el.querySelector(".who").textContent = (newPhone ? TIPS.phone.t : TIPS[who].t) + " · " + R0;
   el.querySelector(".chg").addEventListener("click", panel);
   document.body.appendChild(el);

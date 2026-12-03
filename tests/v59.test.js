@@ -12,8 +12,9 @@ import { ROLE_TITLE } from "../lib/mastery.js";
 import { POSITION_LABEL as REPORT_POS } from "../lib/report-model.js";
 import { systemLight, watchSystemTheme, THEME_AUTO_KEY } from "../lib/theme.js";
 import { HINT_GAP_MS } from "../ui/widgets.jsx";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 
 // контраст по WCAG — чтобы цифры в журнале были проверяемыми
 const lum = (hex) => { const c = hex.replace("#", ""); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };

@@ -1,6 +1,7 @@
 // ui/ReferenceSection.jsx
 // Раздел «Справочник»: хаб → курс → глава → фото-тест.
 // Использует реальные токены темы приложения (T = S | A), чтобы выглядеть родным.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { RefArt } from "./reference-art";
 import React from "react";
 import { hintsFor } from "../data/hints";
@@ -41,7 +42,7 @@ function RefPhoto({ id, cap, gold, dark, note = false }) {
   if (!own || gone) return note ? <div data-ref-photo-gone={id} style={{ margin: "8px 0 16px", padding: "10px 12px", borderRadius: 12, border: `1px dashed ${gold}66`, color: gold, fontSize: 12.5 }}>Фото не найдено: его убрали или оно ещё не загрузилось</div> : null;
   const ratio = own.w > 0 && own.h > 0 ? Math.min(1.6, Math.max(0.42, own.h / own.w)) : 0.66;
   return (<figure data-ref-own-photo={id} style={{ margin: "8px 0 16px" }}>
-    <div style={{ position: "relative", width: "100%", paddingTop: (ratio * 100).toFixed(2) + "%", borderRadius: 14, overflow: "hidden", background: dark ? "rgba(200,169,110,0.07)" : "rgba(139,106,48,0.07)" }}>
+    <div style={{ position: "relative", width: "100%", paddingTop: (ratio * 100).toFixed(2) + "%", borderRadius: 14, overflow: "hidden", background: dark ? pcolor("rgba(200,169,110,0.07)") : pcolor("rgba(139,106,48,0.07)") }}>
       <CoverPhoto src={src} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} wait={<PhotoWait />} />
     </div>
     {cap ? <figcaption style={{ marginTop: 6, textAlign: "center", fontSize: 12.5, fontStyle: "italic", color: dark ? "#C9BB9C" : "#5E4E34" }}>{cap}</figcaption> : null}
@@ -220,11 +221,11 @@ function ChapterTile({ lesson, n, isQuiz, photos, T, gold, dark }) {
   const { src: ownSrc, gone } = useCover(own ? id : null, own ? own.ver : "", false);
   const th = isQuiz ? null : chapterThumb(lesson, hasIllMini);
   const kind = isQuiz ? "quiz" : own && !gone ? "own" : th ? th.kind : "num";
-  const edge = isQuiz ? "rgba(200,169,110,0.5)" : dark ? "rgba(214,178,102,0.36)" : "rgba(139,106,48,0.42)";
+  const edge = isQuiz ? pcolor("rgba(200,169,110,0.5)") : dark ? pcolor("rgba(214,178,102,0.36)") : pcolor("rgba(139,106,48,0.42)");
   const photo = kind === "own" ? ownSrc : kind === "photo" ? th.src : null;
   return (
     <div data-ref-tile={kind} aria-hidden="true" style={{ position: "relative", width: 52, height: 52, borderRadius: 14, flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center",
-      background: dark ? "rgba(200,169,110,0.07)" : "rgba(139,106,48,0.07)", color: isQuiz ? gold : (T.lessNumColor || "#C8B898") }}>
+      background: dark ? pcolor("rgba(200,169,110,0.07)") : pcolor("rgba(139,106,48,0.07)"), color: isQuiz ? gold : (T.lessNumColor || "#C8B898") }}>
       {kind === "own"
         ? <CoverPhoto src={photo} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} wait={<PhotoWait />} /> /* v163: своё фото проявляется */
         : kind === "photo"
@@ -344,7 +345,7 @@ function Quiz({ T, gold, dark, lesson, onBack, onNext, nextLabel }) {
 // startInside — главу startLessonId открыли как изнутри (вернулись из редактора): «назад» ведёт к программе раздела
 export function ReferenceSection({ T, a11y, onExit, startLessonId, profile, onBarLab, accent, onShareChat = null, onBarItem = null, onEdit = null, startInside = false }) {
   // Цвет входа продолжается внутри — как у SOS. Без параметра прежний золотой.
-  const gold = accent || (a11y ? "#7A5D2A" : GOLD);
+  const gold = accent || (a11y ? pcolor("#7A5D2A") : GOLD);
   const [rHint, rHintDone] = useHintOnce("reference");
   const [rStep, setRStep] = React.useState(0);
   const rSteps = hintsFor("reference");

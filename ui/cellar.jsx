@@ -4,6 +4,7 @@
 // золото раунда мастера, зачёт на опыт, что ещё не пройдено. Сверху — «Освежить всё
 // выдохшееся» (одним заходом, 2–3 темы) и «Проверка по треку» для тех, кто пришёл с опытом.
 // Прогресс здесь не меняется — только показывает и ведёт к нужному действию.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, goldText, labelStyle } from "./tokens";
 import { vibrate, onActivate } from "../lib/utils";
@@ -62,12 +63,12 @@ export function CellarScreen({ T, a11y, modules = [], completed = {}, quizDone =
   const freshN = rows.filter((r) => r.f && r.f.level === "fresh").length;
   const creditN = rows.filter((r) => r.credit).length;
   const list = filter === "fade" ? fading : filter === "gold" ? rows.filter((r) => r.done && r.canGold).sort((a, b) => (b.gold ? 1 : 0) - (a.gold ? 1 : 0)) : rows;
-  const card = { background: a11y ? "rgba(250,242,222,0.55)" : "rgba(226,186,116,0.06)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 };
+  const card = { background: a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.06)"), border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 };
   // v40: светлая тема «Для чтения» — подписи от 13 px (тёмная — как была)
   const small = (px) => (a11y ? Math.max(13, px) : px);
   const btn = (primary) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: primary ? "11px 16px" : "8px 12px", borderRadius: 999, cursor: "pointer",
-    border: primary ? 0 : `1px solid ${GOLD}88`, background: primary ? "linear-gradient(180deg,#E4C88C,#C8A96E)" : "transparent",
-    color: primary ? "#1A1008" : (a11y ? "#5A4119" : "#D9B87C"), font: "700 " + (primary ? 14.5 : small(12.5)) + "px/1.2 Georgia, serif", whiteSpace: "nowrap" });
+    border: primary ? 0 : `1px solid ${GOLD}88`, background: primary ? pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") : "transparent",
+    color: primary ? "#1A1008" : (a11y ? pcolor("#5A4119") : pcolor("#D9B87C")), font: "700 " + (primary ? 14.5 : small(12.5)) + "px/1.2 Georgia, serif", whiteSpace: "nowrap" });
   // v58 (Доп. 371): кнопка в строке темы компактнее — «Зачёт на опыт» и «Раунд мастера ✦» в две строки (≤ 96 px),
   // чтобы название темы не обрезалось («Психология перв…»); само название — до двух строк
   const rowBtn = (primary) => ({ ...btn(primary), whiteSpace: primary ? "nowrap" : "normal", textAlign: "center", maxWidth: primary ? undefined : 96, padding: primary ? "11px 16px" : "7px 12px", flexShrink: 0 });
@@ -116,7 +117,7 @@ export function CellarScreen({ T, a11y, modules = [], completed = {}, quizDone =
           {[["all", "Все"], ["fade", "Освежить" + (fading.length ? " · " + fading.length : "")], ["gold", "Золото"]].map(([id, l]) => (
             <button key={id} type="button" aria-pressed={filter === id} data-lens-btn={filter === id ? "tab" : "soft"} onClick={() => setFilter(id)}
               style={{ padding: "7px 13px", borderRadius: 999, cursor: "pointer", font: "700 " + small(12.5) + "px Georgia, serif", border: `1px solid ${filter === id ? GOLD + "AA" : GOLD + "33"}`,
-                background: filter === id ? (a11y ? "rgba(255,255,255,0.6)" : "rgba(226,186,116,0.12)") : "transparent", color: filter === id ? text : sub }}>{l}</button>
+                background: filter === id ? (a11y ? "rgba(255,255,255,0.6)" : pcolor("rgba(226,186,116,0.12)")) : "transparent", color: filter === id ? text : sub }}>{l}</button>
           ))}
         </div>
         {list.length === 0 ? <div style={{ color: sub, fontSize: 13.5, padding: "14px 2px" }}>{filter === "fade" ? "Всё свежее, освежать нечего" : filter === "gold" ? "Пройди тему, и раунд мастера откроется." : "Тем пока нет."}</div> : null}
@@ -129,7 +130,7 @@ export function CellarScreen({ T, a11y, modules = [], completed = {}, quizDone =
                 <div role="button" tabIndex={0} onClick={open} {...onActivate(open)} style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0, cursor: "pointer" }}
                   aria-label={"Тема " + topicNoText(r.label) + ": " + r.m.title + ", " + status(r)}>
                   <div style={{ position: "relative", width: 34, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <WineGlass level={r.done ? (r.f ? wineLevel(r.f) : 1) : null} gold={!!r.gold} updated={!!(r.f && r.f.updated)} size={26} color={a11y ? "#8B6A30" : GOLD} a11y={a11y} />
+                    <WineGlass level={r.done ? (r.f ? wineLevel(r.f) : 1) : null} gold={!!r.gold} updated={!!(r.f && r.f.updated)} size={26} color={a11y ? pcolor("#8B6A30") : GOLD} a11y={a11y} />
                     <span style={{ fontFamily: "Georgia, serif", fontSize: small(11), color: sub, marginTop: -1 }}><TopicNo label={r.label} /></span>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>

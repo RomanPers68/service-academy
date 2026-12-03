@@ -5,6 +5,7 @@
 // вопросы, которые проверяющие отметили неудачными: «Поправить» или «Оставить как есть». Правки хранит сервер (этап 65)
 // для всей сети; в проверке вопросы — с правками (lib/live-check.js, mergeBank). Править может руководство сети
 // (владелец и руководящий состав), остальные смотрят.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -27,8 +28,8 @@ const baseOf = (m, n) => (LIVE_CHECK[m] || []).find((q) => String(q.n) === Strin
 const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
 export function LiveCheckEditor({ T, a11y, profile, onBack }) {
-  const P = a11y ? { gold: "#7A5D2A", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", on: "rgba(139,106,48,0.18)", bad: "#A33A2A", ok: "#2C6B48" }
-    : { gold: "#D9B87C", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", on: "rgba(200,169,110,0.24)", bad: "#E07878", ok: "#8AD8AF" };
+  const P = a11y ? { gold: pcolor("#7A5D2A"), line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), on: pcolor("rgba(139,106,48,0.18)"), bad: "#A33A2A", ok: "#2C6B48" }
+    : { gold: pcolor("#D9B87C"), line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), on: pcolor("rgba(200,169,110,0.24)"), bad: "#E07878", ok: "#8AD8AF" };
   const sub = T.modSub.color, text = T.modTitle.color;
   const card = { ...T.modCard, display: "block", padding: "12px 14px", marginBottom: 12, cursor: "default" };
   const ghost = { flex: "0 0 auto", padding: "7px 12px", borderRadius: 999, border: "1px solid " + P.line, background: P.chip, color: text, fontSize: 13, fontFamily: "Georgia, serif", cursor: "pointer", whiteSpace: "nowrap" };
@@ -213,7 +214,7 @@ export function LiveCheckEditor({ T, a11y, profile, onBack }) {
                 style={{ border: 0, background: "none", padding: 0, marginLeft: 6, color: P.gold, fontSize: 12.5, textDecoration: "underline", cursor: "pointer", fontFamily: "Georgia, serif" }}>Вернуть как было</button>
             </div>) : null}
           <button type="button" data-lce-save="" data-lens-btn="main" disabled={busy} onClick={() => save(false)}
-            style={{ display: "block", width: "100%", marginTop: 14, padding: 12, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)", opacity: busy ? 0.6 : 1 }}>
+            style={{ display: "block", width: "100%", marginTop: 14, padding: 12, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)"), opacity: busy ? 0.6 : 1 }}>
             {busy ? "Сохраняю…" : edit.hidden ? "Вернуть в проверку и сохранить" : "Сохранить"}</button>
           {edit.n && !edit.hidden ? <button type="button" data-lce-hide="" disabled={busy} onClick={() => save(true)} style={{ ...ghost, display: "block", width: "100%", marginTop: 10, padding: "10px 12px", color: sub }}>Спрятать из проверки</button> : null}
         </>) : null}

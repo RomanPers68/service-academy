@@ -1,6 +1,7 @@
 // ui/widgets.jsx
 // Небольшие самостоятельные виджеты, вынесенные из App.jsx (поведение и код без изменений).
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { MOD_SVG } from "./icons";
@@ -19,16 +20,16 @@ import { topInsetPx } from "../lib/tg-screen";   // v69 (Доп. 382): кноп�
  *  Формулировка тоже часть приёма — «сегодня смен нет» вместо «не найдена». */
 export function EmptyState({ a11y, icon, title, hint, action, onAction }) {
   const text = a11y ? "#2A2113" : "#EFE4C8";
-  const sub  = a11y ? "#6E5C3C" : "#9A865F";
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const sub  = a11y ? "#6E5C3C" : pcolor("#9A865F");
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   return (
     <div style={{ textAlign:"center", padding:"18px 14px", borderRadius:14,
-      border:`1px dashed ${a11y ? "rgba(150,112,40,0.38)" : "rgba(145,108,40,0.38)"}`,
+      border:`1px dashed ${a11y ? pcolor("rgba(150,112,40,0.38)") : pcolor("rgba(145,108,40,0.38)")}`,
       boxShadow: a11y ? "inset 0 0 18px rgba(255,255,255,0.45)" : "inset 0 0 18px rgba(255,248,230,0.03)" }}>
       {icon ? (
         <div style={{ width:38, height:38, borderRadius:"50%", margin:"0 auto 10px",
           display:"grid", placeItems:"center",
-          border:`1px solid ${a11y ? "rgba(150,112,40,0.3)" : "rgba(200,169,110,0.32)"}` }}>{icon}</div>
+          border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.3)") : pcolor("rgba(200,169,110,0.32)")}` }}>{icon}</div>
       ) : null}
       <div style={{ fontFamily:"Georgia, serif", fontSize:16, color:text, lineHeight:1.3 }}>{title}</div>
       {hint ? <div style={{ fontSize:12, color:sub, marginTop:6, lineHeight:1.45 }}>{hint}</div> : null}
@@ -126,8 +127,8 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
   const txt  = a11y ? "#2A2113" : "#EFE4C8";
   // Крестик: было #6E5C3C / #9A865F — 4,4:1 и 3,7:1 (аудит подсказок 21.09).
   // Тот же цвет в EmptyState выше не трогаем — там он для текста, не для крестика.
-  const sub  = a11y ? "#5E4E30" : "#A8966F";
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const sub  = a11y ? "#5E4E30" : pcolor("#A8966F");
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   // У привязанной подсказки контраст создаёт затемнение вокруг цели.
   // У страничной его нет — и на светлой теме кремовый пузырь лежал на
   // кремовом фоне почти незаметно. Ей нужен более плотный фон и заметная
@@ -145,11 +146,11 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
   const [lost, setLost] = React.useState(false);
   const plain = !anchored || lost;
   const fill = a11y
-    ? (plain ? "rgba(232,210,166,0.99)" : "rgba(246,238,220,0.99)")
+    ? (plain ? pcolor("rgba(232,210,166,0.99)") : "rgba(246,238,220,0.99)")
     : "rgba(40,31,16,0.99)";
   const edge = a11y
-    ? (plain ? "rgba(122,90,24,0.6)" : "rgba(150,112,40,0.4)")
-    : "rgba(214,178,102,0.4)";
+    ? (plain ? pcolor("rgba(122,90,24,0.6)") : pcolor("rgba(150,112,40,0.4)"))
+    : pcolor("rgba(214,178,102,0.4)");
 
   const [box, setBox] = React.useState(null);
   // Переход включается ТОЛЬКО после того, как рамка встала на место.
@@ -237,7 +238,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       boxShadow: a11y
         ? "inset 0 0 22px rgba(255,255,255,0.5), inset 0 1px 0 rgba(255,255,255,0.9), 0 10px 28px rgba(60,42,10,0.28)"
         : "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.11), 0 10px 28px rgba(0,0,0,0.6)",
-      ...(a11y && plain ? { boxShadow:"inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 20px rgba(90,66,20,0.22)" } : null) }}>
+      ...(a11y && plain ? { boxShadow:pcss("inset 0 1px 0 rgba(255,255,255,0.7), 0 6px 20px rgba(90,66,20,0.22)") } : null) }}>
       <span data-lens="glyph" style={{ width:24, height:24, borderRadius:"50%", flexShrink:0, display:"grid",
         placeItems:"center", background:`${gold}2E`, border:`1px solid ${gold}66` }}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={gold}
@@ -247,7 +248,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       <span style={{ flex:1, minWidth:0 }}>
         <span style={{ ...labelStyle(13), display:"block", marginBottom:3,
           // 8 px на кремовом фоне золото давало 3,4:1 (страничный) и 4,25:1 (с подсветкой)
-          color: a11y ? "#6B4E14" : gold }}>Подсказка</span>
+          color: a11y ? pcolor("#6B4E14") : gold }}>Подсказка</span>
         <span style={{ display:"block", fontFamily:"Georgia, serif", fontSize:12.5,
           lineHeight:1.45, color:txt }}>{text}</span>
         {total > 1 ? (
@@ -263,7 +264,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       </span>
       <span onClick={onNext || onClose} data-lens-btn="main" style={{ flexShrink:0, fontFamily:"Georgia, serif",
         fontSize:11.5, fontWeight:"bold", color:"#1A1008", cursor:"pointer",
-        background:`linear-gradient(180deg,#E4C88C,${GOLD})`,
+        background:pcss`linear-gradient(180deg,#E4C88C,${GOLD})`,
         padding:"6px 13px", borderRadius:999 }}>{onNext ? "Дальше" : "Понятно"}</span>
       <span onClick={onClose} title="Больше не показывать"
         style={{ position:"absolute", top:5, right:6, width:18, height:18, borderRadius:"50%",
@@ -345,7 +346,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       ) : <div onClick={onClose} className="sa-fadein" style={{ position:"fixed", inset:0 }} />}
       <div style={{ position:"fixed", pointerEvents:"none",
         top: box.top - 6, left: box.left - 6, width: box.w + 12, height: box.h + 12,
-        borderRadius: round ? "50%" : 16, border:`${a11y ? 2 : 1.5}px solid ${a11y ? "#7A5A18" : gold}`,
+        borderRadius: round ? "50%" : 16, border:`${a11y ? 2 : 1.5}px solid ${a11y ? pcolor("#7A5A18") : gold}`,
         boxShadow:`0 0 0 9999px ${a11y ? "rgba(46,34,12,0.58)" : "rgba(0,0,0,0.62)"}, 0 0 26px ${gold}${a11y ? "AA" : "66"}`,
         // Мягкое торможение в конце: цель «приезжает», а не дёргается.
         // Та же кривая, что у пузыря, — иначе они движутся вразнобой.
@@ -442,7 +443,7 @@ export function SayAloud({ phrase, T, color }) {
   const [done, setDone] = React.useState(null);
   const gold = GOLD;
   return (
-    <div style={{ background:"rgba(200,169,110,0.1)", border:"1.5px solid rgba(200,169,110,0.4)", borderRadius:14, padding:"13px 14px", marginBottom:10 }}>
+    <div style={{ background:pcolor("rgba(200,169,110,0.1)"), border:pcss("1.5px solid rgba(200,169,110,0.4)"), borderRadius:14, padding:"13px 14px", marginBottom:10 }}>
       <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:8 }}>
         <span style={{ display:"inline-flex", color:gold }}><Sign n="speech" s={16} /></span>
         <span style={{ ...labelStyle(13.5), color:gold }}>А теперь вслух</span>
@@ -484,8 +485,8 @@ export function LiquidSegment({
   const drag = React.useRef(null);
   const dragEndAt = React.useRef(0);          // v58: «только что выбрали указателем» — клик-хвост кнопки не нужен (флаг, а не время: часы могут стоять)
   const pickTimer = React.useRef(null);
-  const acc = accent || (a11y ? "#6B4E1A" : GOLD);
-  const dim = muted || (a11y ? "#5C3D10" : "#A6926C");   // v59 (Доп. 372): неактивная вкладка-«линза» читаема (6,2:1; было 3,4:1 и прозрачность)
+  const acc = accent || (a11y ? pcolor("#6B4E1A") : GOLD);
+  const dim = muted || (a11y ? pcolor("#5C3D10") : pcolor("#A6926C"));   // v59 (Доп. 372): неактивная вкладка-«линза» читаема (6,2:1; было 3,4:1 и прозрачность)
   const canDrag = !scroll; // в скролл-лентах горизонтальный жест — это прокрутка
 
   const measure = React.useCallback(() => {
@@ -573,7 +574,7 @@ export function LiquidSegment({
       onPointerCancel={canDrag ? onCancel : undefined}
       style={{
         position:"relative", display:"flex", gap:4, padding:4, borderRadius:14,
-        background: a11y ? "rgba(140,105,40,0.12)" : "rgba(160,120,60,0.14)",
+        background: a11y ? pcolor("rgba(140,105,40,0.12)") : pcolor("rgba(160,120,60,0.14)"),
         overflowX: scroll ? "auto" : "visible",
         WebkitOverflowScrolling:"touch", scrollbarWidth:"none",
         userSelect:"none", WebkitUserSelect:"none",
@@ -591,16 +592,16 @@ export function LiquidSegment({
             position:"relative", width:"100%", height:"100%", borderRadius:999, overflow:"hidden",
             animation: dragX !== null ? "none" : "saLensStretch 0.5s cubic-bezier(0.33,1,0.68,1)",
             background: a11y
-              ? "linear-gradient(180deg, rgba(107,78,26,0.10), rgba(107,78,26,0.05))"
+              ? pcss("linear-gradient(180deg, rgba(107,78,26,0.10), rgba(107,78,26,0.05))")
               : "rgba(250,240,215,0.09)",
             boxShadow: a11y
-              ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)"
-              : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)",
+              ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 18px rgba(255,255,255,0.45), inset 0 1.5px 0 rgba(255,255,255,0.9), 0 3px 10px rgba(70,50,15,0.15)")
+              : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 18px rgba(255,230,170,0.10), inset 0 1.5px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.25)"),
           }}>
             {/* хроматическая (радужная) кромка */}
             <div style={{
               position:"absolute", inset:0, borderRadius:999, padding:1.2, opacity: a11y ? 0.4 : 0.28,
-              background:"conic-gradient(from 210deg, rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6))",
+              background:pcss("conic-gradient(from 210deg, rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6), rgba(255,230,170,0.35), rgba(214,178,102,0.6))"),
               WebkitMask:"linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
               WebkitMaskComposite:"xor", maskComposite:"exclude",
               filter:"blur(0.5px)",

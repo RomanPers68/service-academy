@@ -1,6 +1,7 @@
 // ui/analytics-kit.jsx — «кирпичики» экрана «Аналитика» в языке «морозного льда».
 // Тот же язык, что у ачивки «Находчивая жопка»: золото, стекло с бликом по кромке,
 // медальоны, плашки с метками. Каждый цвет — с вариантом для светлой темы (a11y).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { labelStyle } from "./tokens";
 import { FaceImg } from "./staff-photo";   // v160 (Доп. 485): фото сотрудника в медальоне
@@ -8,9 +9,9 @@ import { FaceImg } from "./staff-photo";   // v160 (Доп. 485): фото со�
 // Тона тяжести: хорошо / внимание / плохо — у каждого светлый вариант для контраста
 export const tones = (a11y) => ({
   good: a11y ? "#2F7A4F" : "#62C08C",
-  mid:  a11y ? "#8A6414" : "#E0B04A",
+  mid:  a11y ? pcolor("#8A6414") : pcolor("#E0B04A"),
   bad:  a11y ? "#A4452A" : "#E8896A",
-  gold: a11y ? "#6B4E14" : "#D6B266",
+  gold: a11y ? pcolor("#6B4E14") : pcolor("#D6B266"),
 });
 export const toneOfFail = (pct) => pct >= 50 ? "bad" : pct >= 25 ? "mid" : "good";   // % ошибок
 export const toneOfScore = (pct) => pct < 60 ? "bad" : pct < 75 ? "mid" : "good";    // % результата
@@ -19,10 +20,10 @@ export const toneOfScore = (pct) => pct < 60 ? "bad" : pct < 75 ? "mid" : "good"
 export const glass = (C, a11y, extra = {}) => ({
   background: a11y ? "linear-gradient(180deg, rgba(255,252,244,0.92), rgba(246,236,214,0.92))"
                    : "linear-gradient(180deg, rgba(52,40,22,0.78), rgba(30,23,12,0.82))",
-  border: `1px solid ${a11y ? "rgba(107,78,20,0.22)" : "rgba(214,178,102,0.22)"}`,
-  borderTop: `1px solid ${a11y ? "rgba(255,255,255,0.95)" : "rgba(255,236,190,0.30)"}`,
-  boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(90,60,20,0.12)"
-                  : "inset 0 0 26px rgba(214,178,102,0.05), inset 0 1px 0 rgba(255,236,190,0.12), 0 8px 22px rgba(0,0,0,0.35)",
+  border: `1px solid ${a11y ? pcolor("rgba(107,78,20,0.22)") : pcolor("rgba(214,178,102,0.22)")}`,
+  borderTop: `1px solid ${a11y ? "rgba(255,255,255,0.95)" : pcolor("rgba(255,236,190,0.30)")}`,
+  boxShadow: a11y ? pcss("inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(90,60,20,0.12)")
+                  : pcss("inset 0 0 26px rgba(214,178,102,0.05), inset 0 1px 0 rgba(255,236,190,0.12), 0 8px 22px rgba(0,0,0,0.35)"),
   borderRadius: 18, ...extra,
 });
 
@@ -36,13 +37,13 @@ export function Avatar({ who, size = 40, tone, a11y, rest = "", zoom = true }) {
   const T = tones(a11y);
   const ring = tone && tone !== "good"
     ? `conic-gradient(from 210deg, ${T[tone]}, ${T[tone]}88, ${T[tone]})`
-    : "conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)";
+    : pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)");
   return (
     <span style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: ring,
-      boxShadow: a11y ? "0 2px 6px rgba(107,78,20,0.18)" : "0 0 14px rgba(214,178,102,0.16)" }}>
+      boxShadow: a11y ? pcss("0 2px 6px rgba(107,78,20,0.18)") : pcss("0 0 14px rgba(214,178,102,0.16)") }}>
       <span style={{ position: "relative", width: size - 6, height: size - 6, borderRadius: "50%", display: "grid", placeItems: "center",
         background: a11y ? "radial-gradient(circle at 35% 30%, #FFF9EC, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)",
-        color: a11y ? "#5A4214" : "#EBD49A", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: size * 0.36, letterSpacing: 0.5 }}>
+        color: a11y ? pcolor("#5A4214") : pcolor("#EBD49A"), fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: size * 0.36, letterSpacing: 0.5 }}>
         {initials(who)}<FaceImg who={{ full: who, restaurant: rest }} zoom={zoom} />
       </span>
     </span>
@@ -56,7 +57,7 @@ export function Chip({ children, tone, a11y, strong }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 999, fontSize: 11,
       lineHeight: 1.5, whiteSpace: "nowrap", color: c, border: `1px solid ${c}55`, fontWeight: strong ? "bold" : "normal",
-      background: tone ? `${c}14` : (a11y ? "rgba(107,78,20,0.05)" : "rgba(255,236,190,0.04)") }}>{children}</span>
+      background: tone ? `${c}14` : (a11y ? pcolor("rgba(107,78,20,0.05)") : pcolor("rgba(255,236,190,0.04)")) }}>{children}</span>
   );
 }
 
@@ -74,7 +75,7 @@ export function Ring({ pct = 0, size = 64, tone = "gold", a11y, label }) {
   return (
     <span style={{ position: "relative", width: size, height: size, flexShrink: 0, display: "inline-grid", placeItems: "center" }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={a11y ? "rgba(107,78,20,0.14)" : "rgba(214,178,102,0.14)"} strokeWidth="5" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={a11y ? pcolor("rgba(107,78,20,0.14)") : pcolor("rgba(214,178,102,0.14)")} strokeWidth="5" />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"
           strokeDasharray={`${(v / 100) * L} ${L}`} style={{ filter: a11y ? "none" : `drop-shadow(0 0 4px ${c}66)`, transition: "stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)" }} />
       </svg>
@@ -89,7 +90,7 @@ export function Ring({ pct = 0, size = 64, tone = "gold", a11y, label }) {
 export function Bar({ pct = 0, tone = "gold", a11y, h = 6 }) {
   const T = tones(a11y); const c = T[tone] || T.gold; const w = useGrow(pct);
   return (
-    <div style={{ height: h, borderRadius: h, background: a11y ? "rgba(107,78,20,0.12)" : "rgba(214,178,102,0.12)", overflow: "hidden" }}>
+    <div style={{ height: h, borderRadius: h, background: a11y ? pcolor("rgba(107,78,20,0.12)") : pcolor("rgba(214,178,102,0.12)"), overflow: "hidden" }}>
       <div style={{ width: `${Math.max(3, Math.min(100, w))}%`, height: "100%", borderRadius: h, transition: "width .9s cubic-bezier(.2,.8,.2,1)",
         background: `linear-gradient(90deg, ${c}bb, ${c})`, boxShadow: a11y ? "none" : `0 0 8px ${c}55` }} />
     </div>
@@ -128,7 +129,7 @@ export function ExitTrack({ answered = 0, total = 0, a11y }) {
       {Array.from({ length: cells }).map((_, i) => {
         const done = i + 1 < at, exit = i + 1 === at;
         return <span key={i} style={{ flex: 1, height: exit ? 10 : 6, borderRadius: 3,
-          background: exit ? T.bad : done ? T.gold : (a11y ? "rgba(107,78,20,0.14)" : "rgba(214,178,102,0.14)"),
+          background: exit ? T.bad : done ? T.gold : (a11y ? pcolor("rgba(107,78,20,0.14)") : pcolor("rgba(214,178,102,0.14)")),
           boxShadow: exit && !a11y ? `0 0 8px ${T.bad}88` : "none" }} />;
       })}
       <span style={{ marginLeft: 6, fontSize: 11, color: a11y ? "#5E4E30" : "#BFAE8A", whiteSpace: "nowrap" }}>{answered} из {total || "?"}</span>
@@ -145,8 +146,8 @@ export function MissPlate({ q, picked: picked0, right, times, a11y }) {
   const text = a11y ? "#2A2113" : "#EFE4C8", muted = a11y ? "#5E4E30" : "#BFAE8A";
   const tag = (t, c) => <span style={{ ...labelStyle(13), color: c, marginRight: 6 }}>{t}</span>;   // v73 (Доп. 386): бирка курсивом, не моноширинным капсом
   return (
-    <div style={{ background: a11y ? "rgba(255,255,255,0.6)" : "rgba(255,236,190,0.04)", border: `1px solid ${a11y ? "rgba(107,78,20,0.18)" : "rgba(214,178,102,0.16)"}`,
-      borderRadius: 13, padding: "10px 11px", marginTop: 7, boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : "inset 0 1px 0 rgba(255,236,190,0.07)" }}>
+    <div style={{ background: a11y ? "rgba(255,255,255,0.6)" : pcolor("rgba(255,236,190,0.04)"), border: `1px solid ${a11y ? pcolor("rgba(107,78,20,0.18)") : pcolor("rgba(214,178,102,0.16)")}`,
+      borderRadius: 13, padding: "10px 11px", marginTop: 7, boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : pcss("inset 0 1px 0 rgba(255,236,190,0.07)") }}>
       <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
         <span style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", marginTop: 1,
           border: `1px solid ${T.bad}88`, color: T.bad, fontSize: 10.5 }}>✕</span>
@@ -165,7 +166,7 @@ export function MissPlate({ q, picked: picked0, right, times, a11y }) {
 // Заголовок раздела: подпись курсивом с золотыми линиями — как «Секретная ачивка».
 // v73 (Доп. 386): было моноширинным капсом; текст подписи передают обычным регистром («Кто и где ошибается»)
 export function SectionLabel({ children, a11y, right }) {
-  const c = a11y ? "#6B4E14" : "#D6B266";
+  const c = a11y ? pcolor("#6B4E14") : pcolor("#D6B266");
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "16px 2px 8px" }}>
       <span style={{ height: 1, width: 14, background: `linear-gradient(90deg, transparent, ${c})` }} />

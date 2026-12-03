@@ -10,6 +10,7 @@
 // на телефоне сотрудника. Сдал тест после выхода — получает карточку: «Ах ты,
 // хитрая жопка», и разбор ошибок первой попытки. Видит только он (и руководители —
 // в «Аналитике → Лазейки», через сервер, этап 15). Коллегам не видно.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, labelStyle } from "./tokens";
 
@@ -90,14 +91,14 @@ export const loopWords = (n = 1, female = false) => ({
 const numBadge = (n, a11y) => n > 1 ? (
   <span style={{ position: "absolute", top: -3, right: -5, minWidth: 20, height: 20, padding: "0 5px", borderRadius: 10,
     display: "grid", placeItems: "center", fontFamily: "Georgia, serif", fontSize: 11.5, fontWeight: "bold", color: "#1F160A",
-    background: "linear-gradient(135deg, #F1DFA8, #B8914A)", border: `2px solid ${a11y ? "#F6EEDB" : "#2A2012"}`,
+    background: pcss("linear-gradient(135deg, #F1DFA8, #B8914A)"), border: `2px solid ${a11y ? "#F6EEDB" : "#2A2012"}`,
     boxShadow: "0 2px 6px rgba(0,0,0,0.35)" }}>{n}</span>) : null;
 
 // ── Карточка. Не закрывается сама: разбор надо успеть прочитать.
 // Настроение — «тебя раскусили», а не «ты победил»: без конфетти и кубков (решение
 // владельца). Золотой медальон с ключом и отблеском; через полсекунды наискосок падает
 // штамп «ПОПАЛСЯ», и карточка вздрагивает от удара.
-const CSS = `
+const CSS = pcss`
 @keyframes laStamp { 0% { transform: scale(2.6) rotate(-24deg); opacity: 0 } 55% { transform: scale(.93) rotate(-9deg); opacity: .96 } 100% { transform: scale(1) rotate(-11deg); opacity: .93 } }
 @keyframes laThump { 0%,100% { transform: translateY(0) } 35% { transform: translateY(3px) } 65% { transform: translateY(-1px) } }
 @keyframes laTurn { 0%,62%,100% { transform: rotate(0deg) } 70% { transform: rotate(-32deg) } 80% { transform: rotate(14deg) } 88% { transform: rotate(-6deg) } }
@@ -119,7 +120,7 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
   const backdropTap = () => { if (armed.current) onClose && onClose(); };
   const narrow = typeof window !== "undefined" && window.innerWidth < 380;
   const C = a11y
-    ? { text: "#2A2113", muted: "#5E4E30", gold: "#6B4E14", miss: "#A4452A", hit: "#2F6B45",
+    ? { text: "#2A2113", muted: "#5E4E30", gold: pcolor("#6B4E14"), miss: "#A4452A", hit: "#2F6B45",
         ink: "#962F21", dim: "rgba(70,50,20,0.22)", foot: "rgba(250,244,230,0.78)",
         // «Морозный лёд» (просьба владельца): полупрозрачное стекло, изморозь, блики по углам.
         // Чернила штампа ярче прежних: на стекле мелкое «СНОВА» давало 4,3–4,5 при норме 4,5.
@@ -127,14 +128,14 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
         // остаётся стекло и анимация движения.
         bg: "radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,0.65), transparent 55%), radial-gradient(120% 70% at 100% 100%, rgba(255,255,255,0.4), transparent 60%), rgba(255,250,240,0.66)",
         edge: "rgba(255,255,255,0.9)", edgeTop: "rgba(255,255,255,1)",
-        plate: "rgba(255,255,255,0.55)", plateBd: "rgba(107,78,20,0.20)", title: "linear-gradient(90deg, #7A5716, #A67C3A 45%, #6B4E14)",
-        glow: "inset 0 0 30px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,1), 0 14px 38px rgba(90,60,20,0.22)" }
+        plate: "rgba(255,255,255,0.55)", plateBd: pcolor("rgba(107,78,20,0.20)"), title: pcss("linear-gradient(90deg, #7A5716, #A67C3A 45%, #6B4E14)"),
+        glow: pcss("inset 0 0 30px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,1), 0 14px 38px rgba(90,60,20,0.22)") }
     : { text: "#EFE4C8", muted: "#BFAE8A", gold: GOLD, miss: "#E08A62", hit: "#7FC49A",
         ink: "#E36A52", dim: "rgba(8,6,3,0.44)", foot: "rgba(26,20,10,0.72)",
         bg: "radial-gradient(120% 70% at 0% 0%, rgba(255,244,215,0.12), transparent 55%), radial-gradient(120% 70% at 100% 100%, rgba(255,244,215,0.07), transparent 60%), rgba(26,20,10,0.60)",
         edge: "rgba(255,240,205,0.30)", edgeTop: "rgba(255,244,215,0.60)",
-        plate: "rgba(255,236,190,0.045)", plateBd: "rgba(214,178,102,0.18)", title: "linear-gradient(90deg, #F1DFA8, #C8A96E 45%, #F6E8BE)",
-        glow: "inset 0 0 40px rgba(255,236,190,0.08), inset 0 1px 0 rgba(255,244,215,0.38), 0 16px 44px rgba(0,0,0,0.5), 0 0 60px rgba(214,178,102,0.10)" };
+        plate: pcolor("rgba(255,236,190,0.045)"), plateBd: pcolor("rgba(214,178,102,0.18)"), title: pcss("linear-gradient(90deg, #F1DFA8, #C8A96E 45%, #F6E8BE)"),
+        glow: pcss("inset 0 0 40px rgba(255,236,190,0.08), inset 0 1px 0 rgba(255,244,215,0.38), 0 16px 44px rgba(0,0,0,0.5), 0 0 60px rgba(214,178,102,0.10)") };
   const serif = "Georgia, 'Times New Roman', serif";
   const list = (rec.wrong || []).slice(0, 5);
   // «В тесте «Тест: философия сервиса»» — слово дважды. Внутри фразы — без «Тест:».
@@ -143,9 +144,9 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
   // Тайный зачёт ключей (этап 16): внутри своего заведения, только числа, без имён
   const kl = (n) => { const d = n % 10, h = n % 100; return (d === 1 && h !== 11) ? "ключ" : (d >= 2 && d <= 4 && (h < 12 || h > 14)) ? "ключа" : "ключей"; };
   const keySvg = (on, s = 19) => (
-    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={on ? C.gold : (a11y ? "rgba(107,78,20,0.38)" : "rgba(214,178,102,0.34)")}
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={on ? C.gold : (a11y ? pcolor("rgba(107,78,20,0.38)") : pcolor("rgba(214,178,102,0.34)"))}
       strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" strokeDasharray={on ? undefined : "2.4 2.4"} aria-hidden="true"
-      style={on ? { filter: a11y ? "none" : "drop-shadow(0 0 3px rgba(214,178,102,0.45))" } : undefined}>
+      style={on ? { filter: a11y ? "none" : pcss("drop-shadow(0 0 3px rgba(214,178,102,0.45))") } : undefined}>
       <circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 19 4M16 7l2.5 2.5M14 9l2 2" />
     </svg>);
   // v73 (Доп. 386): подписи («Секретная ачивка», «Ты ответил», «Верно») — курсивом, обычными буквами; штамп — как был
@@ -171,11 +172,11 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
         <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative", marginTop: W.stampTop ? 12 : 0 }}>
           <span style={{ position: "relative", flexShrink: 0 }}>
           <span style={{ position: "relative", width: ring, height: ring, borderRadius: "50%", flexShrink: 0, overflow: "hidden", display: "grid", placeItems: "center",
-            background: "conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)",
-            boxShadow: `0 0 26px ${a11y ? "rgba(166,124,58,0.35)" : "rgba(214,178,102,0.28)"}` }}>
+            background: pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"),
+            boxShadow: `0 0 26px ${a11y ? pcolor("rgba(166,124,58,0.35)") : pcolor("rgba(214,178,102,0.28)")}` }}>
             <span style={{ width: ring - 10, height: ring - 10, borderRadius: "50%", display: "grid", placeItems: "center",
               background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)",
-              boxShadow: a11y ? "inset 0 2px 6px rgba(107,78,20,0.25)" : "inset 0 2px 8px rgba(0,0,0,0.6)" }}>
+              boxShadow: a11y ? pcss("inset 0 2px 6px rgba(107,78,20,0.25)") : "inset 0 2px 8px rgba(0,0,0,0.6)" }}>
               <svg width={narrow ? 25 : 28} height={narrow ? 25 : 28} viewBox="0 0 24 24" fill="none" stroke={C.gold} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 19 4M16 7l2.5 2.5M14 9l2 2" />
               </svg>
@@ -218,7 +219,7 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
           const missing = first ? 0 : Math.max(0, Math.min(rank.place === 1 ? 1 : need, 8 - owned));
           return (
             <div style={{ background: C.plate, border: `1px solid ${C.gold}55`, borderRadius: 14, padding: "11px 12px", margin: "2px 0 12px",
-              boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : "inset 0 1px 0 rgba(255,236,190,0.10), 0 0 18px rgba(214,178,102,0.06)" }}>
+              boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : pcss("inset 0 1px 0 rgba(255,236,190,0.10), 0 0 18px rgba(214,178,102,0.06)") }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
                 <span style={{ ...labelStyle(13), color: C.gold }}>Тайный зачёт ключей</span>
                 <span style={{ color: C.muted, fontSize: 11.5 }}>{rank.place}-е место из {Math.max(rank.players, rank.place)}</span>
@@ -233,7 +234,7 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
         })() : null}
         {list.map((w, i) => (
           <div key={i} style={{ background: C.plate, border: `1px solid ${C.plateBd}`, borderRadius: 14, padding: "11px 12px", marginBottom: 8,
-            boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : "inset 0 1px 0 rgba(255,236,190,0.08)" }}>
+            boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,0.9)" : pcss("inset 0 1px 0 rgba(255,236,190,0.08)") }}>
             <div style={{ display: "flex", gap: 9, alignItems: "flex-start" }}>
               <span style={{ width: 20, height: 20, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", marginTop: 1,
                 border: `1px solid ${C.miss}88`, color: C.miss, fontSize: 11 }}>✕</span>
@@ -261,8 +262,8 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
             WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)",
             WebkitMaskImage: "linear-gradient(180deg, transparent, #000 45%)", maskImage: "linear-gradient(180deg, transparent, #000 45%)" }} />
           <button onClick={onMistakes} style={{ position: "relative", overflow: "hidden", flex: 1, padding: "13px 10px", borderRadius: 14, border: "none", cursor: "pointer",
-            background: "linear-gradient(135deg, #E2C487, #A67C3A)", color: "#1F160A", fontFamily: serif, fontSize: 14.5, fontWeight: "bold",
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.35)" }}>
+            background: pcss("linear-gradient(135deg, #E2C487, #A67C3A)"), color: "#1F160A", fontFamily: serif, fontSize: 14.5, fontWeight: "bold",
+            boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.35)") }}>
             <span style={{ position: "relative" }}>Разобрать ошибки</span>
           </button>
           <button onClick={onClose} style={{ padding: "13px 16px", borderRadius: 14, cursor: "pointer", background: "transparent",
@@ -288,7 +289,7 @@ export function LoopholeBanner({ a11y, n = 1, female = false, onOpen, onHide }) 
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const open = () => { setPhase("open"); setTimeout(() => onOpen && onOpen(), 220); };
-  const gold = a11y ? "#6B4E14" : GOLD;
+  const gold = a11y ? pcolor("#6B4E14") : GOLD;
   const text = a11y ? "#2A2113" : "#EFE4C8";
   const muted = a11y ? "#5E4E30" : "#BFAE8A";
   const serif = "Georgia, 'Times New Roman', serif";
@@ -310,12 +311,12 @@ export function LoopholeBanner({ a11y, n = 1, female = false, onOpen, onHide }) 
         background: a11y
           ? "radial-gradient(120% 140% at 0% 0%, rgba(255,255,255,0.55), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(255,255,255,0.35), transparent 60%), rgba(255,250,240,0.38)"
           : "radial-gradient(120% 140% at 0% 0%, rgba(255,244,215,0.16), transparent 55%), radial-gradient(120% 140% at 100% 100%, rgba(255,244,215,0.10), transparent 60%), rgba(36,28,16,0.30)",
-        boxShadow: a11y ? "inset 0 1px 0 rgba(255,255,255,1), inset 0 0 18px rgba(255,255,255,0.45), 0 10px 26px rgba(90,60,20,0.18)"
-                        : "inset 0 1px 0 rgba(255,244,215,0.35), inset 0 0 22px rgba(255,236,190,0.10), 0 10px 28px rgba(0,0,0,0.35)",
+        boxShadow: a11y ? pcss("inset 0 1px 0 rgba(255,255,255,1), inset 0 0 18px rgba(255,255,255,0.45), 0 10px 26px rgba(90,60,20,0.18)")
+                        : pcss("inset 0 1px 0 rgba(255,244,215,0.35), inset 0 0 22px rgba(255,236,190,0.10), 0 10px 28px rgba(0,0,0,0.35)"),
         WebkitBackdropFilter: "blur(18px) saturate(150%)", backdropFilter: "blur(18px) saturate(150%)",
         textShadow: a11y ? "0 1px 1px rgba(255,255,255,0.7)" : "0 1px 2px rgba(0,0,0,0.55)" }}>
         <span className="la-a" style={{ position: "relative", width: 46, height: 46, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center",
-          background: "conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)", animation: "laHalo 2.8s ease-in-out infinite" }}>
+          background: pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"), animation: "laHalo 2.8s ease-in-out infinite" }}>
           <span style={{ width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center",
             background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)" }}>
             <svg className="la-a" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"

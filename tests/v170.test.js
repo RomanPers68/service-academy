@@ -28,8 +28,9 @@ import { setPhotoBackend, memoryBackend } from "../lib/photo-store";
 import { tones, glass } from "../ui/analytics-kit";
 import { makeServer } from "../tools/claude/demo-app/fake-server.js";
 import { REFERENCE_APP_COURSE } from "../data/reference";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (p) => readFileSync(p, "utf8");
+const rd = (p) => unpc(readFileSync(p, "utf8"));
 const h = React.createElement;
 const R = (el) => renderToString(el).replace(/<!-- -->/g, "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
 const text = (html) => html.replace(/<[^>]+>/g, "");

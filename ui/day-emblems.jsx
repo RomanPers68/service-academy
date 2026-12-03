@@ -12,6 +12,7 @@
 // в «Раунде мастера».
 // Размер s — число (px) или CSS-значение (например "var(--dp-m,35px)": табличка меняет размер на узком
 // экране через CSS-переменные).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { ACCENT_SERIF } from "./styles";
 
@@ -22,14 +23,14 @@ const attrs = (s) => (typeof s === "number" ? { width: s, height: s } : {});
 
 // Металл, эмаль, вино и огонь: a11y — светлая тема «Для чтения»
 export const palette = (a11y) => (a11y
-  ? { gold: "#7A5A22", goldHi: "#C29A52", goldMid: "#9C7634", goldLo: "#6A4C1C", dim: "rgba(122,93,42,0.30)", faint: "rgba(122,93,42,0.16)", text: "#2A1F0E", sub: "#6B5B40",
-      enamelA: "#FFFBF1", enamelB: "#F1E4C6", rim: "rgba(139,106,48,0.38)", sheen: ".9", wineA: "#F0C25E", wineB: "#C7871E", flameA: "#FFD27A", flameB: "#EE9530", flameC: "#C25A12",
+  ? { gold: pcolor("#7A5A22"), goldHi: pcolor("#C29A52"), goldMid: pcolor("#9C7634"), goldLo: pcolor("#6A4C1C"), dim: pcolor("rgba(122,93,42,0.30)"), faint: pcolor("rgba(122,93,42,0.16)"), text: "#2A1F0E", sub: "#6B5B40",
+      enamelA: "#FFFBF1", enamelB: "#F1E4C6", rim: pcolor("rgba(139,106,48,0.38)"), sheen: ".9", wineA: "#F0C25E", wineB: "#C7871E", flameA: "#FFD27A", flameB: "#EE9530", flameC: "#C25A12",
       core: "#FFF3CF", glow: "rgba(238,149,48,0.30)", green: "#2C6B48", dotEdge: "#F3EAD6",
-      panel: "linear-gradient(180deg,rgba(255,252,244,0.92),rgba(244,231,201,0.86))", panelLine: "rgba(150,112,40,0.30)", panelTop: "rgba(175,135,50,0.50)", shadow: "0 6px 18px rgba(120,88,30,0.10)" }
-  : { gold: "#E2C484", goldHi: "#F8E6B6", goldMid: "#D2AE6A", goldLo: "#9C7A42", dim: "rgba(217,184,124,0.30)", faint: "rgba(217,184,124,0.14)", text: "#EFE4C8", sub: "#A99B7E",
-      enamelA: "#33270F", enamelB: "#0F0B05", rim: "rgba(217,184,124,0.36)", sheen: ".16", wineA: "#F9DC92", wineB: "#D69B38", flameA: "#FFE9AE", flameB: "#F4AE4A", flameC: "#D46A1F",
-      core: "#FFF8E2", glow: "rgba(244,174,74,0.38)", green: "#8AD8AF", dotEdge: "#17120A",
-      panel: "linear-gradient(180deg,rgba(214,178,102,0.16),rgba(214,178,102,0.04))", panelLine: "rgba(214,178,102,0.26)", panelTop: "rgba(226,190,120,0.46)", shadow: "0 8px 22px rgba(0,0,0,0.28)" });
+      panel: "linear-gradient(180deg,rgba(255,252,244,0.92),rgba(244,231,201,0.86))", panelLine: pcolor("rgba(150,112,40,0.30)"), panelTop: pcolor("rgba(175,135,50,0.50)"), shadow: pcss("0 6px 18px rgba(120,88,30,0.10)") }
+  : { gold: pcolor("#E2C484"), goldHi: pcolor("#F8E6B6"), goldMid: pcolor("#D2AE6A"), goldLo: pcolor("#9C7A42"), dim: pcolor("rgba(217,184,124,0.30)"), faint: pcolor("rgba(217,184,124,0.14)"), text: "#EFE4C8", sub: "#A99B7E",
+      enamelA: "#33270F", enamelB: "#0F0B05", rim: pcolor("rgba(217,184,124,0.36)"), sheen: ".16", wineA: "#F9DC92", wineB: "#D69B38", flameA: "#FFE9AE", flameB: "#F4AE4A", flameC: "#D46A1F",
+      core: "#FFF8E2", glow: pcolor("rgba(244,174,74,0.38)"), green: "#8AD8AF", dotEdge: "#17120A",
+      panel: pcss("linear-gradient(180deg,rgba(214,178,102,0.16),rgba(214,178,102,0.04))"), panelLine: pcolor("rgba(214,178,102,0.26)"), panelTop: pcolor("rgba(226,190,120,0.46)"), shadow: "0 8px 22px rgba(0,0,0,0.28)" });
 
 // Пламя колышется, бокал наливается плавно; «уменьшить движение» — без анимации
 const CSS = `

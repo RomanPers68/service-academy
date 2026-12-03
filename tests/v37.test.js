@@ -12,8 +12,9 @@ import { HINTS } from "../data/hints";
 import { answerTell } from "../lib/answer-tell";
 import { DLG_MOOD_WORDS, dlgTypingMs, dlgReaction, dlgGram, dlgWalkText, dlgWalkLine, dlgTip, dlgStars, dlgNextMood, dlgPathChoices, dlgQuote, LiveDialogue } from "../ui/screens-dialogue";
 import { S } from "../ui/styles";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const read = (p) => readFileSync(p, "utf8");   // от корня проекта (vitest запускается из него)
+const read = (p) => unpc(readFileSync(p, "utf8"));   // от корня проекта (vitest запускается из него)
 
 describe("переписка: слова, ритм, реакции (Доп. 348)", () => {
   it("настроение словами — пять ступеней, без рода и числа", () => {

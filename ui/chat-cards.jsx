@@ -9,6 +9,7 @@
 //   • «+» в строке ввода — все действия; подсказки над строкой ввода по тексту («кто может выйти в субботу?»).
 // Сеть — api (lib/chat-api.js, демо — tools/claude/chat-demo/demo-api.js), то, что знает приложение (уроки, меню,
 // брифинг, открыть экран), — app (App.jsx, демо — entry.jsx). Расчёт — lib/chat-smart.js.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate, isFemaleName } from "../lib/utils";
 import { SEARCH_ATTRS } from "../lib/search-field";   // v173 (Доп. 498): строка поиска без автозамены, клавиша «Найти»
@@ -23,7 +24,7 @@ import { traceUse } from "../lib/tip-avail";   // v149 (Доп. 473): лист �
 import { FaceImg, useFace } from "./staff-photo";   // v162 (Доп. 487): лицо на корешке карточки о человеке
 import { splitWebLine, siteOf, oneSite, openOut } from "../lib/ai-web";   // v153 (Доп. 477): ссылки «Нашёл в интернете» у ответа Наставника
 
-export const CARDS_CSS = `
+export const CARDS_CSS = pcss`
 /* v93: умные карточки */
 /* «Билет» (выбор владельца): золотой корешок слева — дата смены, кольцо задания, голоса опроса, значок или фото;
    перфорация и вырезы сверху и снизу; закрытая карточка — корешок гаснет, стоп-лист — красный */

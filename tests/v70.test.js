@@ -16,8 +16,9 @@ if (typeof globalThis.navigator === "undefined") globalThis.navigator = { userAg
 
 import { NowInvitation } from "../ui/now-hero";
 import { Flame } from "../ui/day-emblems";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 const h = React.createElement;
 const R = (el) => renderToString(el).replace(/<!-- -->/g, "").replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 const before = { mode: "before", mins: 26, from: 11, to: 24, title: "Разминка перед сменой", sub: "3 вопроса · 2 мин — освежишь главное", cta: "Начать", action: "warmup", icon: "clock" };

@@ -1,9 +1,11 @@
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 // ui/tokens.js
 // Единый источник палитры. Меняешь цвет здесь — он меняется везде, где используется токен.
 // Значения 1:1 с прежними инлайновыми, поэтому вид не меняется.
-export const GOLD = "#C8A96E";
-export const GOLD_LOGO = "#C8A050";
-export const GOLD_SOFT = "#D4A85A";
+export const GOLD = pcolor("#C8A96E");
+export const GOLD_LOGO = pcolor("#C8A050");
+export const GOLD_SOFT = pcolor("#D4A85A");
+export const GOLD_INK = pcolor("#7A5D2A");   // v236 (Доп. 562): золото надписей светлой темы — в палитре сотрудника
 export const GREEN = "#5DBB8A";
 export const GREEN_DARK = "#2A6B45";
 export const RED = "#E07878";
@@ -16,12 +18,12 @@ export const PAPER = "#FBF5E8";
 export const INK = "#2A1F0E";
 export const INK_DEEP = "#1A1008";
 export const BROWN = "#735F44";
-export const BROWN_GOLD = "#6B4A10";
+export const BROWN_GOLD = pcolor("#6B4A10");
 export const BROWN_NOTE = "#4A3010";
 export const MUTED = "#948872";
 export const MUTED_2 = "#918879";
 export const MUTED_3 = "#A29679";   // контраст 4,5 на карточках (правка 170; было #686050 — 2,5)
-export const CLAY = "#B09060";
+export const CLAY = pcolor("#B09060");
 export const BG_DARK = "#14110A";
 export const PANEL = "#141210";
 export const PANEL_2 = "#1A1612";
@@ -36,7 +38,7 @@ export const RADIUS = { sm: 12, md: 14, lg: 18, xl: 22, pill: 999 };
 // она открывает. Пока цвет задавался в двух местах, кнопка обещала сиреневый
 // глоссарий, а открывался золотой. Здесь и только здесь.
 export const TOOL_COLOR = {
-  sp:   { dark: GOLD,      light: "#7A5D2A" },   // Справочник
+  sp:   { dark: GOLD,      light: GOLD_INK },    // Справочник — цвет приложения (v236: в палитре), остальные — свои
   menu: { dark: "#8FB890", light: "#4E7A58" },   // Меню
   gl:   { dark: "#9B8FC4", light: "#5F5490" },   // Глоссарий
   bar:  { dark: "#D2875A", light: "#93500F" },   // Бар (v172): медь трека «Бар», та же пара, что в lib/tracks.js
@@ -46,7 +48,7 @@ export const toolColor = (key, a11y) =>
 
 // Золото как ЦВЕТ НАДПИСИ (правка 170): на креме #C8A96E даёт контраст 1,7–1,9 —
 // в светлой теме берём тёмное золото. Для иконок, рамок и полос цвет прежний.
-export const goldText = (light) => light ? "#7A5A1E" : GOLD;
+export const goldText = (light) => light ? pcolor("#7A5A1E") : GOLD;
 
 // v73 (Доп. 386): подпись-метка без «примет нейросети». Было: моноширинный капс вразрядку («ДО СМЕНЫ · 14:00»,
 // «ЛИДЕРЫ РЕСТОРАНА») — узнаваемая примета сгенерированных интерфейсов. Стало: тот же шрифт с засечками, что у текста,

@@ -2,6 +2,7 @@
 // модуль: их показывают и экран «О нас», и урок раздела «Наш ресторан» (ui/screens-learning.jsx), а экран урока не должен
 // тянуть за собой весь редактор. Фото лежат в базе (этап 49, concept_photo): превью до 80 КБ для сетки, целиком до 450 КБ
 // по касанию; запомненные в памяти не просим второй раз (как фото в чате).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { rpc, saToken } from "../lib/supabase";
@@ -36,17 +37,17 @@ export function ConceptPhoto({ id, cap = "", onOpen, h = 150, a11y = false }) {
     conceptPhotoUrl(id, false).then((u) => { if (!live) return; if (u) setSrc(u); else setBad(true); });
     return () => { live = false; };
   }, [id, src]);
-  const line = a11y ? "rgba(139,106,48,0.25)" : "rgba(214,178,102,0.22)";
+  const line = a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(214,178,102,0.22)");
   // v165 (Доп. 490): фото приехало уже на открытом экране — проявляется; пока едет, на его месте тихая подложка (раньше
   // стояло слово «Фото…», а фото вставало рывком). Известно сразу (уже открывали) — стоит как стояло.
   const soft = useSoftImg(src);
   return (
     <figure data-cn-photo={id} style={{ margin: 0, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
       <button type="button" className="sa-hit" aria-label={cap ? "Фото: " + cap : "Открыть фото"} onClick={() => onOpen && onOpen(id, cap)}
-        style={{ padding: 0, border: "1px solid " + line, borderRadius: 12, overflow: "hidden", background: a11y ? "rgba(139,106,48,0.08)" : "rgba(255,250,238,0.04)",
+        style={{ padding: 0, border: "1px solid " + line, borderRadius: 12, overflow: "hidden", background: a11y ? pcolor("rgba(139,106,48,0.08)") : "rgba(255,250,238,0.04)",
           height: h, cursor: "pointer", display: "block", width: "100%", position: "relative" }}>
         {src ? <img src={src} alt={cap || ""} decoding="async" {...soft.props({ width: "100%", height: "100%", objectFit: "cover", display: "block" })} />
-          : bad ? <span style={{ display: "grid", placeItems: "center", height: "100%", fontSize: 12, color: a11y ? "#7A5A1E" : "rgba(232,215,180,0.6)" }}>Фото не загрузилось</span>
+          : bad ? <span style={{ display: "grid", placeItems: "center", height: "100%", fontSize: 12, color: a11y ? pcolor("#7A5A1E") : "rgba(232,215,180,0.6)" }}>Фото не загрузилось</span>
           : <PhotoWait />}
       </button>
       {cap ? <figcaption style={{ fontSize: 12, lineHeight: 1.4, color: a11y ? "#5C4A2A" : "rgba(232,215,180,0.75)" }}>{cap}</figcaption> : null}
@@ -72,7 +73,7 @@ export function PhotoViewer({ id, cap = "", onClose }) {
         padding: "calc(16px + var(--sa-st, env(safe-area-inset-top, 0px))) 14px calc(16px + var(--sa-sb, env(safe-area-inset-bottom, 0px)))" }}>
       {src ? <img src={src} alt={cap || ""} style={{ maxWidth: "100%", maxHeight: "78vh", objectFit: "contain", borderRadius: 10 }} /> : <div style={{ color: "#E8D7B4" }}>Фото…</div>}
       {cap ? <div style={{ color: "#E8D7B4", fontFamily: "Georgia, serif", fontSize: 15, lineHeight: 1.45, marginTop: 12, textAlign: "center", maxWidth: 560 }}>{cap}</div> : null}
-      <button type="button" onClick={onClose} style={{ marginTop: 14, padding: "8px 18px", borderRadius: 999, border: "1px solid rgba(214,178,102,0.4)", background: "transparent",
+      <button type="button" onClick={onClose} style={{ marginTop: 14, padding: "8px 18px", borderRadius: 999, border: pcss("1px solid rgba(214,178,102,0.4)"), background: "transparent",
         color: "#E8D7B4", fontFamily: "Georgia, serif", fontSize: 14, cursor: "pointer" }}>Закрыть</button>
     </div>);
   return typeof document !== "undefined" ? createPortal(body, document.body) : body;

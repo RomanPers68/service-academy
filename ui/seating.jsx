@@ -18,6 +18,7 @@
 // длинного стола, ИИ ставит вертикальные столы с плана вертикально.
 // v181 (Доп. 506): между соседними столами проход (рисунок стола чуть меньше клетки); по фото — второй проход: стулья
 // у каждого стола крупно.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -45,10 +46,10 @@ import { PickBanner, JoinChips, SheetMore, WaitList } from "./seat-more";   // v
 const POLL_MS = 15000;
 const pl = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
   red: a11y ? "#A0412F" : "#E08A7A",
   field: a11y ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.25)",
   // v186: полоска времени за столом — дольше часа и дольше полутора
@@ -58,30 +59,30 @@ const C = (a11y) => ({
   casing: a11y ? "rgba(251,247,238,0.95)" : "rgba(22,17,10,0.9)",   // подложка под полоской
   // состояния стола: свободен — контур, бронь — синеватый, гости — тёплое золото, уборка — серый пунктир
   st: {
-    free: { bg: "transparent", bd: a11y ? "rgba(139,106,48,0.55)" : "rgba(214,178,102,0.55)", fg: a11y ? "#2A1F0E" : "#EFE4C8", dash: false },
+    free: { bg: "transparent", bd: a11y ? pcolor("rgba(139,106,48,0.55)") : pcolor("rgba(214,178,102,0.55)"), fg: a11y ? "#2A1F0E" : "#EFE4C8", dash: false },
     res: { bg: a11y ? "rgba(60,110,160,0.16)" : "rgba(126,180,220,0.18)", bd: a11y ? "#3C6E9F" : "#8FBCE0", fg: a11y ? "#1E4E70" : "#CFE6F5", dash: false },
-    seat: { bg: a11y ? "rgba(139,106,48,0.30)" : "rgba(210,168,90,0.42)", bd: a11y ? "#8B6A30" : "#E4C88C", fg: a11y ? "#2A1F0E" : "#FFF4DC", dash: false },
+    seat: { bg: a11y ? pcolor("rgba(139,106,48,0.30)") : pcolor("rgba(210,168,90,0.42)"), bd: a11y ? pcolor("#8B6A30") : pcolor("#E4C88C"), fg: a11y ? "#2A1F0E" : "#FFF4DC", dash: false },
     // v86: «Счёт» — терракота: стол скоро освободится
     bill: { bg: a11y ? "rgba(160,65,47,0.18)" : "rgba(224,138,122,0.32)", bd: a11y ? "#A0412F" : "#EBA595", fg: a11y ? "#5A1E12" : "#FFE9E2", dash: false },
     clean: { bg: a11y ? "rgba(0,0,0,0.05)" : "rgba(255,255,255,0.05)", bd: a11y ? "rgba(90,70,40,0.45)" : "rgba(200,190,170,0.45)", fg: a11y ? "#6B5B40" : "#A99A7C", dash: true },
   },
   // v179: стол сверху — столешница свободного стола (над фото плана — плотнее, чтобы номер читался), стулья, обводка
   // выбранного, подсветка подходящего компании
-  top: a11y ? "rgba(255,255,255,0.55)" : "rgba(214,178,102,0.08)",
+  top: a11y ? "rgba(255,255,255,0.55)" : pcolor("rgba(214,178,102,0.08)"),
   topSolid: a11y ? "rgba(255,252,245,0.95)" : "rgba(30,22,11,0.92)",
-  chair: a11y ? "rgba(255,255,255,0.6)" : "rgba(214,178,102,0.07)",
+  chair: a11y ? "rgba(255,255,255,0.6)" : pcolor("rgba(214,178,102,0.07)"),
   selRing: a11y ? "#2A1F0E" : "#FFF4DC",
-  glow: { fill: a11y ? "rgba(139,106,48,0.13)" : "rgba(210,168,90,0.17)", stroke: a11y ? "rgba(139,106,48,0.6)" : "rgba(226,190,120,0.75)" },
+  glow: { fill: a11y ? pcolor("rgba(139,106,48,0.13)") : pcolor("rgba(210,168,90,0.17)"), stroke: a11y ? pcolor("rgba(139,106,48,0.6)") : pcolor("rgba(226,190,120,0.75)") },
   halo: a11y ? "0 0 3px #FFFFFF, 0 0 2px #FFFFFF" : "0 0 3px #000000, 0 0 2px #000000",
   frost: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18,
   },
 });
 const portal = (el) => (typeof document !== "undefined" && document.body && document.body.nodeType === 1 ? createPortal(el, document.body) : el);
-const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
   color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" });
 const btn = (c, main) => ({ padding: "12px 14px", borderRadius: 16, fontFamily: "Georgia, serif", fontSize: 15, cursor: "pointer",
   ...(main ? { border: 0, background: c.gold, color: "#1A1008", fontWeight: "bold" } : { border: `1px solid ${c.gold}`, background: "transparent", color: c.text }) });
@@ -104,8 +105,8 @@ function useWidth() {
 // стены, бар, вход — цвета в тон схемы
 const ITEM_C = (a11y) => ({
   wall: a11y ? "#5A4628" : "rgba(226,214,186,0.85)",
-  bar: { bg: a11y ? "rgba(139,106,48,0.16)" : "rgba(210,168,90,0.14)", bd: a11y ? "#8B6A30" : "rgba(214,178,102,0.62)", fg: a11y ? "#5A4628" : "#E9D7A8" },
-  door: { bd: a11y ? "#8B6A30" : "rgba(214,178,102,0.7)", fg: a11y ? "#5A4628" : "#E9D7A8" },
+  bar: { bg: a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(210,168,90,0.14)"), bd: a11y ? pcolor("#8B6A30") : pcolor("rgba(214,178,102,0.62)"), fg: a11y ? "#5A4628" : pcolor("#E9D7A8") },
+  door: { bd: a11y ? pcolor("#8B6A30") : pcolor("rgba(214,178,102,0.7)"), fg: a11y ? "#5A4628" : pcolor("#E9D7A8") },
 });
 const DoorIcon = ({ s, color }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -281,12 +282,12 @@ export function Floor({ a11y, c = C(a11y), plan, zone, map, now, hi = [], sel, s
           })}
         </svg>) : null}
       {ghost ? <div data-drag-ghost={ghost.ok ? "ok" : "no"} aria-hidden="true" style={{ position: "absolute", left: ghost.x * cell + 2, top: ghost.y * cell + 2, width: spanOf(ghost.t)[0] * cell - 4, height: spanOf(ghost.t)[1] * cell - 4,
-        boxSizing: "border-box", borderRadius: ghost.t.shape === "rd" ? "50%" : Math.max(4, cell * 0.16), border: `2px dashed ${ghost.ok ? c.gold : c.red}`, background: ghost.ok ? "rgba(210,168,90,0.12)" : "rgba(224,138,122,0.12)", pointerEvents: "none" }} /> : null}
+        boxSizing: "border-box", borderRadius: ghost.t.shape === "rd" ? "50%" : Math.max(4, cell * 0.16), border: `2px dashed ${ghost.ok ? c.gold : c.red}`, background: ghost.ok ? pcolor("rgba(210,168,90,0.12)") : "rgba(224,138,122,0.12)", pointerEvents: "none" }} /> : null}
       {edit && tool === "wall" && onNode ? Array.from({ length: (GRID_W + 1) * (rows + 1) }, (_, i) => {
         const x = i % (GRID_W + 1), y = Math.floor(i / (GRID_W + 1)), p = pend && pend.x === x && pend.y === y, hit = Math.min(30, cell * 0.7);
         return <button key={"n" + i} type="button" data-node={x + ":" + y} aria-label={"Точка " + (x + 1) + ", " + (y + 1)} aria-pressed={!!p} onClick={() => onNode(x, y)}
           style={{ position: "absolute", left: x * cell - hit / 2, top: y * cell - hit / 2, width: hit, height: hit, border: 0, padding: 0, background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ width: p ? 14 : 7, height: p ? 14 : 7, borderRadius: "50%", background: p ? c.gold : c.sub, opacity: p ? 1 : 0.7, boxShadow: p ? `0 0 0 4px ${a11y ? "rgba(139,106,48,0.25)" : "rgba(210,168,90,0.3)"}` : "none" }} />
+          <span style={{ width: p ? 14 : 7, height: p ? 14 : 7, borderRadius: "50%", background: p ? c.gold : c.sub, opacity: p ? 1 : 0.7, boxShadow: p ? `0 0 0 4px ${a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(210,168,90,0.3)")}` : "none" }} />
         </button>;
       }) : null}
     </div>
@@ -1034,7 +1035,7 @@ export function SeatingScreen({ T, a11y, profile, onBack, onMissing, onCall = nu
                 {team.busy.map((x) => { const on = wOn === x.id, col = wcolor(x.id); return (
                   <button key={x.id} type="button" data-waiter-row={x.id} aria-pressed={on} onClick={() => { vibrate("light"); setParty(0); setWsel(on ? null : x.id); }}
                     style={{ display: "flex", alignItems: "center", gap: 8, width: "calc(100% + 12px)", textAlign: "left", border: 0, borderRadius: 10, padding: "2px 6px", margin: "0 -6px",
-                      background: on ? (a11y ? "rgba(139,106,48,0.13)" : "rgba(210,168,90,0.13)") : "transparent", color: c.sub, fontFamily: "inherit", fontSize: 13.5, lineHeight: 1.6, cursor: "pointer" }}>
+                      background: on ? (a11y ? pcolor("rgba(139,106,48,0.13)") : pcolor("rgba(210,168,90,0.13)")) : "transparent", color: c.sub, fontFamily: "inherit", fontSize: 13.5, lineHeight: 1.6, cursor: "pointer" }}>
                     <span data-waiter-dot="" aria-hidden="true" style={{ width: 9, height: 9, borderRadius: 5, flex: "none", border: `2px solid ${col || c.sub}` }} />
                     <span><span style={{ color: c.text }}>{x.name}</span>: {x.tables.length === 1 ? "стол " : "столы "}{x.tables.join(", ")} · {x.guests} {pl(x.guests, "гость", "гостя", "гостей")}</span>
                   </button>); })}

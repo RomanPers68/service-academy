@@ -6,12 +6,13 @@
 // Fonts — без сети почерк превращался в обычный шрифт. Vite кладёт файл в /assets/
 // с хэшем, сервис-воркер его кэширует — работает и офлайн.
 
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { LABEL_CSS } from "./tokens";   // v73 (Доп. 386): подписи — курсивом с засечками, без капса
 import { signUrl } from "./signs";      // v75 (Доп. 388): домик своего раздела в «монете» оглавления
 
 const HAND_FONT_URL = new URL("../assets/fonts/marck-script.woff", import.meta.url).href;
 
-export const TABLE_CSS = `
+export const TABLE_CSS = pcss`
 @font-face{font-family:'Marck Script';src:url(${HAND_FONT_URL}) format('woff');font-weight:400;font-style:normal;font-display:swap}
 .tb,.tbm,.tbv{--bg:#14110A;--bg-2:#1C1509;--glow:rgba(214,170,80,0.11);--bar:#16120A;
   --text:#EFE4C8;--sub:#AA9D80;--faint:#7F7461;

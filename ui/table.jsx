@@ -18,6 +18,7 @@
 //
 // Модуль ленивый: грузится фоном, без него работает классический вид.
 
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { ensureTableCss } from "./table-css";
@@ -349,7 +350,7 @@ function shell(children, vars, inline, cls = "") {
   return inline ? el : createPortal(el, document.body);
 }
 function roleVars(color, a11y) {
-  const c = color || "#C8A96E";
+  const c = color || pcolor("#C8A96E");
   const ink = inkOf(c, a11y);
   return { "--role": c, "--role-ink": ink, "--role-edge": c + "88", "--role-fill": c, "--role-wash": c + "40" };
 }
@@ -1277,5 +1278,5 @@ export function WeekReceipt({ a11y, profile, streak, summary, goal = 2, prev = f
         {sent ? <p className="tb-autohint" role="status">{sent}</p> : null}
         <button type="button" className="tb-ghost" onClick={onClose}>Закрыть</button>
       </div></div>
-    </>, roleVars("#C8A96E", a11y), inline, "tb-table");
+    </>, roleVars(pcolor("#C8A96E"), a11y), inline, "tb-table");
 }

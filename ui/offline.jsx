@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -6,7 +7,7 @@ import { labelStyle } from "./tokens";
 // Объясняет честно: где офлайн работает сам, где нужен экран «Домой», что
 // доступно без связи. Кнопка «Открыть в браузере» — путь для iPhone.
 export function OfflineScreen({ T, a11y, onBack }) {
-  const gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const text = T.modTitle.color, sub = T.modSub.color;
   const [copied, setCopied] = React.useState(false);
   const tg = typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp;
@@ -16,9 +17,9 @@ export function OfflineScreen({ T, a11y, onBack }) {
   const swOk = typeof navigator !== "undefined" && "serviceWorker" in navigator;
   const url = typeof window !== "undefined" ? window.location.origin + "/" : "";
   const frost = {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18, padding: "14px 15px", marginBottom: 12,
   };
   const openBrowser = () => { vibrate("light"); if (inTg && tg.openLink) tg.openLink(url); else window.open(url, "_blank"); };

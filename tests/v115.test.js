@@ -4,8 +4,9 @@
 // v111) и раздел v115 в ui/home-look.jsx — всё под html.sa-lens, вид «как сейчас» прежний. e2e — tools/claude/e2e-v115.mjs.
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
 const dashes = (s) => (code(s).match(/[А-Яа-яЁё»)"]\s—\s[А-Яа-яЁё«]/g) || []).length;
 const count = (s, sub) => s.split(sub).length - 1;

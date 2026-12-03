@@ -1,3 +1,4 @@
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 // ui/look-v233.js — v233 (Доп. 559): стрелки и крестики ровно по центру кружка на любом телефоне.
 // Владелец (02.12): «где-то визуальный баг (по типу стрелочка или же крестик не по центру стоит)». Замер по всем экранам
 // демо: стрелка «назад» (73 кнопки, data-lens="back") — буква «‹» в строке шрифта, её подгоняли отступом «0 1px 3px 0»
@@ -14,8 +15,8 @@ export const CHEV_L = svg(12, CHEV_D, 1.5);
 export const X_14 = svg(14, "M3 3l8 8M11 3l-8 8", 1.5);
 // «назад» — своим цветом линзы (--lk-gold): у этих кнопок ::before уже занят — это поле нажатия 44 px (.sa-hit), а
 // ::after — кольцо линзы, поэтому стрелка — верхним слоем фона самой кнопки, над стеклом
-export const BACK_DARK = svg(12, CHEV_D, 1.5, "#C8A96E");
-export const BACK_LIGHT = svg(12, CHEV_D, 1.5, "#7A5D2A");
+export const BACK_DARK = svg(12, CHEV_D, 1.5, pcolor("#C8A96E"));
+export const BACK_LIGHT = svg(12, CHEV_D, 1.5, pcolor("#7A5D2A"));
 
 const mask = (url, px) => `-webkit-mask:url("${url}") center/${px}px ${px}px no-repeat;mask:url("${url}") center/${px}px ${px}px no-repeat`;
 

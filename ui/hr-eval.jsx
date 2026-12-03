@@ -8,6 +8,7 @@
 // Итог эталонной проверки — общий для руководителей ресторана (этап 28: hr_quality_save / hr_quality_get).
 // Экран грузится лениво — эталоны (≈25 КБ) не входят в экран собеседования.
 // ─────────────────────────────────────────────────────────────────────
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { HR_EVAL, HR_EVAL_V, EXP_LABEL, evalMessages } from "../data/hr-eval";
 import { evalItem, evalSummary, REF_SHARE, REAL_N, REAL_SHARE } from "../lib/hr-quality";
@@ -149,7 +150,7 @@ export function HrEval({ T, a11y, gold, sub, glass, goldBtn, ghostBtn, secLabel,
               <span data-hr-eval-progress={`${doneN}/${HR_EVAL.length}`}>Проверено {doneN} из {HR_EVAL.length}</span>
               <span>{sum ? `совпало ${sum.match}` : ""}</span>
             </div>
-            <div style={{ height: 5, borderRadius: 3, background: "rgba(160,120,60,0.18)", overflow: "hidden", marginBottom: 12 }}>
+            <div style={{ height: 5, borderRadius: 3, background: pcolor("rgba(160,120,60,0.18)"), overflow: "hidden", marginBottom: 12 }}>
               <div style={{ height: "100%", width: pctOf(doneN, HR_EVAL.length) + "%", background: gold, transition: "width .4s ease" }} />
             </div>
             <button className="sa-btn" data-lens-btn="soft" style={ghostBtn} onClick={stop} data-hr-eval-stop="">Остановить</button>

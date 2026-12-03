@@ -10,6 +10,7 @@
 //                           в кольце) в строке роли — главная снова минималистичная;
 //   BadgeToast            — новый значок (плашка снизу, над вкладками) и «Мастер роли» (окно по центру).
 // Грузится сразу с главной — держим маленьким: только React, lib/mastery.js, lib/utils.js, ui/tokens.js.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { FAMILIES, TIERS, TIERS_OF, ROLE_TITLE, familyCount } from "../lib/mastery";
@@ -23,17 +24,17 @@ const BODY = "Georgia,'Times New Roman',serif";
 // Палитра и размеры — общие с экраном «Путь мастера». Светлая тема «Для чтения»: мелкий текст от 13 px,
 // метки от 13,5 px; тёмная — от 12 и 13 px.
 export const msPal = (a11y) => (a11y
-  ? { text: "#2A1F0E", sub: "#6B5B40", gold: "#7A5A1E", line: "rgba(150,112,40,0.30)", faint: "rgba(120,90,30,0.16)", ok: "#2C6B48", okLine: "rgba(44,107,72,0.42)",
-      muted: "#8A7A5C", chipBg: "rgba(201,154,46,0.18)", chip: "#6B4E0E", card: "rgba(250,242,222,0.62)", cardLine: "rgba(139,106,48,0.30)" }
-  : { text: "#EFE4C8", sub: "#B5A78A", gold: "#D9B87C", line: "rgba(214,178,102,0.28)", faint: "rgba(214,178,102,0.16)", ok: "#8AD8AF", okLine: "rgba(93,187,138,0.45)",
-      muted: "#8C7F66", chipBg: "rgba(232,197,106,0.16)", chip: "#F0D9A0", card: "rgba(226,186,116,0.09)", cardLine: "rgba(255,255,255,0.13)" });
+  ? { text: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5A1E"), line: pcolor("rgba(150,112,40,0.30)"), faint: pcolor("rgba(120,90,30,0.16)"), ok: "#2C6B48", okLine: "rgba(44,107,72,0.42)",
+      muted: "#8A7A5C", chipBg: pcolor("rgba(201,154,46,0.18)"), chip: pcolor("#6B4E0E"), card: "rgba(250,242,222,0.62)", cardLine: pcolor("rgba(139,106,48,0.30)") }
+  : { text: "#EFE4C8", sub: "#B5A78A", gold: pcolor("#D9B87C"), line: pcolor("rgba(214,178,102,0.28)"), faint: pcolor("rgba(214,178,102,0.16)"), ok: "#8AD8AF", okLine: "rgba(93,187,138,0.45)",
+      muted: "#8C7F66", chipBg: pcolor("rgba(232,197,106,0.16)"), chip: pcolor("#F0D9A0"), card: pcolor("rgba(226,186,116,0.09)"), cardLine: "rgba(255,255,255,0.13)" });
 export const msSmall = (a11y, px) => (a11y ? Math.max(13, px) : Math.max(12, px));
 // v73 (Доп. 386): надзаголовок — курсивом с засечками в обычном регистре (был моноширинный капс 10,5/11 px)
 export const msEye = (a11y) => labelStyle(a11y ? 13.5 : 13, { lineHeight: 1.3 });
 export const msPrimary = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, border: 0, borderRadius: 999, cursor: "pointer",
-  background: "linear-gradient(180deg,#E4C88C," + GOLD + ")", color: "#1A1008", fontFamily: BODY, fontWeight: "bold" };
+  background: pcss("linear-gradient(180deg,#E4C88C,") + GOLD + ")", color: "#1A1008", fontFamily: BODY, fontWeight: "bold" };
 
-const CSS = `
+const CSS = pcss`
 .ms-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ms-clamp.ms-l1{-webkit-line-clamp:1}.ms-clamp.ms-l3{-webkit-line-clamp:3}
 @media (max-width:359px){.ms-clamp.ms-c3{-webkit-line-clamp:3}.ms-clamp.ms-l3{-webkit-line-clamp:4}}
@@ -210,10 +211,10 @@ export function Medal({ id, tier = 0, size = 56, a11y, locked, pct = 0, ring = t
 
 // ── Главная: «Шаг дня» и строка пути ─────────────────────────────────────────
 const cardStyle = (a11y) => ({
-  background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-  border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
+  background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+  border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
   boxShadow: a11y
-    ? "inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)"
+    ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
     : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
 });
 const CheckMark = ({ size = 16, color }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" /></svg>;
@@ -488,8 +489,8 @@ function TierToast({ a11y, item, state, onOpen, onClose }) {
       <div className="ms-toast" role="status" aria-live="polite" data-lens-card="" data-lens-float="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         style={{ padding: "14px 14px 14px", borderRadius: 20, fontFamily: BODY,
           background: a11y ? "linear-gradient(180deg,#FFF9EC,#F4E8CD)" : "linear-gradient(180deg,#2E2312,#1E170C)",
-          border: "1px solid " + (a11y ? "rgba(139,106,48,0.42)" : "rgba(214,178,102,0.45)"),
-          boxShadow: a11y ? "inset 0 1px 0 #fff, 0 14px 34px rgba(90,66,20,0.28)" : "inset 0 1px 0 rgba(255,236,190,0.14), 0 18px 44px rgba(0,0,0,0.6)",
+          border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.42)") : pcolor("rgba(214,178,102,0.45)")),
+          boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 14px 34px rgba(90,66,20,0.28)") : pcss("inset 0 1px 0 rgba(255,236,190,0.14), 0 18px 44px rgba(0,0,0,0.6)"),
           transform: drag ? "translate(" + dx + "px," + dy + "px)" : undefined, opacity: drag ? Math.max(0.3, 1 - Math.abs(dx) / 260 - dy / 160) : 1,
           transition: drag ? "none" : "transform .25s ease, opacity .25s ease" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -540,7 +541,7 @@ function TierMoment({ a11y, item, state, onOpen, onClose }) {
     <div className="ms-moment" data-ms-toast="" data-ms-moment={first ? "first" : String(tier)} onClick={once(onClose)}
       style={{ background: a11y
         ? "radial-gradient(70% 50% at 50% 36%, rgba(255,246,220,0.97), rgba(240,226,196,0.97) 60%, rgba(214,196,160,0.98) 100%)"
-        : "radial-gradient(70% 48% at 50% 34%, rgba(84,62,24,0.96), rgba(22,16,8,0.97) 62%, rgba(10,7,4,0.98) 100%)" }}>
+        : pcss("radial-gradient(70% 48% at 50% 34%, rgba(84,62,24,0.96), rgba(22,16,8,0.97) 62%, rgba(10,7,4,0.98) 100%)") }}>
       <div className="ms-moment-card" role="dialog" aria-modal="true" aria-label={"Новый значок: " + title} onClick={(e) => e.stopPropagation()} style={{ fontFamily: BODY }}>
         <div style={{ position: "relative", width: 156, height: 156, margin: "0 auto 18px" }}>
           <span className="ms-glow" aria-hidden="true" style={{ position: "absolute", inset: -30, borderRadius: "50%", background: "radial-gradient(circle, " + metal + "66 0%, " + metal + "00 68%)" }} />
@@ -574,11 +575,11 @@ function MasterModal({ a11y, item, onOpen, onClose }) {
     <div className="ms-modal" data-ms-toast="" onClick={once(onClose)} style={{ background: a11y ? "rgba(70,52,24,0.45)" : "rgba(8,6,3,0.76)" }}>
       <div className="ms-modal-card" role="dialog" aria-modal="true" aria-label={title} data-lens-edge="" data-lens-float="" onClick={(e) => e.stopPropagation()}
         style={{ padding: "22px 20px 16px", borderRadius: 26, fontFamily: BODY,
-          background: a11y ? "radial-gradient(120% 70% at 50% 0%,#F7E4B2 0%,#F9F1E0 58%,#F3E8D0 100%)" : "radial-gradient(120% 70% at 50% 0%,#523B16 0%,#261B0C 56%,#1A130A 100%)",
-          border: "1px solid " + (a11y ? "rgba(139,106,48,0.45)" : "rgba(232,197,106,0.5)"),
-          boxShadow: a11y ? "inset 0 1px 0 #fff, 0 24px 60px rgba(90,66,20,0.35)" : "inset 0 1px 0 rgba(255,236,190,0.18), 0 24px 60px rgba(0,0,0,0.65)" }}>
+          background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F7E4B2 0%,#F9F1E0 58%,#F3E8D0 100%)") : pcss("radial-gradient(120% 70% at 50% 0%,#523B16 0%,#261B0C 56%,#1A130A 100%)"),
+          border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(232,197,106,0.5)")),
+          boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 24px 60px rgba(90,66,20,0.35)") : pcss("inset 0 1px 0 rgba(255,236,190,0.18), 0 24px 60px rgba(0,0,0,0.65)") }}>
         <div style={{ position: "relative", width: 128, height: 128, margin: "2px auto 10px" }}>
-          <span className="ms-glow" aria-hidden="true" style={{ position: "absolute", inset: -18, borderRadius: "50%", background: "radial-gradient(circle, rgba(243,210,122,0.5) 0%, rgba(243,210,122,0) 68%)" }} />
+          <span className="ms-glow" aria-hidden="true" style={{ position: "absolute", inset: -18, borderRadius: "50%", background: pcss("radial-gradient(circle, rgba(243,210,122,0.5) 0%, rgba(243,210,122,0) 68%)") }} />
           <Medal id="master" tier={3} size={128} a11y={a11y} ring={false} style={{ position: "relative" }} />
           {burst(SPARKS, false)}
         </div>

@@ -13,6 +13,7 @@
 // v113 (Доп. 426): в виде «Линза» блоки — стекло с золотой кромкой и светом сверху, «Отправить команде», «Дальше»,
 //   «Прочитал(а)» — плашки с кольцом, «Провести», «Назад», «Показать ответ» — стекло, «Своё» — поле-стекло, «закрыть» показа —
 //   линза (метки data-lens-*, правила — ui/home-look.jsx); переключатели блоков и полоски показа — прежние.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -36,15 +37,15 @@ const LETTERS = ["А", "Б", "В", "Г"];
 const HIDDEN = { ask: true, case: true };   // в показе и у сотрудника ответ открывается кнопкой «Показать ответ»
 const C = (a11y) => ({
   a11y,
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
   red: a11y ? "#A0412F" : "#E08A7A",
   frost: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18,
   },
 });
@@ -63,7 +64,7 @@ function RealPlaque({ real, author, c, small }) {
   ensureTableCss();
   return (
     <div data-brief-real="" style={{ marginTop: 10, padding: "9px 12px 8px", borderRadius: 10, borderLeft: `3px solid ${c.gold}`,
-      background: c.a11y ? "rgba(139,106,48,0.08)" : "rgba(226,186,116,0.07)" }}>
+      background: c.a11y ? pcolor("rgba(139,106,48,0.08)") : pcolor("rgba(226,186,116,0.07)") }}>
       <div style={{ ...labelStyle(small), color: c.gold, marginBottom: 3 }}>Как было у нас</div>
       <div style={{ fontFamily: "Georgia, serif", fontSize: small + 1.5, color: c.text, fontStyle: "italic", lineHeight: 1.5 }}>{/[.!?…][»)"]*$/.test(real) ? real : real + "."}</div>
       {author ? <div style={{ fontFamily: "'Marck Script', 'Caveat', 'Segoe Script', cursive", fontSize: small + 5, color: c.sub, textAlign: "right", marginTop: 4 }}>рассказал(а) {author}</div> : null}
@@ -353,8 +354,8 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: has ? 8 : 0 }}>
                 <div style={{ ...labelStyle(13.5), color: c.gold, flex: 1 }}>{BRIEF_TITLE[k]}</div>
                 {has ? <button type="button" role="switch" aria-checked={isOn} aria-label={(isOn ? "Убрать из брифинга: " : "Включить в брифинг: ") + BRIEF_TITLE[k]} onClick={() => toggle(k)}
-                  style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${isOn ? c.gold : c.line}`, background: isOn ? (a11y ? "rgba(139,106,48,0.25)" : "rgba(200,169,110,0.35)") : "transparent", cursor: "pointer", flexShrink: 0 }}>
-                  <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: isOn ? (a11y ? "#8B6A30" : "#E4C88C") : c.sub, transform: isOn ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+                  style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${isOn ? c.gold : c.line}`, background: isOn ? (a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(200,169,110,0.35)")) : "transparent", cursor: "pointer", flexShrink: 0 }}>
+                  <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: isOn ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : c.sub, transform: isOn ? "translateX(16px)" : "none", transition: "transform .2s" }} />
                 </button> : null}
               </div>
               {has ? <BlockBody k={k} b={b} c={c} /> : <div style={{ fontSize: 12.5, color: c.sub }}>{src[{ roster: "sched", res: "seat", stop: "menu", fresh: "menu", focus: "hard", ask: "hard", case: "cases", thanks: "league", guests: "guests" }[k]] === null ? "Собираю…" : empty[k]}</div>}

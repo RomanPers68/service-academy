@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { resetHints } from "./widgets";
 import { onActivate, vibrate } from "../lib/utils";
@@ -128,9 +129,9 @@ export const GUIDE = [
 ];
 
 export function GuideScreen({ T, a11y, profile, onBack, onOpen, focus = null, tips = null, onTipsReset = null }) {
-  const gold = a11y ? "#7A5D2A" : "#D2A85A";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A");
   const text = T.modTitle?.color || (a11y ? "#2A1F0E" : "#EFE4C8");
-  const sub = T.modSub?.color || (a11y ? "#6B5B40" : "#9C8760");
+  const sub = T.modSub?.color || (a11y ? "#6B5B40" : pcolor("#9C8760"));
   const staff = !!profile?.is_admin || ["manager", "senior"].includes(profile?.position);
   const admin = !!profile?.is_admin;
   // v149 (Доп. 473): из совета в уроке («Опаздываю») — сразу нужный пункт, раскрытый и на экране
@@ -142,10 +143,10 @@ export function GuideScreen({ T, a11y, profile, onBack, onOpen, focus = null, ti
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const [reset, setReset] = React.useState(null);
   const frost = {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
     boxShadow: a11y
-      ? "inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)"
+      ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
       : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
   };
   return (

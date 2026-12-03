@@ -4,6 +4,7 @@
 // когда строка разделов уехала вверх, сверху её копия в слое поверх экрана: вкладки «Коктейли · Вина · Крепкое», разделы,
 // поиск и «наверх». Так же, как полоска разделов редактора урока (ui/content-editor.jsx, .sa-ednav-pin): position: fixed
 // не дрожит на iPhone, в отличие от position: sticky внутри прокрутки приложения (листается #root).
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { topInsetPx } from "../lib/tg-screen";
@@ -69,7 +70,7 @@ export function BarPin({ box, a11y, gold, tabs = null, chips, onSearch, line = n
   React.useLayoutEffect(() => { showActiveChip(rowRef.current); }, [box ? box.width : 0, active]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!box || typeof document === "undefined") return null;
   const bg = { background: a11y ? "rgba(242,233,212,0.95)" : "rgba(23,18,9,0.94)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)",
-    borderBottom: `1px solid ${a11y ? "rgba(139,106,48,0.3)" : "rgba(214,178,102,0.25)"}` };
+    borderBottom: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.3)") : pcolor("rgba(214,178,102,0.25)")}` };
   const iconBtn = { width: 34, height: 34, flexShrink: 0, borderRadius: 17, border: `1px solid ${gold}66`, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 };
   return createPortal(
     <div data-bar-pin="" style={{ position: "fixed", top: 0, left: box.left, width: box.width, zIndex: 330, boxSizing: "border-box",
@@ -126,7 +127,7 @@ export function PrevNext({ a11y, gold, text, sub, steps, name, onGo }) {
     <button type="button" className="sa-btn" data-card-step={dir} data-lens-btn="soft" onClick={() => { vibrate("light"); onGo(x.id); }}
       style={{ flex: 1, minWidth: 0, textAlign: dir === "prev" ? "left" : "right", padding: "9px 12px", borderRadius: 14, border: `1px solid ${gold}55`,
         background: a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.04)", cursor: "pointer", fontFamily: SERIF }}>
-      <span style={{ display: "block", fontStyle: "italic", fontSize: 13, color: a11y ? "#6B4E1A" : gold }}>{dir === "prev" ? "‹ предыдущее" : "следующее ›"}</span>
+      <span style={{ display: "block", fontStyle: "italic", fontSize: 13, color: a11y ? pcolor("#6B4E1A") : gold }}>{dir === "prev" ? "‹ предыдущее" : "следующее ›"}</span>
       <span style={{ display: "block", fontSize: 13.5, color: text, lineHeight: 1.3, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{name(x)}</span>
     </button>) : <span aria-hidden="true" style={{ flex: 1 }} />);
   return (

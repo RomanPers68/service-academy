@@ -3,6 +3,7 @@
 // «Сказать спасибо коллеге» — «Вся команда» с листом «Спасибо коллеге». Сервер — этап 42 (thanks_peer); без него экран
 // говорит, что этапа нет.
 // v111 (Доп. 424): в виде «Линза» карточки, кружки с инициалами и кнопки — линзой (метки data-lens-*, правила — ui/home-look.jsx).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";
 import { vibrate } from "../lib/utils";
@@ -25,15 +26,15 @@ const ini = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((w)
 // v110 (Доп. 423): кружок с инициалами того, кто сказал спасибо (как в «Новичках» и листе «Спасибо коллеге»)
 const Ava = ({ name, size = 34 }) => (
   <span aria-hidden="true" data-lens="person" style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-grid", placeItems: "center",
-    background: "linear-gradient(135deg,#C8A96E,#7A5D2A)", color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 12.5 }}>{ini(name)}</span>);
+    background: pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 12.5 }}>{ini(name)}</span>);
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
   frost: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18,
   },
 });
@@ -78,7 +79,7 @@ export function PeerThanksScreen({ T, a11y, profile, onBack, onOpenChat = null, 
                 <div style={{ fontSize: 13.5, color: c.text }}>спасибо за неделю</div>
               </div>
               <div style={{ fontSize: 13, color: c.gold, marginTop: 6 }} data-peer-pts="">{Number(st.week) > 0 ? "+" + Number(st.week) * 5 + " очков в «Сотруднике недели»" : "Каждое «спасибо» даёт 5 очков в «Сотруднике недели»"}</div>
-              <div style={{ fontSize: 12.5, color: c.sub, marginTop: 10, paddingTop: 9, borderTop: "1px solid " + (a11y ? "rgba(139,106,48,0.18)" : "rgba(255,240,210,0.09)") }} data-peer-more="">
+              <div style={{ fontSize: 12.5, color: c.sub, marginTop: 10, paddingTop: 9, borderTop: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,240,210,0.09)") }} data-peer-more="">
                 {"За месяц " + (st.month || 0) + " · всего " + (st.total || 0)}</div>
             </div>) : null}
           {Number(st.total) > 0 ? say : null}

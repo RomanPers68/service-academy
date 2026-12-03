@@ -12,6 +12,7 @@
 // v159 (Доп. 484): пока смена идёт, вместо её названия — «Идёт» мягким зелёным, и риска «сейчас» на нити тоже зелёная
 // (раньше — светлая с золотым сиянием: на золотом отрезке её было почти не видно). Название смены остаётся в подписи
 // для экранного диктора: «…Сегодня: Вечер, 17:00–24:00, смена идёт». Смена кончилась — снова название и золотая риска.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { ACCENT_SERIF } from "./styles";
 import { CREAM, INK } from "./tokens";
@@ -71,16 +72,16 @@ function When({ sh, p, fallback, live = false }) {
 // v46: размер задаётся (w × h) — крупный листок у ближайшей смены в графике сотрудника; 31 × 34 — как на плитке.
 export function CalendarPage({ day, p, a11y, off, w = 31, h = 34 }) {
   const k = w / 31, r = (x) => +(x * k).toFixed(2);
-  const ring = { position: "absolute", top: r(-3), width: r(3), height: r(7), borderRadius: 2, background: `linear-gradient(180deg, ${p.goldHi}, ${p.goldLo})`, boxShadow: a11y ? "0 1px 1px rgba(90,60,20,0.25)" : "0 1px 1px rgba(0,0,0,0.45)" };
+  const ring = { position: "absolute", top: r(-3), width: r(3), height: r(7), borderRadius: 2, background: `linear-gradient(180deg, ${p.goldHi}, ${p.goldLo})`, boxShadow: a11y ? pcss("0 1px 1px rgba(90,60,20,0.25)") : "0 1px 1px rgba(0,0,0,0.45)" };
   return (
     <span aria-hidden="true" data-sched-page="" style={{ position: "relative", display: "block", width: w, height: h, flexShrink: 0 }}>
       {/* v47: край следующего листка виден только ПОД листком. В тёмной теме листок полупрозрачный, и верх
           подложки (5 px) просвечивал сквозь него светлой полосой по низу числа — обрезаем его. */}
-      <span data-page-under="" style={{ position: "absolute", left: r(2.5), right: r(2.5), bottom: r(-3), height: r(8), borderRadius: `0 0 ${r(6)}px ${r(6)}px`, border: `1px solid ${a11y ? "rgba(139,106,48,0.30)" : "rgba(217,184,124,0.24)"}`, borderTop: "none",
+      <span data-page-under="" style={{ position: "absolute", left: r(2.5), right: r(2.5), bottom: r(-3), height: r(8), borderRadius: `0 0 ${r(6)}px ${r(6)}px`, border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.30)") : pcolor("rgba(217,184,124,0.24)")}`, borderTop: "none",
         background: a11y ? "#F3E8CF" : "rgba(255,240,205,0.06)", clipPath: `inset(${r(5)}px 0 0 0)`, WebkitClipPath: `inset(${r(5)}px 0 0 0)` }} />
-      <span style={{ position: "absolute", inset: 0, borderRadius: r(7), overflow: "hidden", display: "flex", flexDirection: "column", border: `1px solid ${a11y ? "rgba(139,106,48,0.45)" : "rgba(217,184,124,0.45)"}`,
+      <span style={{ position: "absolute", inset: 0, borderRadius: r(7), overflow: "hidden", display: "flex", flexDirection: "column", border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(217,184,124,0.45)")}`,
         background: a11y ? "#FFFCF4" : "linear-gradient(180deg, rgba(255,240,205,0.13), rgba(255,240,205,0.05))",
-        boxShadow: a11y ? "0 2px 6px rgba(120,85,25,0.16)" : "0 3px 8px rgba(0,0,0,0.42)" }}>
+        boxShadow: a11y ? pcss("0 2px 6px rgba(120,85,25,0.16)") : "0 3px 8px rgba(0,0,0,0.42)" }}>
         <span style={{ height: Math.round(h * 0.265), flexShrink: 0, background: "linear-gradient(180deg, #C2533A, #8A3220)", boxShadow: "inset 0 -1px 0 rgba(0,0,0,0.22)" }} />
         <span data-sched-day="" style={{ flex: 1, display: "grid", placeItems: "center", fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: Math.round(h * 0.47), lineHeight: 1, color: off ? p.sub : p.gold }}>{day}</span>
       </span>
@@ -98,10 +99,10 @@ export function DayThread({ sh, h, p, a11y }) {
   const pct = (x) => +Math.max(0, Math.min(100, (x / 24) * 100)).toFixed(2);
   const on = shiftNow(sh, h);
   return (
-    <div aria-hidden="true" data-sched-thread="" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 2.5, background: a11y ? "rgba(120,90,40,0.18)" : "rgba(0,0,0,0.45)" }}>
+    <div aria-hidden="true" data-sched-thread="" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 2.5, background: a11y ? pcolor("rgba(120,90,40,0.18)") : "rgba(0,0,0,0.45)" }}>
       {sh ? daySegments(sh).map(([a, b], i) => (
         <i key={i} data-seg={a + "-" + b} style={{ position: "absolute", top: 0, bottom: 0, left: pct(a) + "%", width: +(pct(b) - pct(a)).toFixed(2) + "%", background: `linear-gradient(90deg, ${p.goldLo}, ${p.goldHi})`,
-          boxShadow: `0 0 6px ${a11y ? "rgba(156,118,52,0.45)" : "rgba(226,196,132,0.55)"}` }} />
+          boxShadow: `0 0 6px ${a11y ? pcolor("rgba(156,118,52,0.45)") : pcolor("rgba(226,196,132,0.55)")}` }} />
       )) : null}
       <i data-now={on ? "on" : "off"} style={{ position: "absolute", bottom: 0, left: `calc(${pct(h)}% - 1px)`, width: 2, height: 7, borderRadius: "1px 1px 0 0",
         background: on ? p.green : p.gold, boxShadow: on ? `0 0 6px ${liveGlow(a11y)}` : "none" }} />

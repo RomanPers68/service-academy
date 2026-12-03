@@ -5,6 +5,7 @@
 //   зала нет — карточка с одной этой кнопкой.
 // v213 (Доп. 539): QueueCard — «Очередь к столам» (этап 69): официанты по порядку, ты — золотом, на перерыве — бледнее;
 //   официанту — «Ты в очереди: 2 из 4». Хостес нажимает — лист «Позвать».
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -14,18 +15,18 @@ import { guestsWord } from "../lib/seating";
 import { queueLive, queuePos, queueLabels } from "../lib/call-queue";
 
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
 });
 // цвета состояний — как на схеме зала (ui/seating.jsx): гости — золото, счёт — терракота, бронь — синеватый, уборка — серый
 const PART = (a11y) => ({
-  seat: a11y ? "#8B6A30" : "#E4C88C",
+  seat: a11y ? pcolor("#8B6A30") : pcolor("#E4C88C"),
   bill: a11y ? "#A0412F" : "#EBA595",
   res: a11y ? "#3C6E9F" : "#8FBCE0",
   clean: a11y ? "rgba(90,70,40,0.45)" : "rgba(200,190,170,0.45)",
-  free: a11y ? "rgba(139,106,48,0.16)" : "rgba(214,178,102,0.16)",
+  free: a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(214,178,102,0.16)"),
 });
 const Chevron = ({ color }) => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}><path d="M9 6l6 6-6 6" /></svg>);
@@ -118,7 +119,7 @@ export function ShiftRoleCard({ a11y, card, onSeat, onBrief, onCall = null }) {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8 }}>
         {card.mine.map((t) => (
           <div key={t.tid} data-my-table={t.n} data-status={t.status} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 12px 5px 5px", borderRadius: 999,
-            border: `1px solid ${t.status === "bill" ? P.bill : P.seat}`, background: t.status === "bill" ? (a11y ? "rgba(160,65,47,0.10)" : "rgba(224,138,122,0.14)") : (a11y ? "rgba(139,106,48,0.12)" : "rgba(210,168,90,0.14)") }}>
+            border: `1px solid ${t.status === "bill" ? P.bill : P.seat}`, background: t.status === "bill" ? (a11y ? "rgba(160,65,47,0.10)" : "rgba(224,138,122,0.14)") : (a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(210,168,90,0.14)")) }}>
             <span style={{ minWidth: 28, height: 28, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 14.5,
               color: a11y ? "#2A1F0E" : "#1A1008", background: t.status === "bill" ? P.bill : P.seat, padding: "0 6px", boxSizing: "border-box" }}>{t.n}</span>
             <span style={{ fontSize: 12.5, color: c.text, whiteSpace: "nowrap" }}>{tableChip(t)}</span>

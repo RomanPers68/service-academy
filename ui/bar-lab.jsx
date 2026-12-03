@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { GOLD, labelStyle } from "./tokens";
@@ -22,7 +23,7 @@ import { useViewport, useColumn } from "./viewport";   // v54 (Доп. 367): т�
 const ICE_RU = { cube: "Кубики", crushed: "Краш", none: "Без льда" };
 const GLASS_SHORT = { rocks: "Рокс", highball: "Хайбол", martini: "Купе", sour: "Сауэр", flute: "Флюте", hurricane: "Харрикейн", shot: "Шот", irish: "Айриш", margarita: "Маргарита", red: "Винный" };
 // Доп. 209: живая станция — струя, лёд, шейк, стир, «вылил», печать
-const FX_CSS = `
+const FX_CSS = pcss`
 @keyframes saLabPour { 0% { transform: scaleY(0); opacity: 0 } 15% { opacity: 1 } 85% { transform: scaleY(1); opacity: 1 } 100% { opacity: 0 } }
 @keyframes saLabDrop { 0% { transform: translateY(-46px) rotate(-12deg); opacity: 0 } 60% { transform: translateY(2px) rotate(4deg); opacity: 1 } 80% { transform: translateY(-3px) } 100% { transform: translateY(0) } }
 @keyframes saLabShake { 0%,100% { transform: translate(0,0) rotate(0) } 20% { transform: translate(-6px,-4px) rotate(-8deg) } 40% { transform: translate(6px,3px) rotate(7deg) } 60% { transform: translate(-5px,2px) rotate(-6deg) } 80% { transform: translate(4px,-3px) rotate(5deg) } }
@@ -66,20 +67,20 @@ export const LIQ_BOX = { rocks: [26, 34, 68, 72], highball: [37, 18, 46, 92], ma
 export const ING_COLOR = (name) => {
   const n = name.toLowerCase();
   if (/кампари|апероль|гренадин|клюкв|вишн|клубн|малин/.test(n)) return "#C4483A";
-  if (/апельсин|манго|персик|ананас/.test(n)) return "#E2A63A";
+  if (/апельсин|манго|персик|ананас/.test(n)) return pcolor("#E2A63A");
   if (/лайм|мят|мидори|базилик|дын/.test(n)) return "#9BC77A";
   if (/кюрасао|блю/.test(n)) return "#5AA7D8";
   if (/кофе|кола|калуа|тёмн|темн|бурбон|виски|коньяк|бренди|вермут красн|ангостур/.test(n)) return "#6E3E1C";
   if (/слив|молок|бейлис|кокос|белок/.test(n)) return "#EFE4C8";
   if (/содов|тоник|вода|лимонад|игрист|просекко|шампан|энергет/.test(n)) return "#DDE7EA";
-  if (/лимон|сироп|мёд|мед|сахар/.test(n)) return "#E8D27A";
-  return "#D6B266";
+  if (/лимон|сироп|мёд|мед|сахар/.test(n)) return pcolor("#E8D27A");
+  return pcolor("#D6B266");
 };
-const mix = (cols) => { if (!cols.length) return "#D6B266"; const rgb = cols.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); const avg = [0, 1, 2].map(k => Math.round(rgb.reduce((a, c) => a + c[k], 0) / rgb.length)); return "#" + avg.map(v => v.toString(16).padStart(2, "0")).join(""); };
+const mix = (cols) => { if (!cols.length) return pcolor("#D6B266"); const rgb = cols.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))); const avg = [0, 1, 2].map(k => Math.round(rgb.reduce((a, c) => a + c[k], 0) / rgb.length)); return "#" + avg.map(v => v.toString(16).padStart(2, "0")).join(""); };
 
 function GlassView({ glass, fill, colors, ice, garnish, shake, a11y, spilled, layers, floatColor, bubbles, served }) {
   const path = GLASS_PATH[glass] || GLASS_PATH.rocks; const box = LIQ_BOX[glass] || LIQ_BOX.rocks;
-  const line = a11y ? "#7A5D2A" : GOLD; const liq = mix(colors);
+  const line = a11y ? pcolor("#7A5D2A") : GOLD; const liq = mix(colors);
   const [x, y, w, h] = box; const lh = Math.min(1, fill) * h;
   // Доп. 220: слоистые коктейли — полосы по порядку; флоат — тонкий слой сверху; пузырьки; лёд покачивается; краш искрится
   const total = layers && layers.length ? layers.reduce((a, l) => a + l.ml, 0) || 1 : 1;
@@ -88,7 +89,7 @@ function GlassView({ glass, fill, colors, ice, garnish, shake, a11y, spilled, la
   return (
     <svg viewBox="0 0 120 134" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" style={{ filter: shake ? "blur(0.6px)" : "none", transform: spilled ? "rotate(-28deg) translateY(10px)" : shake ? "rotate(-3deg)" : "none", transition: "transform .35s cubic-bezier(.3,1.4,.4,1)", overflow: "visible" }}>
       <defs><clipPath id={"gl-" + glass}><path d={path.split(" M")[0]} /></clipPath>
-        <radialGradient id="sa-spot" cx="50%" cy="0%" r="80%"><stop offset="0%" stopColor="rgba(255,236,190,0.35)" /><stop offset="100%" stopColor="rgba(255,236,190,0)" /></radialGradient>
+        <radialGradient id="sa-spot" cx="50%" cy="0%" r="80%"><stop offset="0%" stopColor={pcolor("rgba(255,236,190,0.35)")} /><stop offset="100%" stopColor={pcolor("rgba(255,236,190,0)")} /></radialGradient>
         <linearGradient id="sa-glassbody" x1="0" x2="1"><stop offset="0" stopColor="rgba(255,255,255,0.16)" /><stop offset="0.35" stopColor="rgba(255,255,255,0.03)" /><stop offset="0.7" stopColor="rgba(255,255,255,0.02)" /><stop offset="1" stopColor="rgba(255,255,255,0.14)" /></linearGradient>
         <linearGradient id={"sa-liq-" + glass} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="rgba(255,255,255,0.28)" /><stop offset="0.25" stopColor="rgba(255,255,255,0)" /><stop offset="1" stopColor="rgba(0,0,0,0.28)" /></linearGradient>
         <linearGradient id="sa-refl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="white" stopOpacity="0.75" /><stop offset="1" stopColor="white" stopOpacity="0" /></linearGradient>
@@ -110,7 +111,7 @@ function GlassView({ glass, fill, colors, ice, garnish, shake, a11y, spilled, la
       </g>
       <path d={path} fill="none" stroke={line} strokeWidth="2" strokeLinejoin="round" />
       <path d={path.split(" M")[0]} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1" strokeDasharray="14 200" strokeDashoffset="-6" strokeLinecap="round" />
-      {garnish && garnish !== "none" && <g transform="translate(88 18)" style={{ animation: served ? "saLabBob 3s ease-in-out infinite" : "none" }}><circle r="8" fill={garnish === "cherry" ? "#C4483A" : garnish === "olive" || garnish === "mint" ? "#7FA05A" : garnish === "cream" ? "#EFE4C8" : "#E2A63A"} stroke={line} strokeWidth="1.2" /></g>}
+      {garnish && garnish !== "none" && <g transform="translate(88 18)" style={{ animation: served ? "saLabBob 3s ease-in-out infinite" : "none" }}><circle r="8" fill={garnish === "cherry" ? "#C4483A" : garnish === "olive" || garnish === "mint" ? "#7FA05A" : garnish === "cream" ? "#EFE4C8" : pcolor("#E2A63A")} stroke={line} strokeWidth="1.2" /></g>}
     </svg>
   );
 }
@@ -192,19 +193,19 @@ function Item({ icon, label, on, gold, a11y, onClick, delay = 0, wide }) {
   const text = a11y ? "#2A1F0E" : "#EFE4C8";
   return (
     <div className="sa-lab-in sa-lab-bottle" onClick={onClick} {...onActivate(onClick)} style={{ animationDelay: `${delay}ms`, minWidth: wide ? 88 : 64, flexShrink: 0, cursor: "pointer", textAlign: "center", transition: "transform .12s" }}>
-      <div style={{ width: 54, height: 54, margin: "0 auto 5px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${on ? gold : (a11y ? "#7A5D2A55" : "rgba(255,255,255,0.14)")}`, background: on ? "radial-gradient(circle at 50% 60%, rgba(214,178,102,0.34), rgba(214,178,102,0.08) 70%)" : (a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)"), boxShadow: on ? `inset 0 0 0 1.5px ${gold}, inset 0 0 12px rgba(214,178,102,.5)` : "none", animation: on ? "saLabPulse 1.6s ease-in-out infinite" : "none" }}>{icon}</div>
+      <div style={{ width: 54, height: 54, margin: "0 auto 5px", borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${on ? gold : (a11y ? pcolor("#7A5D2A55") : "rgba(255,255,255,0.14)")}`, background: on ? pcss("radial-gradient(circle at 50% 60%, rgba(214,178,102,0.34), rgba(214,178,102,0.08) 70%)") : (a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)"), boxShadow: on ? pcss`inset 0 0 0 1.5px ${gold}, inset 0 0 12px rgba(214,178,102,.5)` : "none", animation: on ? "saLabPulse 1.6s ease-in-out infinite" : "none" }}>{icon}</div>
       <div style={{ fontSize: 11, lineHeight: 1.2, color: on ? gold : text, height: 26, overflow: "hidden" }}>{label}</div>
     </div>
   );
 }
 const GlassIcon = ({ glass, a11y }) => <div style={{ width: 34, height: 34 }}><GlassView glass={glass} fill={0} colors={[]} a11y={a11y} /></div>;
 const ToolIcon = ({ id, gold }) => <span style={{ fontSize: 21, color: gold, lineHeight: 1 }}>{TOOL_ICON[id] || "•"}</span>;
-const GarnishIcon = ({ id }) => <span style={{ width: 18, height: 18, borderRadius: 9, display: "inline-block", background: id === "cherry" ? "#C4483A" : id === "olive" || id === "mint" ? "#7FA05A" : id === "cream" ? "#EFE4C8" : id === "salt" ? "#F2F3F7" : id === "onion" ? "#E8E4D0" : "#E2A63A", border: "1px solid rgba(255,255,255,0.35)" }} />;
+const GarnishIcon = ({ id }) => <span style={{ width: 18, height: 18, borderRadius: 9, display: "inline-block", background: id === "cherry" ? "#C4483A" : id === "olive" || id === "mint" ? "#7FA05A" : id === "cream" ? "#EFE4C8" : id === "salt" ? "#F2F3F7" : id === "onion" ? "#E8E4D0" : pcolor("#E2A63A"), border: "1px solid rgba(255,255,255,0.35)" }} />;
 const IceIcon = ({ id, gold }) => <span style={{ fontSize: 21, color: gold }}>{id === "cube" ? "▢" : id === "crushed" ? "∴" : "∅"}</span>;
 
 // Доп. 219: сосуд на сцене — в него льётся, в нём лёд, он дрожит; при стрейне переливается в бокал
 function VesselView({ kind, fill, colors, ice, a11y, shake, tilt }) {
-  const line = a11y ? "#7A5D2A" : GOLD; const liq = mix(colors);
+  const line = a11y ? pcolor("#7A5D2A") : GOLD; const liq = mix(colors);
   const shapes = {
     shaker: { d: "M38 8h44l-6 30v58a6 6 0 0 1-6 6H50a6 6 0 0 1-6-6V38z M40 8h40v-6H40z", box: [46, 40, 28, 60], cap: true },
     mixing: { d: "M36 12h48v86a6 6 0 0 1-6 6H42a6 6 0 0 1-6-6z", box: [40, 16, 40, 84], spoon: true },
@@ -241,7 +242,7 @@ function useNarrow(threshold = 400) {
 const ukOf = (profile) => profile ? `_${profile.name}_${profile.surname || ""}` : "";
 
 export function BarLabScreen({ T, a11y, profile, onBack, startId, onOpenDeck }) {
-  const gold = a11y ? "#7A5D2A" : GOLD; const text = T.modTitle.color, sub = T.modSub.color, frost = frostOf(a11y);
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD; const text = T.modTitle.color, sub = T.modSub.color, frost = frostOf(a11y);
   const uk = ukOf(profile);
   const [mastery, setMastery] = React.useState(() => loadMastery(uk));
   const [view, setView] = React.useState(startId ? "pick" : "hub"); // hub | pick | play | rush | station
@@ -259,7 +260,7 @@ export function BarLabScreen({ T, a11y, profile, onBack, startId, onOpenDeck }) 
   const save = (m) => { setMastery(m); saveMastery(uk, m); reportAch(uk, "stamps", ALL.filter(c => (m[c.id]?.level || 0) >= 2).length); }; // Доп. 216: печати — в рекорды команды
   const masteredCount = (t) => ALL.filter(c => (t ? tierOf(c) === t : true) && (mastery[c.id]?.level || 0) >= 2).length;
   const cardTotal = (t) => ALL.filter(c => (t ? tierOf(c) === t : true) && inCard(c)).length;
-  const pill = (on) => ({ padding: "6px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "55"}`, background: on ? "rgba(214,178,102,0.16)" : "transparent", color: on ? text : sub });
+  const pill = (on) => ({ padding: "6px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "55"}`, background: on ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: on ? text : sub });
 
   // Подсказка — только на главном виде («hub»). В файле несколько компонентов
   // (Play, GlassView…), состояние живёт здесь, в BarLabScreen, и пузырь рисуется
@@ -332,7 +333,7 @@ export function BarLabScreen({ T, a11y, profile, onBack, startId, onOpenDeck }) 
             {[1, 2, 3].map(t => { const total = cardTotal(t); const n = ALL.filter(c => tierOf(c) === t && inCard(c) && (mastery[c.id]?.level || 0) >= 2).length; return (
               <div key={t} style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
                 <div style={{ width: 84, fontSize: 12.5, color: text }}>{TIER_LABEL[t]}</div>
-                <div style={{ flex: 1, height: 6, borderRadius: 3, background: a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.16)" }}><div style={{ width: `${total ? (n / total) * 100 : 0}%`, height: "100%", borderRadius: 3, background: gold, transition: "width .6s" }} /></div>
+                <div style={{ flex: 1, height: 6, borderRadius: 3, background: a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.16)") }}><div style={{ width: `${total ? (n / total) * 100 : 0}%`, height: "100%", borderRadius: 3, background: gold, transition: "width .6s" }} /></div>
                 <div style={{ width: 44, textAlign: "right", fontSize: 12.5, color: sub, fontFamily: "monospace" }}>{n}/{total}</div>
               </div>); })}
             <div style={{ fontSize: 12.5, color: sub, marginTop: 8, lineHeight: 1.5 }}>Печать за чистую сборку по памяти, «мастер» за три таких подряд.</div>
@@ -510,7 +511,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
     const step = sc.steps.find(s => s.kind === "ing" && s.name === name);
     if (step && step.unit === "мл") setPending(name); else act({ kind: "ing", name });
   };
-  const chip = (on, extra) => ({ padding: "8px 11px", borderRadius: 12, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? "rgba(214,178,102,0.18)" : (a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)"), color: on ? text : sub, whiteSpace: "nowrap", ...extra });
+  const chip = (on, extra) => ({ padding: "8px 11px", borderRadius: 12, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? pcolor("rgba(214,178,102,0.18)") : (a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)"), color: on ? text : sub, whiteSpace: "nowrap", ...extra });
   const hint = (step) => mode === "hint" && expected && expected.s === step;
   const elapsed = rush ? Math.round((Date.now() - rush.started) / 1000) + rush.penalties : 0;
 
@@ -539,17 +540,17 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
         <div data-labscene="" style={{ position: "sticky", top: 0, zIndex: 6, margin: "0 -16px", padding: "6px 16px 10px", background: a11y ? "linear-gradient(180deg, rgba(250,242,222,0.98) 85%, rgba(250,242,222,0))" : "linear-gradient(180deg, rgba(24,19,9,0.98) 85%, rgba(24,19,9,0))" }}>
         {/* Доп. 225: цепочка шагов — значки в порядке сборки; по памяти — только счёт, без подсказки видов */}
         <div style={{ display: "flex", alignItems: "center", gap: 2, marginBottom: 10, flexWrap: "wrap" }}>
-          {sc.steps.map((s, i) => { const isDone = done.includes(i); const cur = !finished && expected && expected.i === i; const dim = a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.28)";
+          {sc.steps.map((s, i) => { const isDone = done.includes(i); const cur = !finished && expected && expected.i === i; const dim = a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.28)");
             const glyph = mode === "memory" && !isDone ? "·" : s.kind === "glass" ? "▽" : s.kind === "ice" ? <Sign n="ice" s={11} sw={2.2} /> : s.kind === "tool" ? (TOOL_ICON[s.id] || "•") : s.kind === "garnish" ? <Sign n="garnish" s={12} sw={2.2} /> : "●";
             const col = isDone ? gold : cur ? gold : dim;
             return <span key={i} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
-              <span style={{ width: 18, height: 18, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: s.kind === "ing" ? 10.5 : 11, color: s.kind === "ing" && (isDone || (cur && mode === "hint")) ? ING_COLOR(s.name) : col, border: `1px solid ${isDone ? gold : cur ? gold : dim}`, background: isDone ? "rgba(214,178,102,0.16)" : "transparent", animation: cur && mode === "hint" ? "saLabPulse 1.2s ease-in-out infinite" : "none" }}>{glyph}</span>
+              <span style={{ width: 18, height: 18, borderRadius: 9, display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: s.kind === "ing" ? 10.5 : 11, color: s.kind === "ing" && (isDone || (cur && mode === "hint")) ? ING_COLOR(s.name) : col, border: `1px solid ${isDone ? gold : cur ? gold : dim}`, background: isDone ? pcolor("rgba(214,178,102,0.16)") : "transparent", animation: cur && mode === "hint" ? "saLabPulse 1.2s ease-in-out infinite" : "none" }}>{glyph}</span>
               {i < sc.steps.length - 1 && <span style={{ width: 6, height: 1, background: isDone ? gold : dim }} />}
             </span>; })}
         </div>
         <div style={{ ...frost, borderRadius: 22, padding: narrow ? "8px 10px 10px" : "16px 12px 18px", display: "flex", flexDirection: narrow ? "column" : "row", gap: narrow ? 6 : 12, alignItems: "center", minHeight: narrow ? 0 : 210, position: "relative", overflow: "hidden",
-          borderBottom: "none", boxShadow: (frost.boxShadow || "") + (a11y ? ", inset 0 -30px 36px -22px rgba(120,85,25,.28)" : ", inset 0 -34px 40px -20px rgba(30,18,6,.9)"), // Доп. 238: столешница — тёплая в светлой теме
-          background: a11y ? frost.background : "radial-gradient(ellipse 70% 80% at 28% 45%, rgba(214,178,102,0.16), rgba(0,0,0,0) 60%), rgba(255,250,238,0.04)" }}>
+          borderBottom: "none", boxShadow: (frost.boxShadow || "") + (a11y ? pcss(", inset 0 -30px 36px -22px rgba(120,85,25,.28)") : ", inset 0 -34px 40px -20px rgba(30,18,6,.9)"), // Доп. 238: столешница — тёплая в светлой теме
+          background: a11y ? frost.background : pcss("radial-gradient(ellipse 70% 80% at 28% 45%, rgba(214,178,102,0.16), rgba(0,0,0,0) 60%), rgba(255,250,238,0.04)") }}>
           <div style={{ width: vesselKind && !strained ? (narrow ? 200 : 232) : (narrow ? 140 : 168), height: narrow ? 150 : 208, flexShrink: 0, position: "relative", borderRadius: 22, display: "flex", alignItems: "flex-end", gap: 6, transform: narrow ? "scale(.8)" : "none", transformOrigin: "50% 100%", animation: fx?.kind === "win" ? "saLabGlow 1.4s ease-out" : "none", transition: "width .3s" }}>
             {vesselKind && !strained && (
               <div style={{ width: 108, height: 140, position: "relative", display: "flex", alignItems: "flex-end", animation: fx?.kind === "spill" ? "saLabSpill 1.2s ease-in forwards" : "none" }}>
@@ -567,11 +568,11 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
               {frostOn && (!vesselKind || strained) && <div style={{ position: "absolute", inset: "18% 26% 16% 26%", borderRadius: "10px", background: "linear-gradient(90deg, rgba(255,255,255,.5), rgba(255,255,255,.06) 30%, rgba(255,255,255,.06) 70%, rgba(255,255,255,.5))", filter: "blur(2px)", animation: "saLabFrost 2.6s ease-out forwards", pointerEvents: "none" }} />}
             </div>
             {jig && <Jigger key={jig.key} amount={jig.amount} color={jig.color} gold={gold} />}
-            {fx?.kind === "pour" && (() => { const W = vesselActive ? 232 : 168, tx = vesselActive ? 54 : 84; return <Stream key={fx.key} w={W} h={208} color={fx.color || "#D6B266"} from={[tx - 8, -4]} to={[tx, vesselActive ? 110 : 96]} curved />; })()}
-            {fx?.kind === "strain" && <Stream key={fx.key} w={232} h={208} color={fx.color || "#D6B266"} from={[92, 76]} to={[174, 104]} curved />}
+            {fx?.kind === "pour" && (() => { const W = vesselActive ? 232 : 168, tx = vesselActive ? 54 : 84; return <Stream key={fx.key} w={W} h={208} color={fx.color || pcolor("#D6B266")} from={[tx - 8, -4]} to={[tx, vesselActive ? 110 : 96]} curved />; })()}
+            {fx?.kind === "strain" && <Stream key={fx.key} w={232} h={208} color={fx.color || pcolor("#D6B266")} from={[92, 76]} to={[174, 104]} curved />}
             {fx?.kind === "drop" && [0, 1, 2].map(i => <div key={fx.key + i} style={{ position: "absolute", left: (vesselActive ? 18 : 46) + i * 16, top: 34, width: 14, height: 14, borderRadius: 3, background: "rgba(255,255,255,0.55)", border: "1px solid rgba(255,255,255,0.8)", animation: `saLabDrop .55s ${i * 70}ms cubic-bezier(.3,.8,.4,1.4) forwards` }} />)}
             {fx?.kind === "stir" && <div key={fx.key} style={{ position: "absolute", left: "50%", top: 14, width: 4, height: 74, marginLeft: -2, borderRadius: 3, background: gold, transformOrigin: "50% 85%", animation: "saLabStir .9s linear", opacity: 0.8 }} />}
-            {fx?.kind === "spill" && [0, 1, 2, 3, 4].map(i => <div key={fx.key + i} style={{ position: "absolute", left: 30, top: 70, width: 8, height: 8, borderRadius: 3, background: fx.color || "#D6B266", "--dx": `${-30 - i * 12}px`, "--dy": `${20 + (i % 3) * 14}px`, animation: `saLabSplash .8s ${i * 40}ms ease-out forwards` }} />)}
+            {fx?.kind === "spill" && [0, 1, 2, 3, 4].map(i => <div key={fx.key + i} style={{ position: "absolute", left: 30, top: 70, width: 8, height: 8, borderRadius: 3, background: fx.color || pcolor("#D6B266"), "--dx": `${-30 - i * 12}px`, "--dy": `${20 + (i % 3) * 14}px`, animation: `saLabSplash .8s ${i * 40}ms ease-out forwards` }} />)}
             {fx?.kind === "win" && [0, 1, 2, 3, 4, 5, 6, 7].map(i => <div key={fx.key + i} style={{ position: "absolute", left: 60, top: 60, width: 6, height: 6, borderRadius: 3, background: gold, "--dx": `${Math.round(Math.cos(i / 8 * Math.PI * 2) * 58)}px`, "--dy": `${Math.round(Math.sin(i / 8 * Math.PI * 2) * 58)}px`, animation: `saLabSpark .9s ${i * 30}ms ease-out forwards` }} />)}
             {finished && finished.clean && mode === "memory" && <div style={{ position: "absolute", right: -6, bottom: -4, width: 54, height: 54, borderRadius: 28, border: `3px solid ${gold}`, color: gold, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 1, textAlign: "center", lineHeight: 1.1, background: a11y ? "rgba(250,242,222,0.9)" : "rgba(28,22,12,0.9)", animation: "saLabStamp .7s cubic-bezier(.2,1.2,.3,1) forwards", boxShadow: "0 4px 14px rgba(0,0,0,0.4)" }}>ПЕ<br/>ЧАТЬ</div>}
           </div>
@@ -621,9 +622,9 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
           const usedIng = (n) => { const st = sc.steps.find(x => x.kind === "ing" && x.name === n); return st && done.includes(sc.steps.indexOf(st)); };
           const rowStyle = { display: "flex", gap: 8, overflowX: "auto", padding: "10px 10px 8px", WebkitOverflowScrolling: "touch" };
           const shelf = (nodes) => (
-            <div style={{ position: "relative", borderRadius: 14, background: a11y ? "linear-gradient(180deg, rgba(255,250,235,0.55), rgba(240,228,200,0.35))" : "linear-gradient(180deg, rgba(255,248,230,0.02), rgba(255,236,190,0.06) 70%, rgba(214,178,102,0.10))", boxShadow: a11y ? "none" : "inset 0 -14px 20px -14px rgba(214,178,102,0.55)" }}>
+            <div style={{ position: "relative", borderRadius: 14, background: a11y ? "linear-gradient(180deg, rgba(255,250,235,0.55), rgba(240,228,200,0.35))" : pcss("linear-gradient(180deg, rgba(255,248,230,0.02), rgba(255,236,190,0.06) 70%, rgba(214,178,102,0.10))"), boxShadow: a11y ? "none" : pcss("inset 0 -14px 20px -14px rgba(214,178,102,0.55)") }}>
               <div className="sa-hscroll" style={rowStyle}>{nodes}</div>
-              <div style={{ height: 5, borderRadius: "0 0 14px 14px", background: a11y ? "linear-gradient(180deg,#B08A4E,#7A5D2A)" : "linear-gradient(180deg,#6B4A22,#3A2C10)", boxShadow: "0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,160,.35)" }} />
+              <div style={{ height: 5, borderRadius: "0 0 14px 14px", background: a11y ? pcss("linear-gradient(180deg,#B08A4E,#7A5D2A)") : "linear-gradient(180deg,#6B4A22,#3A2C10)", boxShadow: pcss("0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,160,.35)") }} />
             </div>);
           const doneLine = (text, more = true) => <div className="sa-fadein" style={{ padding: "10px 14px", borderRadius: 14, border: `1px solid ${gold}33`, color: sub, fontSize: 12.5 }}>✓ {text}{more && !finished ? <span style={{ display: "block", marginTop: 4, fontSize: 11, color: gold, opacity: 0.85 }}>{mode === "hint" ? "полка переключится сама" : "дальше на вкладках выше"}</span> : null}</div>;
           const content = tab === "glass"
@@ -639,7 +640,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
             <div data-labstation="" style={{ marginTop: 12 }}>
               <div className="sa-hscroll" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 8 }}>
                 {TABS.map(([key, label]) => { const on = tab === key; const doneMark = key === "glass" ? glassDone : key === "ice" ? iceAllDone : key === "ing" ? allIngsDone : key === "garnish" ? (!!garnishDone || !garnishStep) : false;
-                  return <span key={key} data-lens-btn={on ? "tab" : "soft"} data-lens-ink="" onClick={() => { setTab(key); vibrate("light"); }} {...onActivate(() => setTab(key))} style={{ padding: "7px 13px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, border: `1px solid ${on ? gold : gold + "44"}`, background: on ? "rgba(214,178,102,0.16)" : "transparent", color: on ? text : doneMark ? gold : sub }}>{label}{doneMark ? " ✓" : ""}</span>; })}
+                  return <span key={key} data-lens-btn={on ? "tab" : "soft"} data-lens-ink="" onClick={() => { setTab(key); vibrate("light"); }} {...onActivate(() => setTab(key))} style={{ padding: "7px 13px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, border: `1px solid ${on ? gold : gold + "44"}`, background: on ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: on ? text : doneMark ? gold : sub }}>{label}{doneMark ? " ✓" : ""}</span>; })}
               </div>
               {content}
             </div>

@@ -4,6 +4,7 @@
 // v31: рисунок на каждой карточке, сравнение с прошлым месяцем, подписи с числом («9 уроков»),
 // шрифты приложения вместо системного, «Поделиться картинкой» (PNG; где нельзя отправить
 // файлом — просмотр со «Скачать» и «нажми и удерживай»).
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { Candle, Ic, Wax } from "./table-bits";
@@ -16,7 +17,7 @@ import { LABEL_CSS } from "./tokens";
 const SERIF = "'Piazzolla',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
 // v73 (Доп. 386): подписи (.mr-hd b, .mr-ey, печать) — курсивом с засечками в обычном регистре
-const CSS = `
+const CSS = pcss`
 .mr{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;color:#F3E9D2;font-family:${BODY};user-select:none;-webkit-user-select:none}
 .mr-bg{position:absolute;inset:0;transition:background .5s}
 .mr-top{position:relative;z-index:2;padding:max(14px,var(--sa-st,env(safe-area-inset-top,0px))) 14px 0}
@@ -115,18 +116,18 @@ let cssOn = false;
 function ensureCss() { ensureTableCss(); if (cssOn || typeof document === "undefined" || !document.head || !document.createElement) return; cssOn = true; const st = document.createElement("style"); st.id = "sa-month-css"; st.textContent = CSS; document.head.appendChild(st); }
 // v32: в светлой теме — светлые фоны тех же оттенков
 const BG_L = [
-  "radial-gradient(120% 80% at 20% 10%,#F2DDA8 0%,#F5EDDB 58%,#EFE5CF 100%)",
+  pcss("radial-gradient(120% 80% at 20% 10%,#F2DDA8 0%,#F5EDDB 58%,#EFE5CF 100%)"),
   "radial-gradient(120% 80% at 80% 0%,#D9E4C6 0%,#F3EEDC 60%,#EEE6D2 100%)",
   "radial-gradient(120% 80% at 10% 90%,#F0D2C2 0%,#F5ECDD 60%,#EFE4D0 100%)",
   "radial-gradient(120% 80% at 90% 80%,#D2DDEA 0%,#F2EEE4 60%,#ECE6D8 100%)",
-  "radial-gradient(120% 80% at 50% 0%,#F1D9A0 0%,#F6EEDB 60%,#F0E6D0 100%)",
+  pcss("radial-gradient(120% 80% at 50% 0%,#F1D9A0 0%,#F6EEDB 60%,#F0E6D0 100%)"),
 ];
 const BG = [
-  "radial-gradient(120% 80% at 20% 10%,#5A3E18 0%,#1E150A 60%,#120C05 100%)",
+  pcss("radial-gradient(120% 80% at 20% 10%,#5A3E18 0%,#1E150A 60%,#120C05 100%)"),
   "radial-gradient(120% 80% at 80% 0%,#3D4A2A 0%,#18160C 62%,#0E0C06 100%)",
   "radial-gradient(120% 80% at 10% 90%,#5A2A1A 0%,#1E120A 60%,#120A05 100%)",
   "radial-gradient(120% 80% at 90% 80%,#2A3A52 0%,#141418 60%,#0B0B0E 100%)",
-  "radial-gradient(120% 80% at 50% 0%,#6A4C16 0%,#20170A 60%,#120C05 100%)",
+  pcss("radial-gradient(120% 80% at 50% 0%,#6A4C16 0%,#20170A 60%,#120C05 100%)"),
 ];
 const reduced = () => { try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; } };
 const DOW = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];

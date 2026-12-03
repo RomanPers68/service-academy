@@ -6,6 +6,7 @@
 // (тест и живая проверка по «Аллергиям» и «ЧП», ui/live-admit.jsx).
 // v111 (Доп. 424): в виде «Линза» карточки, кружки с инициалами, кнопки, поля и «закрыть» листа — линзой (метки
 // data-lens-*, правила — ui/home-look.jsx); галочки шагов, плашки тем, выбор минут и полоски — прежние.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
@@ -26,10 +27,10 @@ import { lcPeople } from "../lib/live-check-api";
 
 const SQL = "supabase-stage41-newbie.sql";
 const P = (a11y) => (a11y
-  ? { ok: "#2C6B48", warn: "#8B5A12", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", gold: "#7A5D2A", soft: "rgba(139,106,48,0.16)", bad: "#A33A2A",
-      track: "rgba(140,105,40,0.16)", sheet: "#F6EEDC", veil: "rgba(70,52,24,0.35)", ring: "rgba(122,93,42,0.5)" }
-  : { ok: "#8AD8AF", warn: "#E4B36A", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", gold: "#D9B87C", soft: "rgba(200,169,110,0.22)", bad: "#E07878",
-      track: "rgba(160,120,60,0.2)", sheet: "#1C1710", veil: "rgba(8,6,3,0.62)", ring: "rgba(217,184,124,0.55)" });
+  ? { ok: "#2C6B48", warn: "#8B5A12", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), gold: pcolor("#7A5D2A"), soft: pcolor("rgba(139,106,48,0.16)"), bad: "#A33A2A",
+      track: pcolor("rgba(140,105,40,0.16)"), sheet: "#F6EEDC", veil: "rgba(70,52,24,0.35)", ring: pcolor("rgba(122,93,42,0.5)") }
+  : { ok: "#8AD8AF", warn: "#E4B36A", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), gold: pcolor("#D9B87C"), soft: pcolor("rgba(200,169,110,0.22)"), bad: "#E07878",
+      track: pcolor("rgba(160,120,60,0.2)"), sheet: "#1C1710", veil: "rgba(8,6,3,0.62)", ring: pcolor("rgba(217,184,124,0.55)") });
 const errText = (r) => (r && r.error === "auth" ? "Сессия устарела. Войди заново." : r && r.error === "forbidden" ? "Это могут руководитель и наставник." : "Нет связи. Попробуй ещё раз.");
 const ini = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
 const dayMon = (iso) => { const s = dLong(iso); return s ? s.split(", ")[1] || s : ""; };
@@ -45,12 +46,12 @@ function Check({ on, c, size = 23 }) {
 }
 const Ava = ({ name, c, size = 40 }) => (
   <span aria-hidden="true" data-lens="person" style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-grid", placeItems: "center",
-    background: "linear-gradient(135deg,#C8A96E,#7A5D2A)", color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: size > 34 ? 14 : 12 }}>{ini(name)}</span>);
+    background: pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: size > 34 ? 14 : 12 }}>{ini(name)}</span>);
 function Bar({ done, total, c }) {
   const p = total ? Math.round((done / total) * 100) : 0;
   return (
     <div style={{ height: 7, borderRadius: 6, background: c.track, overflow: "hidden" }} aria-hidden="true">
-      <div style={{ width: p + "%", height: "100%", borderRadius: 6, background: "linear-gradient(90deg,#C8A96E,#7A5D2A)", transition: "width .3s" }} />
+      <div style={{ width: p + "%", height: "100%", borderRadius: 6, background: pcss("linear-gradient(90deg,#C8A96E,#7A5D2A)"), transition: "width .3s" }} />
     </div>);
 }
 // лист снизу (как «Смены в календаре телефона»)
@@ -82,7 +83,7 @@ function useStyles(T, a11y) {
   const ghost = { flex: "0 0 auto", alignSelf: "center", padding: "6px 12px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: text,
     fontSize: 12.5, fontFamily: "Georgia, serif", cursor: "pointer", whiteSpace: "nowrap" };
   const main = { display: "block", width: "100%", marginTop: 10, padding: 11, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 14.5,
-    fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+    fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const h = (t, n = null, key = "") => (
     <div data-nb-h={key} style={{ ...labelStyle(13.5), color: c.gold, margin: "6px 2px 8px", display: "flex", gap: 8, alignItems: "baseline" }}>
       <span style={{ flex: 1 }}>{t}</span>{n != null ? <span style={{ color: sub, fontStyle: "normal" }}>{n}</span> : null}
@@ -290,7 +291,7 @@ function MemoSheet({ a11y, memo, onClose, onSaved }) {
       {fld("extra", "Ещё", "Обед для команды в 15:30, шкафчик выдаст менеджер", 3)}
       {err ? <p role="alert" style={{ margin: "10px 0 0", fontSize: 13, color: c.bad }}>{err}</p> : null}
       <button type="button" data-lens-btn="main" data-nb-memo-save="" disabled={busy} onClick={save}
-        style={{ display: "block", width: "100%", marginTop: 14, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" }}>
+        style={{ display: "block", width: "100%", marginTop: 14, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") }}>
         {busy ? "Сохраняю…" : "Сохранить"}</button>
     </Sheet>);
 }

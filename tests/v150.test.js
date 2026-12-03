@@ -20,6 +20,7 @@ import { BAR_MODULES } from "../data/modules-bar";
 import { MANAGER_MODULES } from "../data/modules-manager";
 import { SERVICE_MANAGER_MODULES } from "../data/modules-service_manager";
 import { SPG_MODULES } from "../data/modules-spg";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
 const store = {};
 globalThis.localStorage = globalThis.localStorage || { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
@@ -27,7 +28,7 @@ if (typeof globalThis.window === "undefined") globalThis.window = globalThis;
 if (!globalThis.document) globalThis.document = { body: { appendChild() {} }, createElement: () => ({ style: {}, setAttribute() {}, appendChild() {} }) };
 if (typeof globalThis.navigator === "undefined") globalThis.navigator = { userAgent: "node", onLine: true };
 
-const rd = (p) => readFileSync(p, "utf8");
+const rd = (p) => unpc(readFileSync(p, "utf8"));
 const h = React.createElement;
 const R = (el) => renderToString(el).replace(/<!-- -->/g, "");
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");

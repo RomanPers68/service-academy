@@ -20,6 +20,7 @@
 //   голос гостя (голос телефона). Ушёл вверх по переписке — кнопка «вниз».
 // Сценарии, баллы, звёзды, уход гостя, «Ещё раз» и что получает onClose — как были.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { createPortal } from "react-dom";
@@ -200,7 +201,7 @@ const wallSvg = (c, o) => `<svg xmlns='http://www.w3.org/2000/svg' width='240' h
 const wallUrl = (c, o) => `url("data:image/svg+xml,${encodeURIComponent(wallSvg(c, o))}")`;
 const TAIL = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16'><path d='M6 0C6 7.5 4.6 12.6 0 16h11v-5H6z'/></svg>")}")`;
 
-const LIGHT = `--bg:#E8DEC8;--bg-2:#EFE6D3;--glow:rgba(255,251,240,0.85);
+const LIGHT = pcss`--bg:#E8DEC8;--bg-2:#EFE6D3;--glow:rgba(255,251,240,0.85);
   --text:#2A1F0E;--sub:#64523A;--faint:#7E6E52;
   --gold:#A8843F;--gold-hi:#D9B978;--gold-ink:#76561C;--on-gold:#1A1008;
   --ok:#3E9A6A;--ok-ink:#25643F;--ok-wash:rgba(62,154,106,0.10);--ok-edge:rgba(62,154,106,0.45);
@@ -213,11 +214,11 @@ const LIGHT = `--bg:#E8DEC8;--bg-2:#EFE6D3;--glow:rgba(255,251,240,0.85);
   --card:rgba(255,252,244,0.94);--coach:rgba(255,252,244,0.96);--react-bg:#FFFDF7;
   --pane:linear-gradient(180deg,#F8F1E2,#F1E7D2);--pane-line:rgba(139,106,48,0.3);--pane-shadow:0 -8px 22px rgba(120,85,25,0.14);
   --opt:rgba(255,255,255,0.66);--opt-edge:rgba(139,106,48,0.3);--opt-hover:rgba(255,255,255,0.95);
-  --track:rgba(120,90,30,0.18);--fs:17px;--wall:${wallUrl("#7A5D2A", 0.085)}`;
+  --track:rgba(120,90,30,0.18);--fs:17px;--wall:${wallUrl(pcolor("#7A5D2A"), 0.085)}`;
 
 // Корень — «.sa-dlg.dc», не голый «.dc»: класс «dc» есть и у клеток недели в «Свече на двоих»
 // (ui/together.jsx) — ревью v37: стиль экрана диалога делал их fixed на весь экран, и лист не нажимался
-const DLG_CSS = `
+const DLG_CSS = pcss`
 .sa-dlg.dc{--bg:#14110A;--bg-2:#1C1509;--glow:rgba(214,170,80,0.10);
   --text:#EFE4C8;--sub:#AA9D80;--faint:#8A7E66;
   --gold:#C8A96E;--gold-hi:#E4C88C;--gold-ink:#D9B87C;--on-gold:#1A1008;
@@ -231,7 +232,7 @@ const DLG_CSS = `
   --card:rgba(33,26,15,0.94);--coach:rgba(31,25,15,0.95);--react-bg:#2C2419;
   --pane:linear-gradient(180deg,#271E10,#1B150B);--pane-line:rgba(215,170,68,0.4);--pane-shadow:0 -10px 28px rgba(0,0,0,0.34);
   --opt:rgba(255,250,238,0.05);--opt-edge:rgba(214,178,102,0.28);--opt-hover:rgba(255,250,238,0.09);
-  --track:rgba(255,255,255,0.13);--fs:15.5px;--wall:${wallUrl("#D6B266", 0.07)};
+  --track:rgba(255,255,255,0.13);--fs:15.5px;--wall:${wallUrl(pcolor("#D6B266"), 0.07)};
   --tail:${TAIL};
   position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;overflow:hidden;
   color:var(--text);font-family:Georgia,'Times New Roman',serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;
@@ -407,7 +408,7 @@ html.sa-light .dc-review,.sa-dlg.dc.lt .dc-review{box-shadow:0 0 0 1px rgba(139,
 
 // Прежние ключевые кадры — их по-прежнему берут Наставник (.dlg-in) и награды (achIconPulse),
 // пока диалог открыт. Оставлены как были.
-const LEGACY_DLG_CSS = `@keyframes achIconPulse { 0%,100%{box-shadow:0 0 24px rgba(200,160,80,0.4)} 50%{box-shadow:0 0 40px rgba(200,160,80,0.7)} }
+const LEGACY_DLG_CSS = pcss`@keyframes achIconPulse { 0%,100%{box-shadow:0 0 24px rgba(200,160,80,0.4)} 50%{box-shadow:0 0 40px rgba(200,160,80,0.7)} }
     @keyframes dlgPulse { 0%,100%{opacity:0.3;transform:scale(0.8)} 50%{opacity:1;transform:scale(1.2)} }
     @keyframes dlgOverlayIn { from{opacity:0} to{opacity:1;transition-duration:0.8s} }
     @keyframes dlgSheetIn { from{transform:translateY(100%)} to{transform:translateY(0)} }
@@ -886,7 +887,7 @@ export function LiveDialogue({ dialogueId, inline, T, onClose, color, pro, hintK
       const ownGone = typeof guest.walkTitle === "string" ? guest.walkTitle.trim() : "";
       const title = walkedOut ? (ownGone || `${name} ${gram === "pl" ? "ушли" : gram === "f" ? "ушла" : "ушёл"}`)
         : `${name} ${DLG_MOOD_WORDS[m - 1]}`;
-      const tc = walkedOut ? "#B4382A" : m >= 4 ? "#2E7D52" : m === 3 ? "#8A6A2E" : "#B4543F";
+      const tc = walkedOut ? "#B4382A" : m >= 4 ? "#2E7D52" : m === 3 ? pcolor("#8A6A2E") : "#B4543F";
       return (
         <div key={"m" + mm.id} className="dc-row mid" data-dlg-review={walkedOut ? "walked" : String(m)}>
           <div className="dc-review">

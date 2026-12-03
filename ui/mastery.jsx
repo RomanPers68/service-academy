@@ -5,6 +5,7 @@
 // для новичков, коллекция из 14 значков (тап — шторка «как получить» и «Показать ›»), мастера
 // заведения. У мастера — «Сертификат мастера»: картинкой (lib/master-image.js) или текстом.
 // Всё считает lib/mastery.js; экран только показывает и ведёт в инструмент (onGo).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { MONTH_SHORT, MONTH_GEN } from "../lib/dates";
@@ -19,7 +20,7 @@ const SERIF = "'Piazzolla',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
 const MON = MONTH_SHORT, MONTHS = MONTH_GEN;   // v59: один словарь дат (lib/dates.js)
 
-const CSS = `
+const CSS = pcss`
 .ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:359px){.ms-grid.ms-grid-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ms-hero-t{font-size:clamp(18px,5.6vw,21px)}
@@ -60,15 +61,15 @@ const ShareIc = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none
 
 const card = (a11y, rich) => ({
   borderRadius: 18, padding: "14px 14px", marginBottom: 12, boxSizing: "border-box",
-  background: rich ? (a11y ? "linear-gradient(180deg,rgba(236,214,166,0.55),rgba(250,242,222,0.75))" : "linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))")
-    : a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.07)",
-  border: "1px solid " + (rich ? (a11y ? "rgba(150,112,40,0.42)" : "rgba(214,178,102,0.4)") : a11y ? "rgba(139,106,48,0.30)" : "rgba(255,255,255,0.12)"),
-  borderTop: "1px solid " + (rich ? (a11y ? "rgba(175,135,50,0.58)" : "rgba(226,190,120,0.46)") : a11y ? "rgba(139,106,48,0.30)" : "rgba(255,255,255,0.16)"),
-  boxShadow: a11y ? "inset 0 0 22px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 14px rgba(120,85,25,0.12)"
+  background: rich ? (a11y ? pcss("linear-gradient(180deg,rgba(236,214,166,0.55),rgba(250,242,222,0.75))") : pcss("linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))"))
+    : a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.07)"),
+  border: "1px solid " + (rich ? (a11y ? pcolor("rgba(150,112,40,0.42)") : pcolor("rgba(214,178,102,0.4)")) : a11y ? pcolor("rgba(139,106,48,0.30)") : "rgba(255,255,255,0.12)"),
+  borderTop: "1px solid " + (rich ? (a11y ? pcolor("rgba(175,135,50,0.58)") : pcolor("rgba(226,190,120,0.46)")) : a11y ? pcolor("rgba(139,106,48,0.30)") : "rgba(255,255,255,0.16)"),
+  boxShadow: a11y ? pcss("inset 0 0 22px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 14px rgba(120,85,25,0.12)")
     : "inset 0 0 22px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.11), 0 6px 20px rgba(0,0,0,0.38)",
 });
 const ghostBtn = (a11y, c) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, padding: "0 16px", borderRadius: 999, cursor: "pointer",
-  background: "transparent", border: "1px solid " + (a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.5)"), color: c.text, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14 });
+  background: "transparent", border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.5)")), color: c.text, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14 });
 const linkBtn = (a11y, c) => ({ display: "inline-flex", alignItems: "center", minHeight: 44, padding: 0, border: 0, background: "none", cursor: "pointer", color: c.gold, fontFamily: BODY, fontWeight: "bold", fontSize: a11y ? 15 : 14 });
 
 // «12 окт» из «2026-10-12» или ISO-времени. Время сервера (UTC) — через Date: на Камчатке «2026-10-14T21:30Z» —
@@ -340,7 +341,7 @@ export function MasteryScreen({ T, a11y, profile, role, state, step, earned, see
             <button key={f.id} type="button" className="ms-tile sa-btn" data-ms-badge={f.id} data-ms-locked={silhouette ? "" : undefined}
               aria-label={f.title + " — " + (f.tier ? TIERS[f.tier] : "ещё не получен") + ". " + (f.value > 0 ? familyCount(f.id, f.value) : "Как получить") + (fresh ? ". Новое" : "")}
               onClick={() => openSheet(f.id)}
-              style={{ background: a11y ? "rgba(250,242,222,0.55)" : "rgba(255,250,238,0.035)", border: "1px solid " + (f.tier ? (a11y ? "rgba(139,106,48,0.3)" : "rgba(214,178,102,0.24)") : (a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.12)")) }}>
+              style={{ background: a11y ? "rgba(250,242,222,0.55)" : "rgba(255,250,238,0.035)", border: "1px solid " + (f.tier ? (a11y ? pcolor("rgba(139,106,48,0.3)") : pcolor("rgba(214,178,102,0.24)")) : (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.12)"))) }}>
               <Medal id={f.id} tier={f.tier} size={60} a11y={a11y} pct={f.pct} ring />
               <span className="ms-tile-t" style={{ fontFamily: BODY, fontSize: small(12.5), lineHeight: 1.25, color: f.tier ? c.text : c.sub }}>{msTie(f.title)}</span>
               {fresh ? (
@@ -443,8 +444,8 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
       <div className="ms-sheet" role="dialog" aria-modal="true" aria-label={fam.title} data-ms-sheet={fam.id} onClick={(e) => e.stopPropagation()}
         style={{ backgroundColor: a11y ? "#F6EEDC" : "#1E170C",
           backgroundImage: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(247,239,222,0.99))" : "linear-gradient(180deg,rgba(46,35,18,0.98),rgba(28,21,10,0.98))",
-          border: "1px solid " + (a11y ? "rgba(139,106,48,0.24)" : "rgba(214,178,102,0.2)"), borderTop: "1px solid " + (a11y ? "#fff" : "rgba(215,170,68,0.55)"), borderBottom: 0,
-          boxShadow: a11y ? "inset 0 1px 0 #fff, 0 -10px 36px rgba(120,85,25,0.18)" : "inset 0 1px 0 rgba(255,236,190,0.16), 0 -12px 44px rgba(0,0,0,0.45)", fontFamily: BODY }}>
+          border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.24)") : pcolor("rgba(214,178,102,0.2)")), borderTop: "1px solid " + (a11y ? "#fff" : pcolor("rgba(215,170,68,0.55)")), borderBottom: 0,
+          boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 -10px 36px rgba(120,85,25,0.18)") : pcss("inset 0 1px 0 rgba(255,236,190,0.16), 0 -12px 44px rgba(0,0,0,0.45)"), fontFamily: BODY }}>
         <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, margin: "0 auto 10px", background: c.line }} />
         <button type="button" data-sa-back="" aria-label="Закрыть" onClick={onClose}
           style={{ position: "absolute", top: 8, right: 8, width: 44, height: 44, display: "grid", placeItems: "center", border: 0, background: "none", cursor: "pointer", padding: 0 }}><XIcon color={c.sub} /></button>
@@ -464,7 +465,7 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
             return (
               <div key={k} role="listitem" data-ms-tier={k} aria-label={T3[k - 1] + " — " + n(k) + (got ? ", есть" : "")}
                 style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderTop: k > 1 ? "1px solid " + c.line : "none",
-                  background: isNext ? (a11y ? "rgba(201,154,46,0.10)" : "rgba(232,197,106,0.07)") : "transparent" }}>
+                  background: isNext ? (a11y ? pcolor("rgba(201,154,46,0.10)") : pcolor("rgba(232,197,106,0.07)")) : "transparent" }}>
                 <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: "50%", flexShrink: 0, background: got ? tierColor(k, a11y) : "transparent", border: "2px solid " + tierColor(k, a11y), boxSizing: "border-box" }} />
                 <span style={{ flex: 1, minWidth: 0, fontSize: a11y ? 16 : 15, lineHeight: 1.35, color: got ? c.text : c.sub, fontWeight: got ? "bold" : "normal" }}>{T3[k - 1] + " — " + n(k) + " " + plural(n(k), unit[0], unit[1], unit[2])}</span>
                 {got ? <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexShrink: 0, fontSize: msSmall(a11y, 13), color: c.ok }}><Check size={14} color={c.ok} />есть</span>
@@ -552,15 +553,15 @@ function MasterCertificate({ a11y, profile, role, state, earned, shareUrl, onClo
     try { if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => {}); } catch (e) {}
   };
   const canFiles = (() => { try { return !!(typeof navigator !== "undefined" && navigator.canShare && typeof File !== "undefined" && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] })); } catch (e) { return false; } })();
-  const ink = a11y ? { text: "#2A1F0E", sub: "#5E4E30", gold: "#7A5A1E", frame: "rgba(139,106,48,0.62)", inner: "rgba(139,106,48,0.3)" }
-    : { text: "#FFF6E2", sub: "rgba(243,233,210,0.8)", gold: "#E8C56A", frame: "rgba(232,197,106,0.62)", inner: "rgba(232,197,106,0.3)" };
+  const ink = a11y ? { text: "#2A1F0E", sub: "#5E4E30", gold: pcolor("#7A5A1E"), frame: pcolor("rgba(139,106,48,0.62)"), inner: pcolor("rgba(139,106,48,0.3)") }
+    : { text: "#FFF6E2", sub: "rgba(243,233,210,0.8)", gold: pcolor("#E8C56A"), frame: pcolor("rgba(232,197,106,0.62)"), inner: pcolor("rgba(232,197,106,0.3)") };
   const el = (
     <div className="ms-cert-wrap" role="dialog" aria-modal="true" aria-label="Сертификат мастера" data-ms-cert=""
-      style={{ background: a11y ? "radial-gradient(120% 70% at 50% 0%,#F3DEA8 0%,#EFE6D2 64%)" : "radial-gradient(120% 70% at 50% 0%,#3E2C12 0%,#120D06 70%)" }}>
+      style={{ background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F3DEA8 0%,#EFE6D2 64%)") : "radial-gradient(120% 70% at 50% 0%,#3E2C12 0%,#120D06 70%)" }}>
       <div className="ms-cert-col">
         <div style={{ borderRadius: 22, padding: 7, border: "1.5px solid " + ink.frame,
           background: a11y ? "linear-gradient(160deg,#FCF6E6 0%,#F2E3C1 100%)" : "linear-gradient(160deg,#3B2B13 0%,#1F170B 55%,#170F07 100%)",
-          boxShadow: a11y ? "0 16px 40px rgba(90,66,20,0.25), inset 0 1px 0 #fff" : "0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,236,190,0.15)" }}>
+          boxShadow: a11y ? pcss("0 16px 40px rgba(90,66,20,0.25), inset 0 1px 0 #fff") : pcss("0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,236,190,0.15)") }}>
           <div style={{ borderRadius: 16, border: "1px solid " + ink.inner, padding: "20px 14px 18px", textAlign: "center", fontFamily: BODY }}>
             {/* v73 (Доп. 386): знак, как на логотипе — прописные с засечками вразрядку (без ✦ по краям и без моноширинного) */}
             <div style={{ fontFamily: "Georgia, serif", fontSize: a11y ? 13 : 12, letterSpacing: 3, textTransform: "uppercase", color: ink.gold }}>Service Academy</div>

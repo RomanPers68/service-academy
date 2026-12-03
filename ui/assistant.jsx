@@ -6,6 +6,7 @@
 // только последние реплики для контекста. Пока функция не развёрнута,
 // экран честно объясняет, что настроить (supabase/AI-SETUP.md).
 // ─────────────────────────────────────────────────────────────────────
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { hintsFor } from "../data/hints";
 import { useHintOnce, HintBubble } from "./widgets";
@@ -250,13 +251,13 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
     const h = el.scrollHeight;
     if (h > 44) el.style.height = Math.min(h, 122) + "px";
   }, [input]);
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const sub = T.modSub.color;
 
   const glass = {
     background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-    border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-    boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset",
+    border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+    boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset"),
     borderRadius: RADIUS.lg,
   };
 
@@ -421,9 +422,9 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
     borderRadius: RADIUS.lg,
     background: a11y ? "rgba(250,242,222,0.86)" : "rgba(28,20,8,0.90)",
     backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
-    border: a11y ? "1px solid rgba(139,106,48,0.38)" : "1px solid rgba(255,255,255,0.16)",
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.38)") : "1px solid rgba(255,255,255,0.16)",
     boxShadow: a11y
-      ? "inset 0 0 26px rgba(255,250,235,0.6), inset 0 1px 0 rgba(255,252,240,0.9), 0 14px 40px rgba(70,50,15,0.28)"
+      ? pcss("inset 0 0 26px rgba(255,250,235,0.6), inset 0 1px 0 rgba(255,252,240,0.9), 0 14px 40px rgba(70,50,15,0.28)")
       : "inset 0 0 26px rgba(255,248,230,0.08), inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 40px rgba(0,0,0,0.55)",
   };
 
@@ -431,13 +432,13 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
   // без backdrop-blur, работает на любой платформе. mine = реплика человека.
   const frost = (mine) => a11y
     ? (mine
-      ? { background: "rgba(139,106,48,0.09)", border: "1px solid rgba(139,106,48,0.42)",
+      ? { background: pcolor("rgba(139,106,48,0.09)"), border: pcss("1px solid rgba(139,106,48,0.42)"),
           boxShadow: "inset 0 0 22px rgba(255,255,255,0.40), inset 0 1px 0 rgba(255,255,255,0.70)", color: "#3A2E1C" }
-      : { background: "rgba(250,242,222,0.55)", border: "1px solid rgba(139,106,48,0.30)",
+      : { background: "rgba(250,242,222,0.55)", border: pcss("1px solid rgba(139,106,48,0.30)"),
           boxShadow: "inset 0 0 22px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9)", color: "#3A2E1C" })
     : (mine
-      ? { background: "rgba(200,169,110,0.10)", border: "1px solid rgba(214,178,102,0.35)",
-          boxShadow: "inset 0 0 22px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.15)", color: "#EFE4C8" }
+      ? { background: pcolor("rgba(200,169,110,0.10)"), border: pcss("1px solid rgba(214,178,102,0.35)"),
+          boxShadow: pcss("inset 0 0 22px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.15)"), color: "#EFE4C8" }
       : { background: "rgba(255,250,238,0.05)", border: "1px solid rgba(255,255,255,0.13)",
           boxShadow: "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.10)", color: "#F0E8D8" });
 
@@ -483,7 +484,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
   };
   const askBefore = (i) => { for (let j = i - 1; j >= 0; j--) if (msgs[j] && msgs[j].role === "user") return String(msgs[j].content || ""); return ""; };
   const cardBox = { marginTop: 10, display: "flex", gap: 12, alignItems: "center", padding: "10px 12px", borderRadius: 14, cursor: "pointer",
-    border: `1px solid ${gold}55`, background: a11y ? "rgba(139,106,48,0.07)" : "rgba(200,169,110,0.07)",
+    border: `1px solid ${gold}55`, background: a11y ? pcolor("rgba(139,106,48,0.07)") : pcolor("rgba(200,169,110,0.07)"),
     boxShadow: `inset 0 1px 0 ${a11y ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.08)"}` };
   const VisualCard = ({ card }) => {
     // v130: вино или крепкое — фото бутылки (или силуэт), откуда, цена; касание — карточка в «Барной карте»
@@ -492,7 +493,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
       return (
         <div style={cardBox} data-ai-card={card.kind + ":" + w.id} onClick={() => { vibrate("light"); go(); }} {...onActivate(go)} aria-label={tp.main}>
           {w.img
-            ? <img src={w.img} alt="" loading="lazy" decoding="async" style={{ width: 64, height: 92, objectFit: "contain", borderRadius: 12, flexShrink: 0, border: `1px solid ${gold}44`, background: a11y ? "rgba(139,106,48,0.06)" : "rgba(255,248,230,0.04)" }} />
+            ? <img src={w.img} alt="" loading="lazy" decoding="async" style={{ width: 64, height: 92, objectFit: "contain", borderRadius: 12, flexShrink: 0, border: `1px solid ${gold}44`, background: a11y ? pcolor("rgba(139,106,48,0.06)") : "rgba(255,248,230,0.04)" }} />
             : <div aria-hidden="true" style={{ width: 64, height: 92, borderRadius: 12, flexShrink: 0, border: `1px dashed ${gold}66`, display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="22" height="48" viewBox="0 0 20 44" fill="none" stroke={gold} strokeWidth="1.4" strokeLinejoin="round"><path d="M8 2h4v9c0 2 4 4 4 9v20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V20c0-5 4-7 4-9z" /></svg></div>}
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -557,8 +558,8 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
   const miniBtn = {
     width: 34, height: 34, borderRadius: 18, flexShrink: 0, cursor: "pointer", padding: 0,
     display: "flex", alignItems: "center", justifyContent: "center",
-    background: a11y ? "rgba(139,106,48,0.10)" : "rgba(250,240,215,0.08)",
-    border: `1px solid ${a11y ? "rgba(139,106,48,0.4)" : "rgba(200,160,80,0.35)"}`,
+    background: a11y ? pcolor("rgba(139,106,48,0.10)") : "rgba(250,240,215,0.08)",
+    border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.4)") : pcolor("rgba(200,160,80,0.35)")}`,
   };
   const fmtWhen = (ts) => {
     const d = new Date(ts);
@@ -577,7 +578,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
         // (правка 159; в правке 157 свой фон чата убрали, а сплошной не поставили).
         background: (() => { try { const sc = document.getElementById("sa-scene"); if (sc && sc.style.background) return sc.style.background; } catch (e) {}
           return a11y ? "radial-gradient(130% 80% at 50% -5%, rgba(255,251,240,0.9) 0%, rgba(255,251,240,0) 55%), #E8DEC8"
-                      : "radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)"; })() }}>
+                      : pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)"); })() }}>
       {/* ── Шапка ── */}
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
@@ -639,7 +640,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
             <div key={s.id}
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 10px", borderRadius: RADIUS.md, cursor: "pointer",
                 border: s.id === store.activeId ? `1px solid ${gold}66` : "1px solid transparent",
-                background: s.id === store.activeId ? (a11y ? "rgba(139,106,48,0.08)" : "rgba(200,169,110,0.07)") : "transparent" }}>
+                background: s.id === store.activeId ? (a11y ? pcolor("rgba(139,106,48,0.08)") : pcolor("rgba(200,169,110,0.07)")) : "transparent" }}>
               <div onClick={() => switchChat(s.id)} {...onActivate(() => switchChat(s.id))} style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ color: T.modTitle.color, fontSize: 12.5, fontWeight: "bold", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{s.title}</div>
                 <div style={{ color: sub, fontSize: 11, marginTop: 2, fontFamily: "monospace" }}>{fmtWhen(s.updatedAt)}{s.msgs.length ? ` · ${s.msgs.length}` : " · пусто"}</div>
@@ -683,7 +684,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
             {/* v77 (Доп. 390): владелец вернул Наставнику человеческое приветствие — по имени и от первого лица
                 (в v76 была безличная строка «Наставник знает уроки…»). */}
             <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-              <div className="sa-pop" data-lens="disc" style={{ width: 54, height: 54, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(200,169,110,0.12)", border: `1px solid ${gold}55` }}>
+              <div className="sa-pop" data-lens="disc" style={{ width: 54, height: 54, borderRadius: 28, display: "flex", alignItems: "center", justifyContent: "center", background: pcolor("rgba(200,169,110,0.12)"), border: `1px solid ${gold}55` }}>
                 {UI_SVG.ai(gold, 26)}
               </div>
             </div>
@@ -745,9 +746,9 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
                     <button className="sa-btn" data-lens-btn="soft" onClick={() => { vibrate("light"); onNavigate(nav.lesson ? { lesson: nav.lesson } : nav.key); }}
                       style={{ marginTop: 10, display: "inline-flex", alignItems: "center", gap: 6, padding: "9px 16px",
                         borderRadius: RADIUS.pill, cursor: "pointer", border: `1px solid ${gold}66`,
-                        background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.12)",
+                        background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.12)"),
                         color: gold, fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold",
-                        boxShadow: `inset 0 0 14px ${a11y ? "rgba(255,255,255,0.4)" : "rgba(255,230,170,0.10)"}` }}>
+                        boxShadow: `inset 0 0 14px ${a11y ? "rgba(255,255,255,0.4)" : pcolor("rgba(255,230,170,0.10)")}` }}>
                       {nav.label}
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
@@ -827,7 +828,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
         <div data-lens-field="" style={{ display: "flex", alignItems: "flex-end", gap: 8, padding: "6px 6px 6px 16px", borderRadius: 28,
             background: a11y ? "rgba(255,252,244,0.55)" : "rgba(28,21,9,0.55)",
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
-            border: a11y ? "1px solid rgba(139,106,48,0.38)" : "1px solid rgba(200,160,80,0.30)",
+            border: a11y ? pcss("1px solid rgba(139,106,48,0.38)") : pcss("1px solid rgba(200,160,80,0.30)"),
             boxShadow: `inset 0 1px 0 ${a11y ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.10)"}, 0 6px 22px rgba(0,0,0,${a11y ? 0.10 : 0.38})` }}>
           <textarea
             ref={inputRef}
@@ -845,7 +846,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
             maxLength={600}
             style={{ flex: 1, minWidth: 0, padding: "11px 0", fontSize: 14, fontFamily: "Georgia, serif",
               lineHeight: 1.45, resize: "none", height: 44, minHeight: 44, maxHeight: 122, overflowY: "auto", boxSizing: "border-box",
-              caretColor: a11y ? "#7A5D2A" : "#C8A96E",
+              caretColor: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"),
               background: "transparent", border: "none", outline: "none",
               color: a11y ? "#3A2E1C" : "#F0E8D8" }}
           />
@@ -861,8 +862,8 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
           <button className="sa-btn" onClick={() => send()} disabled={sending || !input.trim()}
             style={{ width: 44, height: 44, borderRadius: 22, border: "none", cursor: "pointer", flexShrink: 0,
               display: "flex", alignItems: "center", justifyContent: "center",
-              background: input.trim() && !sending ? "linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)" : "rgba(160,120,60,0.22)",
-              boxShadow: input.trim() && !sending ? "0 4px 14px rgba(200,160,80,0.3)" : "none", transition: "all 0.2s ease" }}>
+              background: input.trim() && !sending ? pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)") : pcolor("rgba(160,120,60,0.22)"),
+              boxShadow: input.trim() && !sending ? pcss("0 4px 14px rgba(200,160,80,0.3)") : "none", transition: "all 0.2s ease" }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
           </button>
           )}

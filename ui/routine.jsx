@@ -1,6 +1,7 @@
 // ui/routine.jsx — v141 (Доп. 459): «Распорядок смены» — руководителю в «Смене», под карточкой «Руководителю смены».
 // Четыре шага, как в уроке «Админ на смене»: открытие (чек-лист), брифинг с гоу-листом, закрытие (чек-лист), итог гоу-листа.
 // Сделанное отмечается само (lib/routine.js), каждый шаг открывает свой экран, строка внизу — следующий шаг.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken } from "../lib/supabase";
 import { onActivate, vibrate } from "../lib/utils";
@@ -9,11 +10,11 @@ import { frostOf } from "./home-hubs";
 import { routineSteps, routineNext, routineLine, briefGo } from "../lib/routine";
 
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
-  fill: a11y ? "#8B6A30" : "#D2A85A",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
+  fill: a11y ? pcolor("#8B6A30") : pcolor("#D2A85A"),
 });
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 

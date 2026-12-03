@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
 import { onActivate, vibrate } from "../lib/utils";
@@ -124,13 +125,13 @@ export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant,
   };
 
   const text = T.modTitle.color, sub = T.modSub.color;
-  const bd = a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.35)";
+  const bd = a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.35)");
   const bg = a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)";
   const pill = (on) => ({ padding: "5px 11px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-    border: `1px solid ${on ? gold : bd}`, background: on ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent",
+    border: `1px solid ${on ? gold : bd}`, background: on ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent",
     color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" });
   const iconBtn = (on) => ({ width: 34, height: 34, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0,
-    border: `1px solid ${on ? gold + "AA" : bd}`, background: on ? "rgba(214,178,102,0.16)" : bg });
+    border: `1px solid ${on ? gold + "AA" : bd}`, background: on ? pcolor("rgba(214,178,102,0.16)") : bg });
   const ic = (p) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={p}/></svg>;
   const open = filters || !!q || !!cat;
   const groups = React.useMemo(() => groupByCat(dishes.filter(x => dishMatches(x, q))), [dishes, q]);
@@ -226,8 +227,8 @@ export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant,
                     <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 6 }}>Гость спрашивает</div>
                     {dishFaq(d).map((f, k) => (
                       <div key={k} onClick={(e) => { e.stopPropagation(); setFaqOpen(faqOpen === d.id + k ? null : d.id + k); traceUse("sa_faq_seen"); vibrate("light"); }} style={{ marginBottom: 6, cursor: "pointer" }}>
-                        <div style={{ display: "inline-block", padding: "6px 11px", borderRadius: "14px 14px 14px 4px", background: a11y ? "rgba(139,106,48,0.12)" : "rgba(255,248,230,0.08)", border: `1px solid ${bd}`, fontSize: 12.5, color: text }}>«{f.q}»</div>
-                        {faqOpen === d.id + k && <div className="sa-fadein" style={{ marginTop: 4, marginLeft: 14, padding: "6px 11px", borderRadius: "14px 4px 14px 14px", background: "rgba(214,178,102,0.14)", border: `1px solid ${gold}66`, fontSize: 12.5, color: text, display: "inline-block" }}>{f.a}</div>}
+                        <div style={{ display: "inline-block", padding: "6px 11px", borderRadius: "14px 14px 14px 4px", background: a11y ? pcolor("rgba(139,106,48,0.12)") : "rgba(255,248,230,0.08)", border: `1px solid ${bd}`, fontSize: 12.5, color: text }}>«{f.q}»</div>
+                        {faqOpen === d.id + k && <div className="sa-fadein" style={{ marginTop: 4, marginLeft: 14, padding: "6px 11px", borderRadius: "14px 4px 14px 14px", background: pcolor("rgba(214,178,102,0.14)"), border: `1px solid ${gold}66`, fontSize: 12.5, color: text, display: "inline-block" }}>{f.a}</div>}
                       </div>
                     ))}
                   </div>
@@ -345,7 +346,7 @@ export function AllergenSprint({ T, a11y, gold = GOLD, green = "#5DBB8A", red = 
               <div style={{ fontFamily: "Georgia, serif", fontSize: 36, color: text, lineHeight: 1 }}>{score}<span style={{ fontSize: 12.5, color: sub, marginLeft: 6 }}>верно{miss ? ` · ${miss} мимо` : ""}</span></div>
               <div style={{ fontFamily: "ui-monospace, Menlo, monospace", fontSize: 21, color: left <= 5 ? red : gold }}>{left}с</div>
             </div>
-            <div style={{ height: 4, borderRadius: 3, background: a11y ? "rgba(139,106,48,0.2)" : "rgba(214,178,102,0.16)", marginBottom: 12 }}><div style={{ width: `${(left / 30) * 100}%`, height: "100%", borderRadius: 3, background: left <= 5 ? red : gold, transition: "width 1s linear" }} /></div>
+            <div style={{ height: 4, borderRadius: 3, background: a11y ? pcolor("rgba(139,106,48,0.2)") : pcolor("rgba(214,178,102,0.16)"), marginBottom: 12 }}><div style={{ width: `${(left / 30) * 100}%`, height: "100%", borderRadius: 3, background: left <= 5 ? red : gold, transition: "width 1s linear" }} /></div>
             <div onTouchStart={onTS} onTouchEnd={onTE} className="sa-fadein" key={q.d.id + q.al} data-lens-card={flash ? (flash.ok ? "ok" : "bad") : ""} style={{ ...frost, padding: 16, position: "relative", overflow: "hidden", borderColor: flash ? (flash.ok ? green : red) : undefined, transition: "border-color .15s" }}>
               <DishPhoto src={q.d.img} h={a11y ? 200 : 170} />
               <div style={{ fontFamily: "Georgia, serif", fontSize: 21, color: text, lineHeight: 1.2 }}>{q.d.name}</div>

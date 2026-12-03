@@ -5,6 +5,7 @@
 //   • что сейчас просите, со сроком, — снять одним касанием;
 //   • кто как знает меню: знает, не уверен, когда присылал.
 // Просить можно только в своём заведении; другое заведение (сеть) — только смотреть.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { onActivate, vibrate } from "../lib/utils";
@@ -34,7 +35,7 @@ export function TeamMenuKnow({ T, a11y, gold, green, Head, restaurant, dishes = 
     return () => { alive = false; };
   }, [restaurant]);
   const text = T.modTitle && T.modTitle.color, sub = T.modSub && T.modSub.color;
-  const line = a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)";
+  const line = a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)");
   const on = (kind, id) => focus.some((f) => f.kind === kind && String(f.id) === String(id));
   const ask = (kind, r) => {
     if (busy || !own) return;
@@ -48,7 +49,7 @@ export function TeamMenuKnow({ T, a11y, gold, green, Head, restaurant, dishes = 
     }).catch(() => { setBusy(""); setMsg("Нет связи. Попробуй ещё раз."); });
   };
   const chip = (act, dim) => ({ padding: "6px 11px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: own ? "pointer" : "default", whiteSpace: "nowrap",
-    border: `1px solid ${act ? gold : line}`, background: act ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.2)") : "transparent", color: act ? text : sub, opacity: dim ? 0.55 : 1 });
+    border: `1px solid ${act ? gold : line}`, background: act ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.2)")) : "transparent", color: act ? text : sub, opacity: dim ? 0.55 : 1 });
   const weak = res ? teamWeak(res, dishes) : [];
   const people = res && Array.isArray(res.people) ? res.people : [];
   const sent = people.filter((p) => p && p.marked > 0).length;

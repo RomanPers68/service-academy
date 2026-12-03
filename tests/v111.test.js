@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
+import { unpc } from "./_unpc.js";
 
 const rd = (f) => readFileSync(f, "utf8");
 const R = (el) => renderToString(el);
@@ -14,7 +15,7 @@ const h = React.createElement;
 const noop = () => {};
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/[^\n]*/g, "$1");
 const dashes = (s) => (code(s).match(/[А-Яа-яЁё»)"]\s—\s[А-Яа-яЁё«]/g) || []).length;
-const LOOK = rd("ui/home-look.jsx");
+const LOOK = unpc(rd("ui/home-look.jsx"));   // v236: без обёрток палитры (tests/_unpc.js)
 const V111 = LOOK.slice(LOOK.indexOf("/* ── v111"), LOOK.lastIndexOf("`;"));
 const T = { modCard: {}, modSub: { color: "#9C8760" }, modTitle: { color: "#EFE4C8" }, screen: {}, lessHead: {}, lessHeadTitle: {}, backBtn2: {}, para: {} };
 // каждая кнопка со стилем ghost (или от него) помечена data-lens-btn

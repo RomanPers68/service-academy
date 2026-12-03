@@ -9,6 +9,7 @@
 //   station — схема станции сверху: зоны, ванна льда, флаг готовности
 //   flow    — цепочка стадий: для процессов без предмета (путь льда, закрытие смены)
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { BUILDS } from "../data/builds";
 import { GLOSSARY } from "../data/glossary";
@@ -250,7 +251,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           {passed.has("gen") && [...Array(6)].map((_, i) => cube(i, 6, "g"))}
         </div>
         <div className={"sa-bld-icearrow" + (passed.has("scoop") ? " on" : "")}>
-          {passed.has("scoop") ? BUILD_SVG.scoop(murky ? RED : (a11y ? "#7A5D2A" : GOLD), 15) : <b>↓</b>}
+          {passed.has("scoop") ? BUILD_SVG.scoop(murky ? RED : (a11y ? pcolor("#7A5D2A") : GOLD), 15) : <b>↓</b>}
         </div>
         <div className={"sa-bld-icetub" + (passed.has("bin") ? " on" : "")}>
           <span>ВАННА</span>
@@ -282,7 +283,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
       <div className="sa-bld-clean" style={{ "--clean": done / items.length }}>
         <div className="sa-bld-cleanhead">
           <span>СМЕНА</span>
-          <span style={{ color: done === items.length ? GREEN : (a11y ? "#7A5D2A" : GOLD) }}>
+          <span style={{ color: done === items.length ? GREEN : (a11y ? pcolor("#7A5D2A") : GOLD) }}>
             {done === items.length ? "СДАНА ✓" : done + " / " + items.length}
           </span>
         </div>
@@ -291,7 +292,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           return (
             <div key={it.key} className={"sa-bld-cslot" + (off ? " cleared" : "")}>
               <span className="sa-bld-cico">
-                {(BUILD_SVG[it.ic] || BUILD_SVG.wipe)(off ? (a11y ? "#4E7A32" : GREEN) : (a11y ? "#9A7A40" : "#B09060"), 13)}
+                {(BUILD_SVG[it.ic] || BUILD_SVG.wipe)(off ? (a11y ? "#4E7A32" : GREEN) : (a11y ? pcolor("#9A7A40") : pcolor("#B09060")), 13)}
               </span>
               <span className="sa-bld-clabel">{it.label}</span>
               {off && <span className="sa-bld-cmark">✓</span>}
@@ -364,7 +365,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           {served.length
             ? served.map((k, i) => (
                 <span key={i} className="sa-bld-gitem">
-                  {(BUILD_SVG[k] || BUILD_SVG.glass)(a11y ? "#7A5D2A" : GOLD, 15)}
+                  {(BUILD_SVG[k] || BUILD_SVG.glass)(a11y ? pcolor("#7A5D2A") : GOLD, 15)}
                 </span>
               ))
             : <span className="sa-bld-gempty">стойка пуста</span>}
@@ -383,7 +384,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
       <div className="sa-bld-pass">
         <div className="sa-bld-passhead">
           <span>ВЫДАЧА</span>
-          <span style={{ color: waiting ? (a11y ? "#7A5D2A" : GOLD) : GREEN }}>
+          <span style={{ color: waiting ? (a11y ? pcolor("#7A5D2A") : GOLD) : GREEN }}>
             {waiting ? "ждут " + waiting : "готово ✓"}
           </span>
         </div>
@@ -391,7 +392,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           {[...Array(total)].map((_, i) => (
             <span key={i} className={"sa-bld-slot" + (i < served.length ? " on" : "")}>
               {i < served.length
-                ? (BUILD_SVG[served[i]] || BUILD_SVG.glass)(spoiled ? RED : (a11y ? "#7A5D2A" : GOLD), 17)
+                ? (BUILD_SVG[served[i]] || BUILD_SVG.glass)(spoiled ? RED : (a11y ? pcolor("#7A5D2A") : GOLD), 17)
                 : <b>·</b>}
             </span>
           ))}
@@ -411,7 +412,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
       <div className="sa-bld-shelf">
         <div className="sa-bld-shelfhead">
           <span>СКЛАД</span>
-          <span style={{ color: marks.has("handover") ? GREEN : (a11y ? "#7A5D2A" : GOLD) }}>
+          <span style={{ color: marks.has("handover") ? GREEN : (a11y ? pcolor("#7A5D2A") : GOLD) }}>
             {marks.has("handover") ? "сдан ✓" : marks.has("measure") ? "посчитан" : "не считан"}
           </span>
         </div>
@@ -428,7 +429,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           <span>{marks.has("perish") ? "скоропорт под оборот" : "скоропорт не учтён"}</span>
         </div>
         <div className={"sa-bld-crate" + (marks.has("order") ? " on" : "")}>
-          {BUILD_SVG.box(marks.has("order") ? (a11y ? "#7A5D2A" : GOLD) : "#5C5244", 12)}
+          {BUILD_SVG.box(marks.has("order") ? (a11y ? pcolor("#7A5D2A") : GOLD) : "#5C5244", 12)}
           <span>{marks.has("order") ? "заказ отправлен" : "заказ не собран"}</span>
         </div>
       </div>
@@ -446,7 +447,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
             {i > 0 && <div className="sa-bld-fbar" />}
             <div className="sa-bld-fring">
               {(BUILD_SVG[st.ic] || BUILD_SVG.ice)(
-                r === true ? (a11y ? "#7A5D2A" : GOLD)
+                r === true ? (a11y ? pcolor("#7A5D2A") : GOLD)
                 : r === false ? (a11y ? "#8B3020" : RED)
                 : (a11y ? "#8A7A5C" : MUTED_2), 20)}
             </div>
@@ -461,7 +462,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
     <div style={{ flex: 1, minWidth: 0 }}>
       {sc.steps.map((st, i) => {
         const r = results[i];
-        const c = r === true ? P.stepDone : r === false ? RED : (i === step && !done) ? (a11y ? "#7A5D2A" : GOLD) : P.sub;
+        const c = r === true ? P.stepDone : r === false ? RED : (i === step && !done) ? (a11y ? pcolor("#7A5D2A") : GOLD) : P.sub;
         return (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 0", fontSize: 12.5, color: c }}>
             <span style={{
@@ -469,7 +470,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
               fontSize: 10.5, fontFamily: mono,
               background: r === true ? GREEN : r === false ? RED : "transparent",
               color: r == null ? CLAY : r ? "#0d2318" : "#2a0d0d",
-              border: `1px solid ${r == null ? "rgba(200,169,110,0.3)" : "transparent"}`,
+              border: `1px solid ${r == null ? pcolor("rgba(200,169,110,0.3)") : "transparent"}`,
             }}>{r === true ? "✓" : r === false ? "✕" : i + 1}</span>
             <span>{st.label}</span>
             {r != null && (
@@ -519,9 +520,9 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
   // светлая кромка сверху, без backdrop-blur. Обе темы приходят из токенов.
   const cardStyle = {
     margin: 16, padding: 18, borderRadius: RADIUS.lg,
-    background: T.lessGlass?.bg || "rgba(226,186,116,0.11)",
-    border: T.lessGlass?.border || "1px solid rgba(145,108,40,0.36)",
-    borderTop: T.lessGlass?.borderTop || "1px solid rgba(210,168,65,0.44)",
+    background: T.lessGlass?.bg || pcolor("rgba(226,186,116,0.11)"),
+    border: T.lessGlass?.border || pcss("1px solid rgba(145,108,40,0.36)"),
+    borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(210,168,65,0.44)"),
     boxShadow: T.lessGlass?.shadow
       || "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.10), 0 6px 20px rgba(0,0,0,0.38)",
     // Оттенок под тему сценария: у льда холодный, у вина винный, у пива янтарный.
@@ -582,7 +583,7 @@ export function BuildRunner({ buildId, inline, mod, role = "bar", T = {}, color,
           )}
           <button style={btn} className="sa-btn" data-lens-btn="main" onClick={() => restart(false)}>Собрать заново</button>
           <button style={ghost} className="sa-btn" data-lens-btn="soft" onClick={() => restart(true)}>Пересобрать этот же сценарий</button>
-          <button style={{ ...ghost, borderColor: a11y ? "rgba(107,78,26,0.3)" : "rgba(255,255,255,0.14)", color: P.faint }} className="sa-btn" data-lens-btn="soft" onClick={() => onClose && onClose()}>
+          <button style={{ ...ghost, borderColor: a11y ? pcolor("rgba(107,78,26,0.3)") : "rgba(255,255,255,0.14)", color: P.faint }} className="sa-btn" data-lens-btn="soft" onClick={() => onClose && onClose()}>
             Готово
           </button>
         </div>
@@ -676,7 +677,7 @@ function Shell({ title, onClose, accent, T, children }) {
           <div style={{ ...labelStyle(13), color: a11y ? "#6B5B40" : MUTED_2 }}>Сборка</div>
           <div style={{ color: a11y ? "#2A1F0E" : CREAM, fontSize: 16, fontFamily: serif }}>{title}</div>
         </div>
-        {UI_SVG.shaker ? UI_SVG.shaker(a11y ? "#7A5D2A" : accent, 22) : null}
+        {UI_SVG.shaker ? UI_SVG.shaker(a11y ? pcolor("#7A5D2A") : accent, 22) : null}
       </div>
       {children}
       <div style={{ height: 24 }} />
@@ -693,7 +694,7 @@ function Eyebrow({ left, right, a11y }) {
       color: a11y ? "#6B5B40" : MUTED_2, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8,
     }}>
       <span>{left}</span>
-      <span style={{ color: a11y ? "#7A5D2A" : GOLD_SOFT, whiteSpace: "nowrap", ...(num ? { fontFamily: mono, fontStyle: "normal", fontSize: 10.5, letterSpacing: 3.5 } : null) }}>{right}</span>
+      <span style={{ color: a11y ? pcolor("#7A5D2A") : GOLD_SOFT, whiteSpace: "nowrap", ...(num ? { fontFamily: mono, fontStyle: "normal", fontSize: 10.5, letterSpacing: 3.5 } : null) }}>{right}</span>
     </div>
   );
 }

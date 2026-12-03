@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { createPortal } from "react-dom";
@@ -251,7 +252,7 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
     try { if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => {}); } catch (e) {}
   };
   const canFiles = (() => { try { return !!(typeof navigator !== "undefined" && navigator.canShare && typeof File !== "undefined" && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] })); } catch (e) { return false; } })();
-  const RULE = "#8B6A30", P_INK = "#2A1F0E", P_SUB = "#735F44";
+  const RULE = pcolor("#8B6A30"), P_INK = "#2A1F0E", P_SUB = "#735F44";
   const wide = { width:"100%", maxWidth:380, boxSizing:"border-box" };
   const pvEl = pv ? (
     <div role="dialog" aria-modal="true" aria-label="Сертификат картинкой" data-cert-preview=""
@@ -261,10 +262,10 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
         style={{ maxWidth:"100%", maxHeight:"62vh", borderRadius:10, boxShadow:"0 18px 50px rgba(0,0,0,.55)", WebkitTouchCallout:"default", userSelect:"auto", WebkitUserSelect:"auto" }} />
       {/* слой просмотра всегда тёмный (и в виде «Для чтения»), поэтому кнопки здесь — своё стекло с золотыми буквами, без отметки линзы: её стили зависят от темы */}
       <a href={pv.url} download={picName} className="sa-btn" data-cert-save=""
-        style={{ ...wide, maxWidth:360, minHeight:52, display:"inline-flex", alignItems:"center", justifyContent:"center", borderRadius:999, border:"1px solid rgba(214,178,102,0.65)",
-          background:"linear-gradient(180deg, rgba(214,178,102,0.20), rgba(214,178,102,0.08))", boxShadow:"inset 0 1px 0 rgba(255,236,196,0.22)", color:"#F0D9A0", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:16, textDecoration:"none" }}>Скачать картинку</a>
+        style={{ ...wide, maxWidth:360, minHeight:52, display:"inline-flex", alignItems:"center", justifyContent:"center", borderRadius:999, border:pcss("1px solid rgba(214,178,102,0.65)"),
+          background:pcss("linear-gradient(180deg, rgba(214,178,102,0.20), rgba(214,178,102,0.08))"), boxShadow:pcss("inset 0 1px 0 rgba(255,236,196,0.22)"), color:pcolor("#F0D9A0"), fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:16, textDecoration:"none" }}>Скачать картинку</a>
       {canFiles ? <button type="button" className="sa-btn" data-cert-pvshare="" onClick={pvShare}
-        style={{ ...wide, maxWidth:360, minHeight:46, borderRadius:999, border:"1px solid rgba(214,178,102,0.4)", background:"transparent", color:"#F3E9D2", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, cursor:"pointer" }}>Поделиться…</button> : null}
+        style={{ ...wide, maxWidth:360, minHeight:46, borderRadius:999, border:pcss("1px solid rgba(214,178,102,0.4)"), background:"transparent", color:"#F3E9D2", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, cursor:"pointer" }}>Поделиться…</button> : null}
       <p style={{ margin:0, textAlign:"center", font:"13.5px/1.45 Georgia, serif", color:"rgba(243,233,210,.84)", maxWidth:360 }}>Или нажми и удерживай картинку, затем «Сохранить» или «Поделиться». В Telegram её можно отправить из галереи.</p>
       <button type="button" data-sa-back="" onClick={() => setPv(null)} style={{ minHeight:46, padding:"0 20px", border:0, background:"none", cursor:"pointer", color:"rgba(243,233,210,0.84)", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:15 }}>Готово</button>
     </div>
@@ -278,16 +279,16 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
       <div style={{ ...T.lessBody, padding:"22px 20px 40px", display:"flex", flexDirection:"column", alignItems:"center", gap:12 }}>
         <div data-cert="" style={{ ...wide, padding:9, borderRadius:8, marginBottom:6,
           background:"linear-gradient(168deg, #FCF8EE 0%, #F4ECD9 100%)",
-          boxShadow: a11y ? "0 10px 26px rgba(90,64,20,0.20), 0 0 0 1px rgba(139,106,48,0.35)" : "0 18px 44px rgba(0,0,0,0.6), 0 0 0 1px rgba(214,178,102,0.4)" }}>
+          boxShadow: a11y ? pcss("0 10px 26px rgba(90,64,20,0.20), 0 0 0 1px rgba(139,106,48,0.35)") : pcss("0 18px 44px rgba(0,0,0,0.6), 0 0 0 1px rgba(214,178,102,0.4)") }}>
           <div style={{ border:`1.5px solid ${RULE}`, borderRadius:4, padding:3 }}>
-            <div style={{ border:"1px solid rgba(139,106,48,0.45)", borderRadius:2, padding:"24px 16px 16px", display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", color:P_INK, fontFamily:"Georgia, serif" }}>
+            <div style={{ border:pcss("1px solid rgba(139,106,48,0.45)"), borderRadius:2, padding:"24px 16px 16px", display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", color:P_INK, fontFamily:"Georgia, serif" }}>
               <div style={{ letterSpacing:3, fontSize:10.5, textTransform:"uppercase", color:RULE }}>Service Academy</div>
               <div style={{ fontFamily:ACCENT_SERIF, fontWeight:700, fontSize:29, letterSpacing:0.5, lineHeight:1.1, marginTop:8 }}>Сертификат</div>
               <div aria-hidden="true" style={{ display:"flex", alignItems:"center", gap:8, marginTop:12 }}>
                 <span style={{ width:46, height:1, background:RULE, opacity:0.7 }} /><span style={{ width:6, height:6, transform:"rotate(45deg)", background:color }} /><span style={{ width:46, height:1, background:RULE, opacity:0.7 }} />
               </div>
               <div data-cert-name="" style={{ fontFamily:ACCENT_SERIF, fontWeight:700, fontSize:26, lineHeight:1.2, marginTop:20, overflowWrap:"anywhere" }}>{v.name}</div>
-              <div aria-hidden="true" style={{ width:"74%", height:1, background:"rgba(139,106,48,0.45)", marginTop:8 }} />
+              <div aria-hidden="true" style={{ width:"74%", height:1, background:pcolor("rgba(139,106,48,0.45)"), marginTop:8 }} />
               <div style={{ fontSize:13, fontStyle:"italic", color:P_SUB, marginTop:14 }}>Экзамен на роль</div>
               <div data-cert-role="" style={{ fontFamily:ACCENT_SERIF, fontWeight:700, fontSize:21, lineHeight:1.2, marginTop:3 }}>{v.role}</div>
               <div data-cert-done="" style={{ fontSize:13, fontStyle:"italic", color:P_SUB, marginTop:3 }}>{v.score != null ? <>сдан на <b style={{ fontStyle:"normal", color:P_INK }}>{v.score}%</b></> : "сдан"}</div>
@@ -343,7 +344,7 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
     <div style={T.screen}>
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onExit}>‹</button>
-        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.gradcap(a11y ? "#7A5D2A" : GOLD, 19)}<span>Сертификаты</span></div>
+        <div style={{ ...T.lessHeadTitle, display:"flex", alignItems:"center", gap:8 }}>{UI_SVG.gradcap(a11y ? pcolor("#7A5D2A") : GOLD, 19)}<span>Сертификаты</span></div>
       </div>
       {ceHint && ceSteps.length ? (
         <HintBubble a11y={a11y} text={ceSteps[0]} arrow="up" step={1} total={1} onClose={ceHintDone} />

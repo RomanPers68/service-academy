@@ -18,13 +18,14 @@
 // v105: хвостик пузыря продолжает ободок. Две маски той же формы, что TAIL в ui/chat.jsx: под ::before — форма с
 // краем (красится цветом ободка), под ::after — та же форма на 1 px внутрь (заливка пузыря). Ободок самого пузыря
 // у хвостика закрывает заливка, и ободок идёт по кромке пузыря и хвостика без шва.
+import { prgb, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { ensureLookV146Css } from "./look-v146";   // v146 (Доп. 467)
 import { ensureLookV232Css } from "./look-v232";
 import { ensureLookV233Css } from "./look-v233";   // v232 (Доп. 558): подписи крупнее на вкладках
 const tailSvg = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16'><path d='${d}'/></svg>`)}")`;
 const TAIL_RIM = tailSvg("M6 0C6 7.5 4.6 12.6 0 16h11v-5H7V0z"), TAIL_FILL = tailSvg("M7 0C7 7.3 5.7 12 2.6 15H11v-4H7z");
 
-const CSS = `
+const CSS = pcss`
 .sa-look{--lk-gold:#C8A96E;--lk-hi:#E8C983;--lk-glass:rgba(200,169,110,0.12);--lk-rim:rgba(214,178,102,0.45);--lk-glow:rgba(255,230,170,0.12);
   --lk-hl:rgba(255,255,255,0.18);--lk-ring:rgba(214,178,102,0.44);--lk-card:rgba(226,186,116,0.11);--lk-edge:rgba(214,178,102,0.30);
   --lk-shadow:0 5px 16px rgba(0,0,0,0.45);--lk-sos:234,140,140;--lk-light:rgba(214,178,102,0.10)}
@@ -182,12 +183,12 @@ html.sa-lens [data-lens-card]{border-color:var(--lk-edge)!important;background-i
 html.sa-lens [data-lens-card="hi"]{border-color:var(--lk-hi)!important}
 html.sa-lens [data-lens-card="ok"]{border-color:rgba(138,216,175,0.7)!important}
 html.sa-lens.sa-light [data-lens-card="ok"]{border-color:rgba(44,107,72,0.6)!important}
-html.sa-lens [data-lens="glyph"]{--g:214,178,102;background:rgba(var(--g),0.10)!important;border-color:transparent!important;
+html.sa-lens [data-lens="glyph"]{--g:${prgb("#D6B266")};background:rgba(var(--g),0.10)!important;border-color:transparent!important;
   box-shadow:inset 0 0 0 1px rgba(var(--g),0.55),inset 0 0 12px rgba(var(--g),0.16),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-lens="glyph"]::after{border-color:rgba(var(--g),0.42)}
 html.sa-lens [data-lens="glyph"][data-glyph-kind="warn"]{--g:228,179,106}
 html.sa-lens [data-lens="glyph"][data-glyph-kind="ok"]{--g:138,216,175}
-html.sa-lens.sa-light [data-lens="glyph"]{--g:139,106,48}
+html.sa-lens.sa-light [data-lens="glyph"]{--g:${prgb("#8B6A30")}}
 html.sa-lens.sa-light [data-lens="glyph"][data-glyph-kind="warn"]{--g:139,90,18}
 html.sa-lens.sa-light [data-lens="glyph"][data-glyph-kind="ok"]{--g:44,107,72}
 html.sa-lens [data-lens="person"]{background:var(--lk-glass)!important;color:var(--lk-gold)!important;

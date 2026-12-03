@@ -2,6 +2,7 @@
 // этапы базы на месте и какой файл запустить, если нет; Telegram (бот, кнопки и ответы, последнее событие, кто подключил
 // напоминания, кто входит без кода) и «Подключить бота» одной кнопкой (вместо SQL и ссылки с «<проект>»); расписания
 // pg_cron; адрес приложения для кнопок бота. Сервер — этап 39 (server_check, owner_tg_setup), разбор — lib/server-check.js.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing, SUPABASE_URL, SUPABASE_DIRECT } from "../lib/supabase";   // v223: серверу — настоящий адрес
 import { vibrate } from "../lib/utils";
@@ -14,8 +15,8 @@ const openOut = (url) => {
   try { window.open(url, "_blank", "noopener"); } catch (e) { /* */ }
 };
 const P = (a11y) => (a11y
-  ? { ok: "#2C6B48", bad: "#A33A2A", warn: "#8B5A12", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)" }
-  : { ok: "#8AD8AF", bad: "#E07878", warn: "#E4B36A", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)" });
+  ? { ok: "#2C6B48", bad: "#A33A2A", warn: "#8B5A12", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)") }
+  : { ok: "#8AD8AF", bad: "#E07878", warn: "#E4B36A", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)") });
 const Mark = ({ ok, c, warn = false }) => (
   <span aria-hidden="true" style={{ flex: "0 0 auto", width: 22, height: 22, borderRadius: "50%", display: "inline-grid", placeItems: "center", marginTop: 1,
     border: "1.5px solid " + (ok ? c.ok : warn ? c.warn : c.bad), color: ok ? c.ok : warn ? c.warn : c.bad }}>
@@ -59,7 +60,7 @@ export function ServerScreen({ T, a11y, profile, onBack }) {
   };
   const card = { ...T.modCard, display: "block", padding: "12px 14px", marginBottom: 12, cursor: "default" };
   // v230 (Доп. 556): заголовки разделов в «Для чтения» — тёмным золотом (#C8A96E на светлом — контраст 1,9)
-  const h = (t, n = null) => <div style={{ ...labelStyle(13.5), color: a11y ? "#7A5D2A" : GOLD, margin: "4px 2px 8px", display: "flex", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{n}</div>;
+  const h = (t, n = null) => <div style={{ ...labelStyle(13.5), color: a11y ? pcolor("#7A5D2A") : GOLD, margin: "4px 2px 8px", display: "flex", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{n}</div>;
   const row = (key, ok, title, sub = null, extra = null, warn = false) => (
     <div key={key} data-srv-row={key} data-srv-ok={ok ? "1" : "0"} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 0", borderTop: "1px solid " + c.line }}>
       <Mark ok={ok} c={c} warn={warn} />
@@ -69,7 +70,7 @@ export function ServerScreen({ T, a11y, profile, onBack }) {
         {extra}
       </div>
     </div>);
-  const btn = { marginTop: 10, width: "100%", padding: "12px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 14.5, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+  const btn = { marginTop: 10, width: "100%", padding: "12px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 14.5, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const ghost = { marginTop: 6, padding: "6px 12px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: T.modTitle.color, fontSize: 12.5, fontFamily: "Georgia, serif", cursor: "pointer" };
   const rep = st.rep;
   const push = st.push || null;   // v137: уведомления на телефон (pushReport) или null — ещё проверяю / этапа 48 нет

@@ -17,6 +17,7 @@
 //   • Допуск к залу у «Новичка»: тест и живая проверка по «Аллергиям» и «ЧП». Своё «повторить вслух» — в «Работе над ошибками».
 //   • Сводка: план «каждого раз в N дней», проверено из стольких, средний у проверяющих рядом со средним по сети.
 // v203 (Доп. 528), владелец перед зимним меню: «Да, давай». В «Меню заведения» новинки (добавлены за 30 дней) — первыми.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -34,8 +35,8 @@ import { VenueLens } from "./venue-lens";
 import { LiquidSegment } from "./widgets";
 
 const P = (a11y) => (a11y
-  ? { ok: "#2C6B48", warn: "#8B5A12", bad: "#A33A2A", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", gold: "#7A5D2A", on: "rgba(139,106,48,0.18)" }
-  : { ok: "#8AD8AF", warn: "#E4B36A", bad: "#E07878", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", gold: "#D9B87C", on: "rgba(200,169,110,0.24)" });
+  ? { ok: "#2C6B48", warn: "#8B5A12", bad: "#A33A2A", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), gold: pcolor("#7A5D2A"), on: pcolor("rgba(139,106,48,0.18)") }
+  : { ok: "#8AD8AF", warn: "#E4B36A", bad: "#E07878", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), gold: pcolor("#D9B87C"), on: pcolor("rgba(200,169,110,0.24)") });
 const ini = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
 const trackLabel = (id) => (ROLES.find((r) => r.id === id) || {}).label || id;
 const ALL_MODS = Object.entries(MODULES_INDEX).flatMap(([t, ms]) => (ms || []).map((m) => ({ ...m, track: t })));
@@ -58,7 +59,7 @@ export function LiveCheckScreen({ T, a11y, profile, onBack, startEmp = null, sta
   const ghost = { flex: "0 0 auto", padding: "7px 12px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: text,
     fontSize: 13, fontFamily: "Georgia, serif", cursor: "pointer", whiteSpace: "nowrap" };
   const main = (off) => ({ display: "block", width: "100%", marginTop: 12, padding: 12, borderRadius: 999, border: 0, cursor: off ? "default" : "pointer",
-    fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)", opacity: off ? 0.55 : 1 });
+    fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)"), opacity: off ? 0.55 : 1 });
   const h = (t, n = null, key = "") => (
     <div data-lc-h={key} style={{ ...labelStyle(13.5), color: c.gold, margin: "8px 2px 8px", display: "flex", gap: 8, alignItems: "baseline" }}>
       <span style={{ flex: 1 }}>{t}</span>{n != null ? <span style={{ color: sub, fontStyle: "normal" }}>{n}</span> : null}
@@ -363,7 +364,7 @@ export function LiveCheckScreen({ T, a11y, profile, onBack, startEmp = null, sta
                   <div key={p.id} data-lc-person={p.id} role="button" tabIndex={0} onClick={go} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }}
                     style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: i ? "1px solid " + c.line : 0, cursor: "pointer" }}>
                     <span aria-hidden="true" data-lens="person" style={{ width: 38, height: 38, borderRadius: "50%", flexShrink: 0, display: "inline-grid", placeItems: "center",
-                      background: "linear-gradient(135deg,#C8A96E,#7A5D2A)", color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 13 }}>{ini(n)}</span>
+                      background: pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 13 }}>{ini(n)}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 15, color: text, fontWeight: "bold" }}>{n}{shift && shift.has(p.id) ? <span data-lc-onshift="" style={{ fontWeight: "normal", fontSize: 12, color: c.gold }}> · на смене</span> : null}</span>
                       <span style={{ display: "block", fontSize: 12.5, color: sub, lineHeight: 1.4 }}>

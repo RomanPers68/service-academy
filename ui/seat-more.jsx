@@ -8,12 +8,13 @@
 //   • WaitList — «Лист ожидания»: кто ждёт, сколько и сколько минут, какие столы свободны; «Посадить», «Ушли»,
 //     «＋ Записать» (форма: на кого, сколько, заметка).
 // Экран — ui/seating.jsx, расчёт — lib/seating.js.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { labelStyle } from "./tokens";
 import { vibrate } from "../lib/utils";
 import { waitLine, waitFits } from "../lib/seating";
 
-const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+const chip = (c, on, a11y) => ({ padding: "7px 12px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
   color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" });
 const link = (color) => ({ border: 0, background: "none", color, fontFamily: "Georgia, serif", fontSize: 14, cursor: "pointer", padding: "4px 2px" });
 

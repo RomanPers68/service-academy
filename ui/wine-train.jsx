@@ -12,6 +12,7 @@
 // v126 (Доп. 439): выученное до v125 телефон досылает сам (lib/wine-sync.js); что ушло, помнит.
 // v127 (Доп. 440): «Барная карта» — те же экраны для крепкого. Вид напитка K (lib/drinks.js): поля, слова, ключи на
 // телефоне и функции сервера (крепкое — этап 45); без K — вина, как было.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { titleParts } from "../lib/bar-view";   // v128: «Русское / Original» — в две строки
 import { labelStyle } from "./tokens";
@@ -42,9 +43,9 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 // «стеклянная» плашка карточек — те же токены, что у Колоды меню (обе темы)
 export const glass = (T) => ({
   background: (T.lessGlass && T.lessGlass.bg) || "rgba(255,250,238,0.05)",
-  border: (T.lessGlass && T.lessGlass.border) || "1px solid rgba(150,112,42,0.38)",
-  borderTop: (T.lessGlass && T.lessGlass.borderTop) || "1px solid rgba(215,170,68,0.46)",
-  boxShadow: (T.lessGlass && T.lessGlass.shadow) || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+  border: (T.lessGlass && T.lessGlass.border) || pcss("1px solid rgba(150,112,42,0.38)"),
+  borderTop: (T.lessGlass && T.lessGlass.borderTop) || pcss("1px solid rgba(215,170,68,0.46)"),
+  boxShadow: (T.lessGlass && T.lessGlass.shadow) || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
   backdropFilter: (T.lessGlass && T.lessGlass.blur) || "none",
   WebkitBackdropFilter: (T.lessGlass && T.lessGlass.blur) || "none",
   borderRadius: 18,
@@ -218,10 +219,10 @@ export function WineDeck({ T, a11y, gold, green, red, wines, dishes = [], restau
     setIdx((i) => (ok ? Math.min(i, Math.max(0, total - 2)) : total > 1 ? (i + 1) % total : 0));
   };
 
-  const bd = a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.35)", bg = a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)";
+  const bd = a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.35)"), bg = a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)";
   const pill = (on) => ({ padding: "5px 11px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-    border: `1px solid ${on ? gold : bd}`, background: on ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" });
-  const iconBtn = (on) => ({ width: 34, height: 34, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, border: `1px solid ${on ? gold + "AA" : bd}`, background: on ? "rgba(214,178,102,0.16)" : bg });
+    border: `1px solid ${on ? gold : bd}`, background: on ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" });
+  const iconBtn = (on) => ({ width: 34, height: 34, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0, border: `1px solid ${on ? gold + "AA" : bd}`, background: on ? pcolor("rgba(214,178,102,0.16)") : bg });
   const tag = (t) => <span key={t} data-lens-tag="" style={{ padding: "3px 9px", borderRadius: 999, fontSize: 12, border: `1px solid ${gold}44`, color: text, whiteSpace: "nowrap" }}>{t}</span>;
   const sec = (t) => <div style={{ ...labelStyle(13.5), color: gold, margin: "12px 0 5px" }}>{t}</div>;
   const open = filters || !!q || only !== initialOnly;
@@ -253,7 +254,7 @@ export function WineDeck({ T, a11y, gold, green, red, wines, dishes = [], restau
           </div>) : null}
         {mode === "quiz" && liveN ? (
           <div data-wine-deck-known={known + "/" + liveN} style={{ display: "flex", alignItems: "center", gap: 10, margin: "-2px 2px 10px" }}>
-            <div style={{ flex: 1, height: 4, borderRadius: 3, background: a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.16)", overflow: "hidden" }}><div style={{ width: Math.round((known / liveN) * 100) + "%", height: "100%", background: known >= liveN ? green : gold, transition: "width .3s" }} /></div>
+            <div style={{ flex: 1, height: 4, borderRadius: 3, background: a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.16)"), overflow: "hidden" }}><div style={{ width: Math.round((known / liveN) * 100) + "%", height: "100%", background: known >= liveN ? green : gold, transition: "width .3s" }} /></div>
             <span style={{ fontSize: 12, color: sub, whiteSpace: "nowrap" }}>выучено {known} из {liveN}</span>
           </div>) : null}
       </div>
@@ -608,8 +609,8 @@ export function WineTrainHub({ T, a11y, gold, green, wines, dishes = [], restaur
   const train = trainable(wines), fresh = newWines(wines), learned = allLearned(fresh, learnedIds);
   const gp = pathFor(K, wines, sr), known = train.filter((w) => srKnown(sr, w.id)).length, wN = K.word;
   const uncheckedN = (wines || []).filter((w) => w && !w.archived && unchecked(w)).length;
-  const iconBox = { width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: a11y ? "rgba(200,150,50,0.14)" : "rgba(200,169,110,0.13)", marginRight: 4 };
-  const bar = (k, n, c) => <div style={{ height: 4, borderRadius: 3, background: a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.16)", overflow: "hidden", marginTop: 7 }}><div style={{ width: Math.round((k / Math.max(1, n)) * 100) + "%", height: "100%", background: c }} /></div>;
+  const iconBox = { width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: a11y ? pcolor("rgba(200,150,50,0.14)") : pcolor("rgba(200,169,110,0.13)"), marginRight: 4 };
+  const bar = (k, n, c) => <div style={{ height: 4, borderRadius: 3, background: a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.16)"), overflow: "hidden", marginTop: 7 }}><div style={{ width: Math.round((k / Math.max(1, n)) * 100) + "%", height: "100%", background: c }} /></div>;
   const row = (key, icon, title, subText, extra, hi) => {
     const go = () => { vibrate("light"); onOpen(key); };
     return (

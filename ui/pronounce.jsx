@@ -6,6 +6,7 @@
 //   из словаря, найденные в названии.
 // PronounceScreen — словарь целиком: поиск, разделы, послушать, повторить и сравнить со своей записью.
 // v86 (Доп. 399): «медленно» — тот же голос медленнее; под словом — оно же по слогам, ударный слог заглавными.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { vibrate } from "../lib/utils";
@@ -167,7 +168,7 @@ export function PronounceScreen({ T, a11y, gold, dishes = [], Head, glass, ownLa
         return [...mine, ...searchPronounce(qq, "").filter((e) => !seen.has(plainText(e.w).toLowerCase()))]; })()
     : cat === "menu" ? own : searchPronounce("", cat);
   const chip = (on) => ({ padding: "6px 12px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap", font: "inherit", fontFamily: "Georgia, serif",
-    border: `1px solid ${on ? gold : gold + "55"}`, background: on ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1A1008" : sub });
+    border: `1px solid ${on ? gold : gold + "55"}`, background: on ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1A1008" : sub });
   const cats = [...(own.length ? [{ id: "menu", label: ownLabel }] : []), ...PRON_CATS];
   return (
     <div style={T.screen} className="sa-screen">

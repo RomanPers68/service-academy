@@ -5,6 +5,7 @@
 // бусины прогресса (верно — золото, ошибка — красная), правило словами на первом вопросе и буквы у ответов.
 // Правила НЕ менялись — те же, что в App.jsx (handleQuiz) и на экране результата: третья ошибка завершает
 // тест, зачёт — от 70% верных.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, RED, GREEN, CREAM, INK, MUTED_3, labelStyle } from "./tokens";
 
@@ -44,13 +45,13 @@ export function rulePhrase(n, self = false) {
 
 // Тарелка — как в практике «у стола» (ui/table.jsx Plate): белая с золотой каймой; разбитая — две половинки с трещиной
 function Plate({ ok, just, light, size = 24 }) {
-  const rim = light ? "#8B6A30" : "#C9A867";
-  const inner = light ? "#B0915A" : "#9C7B45";
+  const rim = light ? pcolor("#8B6A30") : pcolor("#C9A867");
+  const inner = light ? pcolor("#B0915A") : pcolor("#9C7B45");
   const fill = light ? "#FFFDF6" : "#EFE4C8";
   const crack = light ? "#B04440" : "#E07878";
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" data-quiz-plate={ok ? "1" : "0"}
-      style={{ display: "block", overflow: "visible", animation: just ? "saPlateShake .45s" : "none", filter: ok ? (light ? "drop-shadow(0 1px 1.5px rgba(120,85,25,0.28))" : "drop-shadow(0 1px 2px rgba(0,0,0,0.5))") : "none" }}>
+      style={{ display: "block", overflow: "visible", animation: just ? "saPlateShake .45s" : "none", filter: ok ? (light ? pcss("drop-shadow(0 1px 1.5px rgba(120,85,25,0.28))") : "drop-shadow(0 1px 2px rgba(0,0,0,0.5))") : "none" }}>
       {ok ? (
         <>
           <circle cx="12" cy="12" r="10" fill={fill} stroke={rim} strokeWidth="1.3" />
@@ -82,9 +83,9 @@ export function QuizPlates({ mistakes = 0, light = false, justBroke = false }) {
 
 // Бусины на нити: верно — золото, ошибка — красная, текущий вопрос — крупнее с золотой каймой
 export function QuizBeads({ n, step, answers = [], pending = null, light = false }) {
-  const edge = light ? "rgba(139,106,48,0.45)" : "rgba(214,178,102,0.38)";
-  const track = light ? "rgba(139,106,48,0.18)" : "rgba(255,240,210,0.10)";
-  const gold = light ? "#A07A2C" : GOLD;
+  const edge = light ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(214,178,102,0.38)");
+  const track = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,240,210,0.10)";
+  const gold = light ? pcolor("#A07A2C") : GOLD;
   const bad = light ? "#C0504A" : RED;
   const done = answers.length + (pending ? 1 : 0);
   const frac = n > 1 ? Math.min(1, Math.max(0, (done - (done >= n ? 1 : 0)) / (n - 1))) : 1;
@@ -109,7 +110,7 @@ export function QuizBeads({ n, step, answers = [], pending = null, light = false
 // Буква варианта: А Б В Г; после ответа — ✓ у верного и ✕ у выбранного неверного
 const LETTERS = ["А", "Б", "В", "Г", "Д", "Е"];
 export function OptLetter({ i, state = null, light = false }) {
-  const gold = light ? "#7A5A1E" : GOLD;
+  const gold = light ? pcolor("#7A5A1E") : GOLD;
   const ok = light ? "#2E7D55" : GREEN, bad = light ? "#B04440" : RED;
   const c = state === "ok" ? ok : state === "bad" ? bad : gold;
   return (
@@ -129,7 +130,7 @@ export function QuizMeta({ n, step, light = false }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
       <span data-quiz-step style={{ ...label, color: light ? "#6B5536" : MUTED_3 }}>Вопрос {Math.min(n, step + 1)} из {n}</span>
-      <span data-quiz-need style={{ ...label, color: light ? "#7A5A1E" : GOLD }}>зачёт: от {need}</span>
+      <span data-quiz-need style={{ ...label, color: light ? pcolor("#7A5A1E") : GOLD }}>зачёт: от {need}</span>
     </div>
   );
 }
@@ -138,7 +139,7 @@ export function QuizMeta({ n, step, light = false }) {
 export function QuizRuleNote({ n, light = false, self = false }) {
   return (
     <div data-quiz-rule role="note" data-lens-edge="" style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0 4px", padding: "10px 12px", borderRadius: 12,
-      background: light ? "rgba(139,106,48,0.07)" : "rgba(214,178,102,0.07)", boxShadow: "inset 0 0 0 1px " + (light ? "rgba(139,106,48,0.22)" : "rgba(214,178,102,0.20)") }}>
+      background: light ? pcolor("rgba(139,106,48,0.07)") : pcolor("rgba(214,178,102,0.07)"), boxShadow: "inset 0 0 0 1px " + (light ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(214,178,102,0.20)")) }}>
       <span style={{ marginTop: 1 }}><Plate ok light={light} /></span>
       <span style={{ fontSize: light ? 15 : 13, lineHeight: 1.5, color: light ? INK : CREAM, opacity: light ? 0.9 : 0.86 }}>{rulePhrase(n, self)}</span>
     </div>

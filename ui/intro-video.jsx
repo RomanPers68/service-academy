@@ -55,6 +55,7 @@
 // iPhone (и Telegram на нём) включает видео со звуком только прямо из касания. Поэтому из обложки плеер встаёт на экран
 // в самом обработчике касания (flushSync), и play() зовётся там же. «Назад» Telegram и Escape закрывают видео, а не урок:
 // у кнопки закрытия data-sa-back (lib/utils.js, clickScreenBack ищет её в слоях поверх приложения первой).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal, flushSync } from "react-dom";
 import { vibrate } from "../lib/utils";
@@ -66,7 +67,7 @@ import { holdNet } from "../lib/net-quiet";   // v226: пока плеер от�
 import { ACCENT_SERIF } from "./styles";
 
 const SERIF = "Georgia, 'Times New Roman', serif";
-const GOLD = "#E8C983", CREAM = "#F4E9CF", INK = "#FFFFFF";
+const GOLD = pcolor("#E8C983"), CREAM = "#F4E9CF", INK = "#FFFFFF";
 // v177: цифры (длительность на обложке, время в плеере) — ровные и одной ширины
 export const DIGITS = { fontFamily: ACCENT_SERIF, fontWeight: 700, fontVariantNumeric: "lining-nums tabular-nums" };
 
@@ -102,7 +103,7 @@ export const Glass = React.forwardRef(function Glass({ as: Tag = "button", kind 
   );
 });
 // обложка в уроке (v174): ▶ в тёмном кружке с золотой кромкой и мягким ореолом
-const COVER_DISC = { background: "rgba(20,15,8,0.55)", boxShadow: "inset 0 0 0 1.5px rgba(232,201,131,0.8), 0 0 0 5px rgba(232,201,131,0.12), 0 6px 18px rgba(0,0,0,0.45)",
+const COVER_DISC = { background: "rgba(20,15,8,0.55)", boxShadow: pcss("inset 0 0 0 1.5px rgba(232,201,131,0.8), 0 0 0 5px rgba(232,201,131,0.12), 0 6px 18px rgba(0,0,0,0.45)"),
   WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", color: GOLD };
 const shade = { filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.35))" };
 
@@ -262,7 +263,7 @@ export function IntroVideoCover({ lessonId, a11y = false, autoOpen = false, uk =
         </div>
         {/* v177: цифры Piazzolla; середина цифр у неё на 1 px ниже середины строки — поэтому сверху 2 px, снизу 4 */}
         <span data-intro-dur="" style={{ flexShrink: 0, alignSelf: "flex-end", ...DIGITS, fontSize: 13, lineHeight: "18px", color: CREAM, padding: "2px 9px 4px", borderRadius: 999,
-          background: "rgba(20,15,8,0.6)", boxShadow: "inset 0 0 0 1px rgba(232,201,131,0.45)" }}>{fmtDur(video.dur)}</span>
+          background: "rgba(20,15,8,0.6)", boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.45)") }}>{fmtDur(video.dur)}</span>
       </div>
     </div>
     {warm && !mode ? <IntroWarm lessonId={lessonId} uk={uk} wait={0} /> : null}
@@ -671,7 +672,7 @@ export function IntroPlayer({ video, el, mode = "view", onClose }) {
                 borderRadius: 1, background: "rgba(255,255,255,0.42)" }} />
             ))}
             <div ref={fillRef} data-intro-fill="" style={{ position: "absolute", left: 0, top: "50%", height: 4, marginTop: -2, width: "0%", borderRadius: 2,
-              background: "linear-gradient(90deg, #E8C983, #FFF4D8)" }} />
+              background: pcss("linear-gradient(90deg, #E8C983, #FFF4D8)") }} />
             <div ref={knobRef} data-intro-knob="" style={{ position: "absolute", top: "50%", left: "0%", width: 12, height: 12, marginTop: -6, marginLeft: -6, borderRadius: "50%",
               background: "#FFF8EA", boxShadow: "0 1px 4px rgba(0,0,0,0.4)" }} />
           </div>

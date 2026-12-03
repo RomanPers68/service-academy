@@ -23,6 +23,7 @@
 // «карты сразу на первом экране»: «пока не будем делать»). Коктейли: что из нашей карты — в той же строке, что метод и бокал
 // («шейк · купе · Hendrick's»), строка вдвое короче; в карточке «Как готовить» свёрнуто (состав уже сверху); порядок
 // «Разделы · А–Я» и «Подробно · Кратко»; «★ советуем» и раздел «Советуем»; у основы — цветная точка.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
 import { GOLD, labelStyle } from "./tokens";
@@ -59,7 +60,7 @@ const saveTab = (t) => { try { localStorage.setItem(TAB_KEY, t); } catch (e) {} 
 
 // startTab + startId — открыть карточку (вина, крепкого; со startTab "cocktail" — коктейля); note — строка под её заголовком
 export function BarCardScreen({ T, a11y, profile, onBack, onEdit, startTab = null, startId = null, note = "", onOpenCocktail = null, onBuildCocktail = null, onCocktailDeck = null, onBarLab = null, onCocktailEdit = null, onShareChat = null, startSom = false }) {
-  const gold = a11y ? "#7A5D2A" : GOLD, text = T.modTitle.color, sub = T.modSub.color;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD, text = T.modTitle.color, sub = T.modSub.color;
   const restaurant = (profile && profile.restaurant) || "";
   const edit = canEditWines(profile) && !!onEdit;
   const team = useTeamMenu(restaurant);
@@ -133,12 +134,12 @@ export function BarCardScreen({ T, a11y, profile, onBack, onEdit, startTab = nul
   const tabBar = (pin) => (avail.length > 1 ? (
     <div role="tablist" aria-label="Барная карта" id={pin ? undefined : "sa-bar-tabs"} data-bar-tabs={pin ? undefined : avail.join(",")} data-bar-pin-tabs={pin ? avail.join(",") : undefined} data-lens-seg="flat"
       style={{ display: "flex", gap: 4, margin: pin ? 0 : "2px 16px 12px", padding: 3, borderRadius: 999,
-        border: `1px solid ${a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.35)"}`, background: a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)" }}>
+        border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.35)")}`, background: a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)" }}>
       {TABS.filter(([k]) => avail.includes(k)).map(([k, t]) => {
         const on = cur === k;
         return <button key={k} type="button" role="tab" aria-selected={on} aria-pressed={on} data-bar-tab={pin ? undefined : k} data-bar-pin-tab={pin ? k : undefined} data-lens-btn={on ? "tab" : undefined}
           onClick={() => setTab(k, pin)} style={{ flex: 1, padding: pin ? "6px 6px" : "8px 6px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: pin ? 13.5 : 14, whiteSpace: "nowrap",
-            background: on ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" }}>{t}</button>;
+            background: on ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" }}>{t}</button>;
       })}
     </div>) : null);
   const tabs = tabBar(false), pinTabs = tabBar(true);
@@ -220,7 +221,7 @@ function BarCocktails({ T, a11y, gold, text, sub, restaurant, cocktails, spirits
   const swipe = useSwipe();
   const [slide, setSlide] = React.useState("");
   const chip = (on) => ({ flexShrink: 0, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontFamily: SERIF, cursor: "pointer", whiteSpace: "nowrap",
-    border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(214,178,102,0.16)") : "transparent", color: on ? text : sub });
+    border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(214,178,102,0.16)")) : "transparent", color: on ? text : sub });
   const badge = (t, col) => <span style={{ fontSize: 11.5, padding: "1px 7px", borderRadius: 999, border: `1px solid ${col}88`, color: col, whiteSpace: "nowrap" }}>{t}</span>;
   const inGo = useGoToday(restaurant);   // v141 (Доп. 458): «гоу-лист» — смена советует это сегодня
   const head = (kicker, title, back, right) => (
@@ -326,7 +327,7 @@ function BarCocktails({ T, a11y, gold, text, sub, restaurant, cocktails, spirits
   const filterNote = (compact) => <FilterNote parts={[only === "prio" ? "советуем" : only !== "all" ? only : "", qt ? "по запросу «" + qt + "»" : ""].filter(Boolean)} n={shownN} total={cocktails.length}
     onReset={resetAll} gold={gold} text={text} sub={sub} a11y={a11y} compact={compact} />;
   const secList = secNow ? shown.find(([k]) => k === secNow) : null;
-  const pinLine = filtered ? filterNote(true) : secList ? <div data-bar-pin-sec={secNow} style={{ ...labelStyle(13), color: a11y ? "#6B4E1A" : gold, marginTop: 5 }}>{secNow + " · " + secList[1].length}</div> : null;
+  const pinLine = filtered ? filterNote(true) : secList ? <div data-bar-pin-sec={secNow} style={{ ...labelStyle(13), color: a11y ? pcolor("#6B4E1A") : gold, marginTop: 5 }}>{secNow + " · " + secList[1].length}</div> : null;
   const elsewhere = others && onOther && qt.length >= 2 ? others(qt, "cocktail") : [];
   const firstId = shown.length && shown[0][1].length ? shown[0][1][0].id : null;
   const open = (x) => () => { vibrate("light"); remember(); setSlide(""); setOpenId(x.id); };
@@ -367,7 +368,7 @@ function BarCocktails({ T, a11y, gold, text, sub, restaurant, cocktails, spirits
                 style={{ ...T.modCard, display: "flex", gap: 9, alignItems: "center", padding: "9px 10px 9px 13px", marginBottom: 6, opacity: x.stop ? 0.6 : 1 }}>
                 <Dot c={dotOf("cocktail", cocktailBase(x))} a11y={a11y} />
                 <span style={{ flex: 1, minWidth: 0, fontFamily: SERIF, fontSize: 15, color: text, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.name}</span>
-                {pr ? <span data-bar-ck-prio="" aria-label="советуем" style={{ color: a11y ? "#6B4E1A" : gold, fontSize: 13, flexShrink: 0 }}>★</span> : null}
+                {pr ? <span data-bar-ck-prio="" aria-label="советуем" style={{ color: a11y ? pcolor("#6B4E1A") : gold, fontSize: 13, flexShrink: 0 }}>★</span> : null}
                 {x.stop ? badge("сегодня нет", red) : x.house ? badge("свой", gold) : null}
                 {Number(x.price) > 0 ? <span style={{ flexShrink: 0, fontSize: 13, color: text, whiteSpace: "nowrap" }}>{rubC(x.price)}</span> : null}
                 <Chevron gold={gold} />

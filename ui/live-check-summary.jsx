@@ -2,6 +2,7 @@
 // итоги по модулям и «Проверить вживую». Отдельно от экрана проверки, чтобы отчёт не тянул вопросы (data/live-check.js).
 // v201 (Доп. 526): пометки «тест сдал, вживую нет» и «пора повторить», последний блиц; карточка «Итог живой проверки»
 // для самого сотрудника на вкладке «Смена» (LiveResultCard): процент, что повторить, «Открыть урок».
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { MODULES_INDEX } from "../data/modules-index";
 import { lastByModule, lcDate, moduleFlags } from "../lib/live-check";
@@ -47,16 +48,16 @@ export function freshResult(checks, seen = 0, now = Date.now()) {
 /** Карточка на вкладке «Смена»: тебя проверили вживую — процент, что повторить, «Открыть урок» */
 export function LiveResultCard({ a11y, check, onLesson = null, onOpen = null, onHide = null }) {
   if (!check) return null;
-  const gold = a11y ? "#7A5D2A" : "#D9B87C", text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#A99B7E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C"), text = a11y ? "#2A1F0E" : "#EFE4C8", sub = a11y ? "#6B5B40" : "#A99B7E";
   const ok = a11y ? "#2C6B48" : "#8AD8AF", warn = a11y ? "#8B5A12" : "#E4B36A";
   const mod = check.k === "blitz" || check.m === "blitz" ? null : modOf(check.t, check.m);
   const title = check.k === "blitz" || check.m === "blitz" ? "Блиц" : check.ti || (mod && mod.title) || check.m;
   const rep = Array.isArray(check.rp) ? check.rp.filter((x) => x && x.l) : [];
-  const btn = { flex: 1, padding: "9px 12px", borderRadius: 999, border: "1px solid " + (a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.3)"),
-    background: a11y ? "rgba(139,106,48,0.08)" : "rgba(214,178,102,0.08)", color: text, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" };
+  const btn = { flex: 1, padding: "9px 12px", borderRadius: 999, border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.3)")),
+    background: a11y ? pcolor("rgba(139,106,48,0.08)") : pcolor("rgba(214,178,102,0.08)"), color: text, fontFamily: "Georgia, serif", fontSize: 13.5, cursor: "pointer" };
   return (
     <div data-lc-mine={check.id} className="sa-card" data-lens-card="" style={{ position: "relative", margin: "12px 0 0", padding: "14px 16px", borderRadius: 18,
-      border: "1px solid " + (a11y ? "rgba(139,106,48,0.3)" : "rgba(214,178,102,0.22)"), background: a11y ? "rgba(255,252,244,0.7)" : "rgba(255,250,238,0.04)" }}>
+      border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.3)") : pcolor("rgba(214,178,102,0.22)")), background: a11y ? "rgba(255,252,244,0.7)" : "rgba(255,250,238,0.04)" }}>
       {onHide ? <button type="button" data-lc-mine-x="" aria-label="Скрыть" onClick={onHide}
         style={{ position: "absolute", top: 8, right: 10, border: 0, background: "none", color: sub, fontSize: 18, cursor: "pointer", padding: 6 }}>×</button> : null}
       <div style={{ fontStyle: "italic", fontFamily: "Georgia, serif", fontSize: 13, color: gold }}>Живая проверка</div>

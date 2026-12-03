@@ -12,6 +12,7 @@
 //   • Черновик главы сам сохраняется на телефоне: закрыл не дописав, открыл и продолжил.
 // «Гид по приложению» здесь не правится: он обновляется вместе со сборками. Ассистент под текстом главы — ui/ref-assist.jsx (v168).
 // «Главы из документа» в экране раздела — ui/ref-split.jsx (v169): большой документ раскладывается на несколько глав.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { REFERENCE_COURSE, REFERENCE_WINE_COURSE, REFERENCE_COFFEE_COURSE, REFERENCE_BAR_COURSE } from "../data/reference";
@@ -112,8 +113,8 @@ export const illKeys = () => { const all = Object.keys(ILL); return { art: all.f
 // ── лист снизу: общий каркас ──
 function Sheet({ a11y, label, onClose, children, attrs = null }) {
   const c = a11y
-    ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: "rgba(139,106,48,0.42)", text: "#2A2113", sub: "#6B5A3E", veil: "rgba(70,52,24,0.42)" }
-    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: "rgba(214,178,102,0.45)", text: "#EFE4C8", sub: "#B3A58A", veil: "rgba(8,6,3,0.66)" };
+    ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", veil: "rgba(70,52,24,0.42)" }
+    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", veil: "rgba(8,6,3,0.66)" };
   React.useEffect(() => {
     const k = (ev) => { if (ev.key === "Escape") onClose(); };
     window.addEventListener("keydown", k);
@@ -175,13 +176,13 @@ function InsertPhotoSheet({ a11y, profile, missing, onClose, onInsert }) {
         style={{ width: "100%", boxSizing: "border-box", marginTop: 12, borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
           background: a11y ? "rgba(255,252,245,0.85)" : "rgba(20,14,6,0.55)", border: "1px solid " + c.edge, color: c.text }} /> : null}
       {msg ? <div data-re-photo-msg="" role="status" style={{ fontSize: 14, lineHeight: 1.45, color: missing ? c.text : a11y ? "#9A3B24" : "#F0A08A", marginTop: 10 }}>{msg}</div> : null}
-      {busy ? <div data-re-photo-busy="" role="status" style={{ fontSize: 14, fontStyle: "italic", color: a11y ? "#7A5A1E" : "#E8C983", marginTop: 10 }}>{busy}</div> : null}
+      {busy ? <div data-re-photo-busy="" role="status" style={{ fontSize: 14, fontStyle: "italic", color: a11y ? pcolor("#7A5A1E") : pcolor("#E8C983"), marginTop: 10 }}>{busy}</div> : null}
       {!missing ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
           {got ? <button type="button" data-re-photo-insert="" data-lens-btn="main" className="sa-btn" onClick={() => { done.current = true; onInsert(got.id, cap); }}
-            style={{ minHeight: 50, borderRadius: 999, border: 0, background: "linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)", color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16, cursor: "pointer" }}>Вставить в текст</button> : null}
+            style={{ minHeight: 50, borderRadius: 999, border: 0, background: pcss("linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)"), color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16, cursor: "pointer" }}>Вставить в текст</button> : null}
           <label data-re-photo-pick="" data-lens-btn={got ? "soft" : "main"} className="sa-btn" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: got ? 44 : 50, borderRadius: 999,
-            background: got ? "transparent" : "linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)", border: got ? "1px solid " + c.edge : 0, color: got ? c.sub : "#24180A",
+            background: got ? "transparent" : pcss("linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)"), border: got ? "1px solid " + c.edge : 0, color: got ? c.sub : "#24180A",
             fontWeight: got ? "normal" : "bold", fontSize: got ? 15 : 16, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
             <CamIcon s={18} />{got ? "Выбрать другое" : "Выбрать фото"}
             <input type="file" accept="image/*" onChange={pick} disabled={!!busy} style={{ display: "none" }} />
@@ -211,11 +212,11 @@ function FitBox({ h = 96, children }) {
 
 /** Лист «Схема из приложения»: рисунки и фото, которые уже есть в справочнике */
 function SchemeSheet({ a11y, onClose, onPick }) {
-  const dark = !a11y, gold = dark ? GOLD : "#7A5D2A";
+  const dark = !a11y, gold = dark ? GOLD : pcolor("#7A5D2A");
   const { art, photo } = illKeys();
   const tile = (k, kind) => (
     <button key={k} type="button" data-re-scheme={k} onClick={() => onPick(k)} style={{ display: "flex", flexDirection: "column", gap: 6, padding: 8, borderRadius: 14, cursor: "pointer", textAlign: "center",
-      border: "1px solid " + (dark ? "rgba(214,178,102,0.28)" : "rgba(139,106,48,0.3)"), background: dark ? "rgba(255,248,230,0.04)" : "rgba(255,255,255,0.55)", color: "inherit", fontFamily: SERIF }}>
+      border: "1px solid " + (dark ? pcolor("rgba(214,178,102,0.28)") : pcolor("rgba(139,106,48,0.3)")), background: dark ? "rgba(255,248,230,0.04)" : "rgba(255,255,255,0.55)", color: "inherit", fontFamily: SERIF }}>
       {kind === "photo"
         ? <span style={{ display: "block", height: 96, borderRadius: 10, overflow: "hidden" }}><img src={REFERENCE_PHOTOS[k]} alt="" loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /></span>
         : <FitBox>{renderIll(k, gold, dark)}</FitBox>}
@@ -237,10 +238,10 @@ function SchemeSheet({ a11y, onClose, onPick }) {
 export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
   const dark = !a11y;
   const TN = tones(a11y);
-  const gold = dark ? GOLD : "#6B4E14";
+  const gold = dark ? GOLD : pcolor("#6B4E14");
   const txt = dark ? "#EFE4C8" : "#2A2113";
   const muted = dark ? "#BFAE8A" : "#5E4E30";
-  const brd = dark ? "rgba(214,178,102,0.30)" : "rgba(107,78,20,0.28)";
+  const brd = dark ? pcolor("rgba(214,178,102,0.30)") : pcolor("rgba(107,78,20,0.28)");
   const G = (extra) => glassOf(null, a11y, extra);
 
   const book = useRefBook();
@@ -470,13 +471,13 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
   // ── общие стили (как в редакторе контента) ──
   const input = { width: "100%", boxSizing: "border-box", borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
     background: dark ? "rgba(20,14,6,0.55)" : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
-    border: `1px solid ${dark ? brd : "rgba(139,106,48,0.26)"}`, color: txt, boxShadow: dark ? "none" : "inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)" };
+    border: `1px solid ${dark ? brd : pcolor("rgba(139,106,48,0.26)")}`, color: txt, boxShadow: dark ? "none" : pcss("inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)") };
   const primary = { width: "100%", padding: "14px", borderRadius: 14, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: 15, fontWeight: "bold",
-    color: "#1F160A", background: "linear-gradient(135deg, #E2C487, #A67C3A)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.3)" };
+    color: "#1F160A", background: pcss("linear-gradient(135deg, #E2C487, #A67C3A)"), boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.3)") };
   const ghost = dark
     ? { width: "100%", padding: "13px", borderRadius: 14, cursor: "pointer", fontFamily: SERIF, fontSize: 14, background: "transparent", color: muted, border: `1px solid ${brd}` }
     : { width: "100%", padding: "13px", borderRadius: 14, cursor: "pointer", fontFamily: SERIF, fontSize: 14, color: gold, background: "linear-gradient(180deg, rgba(255,252,245,0.7), rgba(248,240,222,0.6))",
-        border: "1px solid rgba(139,106,48,0.32)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(120,90,30,0.08)" };
+        border: pcss("1px solid rgba(139,106,48,0.32)"), boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(120,90,30,0.08)") };
   const tool = { display: "inline-flex", alignItems: "center", gap: 6, minHeight: 38, padding: "0 12px", borderRadius: 12, cursor: "pointer", fontFamily: SERIF, fontSize: 13.5,
     background: "transparent", color: txt, border: `1px solid ${brd}` };
   const act = (c = muted) => ({ display: "inline-flex", alignItems: "center", gap: 7, minHeight: 40, padding: "0 14px", borderRadius: 999, cursor: "pointer", fontFamily: SERIF, fontSize: 13.5,
@@ -581,7 +582,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
           <SectionLabel a11y={a11y} right={counted(sec.lessons.length, "глава", "главы", "глав")}>Главы</SectionLabel>
           {!sec.lessons.length ? <div data-re-empty="" style={{ color: muted, fontSize: 13.5, lineHeight: 1.5, margin: "0 2px 10px" }}>Глав пока нет. Раздел появится у команды с первой главой.</div> : null}
           {/* v170 (Доп. 495): главы из документа ещё скрыты — показать их можно все разом; скрытое вручную не трогается */}
-          <RefSplitNew sec={sec} busy={busy} onShow={showNew} ui={{ G, txt, muted, gold: a11y ? "#7A5D2A" : GOLD, brd, primary }} />
+          <RefSplitNew sec={sec} busy={busy} onShow={showNew} ui={{ G, txt, muted, gold: a11y ? pcolor("#7A5D2A") : GOLD, brd, primary }} />
           {sec.lessons.map((l, i) => {
             const text = l.type === "lesson";   // фото-тест (если появится среди штатных) здесь не правится: только место и видимость
             const chips = [l.own && ["своя", gold], l.hidden && ["скрыта", TN.bad], l.edited && ["изменена", TN.mid], l.moved && ["перенесена", muted], stored && stored.forId === l.id && ["черновик", TN.mid], !text && ["тест, текст не правится", muted]].filter(Boolean);
@@ -600,7 +601,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
           })}
           <button type="button" data-re-new-ch="" data-lens-btn="main" onClick={openNew} style={{ ...primary, marginTop: 6, display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>{ico.plus("currentColor")}{stored && stored.isNew && stored.parent === sec.id ? "Продолжить новую главу" : "Новая глава"}</button>
           {/* v169 (Доп. 494): большой документ ассистент раскладывает на несколько глав; они ложатся в раздел скрытыми */}
-          <RefSplit a11y={a11y} job={split} sec={sec} ui={{ input, primary, G, txt, muted, gold: a11y ? "#7A5D2A" : GOLD, brd, TN }} />
+          <RefSplit a11y={a11y} job={split} sec={sec} ui={{ input, primary, G, txt, muted, gold: a11y ? pcolor("#7A5D2A") : GOLD, brd, TN }} />
         </div>
         {sheet === "cover-sec" && coverId ? <LessonPhotoSheet lessonId={coverId} lessonTitle={sec.title} profile={profile} a11y={!!a11y} list={photos} kind="section" onClose={() => setSheet("")} /> : null}
       </div>
@@ -650,14 +651,14 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
 
         {/* v168 (Доп. 493): ассистент — глава из материала или по теме, улучшить, сократить; в главу текст берёт владелец */}
         <RefAssist key={draft.id + ":" + aiGen} T={T} a11y={a11y} title={draft.title} body={draft.body} getSel={sel} onTake={(f) => patch(f)}
-          ui={{ input, primary, G, txt, muted, gold: a11y ? "#7A5D2A" : GOLD, brd, TN }} />
+          ui={{ input, primary, G, txt, muted, gold: a11y ? pcolor("#7A5D2A") : GOLD, brd, TN }} />
 
         <button type="button" data-re-preview-btn="" data-lens-btn="soft" data-lens-ink="" onClick={() => setPreview((v) => !v)} style={{ ...ghost, marginTop: 12 }}>{preview ? "Скрыть просмотр" : "Как увидит сотрудник"}</button>
         {preview ? (
           <div data-re-preview="" style={{ marginTop: 10 }}>
             <div style={{ fontFamily: SERIF, fontSize: 17, fontWeight: "bold", color: T.lessHeadTitle.color, margin: "0 4px 8px" }}>{draft.title.trim() || "Без названия"}</div>
             <div style={{ background: T.lessGlass.bg, border: T.lessGlass.border, borderTop: T.lessGlass.borderTop, borderRadius: 22, boxShadow: T.lessGlass.shadow, padding: "20px 18px", backdropFilter: T.lessGlass.blur, WebkitBackdropFilter: T.lessGlass.blur }}>
-              {draft.body.trim() ? <RefContent text={draft.body} T={T} gold={a11y ? "#7A5D2A" : GOLD} dark={dark} notes /> : <div style={{ color: muted, fontSize: 14 }}>Текста пока нет.</div>}
+              {draft.body.trim() ? <RefContent text={draft.body} T={T} gold={a11y ? pcolor("#7A5D2A") : GOLD} dark={dark} notes /> : <div style={{ color: muted, fontSize: 14 }}>Текста пока нет.</div>}
             </div>
           </div>) : null}
 
@@ -665,7 +666,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
         <div data-re-parents="" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {tree.map((s) => { const on = draft.parent === s.id; return (
             <button key={s.id} type="button" data-re-parent={s.id} aria-pressed={on} onClick={() => patch({ parent: s.id })}
-              style={{ padding: "8px 13px", borderRadius: 12, fontFamily: SERIF, fontSize: 14, cursor: "pointer", background: on ? (dark ? "rgba(214,178,102,0.16)" : "rgba(176,138,70,0.16)") : "transparent",
+              style={{ padding: "8px 13px", borderRadius: 12, fontFamily: SERIF, fontSize: 14, cursor: "pointer", background: on ? (dark ? pcolor("rgba(214,178,102,0.16)") : pcolor("rgba(176,138,70,0.16)")) : "transparent",
                 color: on ? gold : muted, border: `${on ? 1.5 : 1}px solid ${on ? gold : brd}`, fontWeight: on ? "bold" : "normal" }}>{s.title}</button>); })}
         </div>
 

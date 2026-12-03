@@ -12,8 +12,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { isClosed, dayLevel, ruleLevel, markDayType, dayMarked, dayTypeWhy, openDays, closedByRule, DOW_EVERY } from "../lib/schedule-days.js";
 import { generateSchedule } from "../lib/schedule-gen.js";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 const fnBody = (sql, name) => { const i = sql.indexOf("create or replace function " + name + "("); if (i < 0) return ""; const o = sql.indexOf("$$", i); return sql.slice(i, sql.indexOf("$$;", o + 2) + 3); };
 
 // месяц с понедельника: 1-е — пн, 5-е — пт, 7-е — вс

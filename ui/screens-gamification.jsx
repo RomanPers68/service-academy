@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { pluralGen } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
 import { isServiceGod } from "../lib/service-god";   // v166 (Доп. 491)
@@ -46,7 +47,7 @@ import { useWide, useColumn } from "./viewport";   // v52 (Доп. 365): рей�
 import { FaceImg, CrownFace, RankFace, FaceZoomHint, useStaffPhotos } from "./staff-photo";
 import { staffPhotoOf } from "../lib/staff-photo";   // v160 (Доп. 485): фото в «Сотруднике недели» и «Моей статистике», по нажатию — крупно
 // v230 (Доп. 556): значки золотом — по теме: #C8A96E в «Для чтения» на светлом бледный (контраст 1,8–1,9, обход тем)
-const goldOf = (T) => (T && T.a11y ? "#7A5D2A" : GOLD);
+const goldOf = (T) => (T && T.a11y ? pcolor("#7A5D2A") : GOLD);
 
 // v40: знак «Мастер роли» у имени — в рейтинге и в лиге недели (ui/league.jsx). v75: медаль на ленте вместо ✦.
 // roles — из masterRolesOf(mastersIndex(строки mastery_list), имя, фамилия); нет ролей — ничего.
@@ -77,7 +78,7 @@ export function AchievementPopup({ ach, a11y, onClose }) {
 
   const color = ach.color || GOLD;
   const popupBg = a11y ? "rgba(220,200,165,0.55)" : "rgba(20,14,6,0.45)";
-  const labelColor = a11y ? "rgba(120,85,30,0.55)" : "rgba(200,160,80,0.6)";
+  const labelColor = a11y ? pcolor("rgba(120,85,30,0.55)") : pcolor("rgba(200,160,80,0.6)");
   const titleColor = a11y ? BROWN_GOLD : color;
 
   return (
@@ -90,7 +91,7 @@ export function AchievementPopup({ ach, a11y, onClose }) {
           border:`1px solid ${color}55`, borderTop:`1px solid ${color}77`,
           borderRadius:22, padding:"24px 22px 20px",
           maxWidth:440, width:"100%",
-          boxShadow:`0 8px 32px rgba(0,0,0,0.4), 0 2px 0 rgba(200,160,60,0.15) inset`,
+          boxShadow:pcss`0 8px 32px rgba(0,0,0,0.4), 0 2px 0 rgba(200,160,60,0.15) inset`,
           transform: leaving ? "translateY(120%) scale(0.95)" : visible ? "translateY(0) scale(1)" : "translateY(120%) scale(0.95)",
           opacity: leaving ? 0 : visible ? 1 : 0,
           transition: leaving
@@ -147,13 +148,13 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
 
       {/* Главная анимация — медаль */}
       <div className="sa-pop" style={{ textAlign:"center", marginBottom:24 }}>
-        <div style={{ marginBottom:10, filter:"drop-shadow(0 0 30px rgba(212,168,90,0.6))", lineHeight:1, display:"flex", justifyContent:"center" }}>
+        <div style={{ marginBottom:10, filter:pcss("drop-shadow(0 0 30px rgba(212,168,90,0.6))"), lineHeight:1, display:"flex", justifyContent:"center" }}>
           {ROLE_SVG[role?.id] ? ROLE_SVG[role.id](ach.color, 72) : ach.icon}
         </div>
-        <div style={{ ...labelStyle(13.5), color:"#C8A96E", marginBottom:12 }}>
+        <div style={{ ...labelStyle(13.5), color:pcolor("#C8A96E"), marginBottom:12 }}>
           Достижение разблокировано
         </div>
-        <div style={{ display:"inline-block", background:"linear-gradient(135deg, rgba(212,168,90,0.25) 0%, rgba(212,168,90,0.05) 100%)", border:"1px solid rgba(212,168,90,0.5)", borderRadius:28, padding:"6px 20px", marginBottom:16 }}>
+        <div style={{ display:"inline-block", background:pcss("linear-gradient(135deg, rgba(212,168,90,0.25) 0%, rgba(212,168,90,0.05) 100%)"), border:pcss("1px solid rgba(212,168,90,0.5)"), borderRadius:28, padding:"6px 20px", marginBottom:16 }}>
           <span style={{ color:GOLD_SOFT, fontSize:12.5, fontWeight:"bold", fontFamily:"Georgia, serif" }}>
             {ach.badge}
           </span>
@@ -169,7 +170,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
       {/* Звёзды */}
       <div className="sa-fast" style={{ display:"flex", gap:8, marginBottom:24, animationDelay:"0.3s" }}>
         {[1,2,3].map(s => (
-          <div key={s} style={{ fontSize:30, filter:`drop-shadow(0 0 8px #C8A96E)`, animationDelay:`${s*0.15}s` }} className="sa-pop"><span style={{ color:"#E4C88C", display:"inline-flex" }}><Sign n="star" s={30} /></span></div>
+          <div key={s} style={{ fontSize:30, filter:pcss`drop-shadow(0 0 8px #C8A96E)`, animationDelay:`${s*0.15}s` }} className="sa-pop"><span style={{ color:pcolor("#E4C88C"), display:"inline-flex" }}><Sign n="star" s={30} /></span></div>
         ))}
       </div>
 
@@ -187,7 +188,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
 
       {isLast && phase >= 1 && role?.id !== "spg" && (
         <div className="sa-pop" style={{ width:"100%", maxWidth:340, marginBottom:24 }}>
-          <div style={{ background:"linear-gradient(135deg, rgba(212,168,90,0.15) 0%, rgba(0,0,0,0.2) 100%)", border:"1px solid rgba(212,168,90,0.4)", borderRadius:18, padding:"16px 20px", textAlign:"center" }}>
+          <div style={{ background:pcss("linear-gradient(135deg, rgba(212,168,90,0.15) 0%, rgba(0,0,0,0.2) 100%)"), border:pcss("1px solid rgba(212,168,90,0.4)"), borderRadius:18, padding:"16px 20px", textAlign:"center" }}>
             <div style={{ marginBottom:8, display:"flex", justifyContent:"center" }}>{crownIcon(GOLD_SOFT, 32)}</div>
             <div style={{ color:GOLD_SOFT, fontSize:14, fontWeight:"bold", fontFamily:"Georgia, serif", marginBottom:4 }}>Мастер сервиса</div>
             <div style={{ color:"#8A8070", fontSize:12.5, lineHeight:1.6 }}>Весь путь Service Academy пройден. Теперь ты — архитектор сервиса.</div>
@@ -199,7 +200,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
         <button
           onClick={onExam}
           className="sa-btn sa-btn-pulse"
-          style={{ width:"100%", maxWidth:340, padding:"16px", borderRadius:18, border:"none", background:"linear-gradient(135deg, #D2A85A 0%, #7A5D2A 100%)", color:"#1A1008", fontSize:16, fontWeight:"bold", cursor:"pointer", fontFamily:"Georgia, serif", letterSpacing:0.3, marginBottom:12 }}
+          style={{ width:"100%", maxWidth:340, padding:"16px", borderRadius:18, border:"none", background:pcss("linear-gradient(135deg, #D2A85A 0%, #7A5D2A 100%)"), color:"#1A1008", fontSize:16, fontWeight:"bold", cursor:"pointer", fontFamily:"Georgia, serif", letterSpacing:0.3, marginBottom:12 }}
         >
           <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8 }}><Sign n="gradcap" s={19} sw={1.8} />Сдать экзамен роли</span>
         </button>
@@ -207,7 +208,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
       <button
         onClick={onNext}
         className="sa-btn"
-        style={{ width:"100%", maxWidth:340, padding:"16px", borderRadius:18, border:"1px solid rgba(200,160,80,0.4)", background:"linear-gradient(135deg, rgba(200,160,80,0.2) 0%, rgba(200,160,80,0.08) 100%)", color:CREAM, fontSize:16, fontWeight:"bold", cursor:"pointer", fontFamily:"Georgia, serif", letterSpacing:0.3 }}
+        style={{ width:"100%", maxWidth:340, padding:"16px", borderRadius:18, border:pcss("1px solid rgba(200,160,80,0.4)"), background:pcss("linear-gradient(135deg, rgba(200,160,80,0.2) 0%, rgba(200,160,80,0.08) 100%)"), color:CREAM, fontSize:16, fontWeight:"bold", cursor:"pointer", fontFamily:"Georgia, serif", letterSpacing:0.3 }}
       >
         {isLast ? "К списку ролей →" : `Перейти к «${nextRole?.label}» →`}
       </button>
@@ -216,7 +217,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
 }
 
 export function WeekStar({ weekly, T }) {
-  const gold = T && T.a11y ? "#7A5D2A" : GOLD;   // v230 (Доп. 556): в «Для чтения» — тёмное золото (было #C8A96E, контраст 1,8)
+  const gold = T && T.a11y ? pcolor("#7A5D2A") : GOLD;   // v230 (Доп. 556): в «Для чтения» — тёмное золото (было #C8A96E, контраст 1,8)
   const wrap = { background:`linear-gradient(150deg, ${gold}1f, ${gold}08)`, border:`1px solid ${gold}55`, borderRadius:14, padding:"14px 16px", marginBottom:12, boxShadow:"0 4px 14px rgba(0,0,0,0.18)" };
   if (!weekly || weekly.length === 0) {
     return (
@@ -232,7 +233,7 @@ export function WeekStar({ weekly, T }) {
       <div style={{ ...labelStyle(13.5), color:gold, marginBottom:10, display:"flex", alignItems:"center", gap:6 }}>{crownIcon(gold,13)} Сотрудник недели</div>
       <div style={{ display:"flex", alignItems:"center", gap:12 }}>
         {/* v160 (Доп. 485): есть фото — оно в медали, корона — маленькой над ним; нет фото — медаль с короной, как была */}
-        <div data-lens="avatar" style={{ width:46, height:46, borderRadius:"50%", flexShrink:0, background:`linear-gradient(135deg, ${gold}, #7A5D2A)`, display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>{crownIcon("#FBF7EE", 24)}<CrownFace who={{ name: top.name, surname: top.surname, restaurant: top.restaurant }} sub="Сотрудник недели" /></div>
+        <div data-lens="avatar" style={{ width:46, height:46, borderRadius:"50%", flexShrink:0, background:pcss`linear-gradient(135deg, ${gold}, #7A5D2A)`, display:"flex", alignItems:"center", justifyContent:"center", position:"relative" }}>{crownIcon("#FBF7EE", 24)}<CrownFace who={{ name: top.name, surname: top.surname, restaurant: top.restaurant }} sub="Сотрудник недели" /></div>
         <div style={{ flex:1, minWidth:0 }}>
           <div style={{ ...T.modTitle, fontSize:16 }}>{top.name} {top.surname}</div>
           <div style={{ color:T.modSub.color, fontSize:12.5 }}>{top.restaurant || ""}</div>
@@ -270,7 +271,7 @@ export function WeekStar({ weekly, T }) {
 // тап по половине показывает этот список ниже. Не в рейтинге — честно: «пройди тест».
 export function PlaceCard({ T, tabLabel, rest, restIdx, restN, netIdx, netN, netR, scope, onScope }) {
   const a11y = !!T.a11y;
-  const gold = a11y ? "#6B4E1A" : GOLD;
+  const gold = a11y ? pcolor("#6B4E1A") : GOLD;
   const sub = T.modSub.color;
   const half = (id, idx, n, label, note) => {
     const on = scope === id;
@@ -278,7 +279,7 @@ export function PlaceCard({ T, tabLabel, rest, restIdx, restN, netIdx, netN, net
       <button type="button" aria-pressed={on} onClick={() => onScope(id)}
         style={{ flex:1, minWidth:0, textAlign:"left", cursor:"pointer", padding:"10px 12px", borderRadius:12, font:"inherit",
           border:`1px solid ${on ? gold + (a11y ? "AA" : "99") : "transparent"}`,
-          background: on ? (a11y ? "rgba(255,255,255,0.55)" : "rgba(226,186,116,0.10)") : "transparent", color:T.modTitle.color }}>
+          background: on ? (a11y ? "rgba(255,255,255,0.55)" : pcolor("rgba(226,186,116,0.10)")) : "transparent", color:T.modTitle.color }}>
         <div style={{ display:"flex", alignItems:"baseline", gap:6 }}>
           <span style={{ fontFamily:ACCENT_SERIF, fontSize:26, fontWeight:"bold", lineHeight:1, color: idx >= 0 ? gold : sub }}>{idx >= 0 ? idx + 1 : "—"}</span>
           {idx >= 0 ? <span style={{ fontSize:11.5, color:sub }}>из {n}</span> : null}
@@ -289,7 +290,7 @@ export function PlaceCard({ T, tabLabel, rest, restIdx, restN, netIdx, netN, net
     );
   };
   return (
-    <div className="sa-card" style={{ padding:"10px 10px 8px", marginBottom:12, borderRadius:14, border:`1px solid ${GOLD}55`, background: a11y ? "rgba(250,242,222,0.55)" : "rgba(226,186,116,0.05)" }}>
+    <div className="sa-card" style={{ padding:"10px 10px 8px", marginBottom:12, borderRadius:14, border:`1px solid ${GOLD}55`, background: a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.05)") }}>
       <div style={{ ...labelStyle(13.5), color: goldText(a11y), margin:"2px 4px 8px" }}>Твоё место{tabLabel ? " · " + tabLabel.toLowerCase() : ""}</div>
       <div role="group" aria-label="Какой рейтинг показать" style={{ display:"flex", gap:6 }}>
         {half("rest", restIdx, restN, "в заведении", rest)}
@@ -507,7 +508,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
             itemStyle={{ fontFamily:"Georgia, serif", fontSize:11, fontWeight:"bold", padding:"9px 13px", whiteSpace:"nowrap" }}
             items={visibleTabs.map(t => ({ id: t.id, render: (active) => (
               <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:4, whiteSpace:"nowrap", maxWidth:"100%" }}>
-                {POS_SVG[t.id] ? POS_SVG[t.id](active ? (T.a11y ? "#6B4E1A" : GOLD) : (T.a11y ? "#5C3D10" : "#7A654C"), 13) : null}{t.label}
+                {POS_SVG[t.id] ? POS_SVG[t.id](active ? (T.a11y ? pcolor("#6B4E1A") : GOLD) : (T.a11y ? pcolor("#5C3D10") : "#7A654C"), 13) : null}{t.label}
               </span>
             ) }))}
             activeId={tab}
@@ -528,7 +529,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
           {/* v30 (Доп. 317): лига недели — очки за занятия, каждую неделю с нуля */}
           {onLeague ? (
             <div role="button" tabIndex={0} onClick={onLeague} {...onActivate(onLeague)} className="sa-card" data-lens-card=""
-              style={{ display:"flex", alignItems:"center", gap:10, padding:"11px 14px", marginBottom:12, borderRadius:14, cursor:"pointer", border:`1px solid ${GOLD}55`, background: T.a11y ? "rgba(250,242,222,0.55)" : "rgba(226,186,116,0.07)" }}>
+              style={{ display:"flex", alignItems:"center", gap:10, padding:"11px 14px", marginBottom:12, borderRadius:14, cursor:"pointer", border:`1px solid ${GOLD}55`, background: T.a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.07)") }}>
               <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ ...labelStyle(13.5), display:"block", color: goldText(!!T.a11y) }}>Лига недели</span>
                 <span style={{ display:"block", fontSize:12.5, color:T.modSub.color, marginTop:2 }}>Очки за занятия с понедельника, новичок на равных со всеми</span>
@@ -538,7 +539,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
           ) : null}
           <WeekStar weekly={weekStar} T={T} />
           {/* Доп. 216: Рекорды команды — соревновательный дух: спринт, час пик, печати, серия */}
-          <div className="sa-card" data-lens-card="" style={{ padding:"12px 14px", marginBottom:12, borderRadius:14, border:`1px solid ${GOLD}55`, background: T.a11y ? "rgba(250,242,222,0.55)" : "rgba(226,186,116,0.07)" }}>
+          <div className="sa-card" data-lens-card="" style={{ padding:"12px 14px", marginBottom:12, borderRadius:14, border:`1px solid ${GOLD}55`, background: T.a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.07)") }}>
             <div onClick={() => setShowRec(v => !v)} {...onActivate(() => setShowRec(v => !v))} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", cursor:"pointer" }}>
               <div>
                 <div style={{ ...labelStyle(13.5), color: goldText(!!T.a11y) }}>Рекорды команды</div>
@@ -636,7 +637,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
             {selAch.length > 0 && (
               <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:2 }}>
                 {selAch.map((a, i) => (
-                  <div key={i} style={{ display:"flex", alignItems:"center", gap:4, padding:"4px 10px", borderRadius:18, background:"rgba(200,160,80,0.1)", border:"1px solid rgba(200,160,80,0.3)" }}>
+                  <div key={i} style={{ display:"flex", alignItems:"center", gap:4, padding:"4px 10px", borderRadius:18, background:pcolor("rgba(200,160,80,0.1)"), border:pcss("1px solid rgba(200,160,80,0.3)") }}>
                     <span style={{ display:"inline-flex", alignItems:"center" }}>{UI_SVG[a.icon] ? UI_SVG[a.icon](goldOf(T), 14) : a.icon}</span>
                     <span style={{ color:GOLD, fontSize:11, fontFamily:"Georgia, serif" }}>{a.label}</span>
                   </div>
@@ -770,7 +771,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         </div>
 
         {onReferenceLesson && refTask && (
-          <div onClick={() => onReferenceLesson(refTask.id)} {...onActivate(() => onReferenceLesson(refTask.id))} style={{ ...T.modCard, marginBottom:12, gap:12, cursor:"pointer", border:"1px solid rgba(200,160,80,0.15)" }}>
+          <div onClick={() => onReferenceLesson(refTask.id)} {...onActivate(() => onReferenceLesson(refTask.id))} style={{ ...T.modCard, marginBottom:12, gap:12, cursor:"pointer", border:pcss("1px solid rgba(200,160,80,0.15)") }}>
             <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={goldOf(T)} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/></svg>
             </div>
@@ -798,7 +799,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
             <div key={i} onClick={() => !isDone && onLesson(task, task.mod)} {...onActivate(() => !isDone && onLesson(task, task.mod))}
               style={{ ...T.modCard, marginBottom:12, gap:12, opacity: isDone ? 0.6 : 1,
                 cursor: isDone ? "default" : "pointer",
-                border: isDone ? "1px solid rgba(93,187,138,0.3)" : "1px solid rgba(200,160,80,0.15)" }}>
+                border: isDone ? "1px solid rgba(93,187,138,0.3)" : pcss("1px solid rgba(200,160,80,0.15)") }}>
               <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>{isDone ? UI_SVG.checkCircle(T && T.a11y ? "#2F7A4F" : GREEN, 26) : (UI_SVG[taskTypeIcon[task.type]] || UI_SVG.book)(goldOf(T), 26)}</div>
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:4 }}>
@@ -813,7 +814,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         })}
 
         {/* Мотивация */}
-        <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:"rgba(200,160,80,0.05)" }}>
+        <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:pcolor("rgba(200,160,80,0.05)") }}>
           <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.bulb(goldOf(T), 24)}</div>
           <div style={{ color:T.modSub.color, fontSize:12.5, textAlign:"center", lineHeight:1.6 }}>
             Завтра здесь будут новые задания. Каждый урок отсюда идёт в цель дня
@@ -1048,8 +1049,8 @@ function PlayersManager({ players, scores, T, a11y, onResetPlayer, onUnlockQuiz,
   const chip = (id, label) => (
     <button key={id} onClick={() => setTab(id)} style={{ fontFamily: "Georgia, serif", fontSize: 11.5, padding: "5px 11px", borderRadius: 10, cursor: "pointer",
       color: tab === id ? (a11y ? "#2A1F0E" : "#1A1008") : T.modSub.color,   // v230 (Доп. 556): в «Для чтения» светлые буквы на золоте — контраст 1,8
-      background: tab === id ? "linear-gradient(180deg, #D9BE84, #C8A96E)" : "transparent",
-      border: `1px solid ${tab === id ? "transparent" : (a11y ? "rgba(139,106,48,0.22)" : "rgba(200,169,110,0.22)")}` }}>{label}</button>
+      background: tab === id ? pcss("linear-gradient(180deg, #D9BE84, #C8A96E)") : "transparent",
+      border: `1px solid ${tab === id ? "transparent" : (a11y ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(200,169,110,0.22)"))}` }}>{label}</button>
   );
 
   return (
@@ -1061,7 +1062,7 @@ function PlayersManager({ players, scores, T, a11y, onResetPlayer, onUnlockQuiz,
         style={{ width: "100%", boxSizing: "border-box", padding: "10px 13px", borderRadius: 13, marginBottom: 8, outline: "none",
           fontFamily: "Georgia, serif", fontSize: 13.5, color: T.modTitle.color,
           background: a11y ? "rgba(255,252,245,0.8)" : "rgba(20,14,6,0.5)",
-          border: `1px solid ${a11y ? "rgba(139,106,48,0.24)" : "rgba(200,169,110,0.22)"}` }} {...SEARCH_ATTRS} />
+          border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.24)") : pcolor("rgba(200,169,110,0.22)")}` }} {...SEARCH_ATTRS} />
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         {chip("all", "Все")}{chip("new", "Не начали")}{chip("sleep", "Уснули")}
       </div>
@@ -1095,7 +1096,7 @@ function PlayerRow({ p, stat, T, a11y, peek, onResetPlayer, onUnlockQuiz, onView
   // иначе он остаётся пустым и браузер рисует чёрным (правка 187)
   const C = { ...tones(a11y), text: T.modTitle.color, muted: T.modSub.color };
   // мелкие подписи в светлой теме: акцентные цвета на своих подложках дают 3,3–3,5
-  const L = a11y ? { good: "#1F5636", mid: "#6B4E14", bad: "#8A3A22" } : { good: C.good, mid: C.mid, bad: C.bad };
+  const L = a11y ? { good: "#1F5636", mid: pcolor("#6B4E14"), bad: "#8A3A22" } : { good: C.good, mid: C.mid, bad: C.bad };
   const ref = React.useRef(null);
   const st = React.useRef({ x0: 0, cur: 0, start: 0, moved: false });
   const [ask, setAsk] = React.useState(false);
@@ -1165,7 +1166,7 @@ function PlayerRow({ p, stat, T, a11y, peek, onResetPlayer, onUnlockQuiz, onView
         <div onClick={() => { if (ask) { onResetPlayer && onResetPlayer(p.name, p.surname); setDone("Прогресс сброшен ✓"); } else setAsk(true); }}
           {...onActivate(() => { if (ask) { onResetPlayer && onResetPlayer(p.name, p.surname); setDone("Прогресс сброшен ✓"); } else setAsk(true); })}
           style={{ width: 76, display: "grid", placeItems: "center", cursor: "pointer", gap: 3,
-            background: ask ? (a11y ? "rgba(168,68,52,0.22)" : "rgba(217,136,120,0.32)") : (a11y ? "rgba(168,124,40,0.18)" : "rgba(224,178,90,0.20)"),
+            background: ask ? (a11y ? "rgba(168,68,52,0.22)" : "rgba(217,136,120,0.32)") : (a11y ? pcolor("rgba(168,124,40,0.18)") : pcolor("rgba(224,178,90,0.20)")),
             color: ask ? L.bad : L.mid, fontFamily: "Georgia, serif", fontSize: 13 }}>
           {ask ? <span style={{ fontSize: 13.5 }}>Точно?</span> : <><span style={{ fontSize: 15 }}>↺</span><span>Сброс</span></>}
         </div>
@@ -1201,7 +1202,7 @@ function PlayerSheet({ p, stat, T, a11y, onClose, onResetPlayer, onUnlockQuiz, o
   // иначе он остаётся пустым и браузер рисует чёрным (правка 187)
   const C = { ...tones(a11y), text: T.modTitle.color, muted: T.modSub.color };
   // мелкие подписи в светлой теме: акцентные цвета на своих подложках дают 3,3–3,5
-  const L = a11y ? { good: "#1F5636", mid: "#6B4E14", bad: "#8A3A22" } : { good: C.good, mid: C.mid, bad: C.bad };
+  const L = a11y ? { good: "#1F5636", mid: pcolor("#6B4E14"), bad: "#8A3A22" } : { good: C.good, mid: C.mid, bad: C.bad };
   const [ask, setAsk] = React.useState(null);        // null | "reset" | "del"
   const [note, setNote] = React.useState(null);
   const [shown, setShown] = React.useState(false);
@@ -1210,7 +1211,7 @@ function PlayerSheet({ p, stat, T, a11y, onClose, onResetPlayer, onUnlockQuiz, o
   const item = (icon, label, color, onClick) => (
     <div onClick={onClick} {...onActivate(onClick)}
       style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 14px", cursor: "pointer",
-        borderTop: `1px solid ${a11y ? "rgba(107,78,20,0.13)" : "rgba(214,178,102,0.13)"}`, color, fontFamily: "Georgia, serif", fontSize: 15 }}>
+        borderTop: `1px solid ${a11y ? pcolor("rgba(107,78,20,0.13)") : pcolor("rgba(214,178,102,0.13)")}`, color, fontFamily: "Georgia, serif", fontSize: 15 }}>
       <span style={{ width: 20, display: "grid", placeItems: "center" }}>{icon}</span>{label}
     </div>
   );
@@ -1226,9 +1227,9 @@ function PlayerSheet({ p, stat, T, a11y, onClose, onResetPlayer, onUnlockQuiz, o
           WebkitBackdropFilter: "blur(26px)", backdropFilter: "blur(26px)",
           background: a11y ? "linear-gradient(180deg, rgba(255,253,249,0.97), rgba(250,244,231,0.95))"
                            : "linear-gradient(180deg, rgba(62,50,30,0.72), rgba(28,22,13,0.78))",
-          border: `1px solid ${a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)"}`,
-          boxShadow: a11y ? "0 20px 48px rgba(86,58,18,0.30), inset 0 1px 0 rgba(255,255,255,0.96)"
-                          : "0 20px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,236,190,0.14)",
+          border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)")}`,
+          boxShadow: a11y ? pcss("0 20px 48px rgba(86,58,18,0.30), inset 0 1px 0 rgba(255,255,255,0.96)")
+                          : pcss("0 20px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,236,190,0.14)"),
           transform: shown ? "translateY(0) scale(1)" : "translateY(14px) scale(0.97)", opacity: shown ? 1 : 0,
           transition: "transform .26s cubic-bezier(.2,.9,.3,1), opacity .2s ease" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 11, padding: "12px 12px 10px" }}>
@@ -1253,7 +1254,7 @@ function PlayerSheet({ p, stat, T, a11y, onClose, onResetPlayer, onUnlockQuiz, o
         {/* v32: «Закрыть» нажимает и кнопка «Назад» Telegram (раньше она уводила с экрана) */}
         <div onClick={onClose} {...onActivate(onClose)} data-sa-back=""
           style={{ textAlign: "center", padding: "13px 0 11px", marginTop: 4, color: C.muted, fontSize: 14.5, cursor: "pointer", fontFamily: "Georgia, serif",
-            borderTop: `1px solid ${a11y ? "rgba(107,78,20,0.13)" : "rgba(214,178,102,0.13)"}` }}>Закрыть</div>
+            borderTop: `1px solid ${a11y ? pcolor("rgba(107,78,20,0.13)") : pcolor("rgba(214,178,102,0.13)")}` }}>Закрыть</div>
       </div>
     </div>
   ), document.body);
@@ -1302,7 +1303,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
 
         {/* Профиль */}
         <div data-lens-card="" style={{ ...T.modCard, marginBottom:12, gap:12 }}>
-          <div data-lens="disc" style={{ width:48, height:48, borderRadius:"50%", background:"rgba(200,160,80,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:21, fontWeight:"bold", color: goldText(a11y), fontFamily:"Georgia, serif", flexShrink:0, position:"relative" }}>
+          <div data-lens="disc" style={{ width:48, height:48, borderRadius:"50%", background:pcolor("rgba(200,160,80,0.15)"), display:"flex", alignItems:"center", justifyContent:"center", fontSize:21, fontWeight:"bold", color: goldText(a11y), fontFamily:"Georgia, serif", flexShrink:0, position:"relative" }}>
             {profile?.is_admin ? UI_SVG.crown(goldOf(T), 24) : `${profile?.name?.[0]}${(profile?.surname||"")[0]||""}`.toUpperCase()}
             {profile ? <FaceImg who={{ id: profile.id }} zoom /> : null}
           </div>
@@ -1311,7 +1312,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
             <div style={{ color:T.modSub.color, fontSize:12.5 }}>{profile?.restaurant}</div>
             {/* Звание из Книги отзывов */}
             {(() => { const bs = bookStats(MODULES, completed, quizDone, examResults); return (
-              <div ref={stRefRank} style={{ display:"inline-flex", alignItems:"center", gap:4, marginTop:4, border:`1px solid ${GOLD}55`, background:"rgba(200,169,110,0.08)", borderRadius:12, padding:"3px 9px" }}>
+              <div ref={stRefRank} style={{ display:"inline-flex", alignItems:"center", gap:4, marginTop:4, border:`1px solid ${GOLD}55`, background:pcolor("rgba(200,169,110,0.08)"), borderRadius:12, padding:"3px 9px" }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={goldOf(T)} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="1.6"/></svg>
                 <span style={{ color: goldText(a11y), fontSize:11, fontWeight:"bold" }}>{bs.rank.label}</span>
                 <span style={{ color:T.modSub.color, fontSize:10.5 }}>· {bs.pages} стр.</span>
@@ -1328,7 +1329,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
             {onStart ? (
               <button type="button" data-stats-start="" className="sa-btn" onClick={onStart} data-lens-btn="main" style={{ marginTop:6, padding:"12px 22px", borderRadius:14, border:"none",
                 fontSize:15, fontFamily:"Georgia, serif", fontWeight:"bold", color:"#fff", cursor:"pointer",
-                background:"linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)", boxShadow:"0 4px 14px rgba(200,160,80,0.22)" }}>К первому уроку</button>
+                background:pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"), boxShadow:pcss("0 4px 14px rgba(200,160,80,0.22)") }}>К первому уроку</button>
             ) : null}
           </div>
         ) : null}
@@ -1339,7 +1340,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
             { label:"Средний балл", value:`${avgScore}%`, icon:"target", color: goldText(a11y) },
             { label:"Тестов пройдено", value:totalTests, icon:"quiz", color:"#7C9E87" },
             { label:"На 100%", value:perfect, icon:"diamond", color:"#8B7BAB" },
-            { label:"Звёзды практики", value: myStars, icon:"star", color:"#E8A020" },
+            { label:"Звёзды практики", value: myStars, icon:"star", color:pcolor("#E8A020") },
             { label:"Уроков пройдено", value:completedLessons, icon:"book", color:"#7B8FAB" },
             { label:"Ролей завершено", value:`${rolesCompleted}/${STAT_ROLES.length}`, icon:"gradcap", color: goldText(a11y) },
           ].map((s, i) => (
@@ -1395,7 +1396,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
               <div key={i} data-last-test="" style={{ ...T.lessCard, marginBottom:8, flexDirection:"column", alignItems:"stretch", gap:4 }}>
                 <div style={{ display:"flex", justifyContent:"space-between" }}>
                   <div data-score-title="" style={{ ...T.lessTitle, fontSize:12.5, flex:1, marginRight:8 }}>{s.quizTitle || "Тест"}</div>
-                  <div style={{ color: a11y ? (s.pct>=80?"#2F7A4F":s.pct>=50?"#8A6414":"#A4452A") : (s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878"), fontWeight:"bold" }}>{s.pct}%</div>
+                  <div style={{ color: a11y ? (s.pct>=80?"#2F7A4F":s.pct>=50?pcolor("#8A6414"):"#A4452A") : (s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878"), fontWeight:"bold" }}>{s.pct}%</div>
                 </div>
                 <div style={{ color:T.modSub.color, fontSize:11 }}>{[roleLabel[s.role], s.date].filter(Boolean).join(" · ")}</div>
                 <div style={{ height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
@@ -1434,10 +1435,10 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
 
 export const PS = {
   fieldBase: { width:"100%", padding:"14px 16px", borderRadius:14, color:"#EFE4C8", fontSize:14, fontFamily:"Georgia, serif", outline:"none", boxSizing:"border-box", transition:"all 0.25s ease" },
-  fieldNormal: { border:"1px solid rgba(180,138,55,0.45)", borderTop:"1px solid rgba(210,165,65,0.38)", background:"linear-gradient(155deg, rgba(55,40,16,0.65) 0%, rgba(38,26,10,0.55) 100%)", boxShadow:"0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.14) inset" },
-  fieldFocus:  { border:"1px solid rgba(200,160,80,0.6)", borderTop:"1px solid rgba(220,175,75,0.7)", background:"linear-gradient(155deg, rgba(58,42,16,0.7) 0%, rgba(40,28,8,0.6) 100%)", boxShadow:"0 0 0 3px rgba(200,160,80,0.1), 0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.15) inset" },
+  fieldNormal: { border:pcss("1px solid rgba(180,138,55,0.45)"), borderTop:pcss("1px solid rgba(210,165,65,0.38)"), background:"linear-gradient(155deg, rgba(55,40,16,0.65) 0%, rgba(38,26,10,0.55) 100%)", boxShadow:pcss("0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.14) inset") },
+  fieldFocus:  { border:pcss("1px solid rgba(200,160,80,0.6)"), borderTop:pcss("1px solid rgba(220,175,75,0.7)"), background:"linear-gradient(155deg, rgba(58,42,16,0.7) 0%, rgba(40,28,8,0.6) 100%)", boxShadow:pcss("0 0 0 3px rgba(200,160,80,0.1), 0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.15) inset") },
   lblEmpty:  { ...labelStyle(13), color:"#8A7055",             marginBottom:6, display:"block" },
-  lblFilled: { ...labelStyle(13), color:"rgba(220,175,80,1.0)", marginBottom:6, display:"block" },
+  lblFilled: { ...labelStyle(13), color:pcolor("rgba(220,175,80,1.0)"), marginBottom:6, display:"block" },
 };
 
 export function ProfileScreen({ onDone, T }) {
@@ -1483,7 +1484,7 @@ export function ProfileScreen({ onDone, T }) {
 
       {/* Фоновые декоративные огни */}
       <div style={{ position:"absolute", top:-80, left:-60, width:280, height:280, borderRadius:"50%",
-        background:"radial-gradient(circle, rgba(200,160,80,0.08) 0%, transparent 70%)", pointerEvents:"none" }} />
+        background:pcss("radial-gradient(circle, rgba(200,160,80,0.08) 0%, transparent 70%)"), pointerEvents:"none" }} />
       <div style={{ position:"absolute", bottom:-60, right:-40, width:220, height:220, borderRadius:"50%",
         background:"radial-gradient(circle, rgba(93,187,138,0.06) 0%, transparent 70%)", pointerEvents:"none" }} />
 
@@ -1492,9 +1493,9 @@ export function ProfileScreen({ onDone, T }) {
         {/* Шапка */}
         <div style={{ padding:"32px 28px 20px", textAlign:"center" }}>
           <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:24 }}>
-            <div style={{ flex:1, height:1, background:"linear-gradient(to right, transparent, rgba(200,160,80,0.3))" }} />
-            <div style={{ ...labelStyle(13), color:"rgba(200,160,80,0.6)" }}>Service Academy</div>
-            <div style={{ flex:1, height:1, background:"linear-gradient(to left, transparent, rgba(200,160,80,0.3))" }} />
+            <div style={{ flex:1, height:1, background:pcss("linear-gradient(to right, transparent, rgba(200,160,80,0.3))") }} />
+            <div style={{ ...labelStyle(13), color:pcolor("rgba(200,160,80,0.6)") }}>Service Academy</div>
+            <div style={{ flex:1, height:1, background:pcss("linear-gradient(to left, transparent, rgba(200,160,80,0.3))") }} />
           </div>
 
           <div style={{ display:"flex", justifyContent:"center", margin:"0 auto 20px" }}>
@@ -1513,8 +1514,8 @@ export function ProfileScreen({ onDone, T }) {
         <div style={{ flex:1, padding:"0 24px 40px" }}>
 
           <div style={{ background:"rgba(255,250,238,0.05)", borderRadius:22, padding:"24px 20px",
-            border:"1px solid rgba(150,112,42,0.38)", borderTop:"1px solid rgba(215,170,68,0.46)",
-            boxShadow:"0 8px 28px rgba(0,0,0,0.55), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset", marginBottom:16 }}>
+            border:pcss("1px solid rgba(150,112,42,0.38)"), borderTop:pcss("1px solid rgba(215,170,68,0.46)"),
+            boxShadow:pcss("0 8px 28px rgba(0,0,0,0.55), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"), marginBottom:16 }}>
 
             {/* Имя */}
             <div style={{ marginBottom:16 }}>
@@ -1528,7 +1529,7 @@ export function ProfileScreen({ onDone, T }) {
               <input style={fSurname} value={surname} onChange={onChangeSurname} onFocus={onFocusSurname} onBlur={onBlurAll} maxLength={30} />
             </div>
 
-            <div style={{ height:1, background:"rgba(255,220,140,0.07)", margin:"4px 0 18px" }} />
+            <div style={{ height:1, background:pcolor("rgba(255,220,140,0.07)"), margin:"4px 0 18px" }} />
 
             {/* Ресторан */}
             <div style={{ marginBottom:16 }}>
@@ -1536,7 +1537,7 @@ export function ProfileScreen({ onDone, T }) {
               <input style={fRestaurant} value={restaurant} onChange={onChangeRestaurant} onFocus={onFocusRestaurant} onBlur={onBlurAll} maxLength={40} />
             </div>
 
-            <div style={{ height:1, background:"rgba(255,220,140,0.07)", margin:"4px 0 18px" }} />
+            <div style={{ height:1, background:pcolor("rgba(255,220,140,0.07)"), margin:"4px 0 18px" }} />
 
             {/* Должность — inline раскрывающийся список */}
             <div ref={positionRef}>
@@ -1556,7 +1557,7 @@ export function ProfileScreen({ onDone, T }) {
                 <span style={{ color: position ? CREAM : "#7A654C", fontSize:14 }}>
                   {position ? <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>{(() => { const ic = POS_SVG[position === "senior_bartender" ? "bartender" : position]; return ic ? ic(goldOf(T), 16) : null; })()}{({waiter:"Официант", hostess:"Хостес", bartender:"Бармен", senior_bartender:"Старший бармен", manager:"Менеджер", senior:"Руководящий состав"})[position]}</span> : "Выбери должность"}
                 </span>
-                <span style={{ color:"#C8A96E", fontSize:14, transition:"transform 0.2s", display:"inline-block", transform: showPositionSheet ? "rotate(90deg)" : "rotate(0deg)" }}>›</span>
+                <span style={{ color:pcolor("#C8A96E"), fontSize:14, transition:"transform 0.2s", display:"inline-block", transform: showPositionSheet ? "rotate(90deg)" : "rotate(0deg)" }}>›</span>
               </div>
               {showPositionSheet && (
                 <div className="sa-fast" style={{ marginTop:8, display:"flex", flexDirection:"column", gap:6 }}>
@@ -1571,9 +1572,9 @@ export function ProfileScreen({ onDone, T }) {
                     <div key={pos.id} onClick={() => { setPosition(pos.id); setShowPositionSheet(false); }} {...onActivate(() => { setPosition(pos.id); setShowPositionSheet(false); })}
                       style={{ display:"flex", alignItems:"center", gap:12, padding:"13px 14px", borderRadius:12, cursor:"pointer",
                         background: position === pos.id ? "linear-gradient(155deg, rgba(58,42,16,0.8), rgba(40,28,8,0.7))" : "linear-gradient(155deg, rgba(40,28,10,0.5), rgba(28,18,6,0.4))",
-                        border: position === pos.id ? "1px solid rgba(200,160,80,0.45)" : "1px solid rgba(150,112,42,0.20)",
-                        borderTop: position === pos.id ? "1px solid rgba(220,175,75,0.55)" : "1px solid rgba(180,140,50,0.15)",
-                        boxShadow: position === pos.id ? "0 4px 14px rgba(0,0,0,0.35), 0 1px 0 rgba(200,160,60,0.15) inset" : "0 2px 8px rgba(0,0,0,0.25)" }}>
+                        border: position === pos.id ? pcss("1px solid rgba(200,160,80,0.45)") : pcss("1px solid rgba(150,112,42,0.20)"),
+                        borderTop: position === pos.id ? pcss("1px solid rgba(220,175,75,0.55)") : pcss("1px solid rgba(180,140,50,0.15)"),
+                        boxShadow: position === pos.id ? pcss("0 4px 14px rgba(0,0,0,0.35), 0 1px 0 rgba(200,160,60,0.15) inset") : "0 2px 8px rgba(0,0,0,0.25)" }}>
                       <div style={{ display:"flex", alignItems:"center" }}>{POS_SVG[pos.id] ? POS_SVG[pos.id](position === pos.id ? GOLD : "#7A654C", 22) : pos.icon}</div>
                       <div style={{ flex:1 }}>
                         <div style={{ color: position === pos.id ? CREAM : "#A89880", fontSize:14, fontWeight:"bold", fontFamily:"Georgia, serif" }}>{pos.label}</div>
@@ -1591,7 +1592,7 @@ export function ProfileScreen({ onDone, T }) {
           <div style={{ display:"flex", gap:6, marginBottom:20, padding:"0 4px" }}>
             {[name, surname, restaurant, position].map((v, i) => (
               <div key={i} style={{ flex:1, height:3, borderRadius:3,
-                background: v.trim().length >= 1 ? "rgba(200,160,80,0.7)" : "rgba(255,255,255,0.08)",
+                background: v.trim().length >= 1 ? pcolor("rgba(200,160,80,0.7)") : "rgba(255,255,255,0.08)",
                 transition:"background 0.3s ease" }} />
             ))}
           </div>
@@ -1603,13 +1604,13 @@ export function ProfileScreen({ onDone, T }) {
             className={isValid ? "sa-btn sa-btn-pulse" : ""}
             style={{
               width:"100%", padding:"16px", borderRadius:18,
-              border: isValid ? "1px solid rgba(200,160,80,0.3)" : "1px solid rgba(255,255,255,0.05)",
+              border: isValid ? pcss("1px solid rgba(200,160,80,0.3)") : "1px solid rgba(255,255,255,0.05)",
               background: done ? "linear-gradient(155deg, rgba(60,140,80,0.5), rgba(40,100,60,0.4))" : isValid ? "linear-gradient(155deg, #3A2C10 0%, #2A1F0E 100%)" : "rgba(255,255,255,0.03)",
               color: done ? GREEN : isValid ? CREAM : "#3C3428",
               fontSize:14, fontWeight:"bold", cursor: isValid ? "pointer" : "default",
               fontFamily:"Georgia, serif", letterSpacing:0.3, transition:"all 0.3s ease",
-              boxShadow: isValid && !done ? "0 6px 22px rgba(0,0,0,0.4), 0 2px 0 rgba(210,170,70,0.22) inset, 0 -2px 4px rgba(0,0,0,0.38) inset" : "none",
-              borderTop: isValid && !done ? "1px solid rgba(220,175,75,0.50)" : "1px solid rgba(255,255,255,0.05)",
+              boxShadow: isValid && !done ? pcss("0 6px 22px rgba(0,0,0,0.4), 0 2px 0 rgba(210,170,70,0.22) inset, 0 -2px 4px rgba(0,0,0,0.38) inset") : "none",
+              borderTop: isValid && !done ? pcss("1px solid rgba(220,175,75,0.50)") : "1px solid rgba(255,255,255,0.05)",
             }}>
             {done ? "✓ Добро пожаловать!" : saving ? "Сохраняем..." : "Начать обучение →"}
           </button>

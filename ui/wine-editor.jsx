@@ -38,6 +38,7 @@
 // инфу которую он к примеру не знает?» — «Да, давай сделаем». «Поискать в интернете» — для позиций, о которых AI своих знаний
 // не хватило («AI не нашёл»): по одной, BULK_PAR сразу (api/wine-import.js, "gaps" с web: true); нашлось — поля с пометкой
 // «AI» и ссылки, откуда взято (видно в «Проверке подряд» и в форме); не нашлось — позиция больше не предлагается.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { TasteEdit } from "./taste";   // v132: вкус по шкалам
 import { titleParts } from "../lib/bar-view";   // v128: «Русское / Original» — в две строки
@@ -146,7 +147,7 @@ export function WineEditor({ T, a11y, profile, onBack, startEditId, kind = "wine
   const blank = () => (K.kind === "spirit" ? blankSpirit(K) : blankWine());
   const askAi = (body) => askAiFull(K.kind === "wine" ? body : { ...body, kind: K.kind }).then((j) => j.wines);
   const askAiK = (body) => askAiFull(K.kind === "wine" ? body : { ...body, kind: K.kind });
-  const gold = a11y ? "#7A5D2A" : GOLD, text = T.modTitle.color, sub = T.modSub.color;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD, text = T.modTitle.color, sub = T.modSub.color;
   const red = a11y ? "#A33A2A" : "#E07878", amber = a11y ? "#8A5A12" : "#E4B36A", green = a11y ? "#2E7D52" : "#5DBB8A";
   const restaurant = (profile && profile.restaurant) || "";
   const who = profile ? [profile.name, profile.surname].filter(Boolean).join(" ") : "";
@@ -277,7 +278,7 @@ export function WineEditor({ T, a11y, profile, onBack, startEditId, kind = "wine
 
   // ── стили (метки линзы — как у редактора коктейлей) ──
   const inputSt = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 12, border: `1px solid ${gold}44`, background: a11y ? "rgba(255,255,255,0.6)" : "rgba(255,248,230,0.05)", color: text, fontSize: 14, fontFamily: SERIF, outline: "none" };
-  const pill = (on, extra) => ({ padding: "6px 11px", borderRadius: 999, fontSize: 13, fontFamily: SERIF, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(214,178,102,0.16)") : "transparent", color: on ? text : sub, whiteSpace: "nowrap", ...extra });
+  const pill = (on, extra) => ({ padding: "6px 11px", borderRadius: 999, fontSize: 13, fontFamily: SERIF, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(214,178,102,0.16)")) : "transparent", color: on ? text : sub, whiteSpace: "nowrap", ...extra });
   // v123, владелец (снимок): «Кнопки слиплись». У T.doneBtn свой marginTop, и в стиле он стоит раньше margin: 0 — отступ
   // сверху у кнопки (marginTop: 10) вставал на его место и затирался margin: 0. База кнопок — без него.
   const { marginTop: _doneTop, ...doneBase } = T.doneBtn;
@@ -421,7 +422,7 @@ export function WineEditor({ T, a11y, profile, onBack, startEditId, kind = "wine
         <div style={{ padding: "4px 16px 220px" }}>
           {label("Фото бутылки")}
           <div data-lens-card="" data-wine-photo={pic ? pic.state : form.img ? "on" : "none"} style={{ ...card, display: "flex", gap: 12, alignItems: "center", padding: "10px 12px" }}>
-            <div style={{ width: 66, height: 88, flexShrink: 0, borderRadius: 10, overflow: "hidden", display: "grid", placeItems: "center", border: `1px ${picSrc ? "solid" : "dashed"} ${gold}55`, background: a11y ? "rgba(139,106,48,0.06)" : "rgba(255,248,230,0.04)" }}>
+            <div style={{ width: 66, height: 88, flexShrink: 0, borderRadius: 10, overflow: "hidden", display: "grid", placeItems: "center", border: `1px ${picSrc ? "solid" : "dashed"} ${gold}55`, background: a11y ? pcolor("rgba(139,106,48,0.06)") : "rgba(255,248,230,0.04)" }}>
               {picSrc ? <img src={picSrc} alt="" data-wine-pic="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : <BottleGlyph color={gold + "99"} w={20} />}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>

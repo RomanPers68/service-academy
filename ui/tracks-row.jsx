@@ -34,6 +34,7 @@
 // цветом шумели, «Сервис-менеджер» уходил в две строки, «8 %» у своего трека упиралась в подпись. Название трека — в панели
 // по тапу (с «Ступенью» и описанием), весь список — «подробнее ›», свой трек — в строке приветствия; новичку при первом
 // входе — «Твоя роль. Тапни».
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { ROLES } from "../data/roles";
 import { ROLE_SVG } from "./icons";
@@ -177,7 +178,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
     return () => { clearTimeout(t); stop(); };
   }, [openId]);
 
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const pageBg = a11y ? "#F7F0E0" : "#1A1409";
   const text = a11y ? "#2A2113" : "#EFE4C8";
   const btn = { background: "none", border: "none", padding: 0, margin: 0, font: "inherit", color: "inherit", textAlign: "left", cursor: "pointer" };
@@ -207,13 +208,13 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
         <span style={{ position: "relative", width: d, height: d, display: "grid", placeItems: "center", opacity: x.open ? 1 : 0.7 }}>
           <svg aria-hidden width={d} height={d} viewBox={`0 0 ${d} ${d}`} style={{ position: "absolute", inset: 0 }}>
             <circle cx={d / 2} cy={d / 2} r={R} fill="none" strokeWidth={x.open ? 2.5 : 1.5}
-              stroke={a11y ? (x.open ? "rgba(120,90,30,0.2)" : "rgba(120,90,30,0.25)") : (x.open ? "rgba(200,169,110,0.2)" : "rgba(200,169,110,0.18)")} strokeDasharray={x.open ? undefined : "2.5 3.5"} />
+              stroke={a11y ? (x.open ? pcolor("rgba(120,90,30,0.2)") : pcolor("rgba(120,90,30,0.25)")) : (x.open ? pcolor("rgba(200,169,110,0.2)") : pcolor("rgba(200,169,110,0.18)"))} strokeDasharray={x.open ? undefined : "2.5 3.5"} />
             {x.open && x.pct > 0 ? <circle cx={d / 2} cy={d / 2} r={R} fill="none" strokeWidth="2.5" strokeLinecap="round" stroke={x.cur ? GOLD : ic}
               strokeDasharray={`${(CC * Math.min(100, x.pct)) / 100} ${CC}`} transform={`rotate(-90 ${d / 2} ${d / 2})`} /> : null}
           </svg>
           {/* плоское стекло без блика — как кнопка AI; у своего трека золотая оправа; выбранный — оправа цвета трека и свечение */}
           <span aria-hidden data-orb-glass="" className={nudgeOn && x.cur ? "sa-orb-nudge" : undefined} style={{ position: "absolute", inset: 5, borderRadius: "50%", "--tint": x.open ? ic + "55" : "transparent",
-            background: x.open ? `${ic}${sel ? "33" : "1F"}` : (a11y ? "rgba(120,90,30,0.08)" : "rgba(255,255,255,0.04)"),
+            background: x.open ? `${ic}${sel ? "33" : "1F"}` : (a11y ? pcolor("rgba(120,90,30,0.08)") : "rgba(255,255,255,0.04)"),
             boxShadow: sel
               ? `inset 0 0 0 1.5px ${selRing}, 0 0 0 3px ${selRing}33, 0 0 18px ${selRing}66`
               : `inset 0 0 0 ${x.cur ? 1.5 : 1}px ${x.cur ? gold : x.open ? ic + "55" : frame}${x.cur ? `, 0 0 16px ${GOLD}55` : ""}`,
@@ -252,7 +253,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
       <div style={{ marginTop: 7, display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
         <span style={{ ...label, color: x.open ? c : T.modSub.color, opacity: 0.95 }}>{trackEyebrow(x.r.id)}</span>
         {x.open ? (<>
-          <div aria-hidden data-track-bar="" style={{ flex: 1, minWidth: 24, height: 3, borderRadius: 3, background: a11y ? "rgba(120,90,40,0.16)" : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
+          <div aria-hidden data-track-bar="" style={{ flex: 1, minWidth: 24, height: 3, borderRadius: 3, background: a11y ? pcolor("rgba(120,90,40,0.16)") : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
             <div style={{ width: `${Math.max(pct, pct ? 3 : 0)}%`, height: "100%", borderRadius: 3, background: `linear-gradient(90deg, ${c}99, ${c})`, boxShadow: pct ? `0 0 6px ${c}88` : "none" }} />
           </div>
           <span style={{ ...(pct ? mono : label), color: T.modSub.color }}>{pct ? `${pct}%` : "не начат"}</span>
@@ -269,7 +270,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
   const notchX = selIdx >= 0 ? centerOf(selIdx) : 0;
   const panel = ex ? (() => {
     const c = ex.open ? (a11y ? inkOf(ex.r.color, true) : ex.r.color) : "#8A8070";
-    const glass = a11y ? "rgba(246,238,220,0.72)" : "rgba(200,169,110,0.08)";
+    const glass = a11y ? "rgba(246,238,220,0.72)" : pcolor("rgba(200,169,110,0.08)");
     const notchPct = rowW ? Math.round((notchX / rowW) * 100) : 50;
     return (
       <div ref={panelRef} data-track-open={ex.r.id} style={{ position: "relative", overflow: "hidden", marginTop: MT }}>
@@ -286,7 +287,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
             // без внешней тени: обёртка с overflow: hidden (нужна для раскрытия по высоте) срезала бы её — у
             // скруглённых углов проступали тёмные прямоугольники; плоское стекло — как у кружков и кнопки AI
-            boxShadow: `inset 0 0 0 1px ${c}${ex.open ? "59" : "33"}, inset 0 0 22px ${a11y ? "rgba(255,255,255,0.45)" : "rgba(255,230,170,0.06)"}` }}>
+            boxShadow: `inset 0 0 0 1px ${c}${ex.open ? "59" : "33"}, inset 0 0 22px ${a11y ? "rgba(255,255,255,0.45)" : pcolor("rgba(255,230,170,0.06)")}` }}>
           {/* светлая черта на кромке под язычком */}
           <span aria-hidden data-track-line="" style={{ position: "absolute", top: 0, left: notchX - 22, width: 44, height: 2, borderRadius: 2, background: `linear-gradient(90deg, transparent, ${c}, transparent)`, opacity: ex.open ? 0.9 : 0.5, transition: `left .35s ${EASE}` }} />
           {/* водяной знак */}
@@ -301,7 +302,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
           </div>
           <button type="button" data-track-close="" data-lens="disc" data-lens-x="" aria-label="Свернуть" onClick={(e) => { e.stopPropagation(); vibrate("light"); close(); }}
             style={{ ...btn, position: "absolute", top: 8, right: 8, width: 22, height: 22, borderRadius: "50%", display: "grid", placeItems: "center",
-              color: T.modSub.color, fontSize: 13, lineHeight: 1, background: a11y ? "rgba(120,90,30,0.08)" : "rgba(255,255,255,0.06)" }}>×</button>
+              color: T.modSub.color, fontSize: 13, lineHeight: 1, background: a11y ? pcolor("rgba(120,90,30,0.08)") : "rgba(255,255,255,0.06)" }}>×</button>
         </div>
       </div>
     );
@@ -313,12 +314,12 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
       {nudgeOn ? (
         <button type="button" data-track-nudge="tag" className="sa-hintin" onClick={() => pick(role)} aria-label="Открыть твою роль"
           style={{ ...btn, position: "absolute", top: 0, left: nleft, width: NW, height: NH, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", border: `1px solid ${a11y ? "rgba(150,112,40,0.45)" : "rgba(214,178,102,0.45)"}`,
+            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", border: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`,
             boxShadow: a11y ? "0 6px 18px rgba(60,42,10,0.22), inset 0 1px 0 rgba(255,255,255,0.9)" : `0 8px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px ${GOLD}22`,
             color: text, fontFamily: "Georgia, serif", fontSize: 13, whiteSpace: "nowrap", zIndex: 3 }}>
           <span>Твоя роль. <b style={{ color: gold, fontWeight: "bold" }}>Тапни</b></span>
           <span aria-hidden style={{ position: "absolute", left: Math.max(10, Math.min(ncx - nleft - 6, NW - 22)), bottom: -6, width: 12, height: 12, transform: "rotate(45deg)",
-            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", borderRight: `1px solid ${a11y ? "rgba(150,112,40,0.45)" : "rgba(214,178,102,0.45)"}`, borderBottom: `1px solid ${a11y ? "rgba(150,112,40,0.45)" : "rgba(214,178,102,0.45)"}` }} />
+            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", borderRight: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`, borderBottom: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}` }} />
         </button>
       ) : null}
       <div data-tracks-nodes="" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

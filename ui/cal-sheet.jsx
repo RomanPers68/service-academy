@@ -2,6 +2,7 @@
 // телефона сам забирает смены (api/cal.js на Vercel) и обновляет их, когда меняется график. «Подписаться» открывает в
 // браузере страницу с кнопкой «Добавить в календарь» (iPhone и компьютер сразу предлагают подписаться), там же — как
 // добавить в Google Календарь; «Скопировать ссылку»; «Сбросить ссылку» — если отдал её кому-то (старая перестанет работать).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
@@ -9,8 +10,8 @@ import { vibrate } from "../lib/utils";
 import { serverMissing } from "../lib/server-text";
 
 const C = (a11y) => (a11y
-  ? { text: "#2A1F0E", sub: "#6B5B40", gold: "#7A5D2A", line: "rgba(150,112,40,0.30)", bg: "rgba(250,242,222,0.62)", ok: "#2C6B48", bad: "#A33A2A" }
-  : { text: "#EFE4C8", sub: "#A99B7E", gold: "#D9B87C", line: "rgba(214,178,102,0.32)", bg: "rgba(255,250,238,0.035)", ok: "#8AD8AF", bad: "#E07878" });
+  ? { text: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5D2A"), line: pcolor("rgba(150,112,40,0.30)"), bg: "rgba(250,242,222,0.62)", ok: "#2C6B48", bad: "#A33A2A" }
+  : { text: "#EFE4C8", sub: "#A99B7E", gold: pcolor("#D9B87C"), line: pcolor("rgba(214,178,102,0.32)"), bg: "rgba(255,250,238,0.035)", ok: "#8AD8AF", bad: "#E07878" });
 const MON = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const WD = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
 const ymdNow = () => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
@@ -77,7 +78,7 @@ export function CalSheet({ a11y, admin = false, onClose }) {
     load(true).then((r) => { if (r) { vibrate("success"); setMsg("Ссылка новая. Старая подписка больше не обновляется: подпишись заново."); } });
   };
   const note = (t, color) => <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.5, color: color || c.sub }}>{t}</p>;
-  const mainBtn = { display: "block", width: "100%", marginTop: 14, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+  const mainBtn = { display: "block", width: "100%", marginTop: 14, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const ghostBtn = { display: "block", width: "100%", marginTop: 8, padding: 12, borderRadius: 999, cursor: "pointer", background: "transparent", border: `1px solid ${c.line}`, color: c.text, fontSize: 14, fontFamily: "Georgia, serif" };
   const today = ymdNow();
   return createPortal(

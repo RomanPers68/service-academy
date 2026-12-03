@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
@@ -97,7 +98,7 @@ const plural3 = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10
 // Тема не пройдена — «Продолжить тему» (её следующий урок), пройдена — «Пройти тест»
 function NextTestCta({ T, a11y, nextTest }) {
   if (!nextTest || !nextTest.onOpen) return null;
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   return (
     <div data-mistakes-next="" style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
       <div style={{ fontSize: a11y ? 14 : 13.5, lineHeight: 1.45, color: T.modSub.color, maxWidth: 300, textWrap: "balance" }}>
@@ -109,7 +110,7 @@ function NextTestCta({ T, a11y, nextTest }) {
 }
 
 export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, onBack, noTests = false, live = null, nextTest = null }) {
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const [mkHint, mkHintDone] = useHintOnce("mistakes");
   const [mkStep, setMkStep] = React.useState(0);
   const mkSteps = hintsFor("mistakes");
@@ -158,7 +159,7 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
         <div data-mistakes-empty="new" style={{ textAlign: "center", padding: "60px 24px", color: T.modSub.color }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
             <div style={{ width: 64, height: 64, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center",
-              background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.10)", border: `1px solid ${gold}55` }}>{UI_SVG.target(gold, 30)}</div>
+              background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.10)"), border: `1px solid ${gold}55` }}>{UI_SVG.target(gold, 30)}</div>
           </div>
           <div style={{ ...T.bold, marginBottom: 6 }}>Пока пусто</div>
           <div style={{ fontSize: 14, lineHeight: 1.6, maxWidth: 320, margin: "0 auto" }}>
@@ -804,8 +805,8 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
     </div>
   );
   const dueN = mistakeBank.filter(m => !m.due || m.due <= Date.now()).length;
-  const sub = a11y ? "#6E5C3C" : "#9A865F";
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const sub = a11y ? "#6E5C3C" : pcolor("#9A865F");
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const chip = { display: "inline-flex", alignItems: "center", gap: 3, fontSize: 11.5, color: gold, flexShrink: 0 };
   const pageNext = pageMod && nextFor ? nextFor(pageMod) : null;
   // v32 (Доп. 333): окно страниц трека — k = −2…2 от текущей
@@ -831,7 +832,7 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 9 }}>
           <span style={{ fontSize: 11.5, color: sub, flexShrink: 0 }}>{doneCount} из {totalLessons} · {leftMins > 0 ? `≈ ${_fmtMins(leftMins)}` : "пройдено"}</span>
-          <span style={{ flex: 1, height: 3, borderRadius: 999, overflow: "hidden", background: a11y ? "rgba(120,90,30,0.14)" : "rgba(255,255,255,0.07)" }}>
+          <span style={{ flex: 1, height: 3, borderRadius: 999, overflow: "hidden", background: a11y ? pcolor("rgba(120,90,30,0.14)") : "rgba(255,255,255,0.07)" }}>
             <i style={{ display: "block", height: "100%", borderRadius: 999, width: `${Math.max(progress, progress > 0 ? 2 : 0)}%`, background: role.color }} />
           </span>
           {streak && streak.count > 0 ? (
@@ -959,17 +960,17 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
             style={{ margin:"6px 14px 10px", padding:"12px 13px", borderRadius:18, cursor:"pointer",
               display:"flex", alignItems:"center", gap:12,
               background: a11y
-                ? "linear-gradient(180deg,rgba(236,214,166,0.5),rgba(250,242,222,0.72))"
-                : "linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))",
-              border:`1px solid ${a11y ? "rgba(150,112,40,0.42)" : "rgba(214,178,102,0.4)"}`,
-              borderTop:`1px solid ${a11y ? "rgba(175,135,50,0.58)" : "rgba(226,190,120,0.46)"}`,
+                ? pcss("linear-gradient(180deg,rgba(236,214,166,0.5),rgba(250,242,222,0.72))")
+                : pcss("linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))"),
+              border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.42)") : pcolor("rgba(214,178,102,0.4)")}`,
+              borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.58)") : pcolor("rgba(226,190,120,0.46)")}`,
               boxShadow: a11y
                 ? "inset 0 0 22px rgba(255,255,255,0.6), inset 0 1px 0 rgba(255,255,255,0.95)"
                 : "inset 0 0 22px rgba(255,240,205,0.08), inset 0 1px 0 rgba(255,255,255,0.13)" }}>
             <div style={{ position:"relative", width:48, height:48, flexShrink:0, display:"grid", placeItems:"center" }}>
               <svg width="48" height="48" viewBox="0 0 48 48" style={{ position:"absolute", inset:0 }}>
                 <circle cx="24" cy="24" r="22" fill="none" strokeWidth="2.5"
-                  stroke={a11y ? "rgba(120,90,30,0.2)" : "rgba(200,169,110,0.2)"} />
+                  stroke={a11y ? pcolor("rgba(120,90,30,0.2)") : pcolor("rgba(200,169,110,0.2)")} />
                 <circle cx="24" cy="24" r="22" fill="none" stroke={RC} strokeWidth="2.5" strokeLinecap="round"
                   strokeDasharray={(2 * Math.PI * 22 * pct / 100) + " " + (2 * Math.PI * 22)}
                   transform="rotate(-90 24 24)" />
@@ -988,11 +989,11 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
               <div style={{ fontFamily:"Georgia, serif", fontSize:16, lineHeight:1.25,
                 color: a11y ? "#2A2113" : "#EFE4C8", overflow:"hidden",
                 display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical" }}>{title}</div>
-              <div style={{ fontSize:11.5, color: a11y ? "#6E5C3C" : "#9C8760", marginTop:3, lineHeight:1.4 }}>{meta}</div>
+              <div style={{ fontSize:11.5, color: a11y ? "#6E5C3C" : pcolor("#9C8760"), marginTop:3, lineHeight:1.4 }}>{meta}</div>
             </div>
             <div data-lens-btn="main" style={{ flexShrink:0, padding:"9px 15px", borderRadius:999,
               fontFamily:"Georgia, serif", fontSize:13, fontWeight:"bold", color:"#1A1008",
-              background:`linear-gradient(180deg,#E4C88C,${GOLD})` }}>
+              background:pcss`linear-gradient(180deg,#E4C88C,${GOLD})` }}>
               {started ? "Дальше" : "Начать"}
             </div>
           </div>
@@ -1000,7 +1001,7 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
       })()}
 
       {mistakeBank.filter(m => !m.due || m.due <= Date.now()).length > 0 && onMistakes && (() => {
-        const _g = a11y ? "#7A5D2A" : GOLD;
+        const _g = a11y ? pcolor("#7A5D2A") : GOLD;
         const _n = mistakeBank.filter(m => !m.due || m.due <= Date.now()).length;
         const _w = _n === 1 ? "вопрос" : (_n % 10 >= 2 && _n % 10 <= 4 && (_n % 100 < 10 || _n % 100 >= 20)) ? "вопроса" : "вопросов";
         return (
@@ -1058,7 +1059,7 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
 // Доп. 307: вынесена из ModuleScreen без изменений — её же показывает листаемый трек.
 export function ModuleNextCard({ mod, next, onNext, finish, T, a11y = false }) {
   const frost = frostOf(a11y);
-  const goldA = a11y ? "#7A5D2A" : GOLD;
+  const goldA = a11y ? pcolor("#7A5D2A") : GOLD;
   if (!next) {
     // Доп. 197: конец программы роли — не подпись, а действие: экзамен → сертификат → следующая ступень
     const f = finish || {};
@@ -1072,7 +1073,7 @@ export function ModuleNextCard({ mod, next, onNext, finish, T, a11y = false }) {
             {f.sub && <div style={{ fontSize: 12.5, color: T.modSub.color, marginTop: 2, lineHeight: 1.45 }}>{f.sub}</div>}
           </div>
         </div>
-        {f.cta && <button className="sa-btn" data-lens-btn="main" onClick={go} style={{ marginTop: 12, width: "100%", border: "none", cursor: "pointer", padding: "12px 16px", borderRadius: 999, background: `linear-gradient(180deg,#E4C88C,${GOLD})`, color: "#1a160f", fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold", boxShadow: "0 6px 18px rgba(214,178,102,0.32)" }}>{f.cta}</button>}
+        {f.cta && <button className="sa-btn" data-lens-btn="main" onClick={go} style={{ marginTop: 12, width: "100%", border: "none", cursor: "pointer", padding: "12px 16px", borderRadius: 999, background: pcss`linear-gradient(180deg,#E4C88C,${GOLD})`, color: "#1a160f", fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold", boxShadow: pcss("0 6px 18px rgba(214,178,102,0.32)") }}>{f.cta}</button>}
         {f.secondary && <div onClick={(e) => { e.stopPropagation(); f.secondary.onGo && f.secondary.onGo(); }} style={{ marginTop: 10, fontSize: 12.5, color: goldA, cursor: "pointer" }}>{f.secondary.label} ›</div>}
       </div>
     );
@@ -1093,7 +1094,7 @@ export function ModuleNextCard({ mod, next, onNext, finish, T, a11y = false }) {
         <div style={{ fontFamily: "Georgia, serif", fontSize: 14, color: T.modTitle.color, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{next.lesson.title}</div>
         <div style={{ fontSize: 11, color: T.modSub.color, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{kind}{next.lesson.minutes ? ` · ${next.lesson.minutes} мин` : ""}{pos && lessons.length ? ` · ${pos} из ${lessons.length}` : ""}</div>
       </div>
-      <span data-lens-btn="main" style={{ padding: "9px 14px", borderRadius: 999, flexShrink: 0, background: `linear-gradient(180deg,#E4C88C,${GOLD})`, color: "#1a160f", fontFamily: "Georgia, serif", fontSize: 12.5, fontWeight: "bold", whiteSpace: "nowrap", boxShadow: "0 4px 14px rgba(214,178,102,0.32)" }}>Перейти ›</span>
+      <span data-lens-btn="main" style={{ padding: "9px 14px", borderRadius: 999, flexShrink: 0, background: pcss`linear-gradient(180deg,#E4C88C,${GOLD})`, color: "#1a160f", fontFamily: "Georgia, serif", fontSize: 12.5, fontWeight: "bold", whiteSpace: "nowrap", boxShadow: pcss("0 4px 14px rgba(214,178,102,0.32)") }}>Перейти ›</span>
     </div>
   );
 
@@ -1144,10 +1145,10 @@ function TapAnchored({ x, y, T, children }) {
     position: "absolute", width: 13, height: 13, left: pos.tailLeft, zIndex: 1,
     clipPath: "polygon(0 0, 100% 0, 0 100%)", // только остриё, без внутренней половины
     background: a11y ? "rgba(255,252,244,0.85)" : "rgba(45,34,16,0.85)",
-    border: `1px solid ${a11y ? "rgba(139,106,48,0.4)" : "rgba(200,169,110,0.35)"}`,
+    border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.4)") : pcolor("rgba(200,169,110,0.35)")}`,
     borderRight: "none", borderBottom: "none",
     ...(pos.below
-      ? { top: -7, transform: "rotate(45deg)", borderTopColor: a11y ? "rgba(139,106,48,0.55)" : "rgba(200,169,110,0.5)" }
+      ? { top: -7, transform: "rotate(45deg)", borderTopColor: a11y ? pcolor("rgba(139,106,48,0.55)") : pcolor("rgba(200,169,110,0.5)") }
       : { bottom: -7, transform: "rotate(225deg)" }),
   };
   return (
@@ -1160,7 +1161,7 @@ function TapAnchored({ x, y, T, children }) {
   );
 }
 
-export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quizState, onQuiz, practiceState, setPracticeState, onPracticeChoice, onPracticeNext, T, done, next, onNext, onToModule, skipped, onSkipped,
+export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComplete, quizState, onQuiz, practiceState, setPracticeState, onPracticeChoice, onPracticeNext, T, done, next, onNext, onToModule, skipped, onSkipped,
   mod = null, profile = null, streak = null, mistakeBank = [], onMistakes, onResolveMistake, onFailMistake, wasCompleted = false,
   modules = null, mentorName = "", goal = null, modLeft = null, onAskMentor, onActivity, onContents, onShareChat = null,
   tip = null, onTipGo, onTipLater, onTipShown, a11y = false }) {
@@ -1442,10 +1443,10 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
           {/* Стеклянная подложка для текста урока */}
           <div data-lens-card="" data-lesson-glass="" style={{
             background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-            border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-            borderTop: T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)",
+            border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+            borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)"),
             borderRadius: 22,
-            boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+            boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
             padding: "20px 18px",
             marginBottom: 16,
             position: "relative",
@@ -1453,9 +1454,9 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
             WebkitBackdropFilter: T.lessGlass?.blur || "none",
           }}>
             {/* Верхний блик */}
-            <div style={{ position:"absolute", top:0, left:0, right:0, height:"35%", borderRadius:"22px 22px 50% 50%", background: T.lessGlass?.glare || "linear-gradient(180deg, rgba(200,160,70,0.07) 0%, transparent 100%)", pointerEvents:"none" }} />
+            <div style={{ position:"absolute", top:0, left:0, right:0, height:"35%", borderRadius:"22px 22px 50% 50%", background: T.lessGlass?.glare || pcss("linear-gradient(180deg, rgba(200,160,70,0.07) 0%, transparent 100%)"), pointerEvents:"none" }} />
             {/* Левая грань */}
-            <div style={{ position:"absolute", top:0, left:0, width:1, bottom:0, background: T.lessGlass?.edgeLeft || "linear-gradient(180deg, rgba(200,160,60,0.15) 0%, transparent 60%)", pointerEvents:"none" }} />
+            <div style={{ position:"absolute", top:0, left:0, width:1, bottom:0, background: T.lessGlass?.edgeLeft || pcss("linear-gradient(180deg, rgba(200,160,60,0.15) 0%, transparent 60%)"), pointerEvents:"none" }} />
             {/* Нижняя тень */}
             <div style={{ position:"absolute", bottom:0, left:0, right:0, height:"20%", borderRadius:"0 0 22px 22px", background:"linear-gradient(0deg, rgba(0,0,0,0.12) 0%, transparent 100%)", pointerEvents:"none" }} />
             <div style={{ position:"relative", zIndex:1 }}>
@@ -1548,7 +1549,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
             // v146 (Доп. 467): первая мысль урока — крупным шрифтом заголовков; **выделенное** в ней — золотом
             if (leadInfo && line === leadInfo.line && (!cardMode || cardIdx === 0) && !leadSeen.v) {
               leadSeen.v = true;
-              const hi = T.a11y ? "#7A5A1E" : "#E8C983";
+              const hi = T.a11y ? pcolor("#7A5A1E") : pcolor("#E8C983");
               const lead = leadInfo.lead.includes("**")
                 ? leadInfo.lead.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, k) => (part.startsWith("**") && part.endsWith("**")
                   ? <span key={k} style={{ color: hi }}>{typo(part.slice(2, -2))}</span> : <React.Fragment key={k}>{highlightTerms(part, undefined, line)}</React.Fragment>))
@@ -1742,7 +1743,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
               {[1,2,3].map(h=><span key={h} style={{ display:"inline-flex", color:RED, opacity:h<=practiceState.lives?1:0.25, transition:"opacity 0.3s" }}><Sign n="heartFull" s={17} /></span>)}
             </div>
             <div style={{ display:"flex", alignItems:"center", gap:6 }}>
-              <div style={{ background:"rgba(212,168,90,0.2)", borderRadius:18, padding:"4px 12px", border:"1px solid rgba(212,168,90,0.4)" }}>
+              <div style={{ background:pcolor("rgba(212,168,90,0.2)"), borderRadius:18, padding:"4px 12px", border:pcss("1px solid rgba(212,168,90,0.4)") }}>
                 <span style={{ color:GOLD_SOFT, fontSize:12.5, fontWeight:"bold", display:"inline-flex", alignItems:"center", gap:4 }}><Sign n="star" s={13} />{practiceState.score}</span>
               </div>
               {tb ? <button className="sa-btn" data-lens-btn="soft" data-lens-ink="" onClick={() => switchView(true)} aria-label="Вид «у стола»" style={{ background:"transparent", border:`1px solid ${color}88`, borderRadius:18, padding:"4px 10px", color: T.modSub.color, fontSize:11.5, cursor:"pointer", fontFamily:"Georgia, serif" }}>у стола</button> : null}
@@ -1750,7 +1751,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
           </div>
           <div style={{ display:"flex", gap:2 }}>
             {situations.map((_,i)=>(
-              <div key={i} style={{ flex:1, height:3, borderRadius:3, background:i<practiceState.step?GREEN:i===practiceState.step?color:"rgba(200,169,110,0.18)", transition:"background 0.3s" }} />
+              <div key={i} style={{ flex:1, height:3, borderRadius:3, background:i<practiceState.step?GREEN:i===practiceState.step?color:pcolor("rgba(200,169,110,0.18)"), transition:"background 0.3s" }} />
             ))}
           </div>
         </div>
@@ -1759,7 +1760,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
           {/* Комбо */}
           {practiceState.combo>=2 && (
             <div style={{ textAlign:"center", marginBottom:8 }} className="sa-fast">
-              <span style={{ background:`linear-gradient(135deg,#D2A85A,#E8C56A)`, borderRadius:18, padding:"3px 14px", fontSize:11, fontWeight:"bold", color:"#fff" }}>
+              <span style={{ background:pcss`linear-gradient(135deg,#D2A85A,#E8C56A)`, borderRadius:18, padding:"3px 14px", fontSize:11, fontWeight:"bold", color:"#fff" }}>
                 <span style={{ display:"inline-flex", alignItems:"center", gap:4 }}><Sign n="flame" s={12} sw={2} />Комбо ×{practiceState.combo} · +20</span>
               </span>
             </div>
@@ -1779,7 +1780,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
           {/* ── ЖАНР: TRUE/FALSE ── */}
           {genre==="truefalse" && (
             <>
-              <div style={{ background: T.a11y ? "rgba(250,242,222,0.55)" : "rgba(255,250,238,0.05)", borderRadius:14, padding:"16px", marginBottom:12, border: T.a11y ? "1px solid rgba(139,106,48,0.3)" : "1px solid rgba(255,255,255,0.13)", boxShadow: T.a11y ? "inset 0 0 18px rgba(255,250,235,0.5)" : "inset 0 0 18px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.1)" }}>
+              <div style={{ background: T.a11y ? "rgba(250,242,222,0.55)" : "rgba(255,250,238,0.05)", borderRadius:14, padding:"16px", marginBottom:12, border: T.a11y ? pcss("1px solid rgba(139,106,48,0.3)") : "1px solid rgba(255,255,255,0.13)", boxShadow: T.a11y ? "inset 0 0 18px rgba(255,250,235,0.5)" : "inset 0 0 18px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.1)" }}>
                 <div style={{ ...labelStyle(13), color:T.modSub.color, marginBottom:6 }}>Утверждение</div>
                 <div style={{ color:T.para.color, fontSize:14, lineHeight:1.7, fontStyle:"italic" }}>«{sit.statement}»</div>
               </div>
@@ -1824,7 +1825,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
           {/* ── ЖАНР: EMPATHY (роль гостя) ── */}
           {genre==="empathy" && (
             <>
-              <div className="sa-fast" style={{ ...T.simScen, background:"rgba(200,169,110,0.12)", borderRadius:14, padding:"14px", marginBottom:6, border:"1px solid rgba(200,169,110,0.25)" }}>
+              <div className="sa-fast" style={{ ...T.simScen, background:pcolor("rgba(200,169,110,0.12)"), borderRadius:14, padding:"14px", marginBottom:6, border:pcss("1px solid rgba(200,169,110,0.25)") }}>
                 <div style={{ ...labelStyle(13), color:GOLD_SOFT, marginBottom:6, display:"flex", alignItems:"center", gap:6 }}>{GAME_SVG.thought(GOLD_SOFT, 13)}<span>Мысли гостя</span></div>
                 <div style={{ color:T.para.color, fontSize:14, lineHeight:1.7, fontStyle:"italic" }}>«{sit.guestThought}»</div>
               </div>
@@ -1942,7 +1943,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
       <div style={T.screen}>
         <div style={{ ...T.lessHead, gap: 8 }}><button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={() => { commitPending(); onBack(); }}>‹</button>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div data-quiz-kind style={{ ...labelStyle(light ? 14.5 : 13), color: light ? "#7A5A1E" : GOLD, marginBottom: 2 }}>{isInfo(mod) ? "Самопроверка" : "Тест"} · {nQ} {nQ % 10 === 1 && nQ % 100 !== 11 ? "вопрос" : (nQ % 10 >= 2 && nQ % 10 <= 4 && (nQ % 100 < 10 || nQ % 100 >= 20)) ? "вопроса" : "вопросов"}</div>
+            <div data-quiz-kind style={{ ...labelStyle(light ? 14.5 : 13), color: light ? pcolor("#7A5A1E") : GOLD, marginBottom: 2 }}>{isInfo(mod) ? "Самопроверка" : "Тест"} · {nQ} {nQ % 10 === 1 && nQ % 100 !== 11 ? "вопрос" : (nQ % 10 >= 2 && nQ % 10 <= 4 && (nQ % 100 < 10 || nQ % 100 >= 20)) ? "вопроса" : "вопросов"}</div>
             <div data-quiz-title style={{ ...T.lessHeadTitle, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{quizTopic(lesson.title)}</div>
           </div>
           <QuizPlates mistakes={mistakesNow} light={light} justBroke={pendingBad} />
@@ -1984,7 +1985,7 @@ export function LessonScreen({ lesson, color="#C8A96E", onBack, onComplete, quiz
   return null;
 }
 
-export function GlossaryScreen({ T, onBack, color = "#C8A96E", a11y, saved = {}, onToggleFav = () => {}, onSetNote = () => {} }) {
+export function GlossaryScreen({ T, onBack, color = pcolor("#C8A96E"), a11y, saved = {}, onToggleFav = () => {}, onSetNote = () => {} }) {
   const [search, setSearch] = React.useState("");
   // Подсказка одна на всех: содержание глоссария от роли не зависит.
   const [gHint, gHintDone] = useHintOnce("glossary");
@@ -2066,7 +2067,7 @@ export function GlossaryScreen({ T, onBack, color = "#C8A96E", a11y, saved = {},
           const card = (
           <div key={"t" + i} data-lens-card="" style={{ ...T.modCard, marginBottom:10, padding:"12px 14px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:6 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8, width:"100%" }}>
-              <div style={{ color: a11y ? BROWN_GOLD : "#E8C87A", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, flex:1 }}>{g.term}</div>
+              <div style={{ color: a11y ? BROWN_GOLD : pcolor("#E8C87A"), fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, flex:1 }}>{g.term}</div>
               <button onClick={() => onToggleFav(k)} aria-label={fav ? "Убрать из избранного" : "В избранное"} title={fav ? "Убрать из избранного" : "В избранное"}
                 style={{ background:"none", border:"none", cursor:"pointer", fontSize:21, lineHeight:1, padding:"0 2px", color: fav ? color : (a11y ? "#9A8A6A" : "#6B5E48") }}>
                 {fav ? "★" : "☆"}

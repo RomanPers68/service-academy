@@ -4,8 +4,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { dockFit, DOCK_MIN } from "../lib/dock-fit.js";
 import { HINTS } from "../data/hints.js";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 
 describe("v65: размер кружков ленты (dockFit)", () => {
   // ширины ряда — замер в браузере (без SOS): 393 → 282, 375 → 268, 360 → 253, 320 → 213; самая длинная подпись

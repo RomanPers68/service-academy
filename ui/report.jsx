@@ -5,6 +5,7 @@
 // Выгрузка: Excel по всей команде и PDF-карточка (одного или всех). Сотруднику — своя
 // карточка. Данные — этап 23 в Supabase; без него экран честно говорит, что нужно.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { MODULES_INDEX } from "../data/modules-index";
@@ -23,7 +24,7 @@ import { inLens, LENS_ALL } from "../lib/org-model";
 import { LiveCheckSummary } from "./live-check-summary";   // v200 (Доп. 525): итоги живой проверки в карточке
 import { lcPerson } from "../lib/live-check-api";
 
-const CSS = `
+const CSS = pcss`
 .rp{min-height:100%;padding:0 0 28px;color:#EFE4C8;font-family:Georgia,serif}
 .rp-top{display:flex;align-items:center;gap:8px;padding:14px 14px 4px}
 .rp-back{background:none;border:0;padding:0 6px;cursor:pointer;color:#D9B87C;font:25px/1 Georgia,serif}
@@ -461,7 +462,7 @@ function PersonView({ m, live = null }) {   // live — v200: раздел «Ж�
         {m.weak.map((w) => (
           <div className="rp-weak" key={w.track + w.topic}>
             <div className="tt"><b>{w.topic}</b><span>{w.why}</span></div>
-            {w.total ? <div className="pb"><div className="rp-bar"><i style={{ width: Math.max(4, w.rate) + "%", background: w.rate >= 50 ? "#C0624B" : "#C8A96E" }} /></div>{w.rate}% ошибок</div> : null}
+            {w.total ? <div className="pb"><div className="rp-bar"><i style={{ width: Math.max(4, w.rate) + "%", background: w.rate >= 50 ? "#C0624B" : pcolor("#C8A96E") }} /></div>{w.rate}% ошибок</div> : null}
           </div>
         ))}
       </section>
@@ -527,7 +528,7 @@ function PersonView({ m, live = null }) {   // live — v200: раздел «Ж�
           <div className="rp-days" role="img" aria-label={"Занимался " + m.activity.active14 + " из 14 дней"}>
             {m.activity.days.map((d) => (
               <div className="rp-day" key={d.day} title={d.date + ": шагов " + (d.steps + d.fix) + (d.warm ? ", разминка" : "")}>
-                <div className="col">{d.steps + d.fix ? <i style={{ height: Math.max(8, ((d.steps + d.fix) / maxDay) * 100) + "%", background: (mt && mt.color) || "#C8A96E" }} /> : null}</div>
+                <div className="col">{d.steps + d.fix ? <i style={{ height: Math.max(8, ((d.steps + d.fix) / maxDay) * 100) + "%", background: (mt && mt.color) || pcolor("#C8A96E") }} /> : null}</div>
                 <span className={"w" + (d.warm ? "" : " no")} />
                 <span className="d">{d.label}</span>
                 <span className="d">{d.date}</span>

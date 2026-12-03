@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { prgb, pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
@@ -54,8 +55,8 @@ const WaxSealMini = ({ size = 15, rot = 0 }) => (
 );
 // v150 (Доп. 474): на тёмной плитке пустые печати почти сливались с фоном — тонкое золотое кольцо (размер тот же: border-box)
 const EmptySealSlot = ({ a11y }) => (
-  <div data-seal-empty="" style={{ width: 13, height: 13, borderRadius: "50%", flexShrink: 0, boxSizing: "border-box", background: a11y ? "rgba(120,90,40,0.18)" : "rgba(0,0,0,0.28)",
-    border: a11y ? "none" : "1px solid rgba(200,169,110,0.42)", boxShadow: "inset 0 1.5px 3px rgba(0,0,0,0.35)" }} />
+  <div data-seal-empty="" style={{ width: 13, height: 13, borderRadius: "50%", flexShrink: 0, boxSizing: "border-box", background: a11y ? pcolor("rgba(120,90,40,0.18)") : "rgba(0,0,0,0.28)",
+    border: a11y ? "none" : pcss("1px solid rgba(200,169,110,0.42)"), boxShadow: "inset 0 1.5px 3px rgba(0,0,0,0.35)" }} />
 );
 // v159 (Доп. 484): первый пустой кружок — бледный оттиск следующей печати в кольце: кольцо показывает, сколько уроков
 // роли пройдено до экзамена (за сданный экзамен и дают печать). Владелец на совет Google «силуэты и кольцо прогресса
@@ -66,8 +67,8 @@ const NextSealSlot = ({ a11y, pct = 0, ready = false }) => {
   return (
     <svg data-seal-next={p} data-seal-ready={ready ? "" : undefined} role="img" aria-label={ready ? "Следующая печать: уроки пройдены, остался экзамен" : `Следующая печать: до экзамена пройдено ${p}%`}
       width="17" height="17" viewBox="0 0 24 24" style={{ flexShrink: 0, display: "block", margin: "-2px -1px", overflow: "visible" }}>
-      <circle cx="12" cy="12" r={R} fill={a11y ? "rgba(120,90,40,0.10)" : "rgba(0,0,0,0.22)"} stroke={a11y ? "rgba(120,90,40,0.26)" : "rgba(200,169,110,0.28)"} strokeWidth="1.5" />
-      {p > 0 ? <circle data-seal-ring="" cx="12" cy="12" r={R} fill="none" stroke={a11y ? "#7A5D2A" : "#E8C983"} strokeWidth="2.1" strokeLinecap="round"
+      <circle cx="12" cy="12" r={R} fill={a11y ? pcolor("rgba(120,90,40,0.10)") : "rgba(0,0,0,0.22)"} stroke={a11y ? pcolor("rgba(120,90,40,0.26)") : pcolor("rgba(200,169,110,0.28)")} strokeWidth="1.5" />
+      {p > 0 ? <circle data-seal-ring="" cx="12" cy="12" r={R} fill="none" stroke={a11y ? pcolor("#7A5D2A") : pcolor("#E8C983")} strokeWidth="2.1" strokeLinecap="round"
         strokeDasharray={`${(LEN * p / 100).toFixed(2)} ${LEN.toFixed(2)}`} transform="rotate(-90 12 12)" /> : null}
       <g opacity={ready ? 0.9 : a11y ? 0.36 : 0.5} transform="translate(12 12) scale(0.62) translate(-12 -12)">
         <path d={_WAX_BLOB} fill={a11y ? "#96331F" : "#B84C32"} />
@@ -90,11 +91,11 @@ const calmMotion = () => {
 const saFrame = (a11y, level = "mid") => {
   // Демо-кромка .ice: ровная, один цвет для всех кнопок главной
   const k = level === "full" ? 1 : 0.85;
-  return a11y ? `rgba(139,106,48,${0.30 * k})` : `rgba(255,255,255,${0.13 * k})`;
+  return a11y ? `rgba(${prgb("#8B6A30")},${0.30 * k})` : `rgba(255,255,255,${0.13 * k})`;   // v236: кромка — в палитре
 };
 const saInner = (a11y) => a11y
   ? "rgba(250,242,222,0.60)"
-  : "rgba(226,186,116,0.11)";
+  : pcolor("rgba(226,186,116,0.11)");
 // Первый непройденный урок роли — для карточки «Твой трек»
 export const nextLessonOf = (mods = [], completed = {}, quizDone = {}) => {
   for (const m of mods) for (const l of (m.lessons || [])) {
@@ -297,7 +298,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
   // «не X, а Y» — любимый шаблон нейросетей, владелец выбрал короткий вариант (23.10, «2😉»). В уроке «Что такое сервис?»
   // фраза прежняя — там вокруг неё объяснение.
   const quote = (
-    <div data-tracks-quote="" style={{ margin: F.quoteMt + "px 16px " + FT.quoteMb + "px", padding: F.quotePt + "px 14px " + F.quotePb + "px", borderLeft:"2px solid #D2A85A44" }}>
+    <div data-tracks-quote="" style={{ margin: F.quoteMt + "px 16px " + FT.quoteMb + "px", padding: F.quotePt + "px 14px " + F.quotePb + "px", borderLeft:pcss("2px solid #D2A85A44") }}>
       <span style={{ color:T.modSub.color, fontSize:12.5, fontStyle:"italic", lineHeight:1.6 }}>
         «Сервис — это забота»
       </span>
@@ -315,10 +316,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
         {/* Доп. 146: свет по времени суток — утром теплее и светлее, вечером глубже и золотистее */}
         {(() => {
           const h = new Date().getHours();
-          const L = h < 6  ? { a: "#A88A5A", b: "#4A5E8A", k: 0.85 }   // ночь — приглушённое золото, синева
-                  : h < 12 ? { a: "#F0C58A", b: "#9EC0A7", k: 1.25 }   // утро — персик, свежая зелень
-                  : h < 18 ? { a: "#C8A96E", b: "#7C9E87", k: 1.0 }    // день — как было
-                  :          { a: "#D9A44A", b: "#6A5A9E", k: 1.15 };   // вечер — густое золото, лиловая тень
+          const L = h < 6  ? { a: pcolor("#A88A5A"), b: "#4A5E8A", k: 0.85 }   // ночь — приглушённое золото, синева
+                  : h < 12 ? { a: pcolor("#F0C58A"), b: "#9EC0A7", k: 1.25 }   // утро — персик, свежая зелень
+                  : h < 18 ? { a: pcolor("#C8A96E"), b: "#7C9E87", k: 1.0 }    // день — как было
+                  :          { a: pcolor("#D9A44A"), b: "#6A5A9E", k: 1.15 };   // вечер — густое золото, лиловая тень
           const al = (hex, a) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, "0");
           return (<>
             <div style={{ position:"absolute", top:-60, left:-40, width:220, height:220, borderRadius:"50%", background:`radial-gradient(circle, ${al(L.a, 0.14 * L.k)} 0%, transparent 70%)`, pointerEvents:"none", transition:"background 1.2s" }} />
@@ -544,19 +545,19 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           // уходило одно. Видит плашку, как и раньше, владелец.
           const go = onLeaderboard ? () => onLeaderboard() : null;
           const ini = lead ? ((lead.name || "?").slice(0, 1) + (lead.surname || "").slice(0, 1)).toUpperCase() : "";
-          const pg = a11y ? "#7A5D2A" : "#C8A96E";
+          const pg = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
           // с кружком не рвутся имя и фамилия; третье слово и очень длинное имя переносятся
           const leadWords = lead ? lead.full.split(/\s+/).filter(Boolean) : [], leadKeep = leadWords.slice(0, 2).join(" ").length <= 30 ? 2 : 1;
           const leadFirst = leadWords.slice(0, leadKeep).join(" "), leadRest = leadWords.slice(leadKeep).join(" ");
           return (
             // v44 (Доп. 357): плотнее; в светлой теме — тёмное золото (раньше #C8A96E на кремовом почти не читался)
             <div data-pulse="" style={{ margin:"0 14px 8px", padding:"6px 12px", borderRadius:12, fontSize:11, lineHeight:1.4,
-              color: T.modSub.color, background: a11y ? "rgba(255,250,238,0.55)" : "rgba(200,169,110,0.06)",
-              border: a11y ? "1px solid rgba(150,112,40,0.3)" : "1px solid rgba(200,169,110,0.22)", fontFamily:"Georgia, serif",
+              color: T.modSub.color, background: a11y ? "rgba(255,250,238,0.55)" : pcolor("rgba(200,169,110,0.06)"),
+              border: a11y ? pcss("1px solid rgba(150,112,40,0.3)") : pcss("1px solid rgba(200,169,110,0.22)"), fontFamily:"Georgia, serif",
               cursor: go ? "pointer" : "default", WebkitTapHighlightColor:"transparent" }}
               data-pulse-go={go ? "" : undefined} onClick={go || undefined} {...onActivate(go)}
               aria-label={`Пульс недели: ${wk.length} ${word}, в игре ${ppl}${lead ? ", лидер " + lead.full : ""}${go ? ". Открыть рейтинг" : ""}`}>
-              <span style={{ ...labelStyle(a11y ? 13.5 : 12.5), color: a11y ? "#7A5D2A" : "#C8A96E" }}>Пульс недели</span>
+              <span style={{ ...labelStyle(a11y ? 13.5 : 12.5), color: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E") }}>Пульс недели</span>
               {" "}· {wk.length} {word} · {ppl} чел в игре
               {/* кружок — обычная строчная вставка по середине строки (поля вверх и вниз отрицательные: строка не растёт),
                   имя — обычный текст на общей базовой линии: так одинаково в Chrome и в Safari на iPhone. Кружок не
@@ -565,12 +566,12 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                 <span data-pulse-leader="" aria-hidden="true" style={{ position:"relative", display:"inline-grid", placeItems:"center", verticalAlign:"middle", width:22, height:22, margin:"-6px 5px -6px 0", borderRadius:"50%",
                   fontFamily:"Georgia, serif", fontSize:10.5, fontWeight:"bold", letterSpacing:-0.3, lineHeight:1,
                   color: a11y ? "#FFF9EC" : "#1A1008",
-                  background: a11y ? "linear-gradient(135deg, #B08A3E, #7A5D2A)" : "linear-gradient(135deg, #E8C983, #9C7A42)",
-                  boxShadow: a11y ? "0 0 0 1.5px rgba(122,93,42,0.32)" : "0 0 0 1.5px rgba(232,201,131,0.32)" }}>
+                  background: a11y ? pcss("linear-gradient(135deg, #B08A3E, #7A5D2A)") : pcss("linear-gradient(135deg, #E8C983, #9C7A42)"),
+                  boxShadow: a11y ? pcss("0 0 0 1.5px rgba(122,93,42,0.32)") : pcss("0 0 0 1.5px rgba(232,201,131,0.32)") }}>
                   {ini}
                   <FaceImg who={{ name: lead.name, surname: lead.surname, restaurant: lead.restaurant || profile.restaurant || "" }} />
-                  <span data-pulse-crown="" style={{ position:"absolute", top:-6.5, left:"50%", marginLeft:-6, lineHeight:0, transform:"rotate(-9deg)", filter: a11y ? "drop-shadow(0 1px 1px rgba(90,60,20,0.35))" : "drop-shadow(0 1px 1.5px rgba(0,0,0,0.6))" }}>
-                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 16.4L3.3 7.7l4.9 3.5L12 5.3l3.8 5.9 4.9-3.5L19 16.4z" fill={a11y ? "#B8862B" : "#F2D89A"} stroke={a11y ? "#5E4416" : "#3A2A0E"} strokeWidth="1.5" strokeLinejoin="round"/><path d="M5.4 19.7h13.2" stroke={a11y ? "#B8862B" : "#F2D89A"} strokeWidth="2.3" strokeLinecap="round"/></svg>
+                  <span data-pulse-crown="" style={{ position:"absolute", top:-6.5, left:"50%", marginLeft:-6, lineHeight:0, transform:"rotate(-9deg)", filter: a11y ? pcss("drop-shadow(0 1px 1px rgba(90,60,20,0.35))") : "drop-shadow(0 1px 1.5px rgba(0,0,0,0.6))" }}>
+                    <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 16.4L3.3 7.7l4.9 3.5L12 5.3l3.8 5.9 4.9-3.5L19 16.4z" fill={a11y ? pcolor("#B8862B") : pcolor("#F2D89A")} stroke={a11y ? pcolor("#5E4416") : "#3A2A0E"} strokeWidth="1.5" strokeLinejoin="round"/><path d="M5.4 19.7h13.2" stroke={a11y ? pcolor("#B8862B") : pcolor("#F2D89A")} strokeWidth="2.3" strokeLinecap="round"/></svg>
                   </span>
                 </span>
                 <span style={{ color: pg }}>{leadFirst}</span>
@@ -594,7 +595,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           const unread = bs ? countUnreadPages(completed, quizDone, examResults) : 0;
           // v159 (Доп. 484): какая печать следующая и сколько до её экзамена (data/reviews.js: nextSealOf)
           const nextSeal = bs && bs.seals < (bs.sealTotal || 0) ? nextSealOf({ role, examResults, progressOf, unlocked: effectiveUnlocked }) : null;
-          const glass = a11y ? "inset 0 0 22px rgba(255,255,255,0.5), 0 4px 12px rgba(120,85,25,0.18)" : "inset 0 0 22px rgba(255,248,230,0.07), 0 5px 16px rgba(0,0,0,0.45)";
+          const glass = a11y ? pcss("inset 0 0 22px rgba(255,255,255,0.5), 0 4px 12px rgba(120,85,25,0.18)") : "inset 0 0 22px rgba(255,248,230,0.07), 0 5px 16px rgba(0,0,0,0.45)";
           // border-box: основа 150 px — вместе с полями и рамкой, иначе плитка с полями шире соседки и ряд переносится раньше
           const tile = { flex:"1 1 150px", minWidth:0, boxSizing:"border-box", position:"relative", borderRadius:14, cursor:"pointer", background: saInner(a11y), boxShadow: glass };
           return (
@@ -606,10 +607,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                   {unread > 0 && (
                     <div style={{ position:"absolute", top:-6, right:10, zIndex:2, minWidth:18, height:18, borderRadius:9, padding:"0 5px",
                       display:"flex", alignItems:"center", justifyContent:"center",
-                      background:"linear-gradient(135deg, #E8C983 0%, #C8A96E 55%, #7A5D2A 100%)",
+                      background:pcss("linear-gradient(135deg, #E8C983 0%, #C8A96E 55%, #7A5D2A 100%)"),
                       color:"#1A1008", fontSize: a11y ? 11 : 10.5, fontWeight:"bold", fontFamily:"Georgia, serif", lineHeight:1,
                       border: a11y ? "1.5px solid #F5EFE2" : "1.5px solid #1A1008",
-                      boxShadow:"0 2px 8px rgba(0,0,0,0.35), 0 0 10px rgba(200,169,110,0.45)" }}>{unread}</div>
+                      boxShadow:pcss("0 2px 8px rgba(0,0,0,0.35), 0 0 10px rgba(200,169,110,0.45)") }}>{unread}</div>
                   )}
                   <div style={{ overflow:"hidden", position:"relative", borderRadius:12.5, height:"100%", display:"flex", flexDirection:"column" }}>
                     {/* ляссе */}
@@ -629,7 +630,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                         </span>
                       </div>
                     </div>
-                    <div style={{ height:2.5, background: a11y ? "rgba(120,90,40,0.18)" : "rgba(0,0,0,0.45)" }}>
+                    <div style={{ height:2.5, background: a11y ? pcolor("rgba(120,90,40,0.18)") : "rgba(0,0,0,0.45)" }}>
                       <div style={{ width:`${bs.total ? Math.round((bs.pages / bs.total) * 100) : 0}%`, height:"100%", background:`linear-gradient(90deg, ${GOLD_SOFT}, ${GOLD})`, boxShadow:`0 0 6px ${GOLD}88` }} />
                     </div>
                   </div>
@@ -771,7 +772,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                   margin:"0 14px " + F.toolsMb + "px", padding: narrow ? "6px 9px" : "6px 10px", borderRadius:999,
                   background: saInner(a11y), border:`1px solid ${saFrame(a11y, "mid")}`,
                   boxShadow: a11y
-                    ? "inset 0 0 22px rgba(255,255,255,0.5), 0 4px 12px rgba(120,85,25,0.18)"
+                    ? pcss("inset 0 0 22px rgba(255,255,255,0.5), 0 4px 12px rgba(120,85,25,0.18)")
                     : "inset 0 0 22px rgba(255,248,230,0.07), 0 5px 16px rgba(0,0,0,0.45)" }}>
                   {/* Прокрутка вбок: высота ряда не растёт, сколько бы инструментов
                       ни добавилось. Квадраты не сжимаются и подписи не режутся —
@@ -857,7 +858,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
         })()}
         {/* v73 (Доп. 386): разделитель — одна тонкая линия, без звёздочки ✦ посередине; высота строки прежняя */}
         <div style={{ display:"flex", alignItems:"center", height:F.divH, padding:"0 20px " + F.divPb + "px" }}>
-          <div style={{ flex:1, height:"1px", background:"linear-gradient(to right, transparent, #D2A85A55, transparent)" }} />
+          <div style={{ flex:1, height:"1px", background:pcss("linear-gradient(to right, transparent, #D2A85A55, transparent)") }} />
         </div>
 
 
@@ -868,7 +869,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               onClick={() => { vibrate("light"); setListOpen((v) => !v); }}
               style={{ width:"100%", background:"none", border:"none", padding:"0 14px " + F.titlePb + "px", display:"flex", alignItems:"center", gap:8, cursor:"pointer", textAlign:"left", scrollMarginTop:"calc(var(--sa-top, 0px) + 12px)" }}>
               <div style={{ ...T.roleSubtitle }}>Треки обучения</div>
-              <div style={{ flex:1, height:1, background:"linear-gradient(to right, #D2A85A33, transparent)" }} />
+              <div style={{ flex:1, height:1, background:pcss("linear-gradient(to right, #D2A85A33, transparent)") }} />
               <div style={{ fontFamily:"Georgia, serif", fontSize:12.5, color: T.modSub.color, whiteSpace:"nowrap" }}>{listOpen ? "Свернуть" : "подробнее"}</div>
               <span aria-hidden style={{ color: goldText(a11y), fontSize:16, lineHeight:1, transform: listOpen ? "rotate(90deg)" : "none", transition:"transform .2s" }}>›</span>
             </button>
@@ -1038,7 +1039,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           v121: в «Линзе» карточки — линзы, значки — линзы, «скоро» — стекло */}
       <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 14px 8px" }}>
         <div style={{ ...T.roleSubtitle }}>На подходе</div>
-        <div style={{ flex:1, height:"1px", background:"linear-gradient(to right, #D2A85A33, transparent)" }} />
+        <div style={{ flex:1, height:"1px", background:pcss("linear-gradient(to right, #D2A85A33, transparent)") }} />
       </div>
       <div style={{ padding:"0 16px", display:"flex", flexDirection:"column", gap:8 }}>
         {[
@@ -1061,19 +1062,19 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             display:"flex", alignItems:"center", gap:12, padding:"11px 13px",
             borderRadius:14, opacity: active ? 1 : 0.5, position:"relative", overflow:"hidden",
             cursor: active ? "pointer" : "default",
-            background: T.roleCard?.background, border: active ? "1px solid rgba(212,168,90,0.35)" : "1px solid rgba(255,255,255,0.06)",
+            background: T.roleCard?.background, border: active ? pcss("1px solid rgba(212,168,90,0.35)") : "1px solid rgba(255,255,255,0.06)",
           }}>
-            <div data-lens="disc" style={{ width:38, height:38, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background: a11y ? "rgba(120,90,30,0.08)" : "rgba(255,255,255,0.05)", filter: active ? "none" : "grayscale(0.6)" }}>
-              {s.icon(active ? (a11y ? "#7A5D2A" : "#D2A85A") : (a11y ? "#7A5D2A" : "#8A8070"))}
+            <div data-lens="disc" style={{ width:38, height:38, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background: a11y ? pcolor("rgba(120,90,30,0.08)") : "rgba(255,255,255,0.05)", filter: active ? "none" : "grayscale(0.6)" }}>
+              {s.icon(active ? (a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A")) : (a11y ? pcolor("#7A5D2A") : "#8A8070"))}
             </div>
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ color: T.modSub.color, fontSize:14, fontWeight:"bold" }}>{s.label}</div>
               <div style={{ color: T.modSub.color, fontSize:11, fontStyle:"italic", marginTop:2, opacity:0.85 }}>{s.sub}</div>
             </div>
             {active ? (
-              <div data-lens-tag="" data-soon-tag="" style={{ flexShrink:0, ...labelStyle(13), color: a11y ? "#7A5D2A" : "#D2A85A", border:`1px solid ${a11y ? "rgba(139,106,48,0.5)" : "rgba(212,168,90,0.55)"}`, borderRadius:9, padding:"2px 9px" }}>новое</div>
+              <div data-lens-tag="" data-soon-tag="" style={{ flexShrink:0, ...labelStyle(13), color: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"), border:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(212,168,90,0.55)")}`, borderRadius:9, padding:"2px 9px" }}>новое</div>
             ) : (
-              <div data-lens-tag="" data-soon-tag="" style={{ flexShrink:0, ...labelStyle(13), color: a11y ? "#7A5D2A" : GOLD_SOFT, border:`1px solid ${a11y ? "rgba(139,106,48,0.4)" : "rgba(212,168,90,0.4)"}`, borderRadius:9, padding:"2px 9px", transform:"rotate(-4deg)" }}>скоро</div>
+              <div data-lens-tag="" data-soon-tag="" style={{ flexShrink:0, ...labelStyle(13), color: a11y ? pcolor("#7A5D2A") : GOLD_SOFT, border:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.4)") : pcolor("rgba(212,168,90,0.4)")}`, borderRadius:9, padding:"2px 9px", transform:"rotate(-4deg)" }}>скоро</div>
             )}
           </div>
           );

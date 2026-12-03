@@ -366,7 +366,7 @@ describe("v157: вечерние огни на главной (ui/screens-rolese
     expect(S.app.background).toBe("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #14110A 0%, #1C1509 50%, #14110A 100%)");
     const src = rd("ui/screens-roleselect.jsx");
     expect(src).toContain('<div className="sa-evl" data-eve-lights={eveLights} aria-hidden="true" style={{ position:"absolute", left:0, right:0, top:0, height: eveH, pointerEvents:"none", overflow:"hidden",');
-    expect(src).toContain("const eveLights = eveLightsMode(new Date().getHours(), a11y);");
+    expect(src).toContain("const eveLights = calmOn() ? null : eveLightsMode(new Date().getHours(), a11y);");   // v240: в спокойном режиме огней нет
     // v163 (Доп. 488): строка роли — отдельным блоком под приветствием, ей то же самое: было 2, стало 3
     expect((src.match(/position: eveLights \? "relative" : undefined/g) || []).length).toBe(3);   // логотип, приветствие и строка роли — над огнями, и только в этот час
     const css = rd("ui/css.js");

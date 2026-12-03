@@ -7,7 +7,7 @@
 // точки, 🔹, «ёлочки» — фраза гостю, строка-значок — разделитель. Без словаря терминов и диалогов: это просмотр.
 // Где: «О нас» (текст блоков), правка блока («Как в уроке»), «Из документа» (что получится) и «Оформить как в уроках».
 // cards — показать, где экран урока начнёт новую карточку (lib/lesson-cards.js).
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { UI_SVG, MARKER_RE } from "./icons";
@@ -78,7 +78,7 @@ function Line({ line, i, T, color, lead }) {
       ? <span key={k} style={{ color: hi }}>{typo(p.slice(2, -2))}</span> : <React.Fragment key={k}>{typo(p)}</React.Fragment>)) : typo(lead.lead);
     return (
       <>
-        <div data-look="lead" style={{ ...T.para, fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: bigText() ? 21.5 : 19.5, lineHeight: 1.36, letterSpacing: -0.1,
+        <div data-look="lead" style={{ ...T.para, fontFamily: ACCENT_SERIF, fontWeight: 700, fontSize: tsize(19.5, 21.5), lineHeight: 1.36, letterSpacing: -0.1,
           color: T.a11y ? "#2A1F0E" : "#F2E8D2", margin: "0 0 12px" }}>{big}</div>
         {lead.rest ? <div style={T.para}>{inline(lead.rest, T.para)}</div> : null}
       </>);

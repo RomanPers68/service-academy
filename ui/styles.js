@@ -200,8 +200,22 @@ export const A = {
 const SIZE_PROPS = ["fontSize", "lineHeight", "letterSpacing", "fontWeight", "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
   "margin", "marginTop", "marginBottom", "marginLeft", "marginRight", "gap", "width", "height", "minHeight", "maxHeight", "minWidth", "maxWidth"];
 const MIXED = new Map();
-export function themeOf(light, big) {
+// v240 (Доп. 566): очень крупный — от крупного, шрифты ещё на шаг той же величины (hugeOf: 13 → 15 → 17)
+const hugeFs = (n, b) => { if (typeof n !== "number" || typeof b !== "number" || !(b > n)) return b; const v = b + (b - n); return v < 4 ? Math.round(v * 100) / 100 : Math.round(v * 2) / 2; };
+export function themeOf(light, big, huge = false) {
   light = !!light; big = !!big;
+  if (huge) {
+    const key = (light ? "light" : "dark") + "-huge";
+    if (MIXED.has(key)) return MIXED.get(key);
+    const base = themeOf(light, true), out = { ...base };
+    for (const k of Object.keys(A)) {
+      const a = A[k], n = S[k];
+      if (!a || typeof a !== "object" || Array.isArray(a) || !n || typeof n !== "object") continue;
+      if (typeof a.fontSize === "number" && typeof n.fontSize === "number" && a.fontSize > n.fontSize) out[k] = { ...base[k], fontSize: hugeFs(n.fontSize, a.fontSize) };
+    }
+    MIXED.set(key, out);
+    return out;
+  }
   if (light === big) return light ? A : S;
   const key = light ? "light-normal" : "dark-big";
   if (MIXED.has(key)) return MIXED.get(key);

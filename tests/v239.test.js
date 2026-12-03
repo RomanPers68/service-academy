@@ -102,25 +102,25 @@ describe("v239 · свой цвет (lib/palette.js)", () => {
 });
 
 describe("v239 · готовые стили и черновик (lib/appearance.js)", () => {
-  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens" };
+  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm" };   // v240: и фон
   it("шесть стилей с характером; поля — только допустимые; «Фирменный» — то же, что «как было»", () => {
-    expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра"]);
-    expect(new Set(A.STYLES.map((s) => s.id)).size).toBe(6);
+    expect(A.STYLES.map((s) => s.name).slice(0, 6)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра"]);   // v240: и ещё три
+    expect(new Set(A.STYLES.map((s) => s.id)).size).toBe(A.STYLES.length);
     for (const s of A.STYLES) {
       expect(["dark", "light"]).toContain(s.theme);
-      expect(["normal", "big"]).toContain(s.text);
+      expect(["normal", "big", "huge"]).toContain(s.text);
       expect(["lens", "now"]).toContain(s.look);
       expect(P.paletteOf(s.palette), s.id).toBeTruthy();
     }
-    expect(A.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens" });
+    expect(A.DEFAULTS).toMatchObject({ theme: "dark", text: "normal", palette: "gold", look: "lens" });
     expect(A.matchStyle(A.DEFAULTS, A.STYLES[0])).toBe(true);
     expect(A.styleOf(cur).id).toBe("brand");
     expect(A.styleOf({ ...cur, look: "now" })).toBeNull();
   });
   it("черновик: что поменяется — только отличия; «Авто» не равно тёмной; перезапуск — только из-за цвета", () => {
     const sea = A.STYLES.find((s) => s.id === "sea");
-    expect(A.draftDiff(cur, sea)).toEqual(["palette"]);
-    expect(A.describeDraft(cur, sea)).toBe("цвет «Сапфир»");
+    expect(A.draftDiff(cur, sea)).toEqual(["palette", "bg"]);   // v240: у «Моря» фон графит
+    expect(A.describeDraft(cur, sea)).toBe("цвет «Сапфир», фон графит");
     expect(A.needsRestart(cur, sea)).toBe(true);
     const read = A.STYLES.find((s) => s.id === "read");
     expect(A.draftDiff(cur, read)).toEqual(["theme", "text"]);
@@ -149,7 +149,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain("Примерка");
     expect(html).toContain("так выглядит главная");
-    expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="normal" data-fit-look="lens" aria-hidden="true"/);
+    expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="normal" data-fit-look="lens" (data-fit-bg="warm" )?aria-hidden="true"/);
     expect(html).not.toContain("data-appear-apply");
     expect(html).not.toContain("data-appear-reset");
     expect(html).not.toContain("data-appear-custom");
@@ -201,7 +201,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain('aria-checked="true" data-ql="Тема:dark" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:normal" data-lens-btn="tab"');
     expect(html).not.toMatch(/aria-checked="false" data-ql="[^"]*" data-lens-btn/);
-    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(6 + 7 + 2);
+    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7 + 2);
     const src = rd("ui/appearance.jsx");
     expect(src).toContain('html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;');
     expect(src).toContain("html.sa-lens .sa-ap-range::-webkit-slider-thumb{box-shadow:0 0 0 3.5px var(--lk-ring)");
@@ -222,6 +222,6 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(src).toContain('const pickTheme = (v) => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); };');
   });
   it("App передаёт «Авто»", () => {
-    expect(rd("App.jsx")).toContain('<AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} onBack={() => goBack("profile")} />');
+    expect(rd("App.jsx")).toContain('<AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} ');   // v240: и фон, размер, режим
   });
 });

@@ -1,4 +1,6 @@
-import { bigText, setTextSize, TEXT_EVENT, applyTextClass } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf } from "./lib/backdrop.js";   // v240 (Доп. 566): фон тёмной темы
+import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
 import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -140,7 +142,7 @@ function ScreenLoader({ T }) {
   };
   // Режим «для чтения»: реальные тексты там крупнее (заголовки 19, абзацы 15),
   // поэтому и полоски-заготовки выше — контент не «прыгает» после загрузки.
-  const up = bigText() ? 3 : 0;
+  const up = tsize(0, 3);
   const line = (w, h = 12, last = false) => ({ height: h + up, width: w, borderRadius: 7, marginBottom: last ? 0 : 10 + up / 2 });
   const later = (i) => ({ animationDelay: (i * 0.09) + "s" });
   const headW = ["62%", "48%", "70%"], tailW = ["76%", "84%", "58%"];
@@ -158,7 +160,7 @@ function ScreenLoader({ T }) {
         </div>
       ))}
       <div className="sa-pagein" style={{ textAlign: "center", marginTop: 22, ...later(4) }}>
-        <span className="sa-pulse" style={{ color: T.a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontFamily: "Georgia, serif", fontSize: bigText() ? 15 : 14, letterSpacing: 3 }}>SA</span>
+        <span className="sa-pulse" style={{ color: T.a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontFamily: "Georgia, serif", fontSize: tsize(14, 15), letterSpacing: 3 }}>SA</span>
       </div>
     </div>
   );
@@ -261,8 +263,8 @@ function WelcomeIntro({ T, a11y, isAdmin, canHire, onClose }) {
           <div className="sa-pop" style={{ width: 58, height: 58, borderRadius: 29, display: "flex", alignItems: "center", justifyContent: "center",
               background: pcolor("rgba(200,169,110,0.12)"), border: `1px solid ${gold}55`, animationDelay: "0.08s" }}>{card.icon(gold)}</div>
         </div>
-        <div style={{ color: T.lessHeadTitle?.color || "#F0E8D8", fontFamily: ACCENT_SERIF, fontSize: bigText() ? 21 : 19, fontWeight: "bold", textAlign: "center", marginBottom: 10 }}>{card.title}</div>
-        <div style={{ color: T.modSub?.color || "#C8B898", fontSize: bigText() ? 15 : 13.5, lineHeight: 1.7, textAlign: "center", marginBottom: 18 }}>{card.text}</div>
+        <div style={{ color: T.lessHeadTitle?.color || "#F0E8D8", fontFamily: ACCENT_SERIF, fontSize: tsize(19, 21), fontWeight: "bold", textAlign: "center", marginBottom: 10 }}>{card.title}</div>
+        <div style={{ color: T.modSub?.color || "#C8B898", fontSize: tsize(13.5, 15), lineHeight: 1.7, textAlign: "center", marginBottom: 18 }}>{card.text}</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 7, marginBottom: 18 }}>
           {cards.map((_, i) => (
             <span key={i} style={{ width: i === idx ? 20 : 7, height: 7, borderRadius: 4,
@@ -460,6 +462,9 @@ const LivePractice = lazyOf(() => import("./ui/live-practice"), "LivePractice");
 
 
 injectStyles();
+// v240 (Доп. 566): спокойный режим — правила класса sa-calm и ответ «уменьшить движение» для проверок в коде
+installCalmMatch(); applyCalmClass();
+try { if (!document.getElementById("sa-calm-css")) { const st = document.createElement("style"); st.id = "sa-calm-css"; st.textContent = CALM_CSS; document.head.appendChild(st); } } catch (e) {}
 
 
 
@@ -591,7 +596,13 @@ function ServiceAcademy() {
   const [a11y, setA11yState] = useState(() => { try { return themeAutoOn() ? systemLight() : localStorage.getItem("sa_a11y") === "1"; } catch (e) { return false; } });
   // v237 (Доп. 563): размер текста — своё состояние, не тема: «Крупный» — размеры прежнего «Для чтения» в любой теме
   const [big, setBig] = useState(() => bigText());
-  useEffect(() => { applyTextClass(); const on = () => setBig(bigText()); window.addEventListener(TEXT_EVENT, on); return () => window.removeEventListener(TEXT_EVENT, on); }, []);
+  const [tlev, setTlev] = useState(() => textLevel());   // v240: 0 — обычный, 1 — крупный, 2 — очень крупный
+  useEffect(() => { applyTextClass(); const on = () => { setBig(bigText()); setTlev(textLevel()); }; window.addEventListener(TEXT_EVENT, on); return () => window.removeEventListener(TEXT_EVENT, on); }, []);
+  // v240 (Доп. 566): фон тёмной темы и спокойный режим — сразу, без перезапуска
+  const [bgMode, setBgMode] = useState(() => backdrop());
+  useEffect(() => { const on = () => setBgMode(backdrop()); window.addEventListener(BG_EVENT, on); return () => window.removeEventListener(BG_EVENT, on); }, []);
+  const [calm, setCalmState] = useState(() => calmOn());
+  useEffect(() => { const on = () => setCalmState(calmOn()); window.addEventListener(CALM_EVENT, on); return () => window.removeEventListener(CALM_EVENT, on); }, []);
   const setA11y = useCallback((v) => { setA11yState(v); setThemeAuto(false); setThemeAutoState(false); }, []);   // выбор руками снимает автоматику
   const setAutoTheme = useCallback((on) => { setThemeAuto(on); setThemeAutoState(on); if (on) setA11yState(systemLight()); }, []);
   useEffect(() => { if (!themeAuto) return undefined; return watchSystemTheme((light) => setA11yState(light)); }, [themeAuto]);
@@ -707,12 +718,12 @@ function ServiceAcademy() {
       // (плейсхолдеры, каретки) под тему во всём приложении разом
       try { document.documentElement.classList.toggle("sa-light", a11y); } catch (e) {}
       const tg = window.Telegram?.WebApp;
-      const bg = a11y ? "#E8DEC8" : "#14110A";
+      const bg = a11y ? "#E8DEC8" : solidOf(bgMode);   // v240: фон тёмной темы — тёплый, графит или чёрный
       // Сцена: фиксированный слой-фон под всем приложением. Не зависит от
       // высоты контента и капризов body — разнотемье исключено.
       const scene = a11y
         ? "radial-gradient(130% 80% at 50% -5%, rgba(255,251,240,0.9) 0%, rgba(255,251,240,0) 55%), #E8DEC8"
-        : pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)");
+        : sceneOf(bgMode);
       try {
         let sc = document.getElementById("sa-scene");
         if (!sc) {
@@ -746,7 +757,7 @@ function ServiceAcademy() {
       tg.setHeaderColor?.(bg);
       tg.setBottomBarColor?.(bg);
     } catch (e) {}
-  }, [a11y]);
+  }, [a11y, bgMode]);
   const isAdmin = !!profile?.is_admin;
 
   // Гасим брендовый сплэш из index.html, когда приложение готово к показу
@@ -2750,9 +2761,13 @@ function ServiceAcademy() {
 
   // v50 (Доп. 363): телефон лёжа — шапки экранов ниже: сверху нет строки состояния, а высоты экрана мало
   // v237 (Доп. 563): тема (a11y) и размер текста (big) — отдельно; «как было» — те же S и A
-  const T0 = themeOf(a11y, big);
-  const T = useMemo(() => (vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
-    lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0), [T0, vp.short]);
+  const T0 = themeOf(a11y, big, tlev === 2);   // v240: и очень крупный
+  const T = useMemo(() => {
+    let t = vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
+      lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0;
+    if (!a11y && bgMode !== "warm") t = { ...t, app: { ...t.app, background: sceneOf(bgMode) } };   // v240: фон тёмной темы
+    return t;
+  }, [T0, vp.short, a11y, bgMode]);
 
   // Тяжёлые данные (СПГ-модули, живые диалоги) догружаются после первой
   // отрисовки — старт приложения их не ждёт. Тик состояния перерисовывает
@@ -3606,7 +3621,7 @@ function ServiceAcademy() {
           </div>, document.body) : null}
         {/* v114 (Доп. 427): вкладки «Смена», «Команда», «Я» — без общего въезда экрана: их карточки въезжают сами, все разом
             (раньше экран въезжал целиком, а карточки ещё и по очереди — «как будто подгружается», владелец, 30.10) */}
-        <div key={screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d") + (big ? "+" : ""))} className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>
+        <div key={screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d") + (big ? "+" : "") + (tlev === 2 ? "+" : "") + (calm ? "~" : ""))} className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>
         {screen === "login" && <Suspense fallback={<ScreenLoader T={S} />}><CodeLoginScreen T={S} onSuccess={handleLogin} /></Suspense>}
         {/* ── Книга отзывов ── */}
         {screen === "guestbook" && <Suspense fallback={<ScreenLoader T={T} />}><GuestBookScreen T={T} a11y={a11y} profile={profile} role={role} completed={completed} quizDone={quizDone} examResults={examResults} practiceStars={practiceStars} focusId={bookFocus} onBack={() => { setBookFocus(null); goBack(); }} onWeekly={() => navigate("weeklyGuest")} /></Suspense>}
@@ -3685,7 +3700,7 @@ function ServiceAcademy() {
         {/* v167 (Доп. 492): редактор справочника — только владелец (сервер проверяет то же: этап 53) */}
         {screen === "refEditor" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><RefEditorScreen T={T} a11y={a11y} profile={profile} startId={refEdit} onBack={() => goBack("reference")} /></Suspense>}
         {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} onAppearance={() => navigate("appearance")} /></Suspense>}
-        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} onBack={() => goBack("profile")} /></Suspense>}
+        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} onBack={() => goBack("profile")} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {
@@ -4091,7 +4106,7 @@ function ServiceAcademy() {
                 : "inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 30px rgba(0,0,0,0.5)" }}>
             <span className="sa-pulse" style={{ display: "flex", flexShrink: 0 }}>{UI_SVG.target(a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), 18)}</span>
             <div onClick={() => closeMistakeHint(true)} {...onActivate(() => closeMistakeHint(true))}
-              style={{ flex: 1, cursor: "pointer", color: T.modSub?.color || "#C8B898", fontSize: bigText() ? 14 : 12.5, lineHeight: 1.5 }}>
+              style={{ flex: 1, cursor: "pointer", color: T.modSub?.color || "#C8B898", fontSize: tsize(12.5, 14), lineHeight: 1.5 }}>
               Появились вопросы на повторение. Загляни в «Работу над ошибками»
             </div>
             <button className="sa-btn" onClick={() => closeMistakeHint(false)}

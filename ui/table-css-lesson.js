@@ -247,25 +247,25 @@ export const TABLE_LESSON_CSS = pcss`
 
 /* v40: светлая тема «Для чтения» — мелкий текст крупнее: подписи — от 13 px, метки курсивом (v73) — на 0,5 px
    крупнее тёмной темы, цифры в чипах — 11 px. Тёмная тема — как была. Чек остаётся «кассовым» (моноширинный 12,5 px) */
-html.sa-big .tb-host-t span{font-size:13px}
-html.sa-big .tb-k{font-size:13.5px}
-html.sa-big .tb-k span{font-size:13px}
-html.sa-big .tb-chip{font-size:11px;letter-spacing:.6px}
-html.sa-big .tb-where{font-size:13.5px}
-html.sa-big .tb-who,html.sa-big .tb-note .na,html.sa-big .tb-claim .na,html.sa-big .tb-peek .ey{font-size:13.5px}
-html.sa-big .tb-myth small{font-size:13px}
-html.sa-big .tb-autohint{font-size:13px}
-html.sa-big .tb-spare,html.sa-big .tb-spare small{font-size:13px}
-html.sa-big .tb-say .mic-row span,html.sa-big .tb-heard{font-size:13px}
+html.sa-big .tb-host-t span{font-size:13px}html.sa-huge .tb-host-t span{font-size:14.5px}
+html.sa-big .tb-k{font-size:13.5px}html.sa-huge .tb-k{font-size:15px}
+html.sa-big .tb-k span{font-size:13px}html.sa-huge .tb-k span{font-size:14.5px}
+html.sa-big .tb-chip{font-size:11px;letter-spacing:.6px}html.sa-huge .tb-chip{font-size:12.5px}
+html.sa-big .tb-where{font-size:13.5px}html.sa-huge .tb-where{font-size:15px}
+html.sa-big .tb-who,html.sa-big .tb-note .na,html.sa-big .tb-claim .na,html.sa-big .tb-peek .ey{font-size:13.5px}html.sa-huge .tb-who,html.sa-huge .tb-note .na,html.sa-huge .tb-claim .na,html.sa-huge .tb-peek .ey{font-size:15px}
+html.sa-big .tb-myth small{font-size:13px}html.sa-huge .tb-myth small{font-size:14.5px}
+html.sa-big .tb-autohint{font-size:13px}html.sa-huge .tb-autohint{font-size:14.5px}
+html.sa-big .tb-spare,html.sa-big .tb-spare small{font-size:13px}html.sa-huge .tb-spare,html.sa-huge .tb-spare small{font-size:14.5px}
+html.sa-big .tb-say .mic-row span,html.sa-big .tb-heard{font-size:13px}html.sa-huge .tb-say .mic-row span,html.sa-huge .tb-heard{font-size:14.5px}
 /* подсказка «Проговори фразу вслух…» (без микрофона) — размер задан в ui/table.jsx прямо в разметке */
-html.sa-big .tb-say>div:not([class]){font-size:13px!important}
-html.sa-big .tb-recap h4{font-size:13.5px}
-html.sa-big .tb-recap .s{font-size:13px}
-html.sa-big .r-brand{font-size:11px;letter-spacing:2.6px}
-html.sa-big .r-note,html.sa-big .r-by{font-size:13px}
-html.sa-big .r-stamp{font-size:11px;letter-spacing:1.6px}
-html.sa-big .r-week small{font-size:11px;letter-spacing:0}
-html.sa-big .r-topics li button{font-size:13px}
+html.sa-big .tb-say>div:not([class]){font-size:13px!important}html.sa-huge .tb-say>div:not([class]){font-size:14.5px!important}
+html.sa-big .tb-recap h4{font-size:13.5px}html.sa-huge .tb-recap h4{font-size:15px}
+html.sa-big .tb-recap .s{font-size:13px}html.sa-huge .tb-recap .s{font-size:14.5px}
+html.sa-big .r-brand{font-size:11px;letter-spacing:2.6px}html.sa-huge .r-brand{font-size:12.5px}
+html.sa-big .r-note,html.sa-big .r-by{font-size:13px}html.sa-huge .r-note,html.sa-huge .r-by{font-size:14.5px}
+html.sa-big .r-stamp{font-size:11px;letter-spacing:1.6px}html.sa-huge .r-stamp{font-size:12.5px}
+html.sa-big .r-week small{font-size:11px;letter-spacing:0}html.sa-huge .r-week small{font-size:12.5px}
+html.sa-big .r-topics li button{font-size:13px}html.sa-huge .r-topics li button{font-size:14.5px}
 
 @keyframes tbPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tbShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}

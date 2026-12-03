@@ -6,7 +6,7 @@
 // строка «Добавить фото к уроку»), в листе — «Выбрать фото» с телефона (сжимается на телефоне, как фото в чате), «Убрать
 // фото» и, у владельца и руководящего состава, куда ставить: для всей сети или только для своего заведения. Сотрудник
 // видит фото своего заведения, а если его нет — фото сети. Фото без подписи: заголовок урока и так над карточкой.
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -76,7 +76,7 @@ export function LessonCover({ lessonId, lessonTitle = "", profile, a11y = false,
     return (<>
       <button type="button" data-lp-add="" onClick={open} onTouchStart={(e) => e.stopPropagation()}
         style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", margin: "-4px 0 14px", padding: "9px 12px", borderRadius: 12,
-          border: "1px dashed " + (color || pcolor("#C8A96E")) + "77", background: "transparent", color: sub, fontFamily: SERIF, fontStyle: "italic", fontSize: bigText() ? 14.5 : 13.5, cursor: "pointer" }}>
+          border: "1px dashed " + (color || pcolor("#C8A96E")) + "77", background: "transparent", color: sub, fontFamily: SERIF, fontStyle: "italic", fontSize: tsize(13.5, 14.5), cursor: "pointer" }}>
         <CamIcon s={17} />{chapter ? "Добавить фото к главе" : "Добавить фото к уроку"}
       </button>
       {sheetEl}

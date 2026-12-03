@@ -3,7 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { pluralGen } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
@@ -631,7 +631,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
               </div>
               <div style={{ flex:1 }}>
                 <div style={{ ...T.modTitle }}>{selected?.name} {selected ? shownSurname(selected) : ""}</div>
-                {selMaster ? <div data-master-line="" style={{ color: goldText(!!T.a11y), fontSize: bigText() ? 13 : 12.5, fontFamily:"Georgia, serif", lineHeight:1.35, margin:"1px 0 1px" }}>{masterTitle(selMaster)}</div> : null}
+                {selMaster ? <div data-master-line="" style={{ color: goldText(!!T.a11y), fontSize: tsize(12.5, 13), fontFamily:"Georgia, serif", lineHeight:1.35, margin:"1px 0 1px" }}>{masterTitle(selMaster)}</div> : null}
                 <div style={{ color:T.modSub.color, fontSize:12.5 }}>{selected?.restaurant}</div>
               </div>
             </div>

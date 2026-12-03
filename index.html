@@ -48,8 +48,10 @@
           // Отступ под кнопки ставит lib/tg-screen.js (там же — повторная просьба и слежение)
           var light = false;
           try { light = localStorage.getItem("sa_a11y") === "1"; } catch (e) {}
-          if (tg.setHeaderColor) tg.setHeaderColor(light ? "#E8DEC8" : "#14110A");
-          if (tg.setBackgroundColor) tg.setBackgroundColor(light ? "#E8DEC8" : "#14110A");
+          // v240 (Доп. 566): фон тёмной темы — тёплый, графит или чёрный
+          var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}
+          if (tg.setHeaderColor) tg.setHeaderColor(light ? "#E8DEC8" : dk);
+          if (tg.setBackgroundColor) tg.setBackgroundColor(light ? "#E8DEC8" : dk);
           var p = String(tg.platform || "").toLowerCase();
           if (tg.requestFullscreen && (p === "ios" || p === "android" || p === "android_x") && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();
         } catch (e) {}
@@ -91,6 +93,8 @@
     <div id="sa-splash"><div class="mark">SA</div></div>
     <script>
       try{if(localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").className="light"}catch(e){}
+      /* v240 (Доп. 566): фон тёмной темы — графит или чёрный (lib/backdrop.js SOLID); светлая тема — как была */
+      try{var sbg={graphite:"#121215",black:"#000000"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}
       /* v87: страница гостя «Сказать спасибо» (?thanks=) — светлая, заставка тоже светлая, без вспышки тёмного */
       try{if(/[?&]thanks=/.test(location.search))document.getElementById("sa-splash").className="light"}catch(e){}
       /* v236 (Доп. 562): заставка — в палитре сотрудника (lib/palette.js), без вспышки золота перед приложением.

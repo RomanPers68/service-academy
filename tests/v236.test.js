@@ -183,7 +183,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain("Внешний вид");
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(15);   // v239: 6 цветов + свой + 6 готовых стилей + 2 вида
+    expect((html.match(/role="radio"/g) || []).length).toBe(18);   // v239: 6 цветов + свой + готовые стили (v240: 9) + 2 вида
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");

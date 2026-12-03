@@ -35,7 +35,7 @@ describe("v77: пустой экран Наставника — снова с п
     const src = code(rd("ui/assistant.jsx"));
     expect(src).toContain('import { UI_SVG } from "./icons";');
     expect(src).toContain("{UI_SVG.ai(gold, 26)}");
-    expect(src).toContain('<div data-mentor-hello="" style={{ color: T.lessHeadTitle?.color, fontFamily: ACCENT_SERIF, fontSize: bigText() ? 20 : 18, fontWeight: "bold", textAlign: "center", marginBottom: 8 }}>\n              Привет, {profile?.name || "коллега"}!');
+    expect(src).toContain('<div data-mentor-hello="" style={{ color: T.lessHeadTitle?.color, fontFamily: ACCENT_SERIF, fontSize: tsize(18, 20), fontWeight: "bold", textAlign: "center", marginBottom: 8 }}>\n              Привет, {profile?.name || "коллега"}!');
     expect(src).toContain("Я знаю стандарты Service Academy и помогу с любой рабочей ситуацией:\n              гости, конфликты, подача, запара. Спрашивай как коллегу или начни с готового вопроса:");
     expect(src).not.toContain("Наставник знает уроки, Справочник и меню твоего ресторана.");
     expect(src).not.toContain("data-mentor-empty");

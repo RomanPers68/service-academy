@@ -3,7 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
-import { bigText, setTextSize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { bigText, setTextSize, tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
@@ -906,7 +906,7 @@ function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = nul
         <div style={{ ...T.modTitle, whiteSpace:"normal" }}>{title}</div>
         <div style={{ ...T.modSub, whiteSpace:"normal", marginTop:2 }}>{sub}</div>
       </div>
-      <span aria-hidden="true" style={{ position:"relative", width:46, height:28, borderRadius:14, flexShrink:0, transition:"background .2s",
+      <span aria-hidden="true" data-lens-switch={on ? "on" : ""} style={{ position:"relative", width:46, height:28, borderRadius:14, flexShrink:0, transition:"background .2s",
         background: on ? gold : (a11y ? pcolor("rgba(139,106,48,0.22)") : "rgba(255,255,255,0.14)") }}>
         <span style={{ position:"absolute", top:3, left: on ? 21 : 3, width:22, height:22, borderRadius:"50%", transition:"left .2s",
           background: on ? "#FFF8E8" : (a11y ? "#FFFDF6" : "#CFC3AA"), boxShadow:"0 1px 3px rgba(0,0,0,0.35)" }} />
@@ -915,7 +915,7 @@ function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = nul
   );
   return (
     <div data-settings="" data-lens-card="" style={{ ...T.modCard, display:"block", padding:"4px 14px", marginBottom:12 }}>
-      <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold, padding:"8px 2px 0" }}>Настройки</div>
+      <div style={{ ...labelStyle(tsize(13, 14)), color: gold, padding:"8px 2px 0" }}>Настройки</div>
       {row("theme", "Для чтения", "светлый фон, удобно читать днём", !!a11y, () => { vibrate("light"); if (onA11y) onA11y(!a11y); }, true)}
       {/* v237 (Доп. 563): крупный текст — отдельно от темы: размеры прежнего «Для чтения» в любой теме */}
       {row("big", "Крупный текст", "буквы крупнее в тёмной и в светлой теме", big, () => { vibrate("light"); setTextSize(!big); })}

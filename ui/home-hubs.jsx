@@ -1,4 +1,4 @@
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { shiftLabel } from "../lib/streak";
@@ -201,7 +201,7 @@ export function HubScreen({ T, a11y, title, subtitle, items = [], footer, hero, 
         // встаёт заголовок; группа из compactGroups — строками в одной карточке (как список настроек телефона).
         const head = (g, k) => (
           <div key={"g:" + k} data-hub-group={g} role="heading" aria-level={2}
-            style={{ gridColumn: "1 / -1", ...labelStyle(bigText() ? 16 : 14.5), color: gold, opacity: 0.9, margin: k ? "10px 4px 0" : "2px 4px 0" }}>{g}</div>
+            style={{ gridColumn: "1 / -1", ...labelStyle(tsize(14.5, 16)), color: gold, opacity: 0.9, margin: k ? "10px 4px 0" : "2px 4px 0" }}>{g}</div>
         );
         const rows = (group, idx0, attrs = {}) => (
           <div key={"c:" + group[0].key} data-hub-compact data-lens-card="" className="sa-pagein" {...attrs} style={{ ...frost, borderRadius: 18, padding: "2px 0" }}>
@@ -340,7 +340,7 @@ export const frostOf = (a11y) => ({
     ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
     : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
 });
-const tagStyle = (a11y) => ({ ...labelStyle(bigText() ? 14.5 : 13.5), color: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A") });
+const tagStyle = (a11y) => ({ ...labelStyle(tsize(13.5, 14.5)), color: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A") });
 
 /** Скелет карточки — пока данные едут (мерцание из css: .sa-skel). */
 export function SkeletonCard({ a11y, h = 74, style }) {
@@ -366,7 +366,7 @@ export function ShiftQuick({ a11y, quick = [] }) {
   if (!list.length) return null;
   const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C");
   const pill = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "9px 13px", borderRadius: 999, fontFamily: "Georgia, serif",
-    fontSize: bigText() ? 14 : 13, color: gold, cursor: "pointer", WebkitTapHighlightColor: "transparent", whiteSpace: "nowrap", flex: "1 1 auto",
+    fontSize: tsize(13, 14), color: gold, cursor: "pointer", WebkitTapHighlightColor: "transparent", whiteSpace: "nowrap", flex: "1 1 auto",
     border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(200,169,110,0.45)")), background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)" };
   return (
     <div data-shift-quick={list.length} role="group" aria-label="Частые дела смены" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
@@ -409,8 +409,8 @@ export function ShiftHero({ a11y, onOpen, shift = null, mates = null, quick = nu
               {crew.mates.length > 3 ? <MateDisc a11y={a11y} text={"+" + (crew.mates.length - 2)} more /> : null}
             </span>
             <span style={{ minWidth: 0 }}>
-              <span data-shift-mates-names="" style={{ display: "block", fontFamily: "Georgia, serif", fontSize: bigText() ? 15 : 14, lineHeight: 1.25, color: text }}>{matesLine(crew.mates)}</span>
-              <span data-shift-mates-note="" style={{ display: "block", ...tagStyle(a11y), fontSize: bigText() ? 13.5 : 12.5, lineHeight: 1.3, marginTop: 2 }}>{matesNote(crew)}</span>
+              <span data-shift-mates-names="" style={{ display: "block", fontFamily: "Georgia, serif", fontSize: tsize(14, 15), lineHeight: 1.25, color: text }}>{matesLine(crew.mates)}</span>
+              <span data-shift-mates-note="" style={{ display: "block", ...tagStyle(a11y), fontSize: tsize(12.5, 13.5), lineHeight: 1.3, marginTop: 2 }}>{matesNote(crew)}</span>
             </span>
           </div>
         ) : (
@@ -604,14 +604,14 @@ export function MeShelf({ a11y, state, streak, onOpen, now, who = "" }) {
       style={{ ...frostOf(a11y), borderRadius: 18, padding: "13px 16px 13px", cursor: "pointer", marginBottom: 4 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <div style={tagStyle(a11y)}>Мои значки</div>
-        <div style={{ fontSize: bigText() ? 13.5 : 12.5, color: sub, whiteSpace: "nowrap" }}><span className={up("b") ? "sa-seen-up" : undefined}>{bronzeShown}</span> из {state.total} <span style={{ color: gold }}>›</span></div>
+        <div style={{ fontSize: tsize(12.5, 13.5), color: sub, whiteSpace: "nowrap" }}><span className={up("b") ? "sa-seen-up" : undefined}>{bronzeShown}</span> из {state.total} <span style={{ color: gold }}>›</span></div>
       </div>
       <div data-me-badges="" style={{ display: "flex", justifyContent: "space-between", gap: 4, marginTop: 11 }}>
         {list.map((f0) => { const f = shownOf(f0); return (
           <div key={f.id} data-me-badge={f.id} data-me-tier={f.tier || 0} style={{ flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
             <span className={up("f_" + f.id) && f0.tier > (rp.was && typeof rp.was["f_" + f.id] === "number" ? Math.floor(rp.was["f_" + f.id] / 1000) : f0.tier) ? "sa-seen-up" : undefined} style={{ display: "inline-flex" }}>
               <Medal id={f.id} tier={f.tier} size={52} a11y={a11y} pct={f.pct} ring /></span>
-            <div style={{ fontFamily: "Georgia, serif", fontSize: bigText() ? 12 : 11, lineHeight: 1.15, textAlign: "center", color: f.tier ? tierText(f.tier, a11y) : sub, textWrap: "balance",
+            <div style={{ fontFamily: "Georgia, serif", fontSize: tsize(11, 12), lineHeight: 1.15, textAlign: "center", color: f.tier ? tierText(f.tier, a11y) : sub, textWrap: "balance",
               display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{f.title}</div>
           </div>
         ); })}
@@ -621,13 +621,13 @@ export function MeShelf({ a11y, state, streak, onOpen, now, who = "" }) {
         <div style={{ flex: "1 1 104px", minWidth: 0 }}>
           <div style={tagStyle(a11y)}>Эта неделя</div>
           {/* хвост подписи («4-й подряд») не рвётся по дефису */}
-          <div data-me-week-note="" style={{ fontSize: bigText() ? 13 : 12, color: sub, marginTop: 2, lineHeight: 1.25 }}>{noteCut > 0 ? <>{note.slice(0, noteCut)} <span style={{ whiteSpace: "nowrap" }}>{note.slice(noteCut + 1)}</span></> : note}</div>
+          <div data-me-week-note="" style={{ fontSize: tsize(12, 13), color: sub, marginTop: 2, lineHeight: 1.25 }}>{noteCut > 0 ? <>{note.slice(0, noteCut)} <span style={{ whiteSpace: "nowrap" }}>{note.slice(noteCut + 1)}</span></> : note}</div>
         </div>
         <div role="img" aria-label={"Неделя. " + week.map((d) => d.dow + ": " + said[d.state]).join(", ")} style={{ display: "flex", gap: 8, flexShrink: 0 }}>
           {week.map((d) => { const st = d.key === todayKey && F && !F.today && d.state === "done" ? "today" : d.state; return (
             <span key={d.key} data-me-day={st} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
               {dot(st, d.key === todayKey && up("today"))}
-              <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: bigText() ? 11.5 : 10.5, lineHeight: 1, color: st === "today" ? gold : sub }}>{d.dow}</span>
+              <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: tsize(10.5, 11.5), lineHeight: 1, color: st === "today" ? gold : sub }}>{d.dow}</span>
             </span>
           ); })}
         </div>
@@ -677,9 +677,9 @@ export function MastersBanner({ a11y, rows = [], onOpen }) {
   return (
     <div className="sa-card sa-pagein" data-ms-banner="" data-lens-card="" role="button" tabIndex={0} onClick={go} {...onActivate(go)}
       style={{ ...frostOf(a11y), borderRadius: 18, padding: "12px 14px", cursor: "pointer", marginBottom: 4, WebkitTapHighlightColor: "transparent" }}>
-      <div style={{ ...labelStyle(bigText() ? 14 : 13.5), color: gold }}>Мастер роли</div>
+      <div style={{ ...labelStyle(tsize(13.5, 14)), color: gold }}>Мастер роли</div>
       <div style={{ fontFamily: "Georgia, serif", fontSize: 15, color: text, lineHeight: 1.3, marginTop: 4 }}>{line}</div>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 10, rowGap: 2, marginTop: 4, fontSize: bigText() ? 13 : 12.5, lineHeight: 1.4 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 10, rowGap: 2, marginTop: 4, fontSize: tsize(12.5, 13), lineHeight: 1.4 }}>
         <span style={{ color: sub }}>{news.when + (news.more ? " · ещё " + news.more + " " + plural(news.more, "новый мастер", "новых мастера", "новых мастеров") + " за неделю" : "")}</span>
         <span style={{ marginLeft: "auto", color: gold, fontFamily: "Georgia, serif", fontWeight: "bold", whiteSpace: "nowrap" }}>Путь мастера ›</span>
       </div>
@@ -709,7 +709,7 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
   const toggle = () => { vibrate("light"); setOpen((v) => !v); };
   return (
     <div className="sa-card sa-pagein" data-team-feed="" data-lens-card="" style={{ ...frostOf(a11y), borderRadius: 18, padding: "12px 14px 4px", marginBottom: 4 }}>
-      <div style={{ ...labelStyle(bigText() ? 14 : 13.5), color: gold, marginBottom: 2 }}>Жизнь команды</div>
+      <div style={{ ...labelStyle(tsize(13.5, 14)), color: gold, marginBottom: 2 }}>Жизнь команды</div>
       {shown.map((it, i) => (
         <div key={i} data-feed-item={it.kind} className={i >= first ? "sa-fadein" : undefined}
           style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "8px 0", borderTop: i ? "1px solid " + line : "none" }}>
@@ -729,16 +729,16 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
               {(FEED_ICON[it.kind] || FEED_ICON.test)(gold)}
             </span>
           )}
-          <div style={{ flex: 1, minWidth: 0, fontFamily: "Georgia, serif", fontSize: bigText() ? 14.5 : 13.5, lineHeight: 1.4, color: text }}>
+          <div style={{ flex: 1, minWidth: 0, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), lineHeight: 1.4, color: text }}>
             <b style={{ color: it.me ? gold : text }}>{it.who}</b> {it.text}
           </div>
-          <span style={{ flexShrink: 0, fontSize: bigText() ? 12.5 : 11.5, color: sub, whiteSpace: "nowrap", marginTop: 2 }}>{relDay(it.at, now)}</span>
+          <span style={{ flexShrink: 0, fontSize: tsize(11.5, 12.5), color: sub, whiteSpace: "nowrap", marginTop: 2 }}>{relDay(it.at, now)}</span>
         </div>
       ))}
       {items.length > first ? (
         <button type="button" className="sa-btn" data-feed-more="" onClick={toggle} aria-expanded={open}
           style={{ display: "block", width: "100%", padding: "8px 0 10px", border: 0, borderTop: "1px solid " + line, background: "transparent", cursor: "pointer",
-            color: gold, fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, fontWeight: "bold", textAlign: "left" }}>
+            color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), fontWeight: "bold", textAlign: "left" }}>
           {open ? "Свернуть" : "Ещё " + (items.length - first) + " ›"}
         </button>
       ) : <div style={{ height: 6 }} />}

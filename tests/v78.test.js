@@ -39,7 +39,7 @@ describe("v78: Справочник — без меток «Курс» и «Ко
   it("метка над названием — только «Скоро» у закрытого курса", () => {
     const src = code(rd("ui/ReferenceSection.jsx"));
     expect(src).not.toContain('"Колода" : c.on ? "Курс"');
-    expect(src).toContain('{c.tag || !c.on ? <div style={{ ...T.modTag, ...labelStyle(bigText() ? 15 : 13), color: gold }}>{c.tag || "Скоро"}</div> : null}');
+    expect(src).toContain('{c.tag || !c.on ? <div style={{ ...T.modTag, ...labelStyle(tsize(13, 15)), color: gold }}>{c.tag || "Скоро"}</div> : null}');
   });
   it("«6 глав с фото», «7 глав со схемами»; карточки «56 коктейлей: состав, метод и история» больше нет (v172)", async () => {
     const src = code(rd("ui/ReferenceSection.jsx"));

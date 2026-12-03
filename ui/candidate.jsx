@@ -10,7 +10,7 @@
 //    реалистична ли самооценка;
 //  • правильные ответы кандидату не показываются.
 // ─────────────────────────────────────────────────────────────────────
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import React from "react";
@@ -512,7 +512,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
   };
   // Подпись секции — курсив с засечками в обычном регистре, как подписи в меню.
   // v73 (Доп. 386): раньше — моноширинный капс из общего T.secTitle; шрифт перекрываем здесь (тёмная тема 13 px, светлая 15)
-  const secLabel = { ...T.secTitle, ...labelStyle(bigText() ? 15 : 13), padding: 0, margin: "0 2px 10px" };
+  const secLabel = { ...T.secTitle, ...labelStyle(tsize(13, 15)), padding: 0, margin: "0 2px 10px" };
   const optNote = { textTransform: "none", letterSpacing: 0, fontFamily: "Georgia, serif" };
 
   const level = exp ? exp.level : "pro";
@@ -1228,7 +1228,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
         {phase === "test" && q && (
           <>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-              <span style={{ ...T.quizProgress, ...labelStyle(bigText() ? 16 : 13), marginBottom: 2 }}>Вопрос {qIdx + 1} / {test.length}</span>
+              <span style={{ ...T.quizProgress, ...labelStyle(tsize(13, 16)), marginBottom: 2 }}>Вопрос {qIdx + 1} / {test.length}</span>
               <span style={{ color: sub, fontSize: 12.5 }}>{name.trim()}</span>
             </div>
             <QTimer key={qIdx} seconds={SECONDS_PER_Q} onExpire={onExpire} />

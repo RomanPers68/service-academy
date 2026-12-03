@@ -159,7 +159,8 @@ await run("GUIDE", async () => {
     && /^Фото Фото не загрузилось ×1 1 человек · Android 14 · Chrome · последний раз вчера \d+:\d\d$/.test(rows[1]), JSON.stringify(rows));
   await M.page.locator("[data-guide-fault-row]").first().click(); await sleep(400);
   const det = await txt(M.page.locator("[data-guide-fault-detail]"));
-  ok("GUIDE: тап — где, телефоны, заведение, первый раз и сборка", /^Где: seasonal · взяли из сети Телефоны: .+; .+ Заведения: Два моря, Океан Первый раз сегодня \d+:\d\d · сборка abc1234$/.test(det), det);
+  // v240: «первый раз» — три часа назад; с полуночи до трёх ночи по Камчатке это «вчера» (прогон в 00:50 упал)
+  ok("GUIDE: тап — где, телефоны, заведение, первый раз и сборка", /^Где: seasonal · взяли из сети Телефоны: .+; .+ Заведения: Два моря, Океан Первый раз (сегодня|вчера) \d+:\d\d · сборка abc1234$/.test(det), det);
   await M.page.locator("[data-guide-faults]").scrollIntoViewIfNeeded(); await shot(M.page, "guide-faults");
   await M.page.locator('[data-guide-faults-days="30"]').click(); await sleep(1200);
   ok("GUIDE: «30 дней» — сводка за 30 дней", /^за 30 дней: 5 сбоев/.test(await txt(M.page.locator("[data-guide-faults-sum]"))), await txt(M.page.locator("[data-guide-faults-sum]")));

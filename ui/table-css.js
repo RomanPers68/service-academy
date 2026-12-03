@@ -187,7 +187,7 @@ html.sa-light .tbm-act.gold{border-color:#A07A22;color:#6B4E0E}
 html.sa-light .tbm-act.gold .tbm-act-ic{background:rgba(201,154,46,.16)}
 html.sa-light .tbm-act.gold.got{background:linear-gradient(180deg,rgba(232,197,106,.35),rgba(201,154,46,.2))}
 html.sa-light .tbm-act[disabled]{background:transparent;color:var(--sub)}
-html.sa-light .tbm-act-s{opacity:.9}html.sa-big .tbm-act-s{font-size:13px}
+html.sa-light .tbm-act-s{opacity:.9}html.sa-big .tbm-act-s{font-size:13px}html.sa-huge .tbm-act-s{font-size:14.5px}
 html.sa-light .tbm-act:focus-visible,html.sa-light .tbm-cellar:focus-visible{outline-color:#7A5D2A}
 .tbm-foot span{flex:1;min-width:0}
 /* Доп. 298: стакан — цель дня */
@@ -356,16 +356,16 @@ html.sa-light .tbp-go .ic,html.sa-light .tbp-go .k{color:#7A5D2A}
    крупнее тёмной темы, номера шагов — 11 px. Тёмная тема — как была. Не трогаем номера в ленте на узком экране
    (12,5 px до 360 px: при 13 px между «10», «11», «12» меньше 1 px — слипаются) и номера на
    закладках соседних тем (закладка шириной 14 px — двузначный номер крупнее 11,5 px не влезает) */
-html.sa-big .tbm-eyebrow{font-size:13.5px}
-html.sa-big .tbm-mk .nm{font-size:11px;letter-spacing:-.5px}
-html.sa-big .tbm-s{font-size:13px}
-html.sa-big .tbm-ck{font-size:13px}
-html.sa-big .tbm-kchip{font-size:13px}
-html.sa-big .tbm-foot{font-size:13.5px}
-html.sa-big .tbm-sealnote{font-size:13.5px}
-html.sa-big .tbp-tab{font-size:11.5px}
-html.sa-big .tbp-peek span{font-size:13px}
-html.sa-big .tbp-pin-t{font-size:13px}
+html.sa-big .tbm-eyebrow{font-size:13.5px}html.sa-huge .tbm-eyebrow{font-size:15px}
+html.sa-big .tbm-mk .nm{font-size:11px;letter-spacing:-.5px}html.sa-huge .tbm-mk .nm{font-size:12.5px}
+html.sa-big .tbm-s{font-size:13px}html.sa-huge .tbm-s{font-size:14.5px}
+html.sa-big .tbm-ck{font-size:13px}html.sa-huge .tbm-ck{font-size:14.5px}
+html.sa-big .tbm-kchip{font-size:13px}html.sa-huge .tbm-kchip{font-size:14.5px}
+html.sa-big .tbm-foot{font-size:13.5px}html.sa-huge .tbm-foot{font-size:15px}
+html.sa-big .tbm-sealnote{font-size:13.5px}html.sa-huge .tbm-sealnote{font-size:15px}
+html.sa-big .tbp-tab{font-size:11.5px}html.sa-huge .tbp-tab{font-size:13px}
+html.sa-big .tbp-peek span{font-size:13px}html.sa-huge .tbp-peek span{font-size:14.5px}
+html.sa-big .tbp-pin-t{font-size:13px}html.sa-huge .tbp-pin-t{font-size:14.5px}
 @media (prefers-reduced-motion: reduce){.candle.lit .fl,.candle.lit .glow,.tbm-seal.stamp svg,.tbp-fade,.tbp-pin,.tbp-go,.tbp-peek,.tbp-tint .a.in{animation:none!important}.tbp-ind,.tbp-ind-row,.tbp-tab{transition:none!important}}
 `;
 

@@ -25,9 +25,48 @@
                 android:value="https://service-academy-16te.vercel.app/" />
         </activity>
 
+        <!-- v244 (Доп. 570): запуск — SaLauncherActivity: открывает в Chrome, если он есть, даже когда по умолчанию
+             Samsung Internet (его тёмный режим перекрашивает приложение). Значок и ссылки — под прежним именем
+             (activity-alias), чтобы после обновления не пропал значок на рабочем столе. Настройки (meta-data) — и тут,
+             и у alias: запущенный через alias экран читает их у alias. -->
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:name=".SaLauncherActivity"
             android:alwaysRetainTaskState="true"
+            android:exported="true"
+            android:label="@string/launcherName">
+            <meta-data
+                android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                android:value="https://service-academy-16te.vercel.app/" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                android:resource="@color/colorPrimary" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK"
+                android:resource="@color/colorPrimary" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
+                android:resource="@color/navigationColor" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK"
+                android:resource="@color/navigationColor" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
+                android:resource="@drawable/splash" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
+                android:resource="@color/backgroundColor" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.SPLASH_SCREEN_FADE_OUT_DURATION"
+                android:value="300" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
+                android:value="${applicationId}.fileprovider" />
+
+        </activity>
+
+        <activity-alias
+            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetActivity=".SaLauncherActivity"
             android:exported="true"
             android:label="@string/launcherName">
             <meta-data
@@ -71,7 +110,7 @@
                     android:host="service-academy-16te.vercel.app"
                     android:scheme="https" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <activity android:name="com.google.androidbrowserhelper.trusted.FocusActivity" />
 

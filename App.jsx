@@ -3,7 +3,11 @@ import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDR
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
-import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { pcolor, pcss, paletteNow, CUSTOM_ID } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { myStyles, nextMyStyle } from "./lib/my-styles.js";   // v244 (Доп. 570): свои стили — по кругу долгим нажатием на кисть
+import { applyLook, takeLookToast } from "./lib/look-apply.js";
+import { startLookSync, TOUCH_EVENT } from "./lib/look-sync.js";   // v244: вид — в профиле
+import { TEXT_LEVELS } from "./lib/textsize.js";
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import React from "react";
@@ -1629,6 +1633,17 @@ function ServiceAcademy() {
     if (shape.c === "strict" || shape.d === "dense") ensureSkinsCss();
     try { document.documentElement.classList.toggle(CORNER_CLASS, shape.c === "strict"); document.documentElement.classList.toggle(DENSE_CLASS, shape.d === "dense"); } catch (e) {}
   }, [shape]);
+  // v244 (Доп. 570): вид — в профиле (lib/look-sync.js): сверка, когда известен человек; поменяли — уходит на сервер.
+  // Тема — состояние App, своего события у неё нет: говорим сверке сами
+  useEffect(() => { try { window.dispatchEvent(new Event(TOUCH_EVENT)); } catch (e) {} }, [a11y, themeAuto]);
+  useEffect(() => {
+    if (!storageLoaded || !profile || !profile.id) return undefined;
+    return startLookSync({ who: profile.id, onTheme: (t) => { if (t.auto) setAutoTheme(true); else setA11y(t.light); } });
+  }, [storageLoaded, profile && profile.id]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // v244: надпись сверху на пару секунд — какой стиль встал (и после перезапуска из-за цвета: lib/look-apply.js)
+  const [lookToast, setLookToast] = useState(() => takeLookToast());
+  // считаем с показа приложения: после перезапуска заставка держится, пока грузятся данные
+  useEffect(() => { if (!lookToast || !storageLoaded) return undefined; const t = setTimeout(() => setLookToast(null), 2800); return () => clearTimeout(t); }, [lookToast, storageLoaded]);
   const [hallInbox, setHallInbox] = useState(0);
   React.useEffect(() => {
     if (!isLead || !storageLoaded || !["teamHub", "roleSelect"].includes(screen)) return undefined;
@@ -1679,6 +1694,40 @@ function ServiceAcademy() {
       });
     } catch (e) {}
   }, [screen, activeLesson?.id]);
+
+  // v244 (Доп. 570): долгое нажатие на кисть — свои стили по кругу (lib/my-styles.js), сразу и плавно; цвет — перезапуском,
+  // надпись — после него. Своих стилей нет — открываем «Внешний вид»: там они сохраняются
+  const brushHold = useRef({ t: 0, fired: false, x: 0, y: 0 });
+  const cycleMyStyle = () => {
+    const list = myStyles();
+    if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }
+    const p = paletteNow();
+    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d };
+    const st = nextMyStyle(list, cur);
+    const word = "Стиль «" + st.name + "»";
+    vibrate("medium");
+    if (applyLook(cur, st, { setTheme: (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light")), toast: word }) !== "restart") setLookToast(word);
+  };
+  // палец отпускают уже после смены: щелчок не должен попасть в то, что оказалось под ним (открылся «Внешний вид» —
+  // кисти там нет, и на её место встаёт поиск). Глушим щелчки до отпускания и ещё 0,4 с после
+  const brushBlockClick = () => {
+    const block = (e) => { e.stopPropagation(); e.preventDefault(); };
+    let done = false;
+    const off = () => { if (done) return; done = true; document.removeEventListener("click", block, true); document.removeEventListener("pointerup", rel, true); document.removeEventListener("touchend", rel, true); };
+    const rel = () => setTimeout(off, 400);
+    document.addEventListener("click", block, true);
+    document.addEventListener("pointerup", rel, true);
+    document.addEventListener("touchend", rel, true);
+    setTimeout(off, 5000);
+  };
+  const brushDown = (e) => {
+    if (e.button != null && e.button > 0) return;
+    const h = brushHold.current; h.fired = false; h.x = e.clientX; h.y = e.clientY;
+    clearTimeout(h.t); h.t = setTimeout(() => { h.fired = true; brushBlockClick(); cycleMyStyle(); }, 480);
+  };
+  const brushMove = (e) => { const h = brushHold.current; if (Math.abs(e.clientX - h.x) > 10 || Math.abs(e.clientY - h.y) > 10) clearTimeout(h.t); };
+  const brushUp = () => clearTimeout(brushHold.current.t);
+  useEffect(() => () => clearTimeout(brushHold.current.t), []);
 
   // v190 (Доп. 515): экран открыли из чата (карточка в переписке) — «назад» с него снова открывает тот же чат. depth — длина
   // истории сразу после перехода: вернулись ниже неё — значит, ушли с экрана, открытого из чата
@@ -3539,8 +3588,10 @@ function ServiceAcademy() {
                 где поиск: в тесте, на экзамене и у кандидата её нет (уход с экрана посреди проверки), строка не меняет высоту;
                 на самом «Внешнем виде» не нужна */}
             {profile && !["search", "exam", "certificate", "candidate", "appearance"].includes(screen) && !(screen === "lesson" && activeLesson && activeLesson.type === "quiz") ? (
-              <button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}
+              <button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { if (brushHold.current.fired) { brushHold.current.fired = false; return; } vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}
+                onPointerDown={brushDown} onPointerMove={brushMove} onPointerUp={brushUp} onPointerCancel={brushUp} onPointerLeave={brushUp} onContextMenu={(e) => e.preventDefault()}
                 style={{ width: 28, height: 26, marginRight: 10, borderRadius: 11, border: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
+                  WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", touchAction: "manipulation",
                   background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
                   boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 1px 0 rgba(255,255,255,0.8)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 1px 0 rgba(255,255,255,0.16)") }}>
                 {UI_SVG.brush(a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"), 16)}
@@ -4156,6 +4207,15 @@ function ServiceAcademy() {
 
         {/* Плавающий AI-ассистент — главный вход во флагманскую фичу */}
         {/* v50: в широкой раскладке кнопка Наставника — в меню слева (NavRail), не над содержимым */}
+        {/* v244 (Доп. 570): какой стиль встал (долгое нажатие на кисть) или «Вид из профиля» — сверху, пара секунд */}
+        {lookToast && storageLoaded ? (
+          <div role="status" aria-live="polite" data-look-toast="" className="sa-fadein" style={{ position: "fixed", left: "50%", top: "calc(var(--sa-st, env(safe-area-inset-top, 0px)) + 52px)", transform: "translateX(-50%)",
+            zIndex: 90, maxWidth: "calc(100vw - 40px)", padding: "9px 16px", borderRadius: 999, pointerEvents: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+            fontFamily: "Georgia, serif", fontSize: tsize(14, 15), color: a11y ? "#2A1F0E" : "#EFE4C8",
+            background: a11y ? "rgba(255,251,240,0.97)" : "rgba(30,23,13,0.95)",
+            boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.35), 0 6px 18px rgba(120,85,25,0.18)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.38), 0 8px 22px rgba(0,0,0,0.5)") }}>
+            {lookToast}
+          </div>) : null}
         {profile ? <UpdateToast a11y={a11y} /> : null}   {/* v59 (Доп. 372): «Готова новая версия · Обновить» вместо перезагрузки посреди работы */}
         {fabOn && (
           <AiFab a11y={a11y} screen={screen} onClick={() => navigate("assistant")} />

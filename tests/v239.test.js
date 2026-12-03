@@ -109,7 +109,7 @@ describe("v239 · готовые стили и черновик (lib/appearance.
     for (const s of A.STYLES) {
       expect(["dark", "light"]).toContain(s.theme);
       expect(["normal", "big", "huge"]).toContain(s.text);
-      expect(["lens", "now"]).toContain(s.look);
+      expect(["lens", "now", "frost", "paper", "neon"]).toContain(s.look);   // v244: «Полночь», «Бистро», «Вывеска» — виды v243
       expect(P.paletteOf(s.palette), s.id).toBeTruthy();
     }
     expect(A.DEFAULTS).toMatchObject({ theme: "dark", text: "normal", palette: "gold", look: "lens" });
@@ -126,7 +126,7 @@ describe("v239 · готовые стили и черновик (lib/appearance.
     expect(A.draftDiff(cur, read)).toEqual(["theme", "text"]);
     expect(A.describeDraft(cur, read)).toBe("тема светлая, текст крупный");
     expect(A.needsRestart(cur, read)).toBe(false);
-    expect(A.draftDiff({ ...cur, theme: "auto" }, A.DEFAULTS)).toEqual(["theme"]);
+    expect(A.draftDiff({ ...cur, corners: "soft", density: "airy", theme: "auto" }, A.DEFAULTS)).toEqual(["theme"]);   // v244: у «как было» и углы с плотностью
     expect(A.describeDraft(cur, { palette: P.makeCustom(120, 0.5) })).toBe("цвет свой");
     expect(A.describeDraft(cur, { look: "now", palette: "rose" })).toBe("цвет «Роза», вид «Классика»");
     expect(A.draftDiff(cur, null)).toEqual([]);
@@ -213,12 +213,14 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain('data-appear-reset=""');
     expect(html).toContain("Вернуть как было");
     const src = rd("ui/appearance.jsx");
-    // v243 (Доп. 569): «Вернуть как было» — и углы с плотностью; остальное — через примерку, как было
-    expect(src).toContain('const reset = () => { vibrate("light"); if (shapeOff) smoothly(() => { setCorners("soft"); setDensity("airy"); }); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };');
+    // v243 (Доп. 569): «Вернуть как было» — и углы с плотностью; v244 (Доп. 570): всё через примерку (углы и плотность — поля)
+    expect(src).toContain('const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };');
     expect(src).toContain('{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}');
     // тема пишется до перезапуска (App сохраняет её после отрисовки — перезапуск бы опередил)
-    expect(src).toContain('try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {}');
-    expect(src).toContain('try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}');
+    // v244: «Применить» — lib/look-apply.js; там же тема пишется до перезапуска
+    const la = rd("lib/look-apply.js");
+    expect(la).toContain('else { localStorage.setItem("sa_theme_auto", "0"); localStorage.setItem("sa_a11y", to.theme === "light" ? "1" : "0"); }');
+    expect(src).toContain('applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });');
     // «сразу»-переключатели убирают своё поле из черновика
     // v242 (Доп. 568): то же, но плавно (smoothly) и с якорем на переключателе темы
     expect(src).toContain('const pickTheme = (v) => smoothly(() => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); }, \'[data-ql-seg="Тема"]\');');

@@ -92,9 +92,11 @@ const L = (c) => { const m = String(c).match(/[\d.]+/g); if (!m) return 0; const
 const listScreen = async (page) => { await nav(page, "contentEditor"); await until(() => page.locator("[data-ce-from-file]").count()); };
 const pickIn = (page, sel, file) => page.setInputFiles(sel + " input[type=file]", file);
 
+// v244 (Доп. 570): с «only» (тёмный режим браузера не перекрашивает) — браузер пишет «dark only» / «light only»
+const isDark = (v) => v === "dark" || v === "dark only", isLight = (v) => v === "light" || v === "light only";
 await run("SCHEME", async () => {
   const { ctx, page } = await open("maria", "dark");
-  ok("SCHEME: тёмная — у <html> color-scheme dark", (await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "dark");
+  ok("SCHEME: тёмная — у <html> color-scheme dark", isDark(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)));
   await nav(page, "schedule");
   const tapText = (re) => page.evaluate((src) => { const r = new RegExp(src); const b = [...document.querySelectorAll("button, [role=button], label, a")]
     .find((x) => r.test((x.innerText || "").replace(/\s+/g, " ").trim()) && x.getBoundingClientRect().width > 0); if (b) { b.scrollIntoView({ block: "center" }); b.click(); return true; } return false; }, re.source);
@@ -103,14 +105,14 @@ await run("SCHEME", async () => {
   await sleep(1300);
   if (!(await page.locator("input[type=number]").count())) { await tapText(/Часы работы/); await sleep(900); }
   const num = await until(() => page.evaluate(() => { const i = document.querySelector("input[type=number]"); return i ? getComputedStyle(i).colorScheme : null; }), 6000);
-  ok("SCHEME: «Настройки» графика — поле чисел в тёмной схеме (стрелки светлые)", clicked && num === "dark", num);
+  ok("SCHEME: «Настройки» графика — поле чисел в тёмной схеме (стрелки светлые)", clicked && isDark(num), num);
   await page.screenshot({ path: OUT + "/scheme-dark-hours.png" });
   await ctx.close();
   const l = await open("maria", "light");
-  ok("SCHEME: «Для чтения» — color-scheme light", (await l.page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)) === "light");
+  ok("SCHEME: «Для чтения» — color-scheme light", isLight(await l.page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)));
   const login = await l.page.evaluate(() => { const d = document.createElement("div"); d.setAttribute("data-lens-dark", ""); d.innerHTML = "<input type=number>"; document.body.appendChild(d);
     const v = getComputedStyle(d.firstChild).colorScheme; d.remove(); return v; });
-  ok("SCHEME: экран входа (всегда тёмный) и в «Для чтения» — dark", login === "dark", login);
+  ok("SCHEME: экран входа (всегда тёмный) и в «Для чтения» — dark", isDark(login), login);
   await l.ctx.close();
 });
 

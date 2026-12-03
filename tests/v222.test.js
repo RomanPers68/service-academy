@@ -65,7 +65,7 @@ describe("v222 · оболочка (android/)", () => {
     expect(MAN).toContain('<uses-permission android:name="android.permission.VIBRATE" />');
   });
   it("заставка через FileProvider: один и тот же адрес у провайдера и у LauncherActivity", () => {
-    expect((MAN.match(/\$\{applicationId\}\.fileprovider/g) || []).length).toBe(2);
+    expect((MAN.match(/\$\{applicationId\}\.fileprovider/g) || []).length).toBe(3);   // v244: у SaLauncherActivity и у alias с прежним именем
     expect(rd("android/app/src/main/res/xml/filepaths.xml")).toContain('<files-path name="twa_splash" path="twa_splash/" />');
   });
   it("имя, цвета — как в манифесте сайта", () => {

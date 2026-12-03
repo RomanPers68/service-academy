@@ -64,7 +64,7 @@ describe("v238 · главная: когда и как показывается"
     const app = rd("App.jsx");
     expect(app).toContain('import { Confetti, TimerBar, SayAloud, markHintSeen } from "./ui/widgets";');
     expect(app).toContain('id="sa-top-brush" data-top-brush data-lens="disc"');
-    expect(app).toContain('onClick={() => { vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}');
+    expect(app).toContain('vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}');   // v244: перед этим — проверка долгого нажатия
     expect(app.match(/id="sa-top-brush"/g)).toHaveLength(1);
   });
 });

@@ -361,7 +361,7 @@ import { MM, Mm, ROLE_SVG, UI_SVG, POS_SVG, MOD_SVG, MARKER_RE, GAME_SVG } from 
 import { S, A, ACCENT_SERIF, themeOf } from "./ui/styles";
 import { NewPageBanner } from "./ui/guestbook-lite";
 import { weeklyDialogueIdFrom, weeklyLessonId } from "./data/reviews";
-import { Confetti, TimerBar, SayAloud } from "./ui/widgets";
+import { Confetti, TimerBar, SayAloud, markHintSeen } from "./ui/widgets";
 import { crownIcon, flameIcon, trophyIcon, faceIcon } from "./ui/icons-extra";
 import { Sign } from "./ui/signs";   // v75 (Доп. 388): свои значки вместо эмодзи и ✦
 import { StreakCard, MoodCheckCard, TeamMoodCard, moodPalette, readMood, recordMood } from "./ui/mood-cards";
@@ -3486,7 +3486,7 @@ function ServiceAcademy() {
                 где поиск: в тесте, на экзамене и у кандидата её нет (уход с экрана посреди проверки), строка не меняет высоту;
                 на самом «Внешнем виде» не нужна */}
             {profile && !["search", "exam", "certificate", "candidate", "appearance"].includes(screen) && !(screen === "lesson" && activeLesson && activeLesson.type === "quiz") ? (
-              <button className="sa-btn sa-hit" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { vibrate("light"); navigate("appearance"); }}
+              <button className="sa-btn sa-hit" id="sa-top-brush" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { vibrate("light"); markHintSeen("top_brush"); navigate("appearance"); }}
                 style={{ width: 28, height: 26, marginRight: 10, borderRadius: 11, border: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
                   background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
                   boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 1px 0 rgba(255,255,255,0.8)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 1px 0 rgba(255,255,255,0.16)") }}>

@@ -2762,6 +2762,20 @@ function ServiceAcademy() {
   // v50 (Доп. 363): телефон лёжа — шапки экранов ниже: сверху нет строки состояния, а высоты экрана мало
   // v237 (Доп. 563): тема (a11y) и размер текста (big) — отдельно; «как было» — те же S и A
   const T0 = themeOf(a11y, big, tlev === 2);   // v240: и очень крупный
+  // v241 (Доп. 567): ключ экрана — экран, тема, размер, спокойный режим; пересборка того же экрана — без въезда
+  const pageKey = screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d") + (big ? "+" : "") + (tlev === 2 ? "+" : "") + (calm ? "~" : ""));
+  const pageRef = useRef({ screen, key: pageKey, still: false });
+  if (pageRef.current.key !== pageKey) pageRef.current = { screen, key: pageKey, still: pageRef.current.screen === screen };
+  const pageStill = pageRef.current.still;
+  // …и въезды его частей (.sa-screen, карточки хабов) — сразу в конце, до первого кадра: без мигания. Бесконечные
+  // (пульс, огни) не трогаем; что появится позже, въезжает как обычно.
+  const pageEl = useRef(null);
+  React.useLayoutEffect(() => {
+    const el = pageEl.current;
+    if (!pageStill || !el) return;
+    try { document.getAnimations().forEach((a) => { const t = a.effect && a.effect.target;
+      if (t && el.contains(t) && isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }); } catch (e) {}
+  }, [pageKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const T = useMemo(() => {
     let t = vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
       lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0;
@@ -3621,7 +3635,9 @@ function ServiceAcademy() {
           </div>, document.body) : null}
         {/* v114 (Доп. 427): вкладки «Смена», «Команда», «Я» — без общего въезда экрана: их карточки въезжают сами, все разом
             (раньше экран въезжал целиком, а карточки ещё и по очереди — «как будто подгружается», владелец, 30.10) */}
-        <div key={screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d") + (big ? "+" : "") + (tlev === 2 ? "+" : "") + (calm ? "~" : ""))} className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>
+        {/* v241 (Доп. 567): смена темы, размера текста или спокойного режима пересобирает экран (ключ), но не «въезжает» его
+            заново: въезд — только при переходе на другой экран (раньше экран на миг пропадал и проявлялся) */}
+        <div key={pageKey} ref={pageEl} className={HUB_TABS.includes(screen) || pageStill ? undefined : "sa-pagein"}>
         {screen === "login" && <Suspense fallback={<ScreenLoader T={S} />}><CodeLoginScreen T={S} onSuccess={handleLogin} /></Suspense>}
         {/* ── Книга отзывов ── */}
         {screen === "guestbook" && <Suspense fallback={<ScreenLoader T={T} />}><GuestBookScreen T={T} a11y={a11y} profile={profile} role={role} completed={completed} quizDone={quizDone} examResults={examResults} practiceStars={practiceStars} focusId={bookFocus} onBack={() => { setBookFocus(null); goBack(); }} onWeekly={() => navigate("weeklyGuest")} /></Suspense>}

@@ -16,6 +16,8 @@
 // • «Вернуть как было»: тёмная, обычный текст, золото, «Линза» — тоже через примерку.
 // v240 (Доп. 566): фон тёмной темы (тёплый, графит, чёрный — lib/backdrop.js), текст в три размера ползунком с образцом
 // «Аа» (lib/textsize.js), спокойный режим (lib/motion.js); стилей девять (Сад, Ночь, Крупно). Всё это — сразу.
+// v241 (Доп. 567): «Главная» — порядок блоков стрелками и что показывать (lib/home-blocks.js), сразу; примерка — в том же
+// порядке. Инструменты с SOS не прячутся.
 // • Плитки стилей и цветов — сколько влезает в ряд: на узком телефоне (320) стили по два, цвета по три — названия целиком.
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
@@ -30,6 +32,7 @@ import { GOLD, GOLD_INK, labelStyle } from "./tokens";
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH } from "../lib/backdrop.js";
+import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
 
 export const REOPEN_KEY = "sa_reopen";
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -113,7 +116,7 @@ const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6
 const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
 const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, level = 0, look, pal, pending, bg = "warm" }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
@@ -145,7 +148,24 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm" }) {
         </span>
       </div>
       <div style={{ fontFamily: "Georgia, serif", fontSize: f(15, 17), color: ink, marginTop: 9 }}>Доброе утро, <span style={{ color: acc }}>Анна</span></div>
-      <div style={{ marginTop: 8, borderRadius: 14, padding: "9px 10px", display: "flex", alignItems: "center", gap: 10,
+      {/* v241 (Доп. 567): блоки главной — в своём порядке, скрытые не показываются */}
+      {(blocks ? blocks.order : ["now", "tools"]).map((id) => {
+        const hid = (x) => !!blocks && blocks.hidden.includes(x);
+        if (id === "day") return hid("day") ? null : (
+          <div key="day" data-fit-block="day" style={{ display: "flex", gap: 6, marginTop: 8 }}>
+            {[["3", "дня"], ["0/2", "цель"], ["1/7", "старт"]].map(([n, w]) => (
+              <span key={w} style={{ flex: 1, display: "inline-flex", alignItems: "baseline", justifyContent: "center", gap: 4, padding: "4px 6px", borderRadius: 10, ...glass(false) }}>
+                <span style={{ fontFamily: "Georgia, serif", fontSize: f(12, 13.5), color: acc, fontWeight: "bold" }}>{n}</span>
+                <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: f(10.5, 12), color: sub }}>{w}</span>
+              </span>))}
+          </div>);
+        if (id === "tiles") return hid("schedule") && hid("book") ? null : (
+          <div key="tiles" data-fit-block="tiles" style={{ display: "flex", gap: 6, marginTop: 8 }}>
+            {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 11, fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
+            {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: "6px 8px", borderRadius: 11, fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
+          </div>);
+        if (id === "now") return hid("now") ? null : (
+      <div key="now" data-fit-block="now" style={{ marginTop: 8, borderRadius: 14, padding: "9px 10px", display: "flex", alignItems: "center", gap: 10,
         ...(lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
           : { background: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.035)", boxShadow: `inset 0 0 0 1px ${light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.08)"}` }) }}>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -160,8 +180,9 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm" }) {
           {disc(f(32, 36), ic(I_TIMER, acc, f(15, 17)))}
           <span style={{ fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: acc, fontWeight: "bold" }}>Начать</span>
         </span>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 9 }}>
+      </div>);
+        return (
+      <div key="tools" data-fit-block="tools" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 9 }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
           {disc(20, ic(I_BOOK, acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}Справочник
         </span>
@@ -171,7 +192,8 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm" }) {
         <span style={{ flex: 1 }} />
         <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           fontFamily: "Georgia, serif", fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
-      </div>
+      </div>);
+      })}
     </div>
   );
 }
@@ -206,6 +228,16 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const lv = level == null ? (big ? 1 : 0) : level;   // v240: 0 — обычный, 1 — крупный, 2 — очень крупный
   const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg };
   const [draft, setDraft] = React.useState(null);
+  // v241: блоки главной — сразу, без примерки и плашки
+  const [blocks, setBlocks] = React.useState(() => homeBlocks());
+  React.useEffect(() => { const on = () => setBlocks(homeBlocks()); window.addEventListener(BLOCKS_EVENT, on); return () => window.removeEventListener(BLOCKS_EVENT, on); }, []);
+  const changeBlocks = (cfg) => { vibrate("light"); setBlocks(setHomeBlocks(cfg)); };
+  // сдвинутая строка на миг подсвечивается: видно, куда она встала
+  const [moved, setMoved] = React.useState(null);
+  const movedT = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(movedT.current), []);
+  const moveRow = (id, dir) => { changeBlocks({ ...blocks, order: moveBlock(blocks.order, id, dir) }); setMoved(id);
+    clearTimeout(movedT.current); movedT.current = setTimeout(() => setMoved(null), 700); };
   // свой цвет: с чего начать ползунки — сохранённый свой, иначе оттенок текущей палитры (у золота — бирюза, чтобы сразу видно)
   const [mine, setMine] = React.useState(() => (now.id === CUSTOM_ID ? { hue: now.hue, chroma: now.chroma } : { hue: now.hue != null ? now.hue : 200, chroma: now.hue != null ? now.chroma : 0.8 }));
   const diff = draftDiff(current, draft);
@@ -281,7 +313,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} />
+          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} />
         </div>
 
         {/* ── готовые стили ── */}
@@ -432,6 +464,51 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               );
             })}
           </div>
+        </div>
+
+        {/* ── v241: главная под себя ── */}
+        <div data-lens-card="" data-appear="home" style={card}>
+          {head("Главная")}
+          {note("Порядок блоков под приветствием и что показывать. Меняется сразу.")}
+          <div data-home-blocks="" style={{ marginTop: 8 }}>
+            {blocks.order.map((id, i) => {
+              const first = i === 0, last = i === blocks.order.length - 1, name = BLOCK_NAMES[id];
+              const off = id === "tiles" ? blocks.hidden.includes("schedule") && blocks.hidden.includes("book") : blocks.hidden.includes(id);   // плитки — когда спрятаны обе
+              const arrow = (dir, dis) => (
+                <button type="button" data-block-move={id + ":" + (dir < 0 ? "up" : "down")} aria-label={(dir < 0 ? "Выше: " : "Ниже: ") + name} disabled={dis} data-lens={dis ? undefined : "disc"}
+                  onClick={() => moveRow(id, dir)}
+                  style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid " + (dis ? "transparent" : line), background: "transparent", padding: 0, display: "inline-flex",
+                    alignItems: "center", justifyContent: "center", cursor: dis ? "default" : "pointer", opacity: dis ? 0.28 : 1 }}>
+                  {ic(dir < 0 ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />, gold, 14, 2)}
+                </button>);
+              const chip = (x) => { const hidden = blocks.hidden.includes(x); return (
+                <button key={x} type="button" role="switch" aria-checked={!hidden} data-block-chip={x} data-lens-btn={hidden ? "soft" : "tab"} onClick={() => changeBlocks(toggleBlock(blocks, x))}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: tsize(12, 13),
+                    border: "1px solid " + (hidden ? line : rgba(gold, 0.6)), background: hidden ? "transparent" : rgba(gold, 0.1), color: hidden ? T.modSub.color : T.modTitle.color }}>
+                  {hidden ? null : ic(<path d="M5 12.5l4.5 4.5L19 7.5" />, gold, 12, 2.4)}{BLOCK_NAMES[x]}
+                </button>); };
+              return (
+                <div key={id} data-block-row={id} data-off={off ? "1" : undefined} data-moved={moved === id ? "" : undefined} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid " + line : "none",
+                  borderRadius: 2, background: moved === id ? rgba(gold, 0.1) : "transparent", boxShadow: "0 0 0 6px " + (moved === id ? rgba(gold, 0.1) : "transparent"), transition: "background .6s, box-shadow .6s" }}>
+                  <span style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0 }}>{arrow(-1, first)}{arrow(1, last)}</span>
+                  <div style={{ flex: 1, minWidth: 0, opacity: off ? 0.55 : 1 }}>
+                    <div style={{ ...T.modTitle, whiteSpace: "normal" }}>{name}</div>
+                    <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.4 }}>{id === "tools" ? "всегда на месте: в ней SOS" : BLOCK_SUBS[id]}</div>
+                    {id === "tiles" ? <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 7 }}>{chip("schedule")}{chip("book")}</div> : null}
+                  </div>
+                  {HIDEABLE.includes(id) ? (
+                    <span role="switch" aria-checked={!off} aria-label={"Показывать: " + name} tabIndex={0} data-block-show={id}
+                      onClick={() => changeBlocks(toggleBlock(blocks, id))} onKeyDown={onActivate(() => changeBlocks(toggleBlock(blocks, id))).onKeyDown} style={{ display: "flex", cursor: "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent" }}>
+                      <Toggle on={!off} light={light} gold={gold} />
+                    </span>) : null}
+                </div>);
+            })}
+          </div>
+          {!isDefaultBlocks(blocks) ? (
+            <button type="button" data-blocks-reset="" onClick={() => changeBlocks({ order: ORDERABLE, hidden: [] })}
+              style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
+              Порядок и блоки как были
+            </button>) : null}
         </div>
 
         {/* ── вернуть как было ── */}

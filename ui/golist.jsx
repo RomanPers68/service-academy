@@ -7,6 +7,7 @@
 // GoBody     — гоу-лист для чтения: в брифинге, в показе и у сотрудника; с итогом смены, если он записан.
 // GoResult   — «Итог гоу-листа»: сколько продано каждой позиции (по отчёту iiko), этап 50 (brief_go_save).
 // Расчёт — lib/golist.js; цвета и стекло — те же, что у брифинга (палитра приходит из ui/briefing.jsx).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate } from "../lib/utils";
@@ -69,10 +70,10 @@ export function GoPicker({ a11y, c, menu, picked, onPick, onClose }) {
         {!q.trim() && kinds.length > 1 ? (
           // капсула, как вкладки «Барной карты» (ui/bar-card.jsx): выбранная — золотая плашка
           <div data-lens-seg="flat" role="tablist" aria-label="Что выбрать" style={{ display: "flex", gap: 4, marginTop: 10, padding: 3, borderRadius: 999,
-            border: `1px solid ${a11y ? "rgba(139,106,48,0.35)" : "rgba(214,178,102,0.35)"}`, background: a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)" }}>
+            border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.35)")}`, background: a11y ? "rgba(255,255,255,0.45)" : "rgba(255,248,230,0.05)" }}>
             {kinds.map(([k, t]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} data-go-tab={k} data-lens-btn={tab === k ? "tab" : undefined} onClick={() => { vibrate("light"); setTab(k); }}
-                style={{ flex: 1, padding: "7px 4px", borderRadius: 999, border: "none", background: tab === k ? "linear-gradient(180deg,#E4C88C," + c.gold + ")" : "transparent",
+                style={{ flex: 1, padding: "7px 4px", borderRadius: 999, border: "none", background: tab === k ? pcss("linear-gradient(180deg,#E4C88C,") + c.gold + ")" : "transparent",
                   color: tab === k ? "#1a160f" : c.sub, fontWeight: tab === k ? "bold" : "normal", fontFamily: "Georgia, serif", fontSize: 13.5, whiteSpace: "nowrap", cursor: "pointer" }}>{t}</button>))}
           </div>) : null}
       </div>
@@ -85,7 +86,7 @@ export function GoPicker({ a11y, c, menu, picked, onPick, onClose }) {
           return (
             <button key={x.id} type="button" data-go-opt={x.id} data-lens-opt="" aria-pressed={on} disabled={off && !on} onClick={() => { if (off && !on) return; vibrate("light"); onPick(x, !on); }}
               style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "11px 12px", marginBottom: 6, borderRadius: 12, cursor: off && !on ? "default" : "pointer",
-                border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(200,169,110,0.14)") : "transparent", opacity: off && !on ? 0.45 : 1, fontFamily: "Georgia, serif" }}>
+                border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(200,169,110,0.14)")) : "transparent", opacity: off && !on ? 0.45 : 1, fontFamily: "Georgia, serif" }}>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 14.5, color: c.text }}>{x.name}</span>
                 <span style={{ display: "block", fontSize: 12, color: x.stop ? c.red : c.sub, marginTop: 1 }}>{sub}</span>
@@ -137,8 +138,8 @@ export function GoEditor({ a11y, c, menu, go, setGo, isOn, onToggle, prev, block
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
         <div style={{ ...labelStyle(13.5), color: c.gold, flex: 1 }}>Гоу-лист</div>
         {has ? <button type="button" role="switch" aria-checked={isOn} aria-label={(isOn ? "Убрать из брифинга: " : "Включить в брифинг: ") + "Гоу-лист"} onClick={onToggle}
-          style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${isOn ? c.gold : c.line}`, background: isOn ? (a11y ? "rgba(139,106,48,0.25)" : "rgba(200,169,110,0.35)") : "transparent", cursor: "pointer", flexShrink: 0 }}>
-          <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: isOn ? (a11y ? "#8B6A30" : "#E4C88C") : c.sub, transform: isOn ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+          style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${isOn ? c.gold : c.line}`, background: isOn ? (a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(200,169,110,0.35)")) : "transparent", cursor: "pointer", flexShrink: 0 }}>
+          <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: isOn ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : c.sub, transform: isOn ? "translateX(16px)" : "none", transition: "transform .2s" }} />
         </button> : null}
       </div>
       {!has ? <div style={{ fontSize: 12.5, color: c.sub, lineHeight: 1.5 }}>Две-три позиции, которые смена советует сегодня: новинка, высокая маржа или то, что нужно продать до конца срока.</div> : null}

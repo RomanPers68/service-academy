@@ -4,6 +4,7 @@
 //   ChannelPick — «Куда присылать»: Telegram и телефон, только телефон, только Telegram (этап 48, push_channel).
 // Логика — lib/push.js. Разрешение на iPhone спрашивается только в ответ на касание: сервис-воркер и ключ готовятся,
 // пока окно открывается, а нажатие сразу зовёт subscribe().
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { labelStyle } from "./tokens";
 import { vibrate } from "../lib/utils";
@@ -111,7 +112,7 @@ export function PushBlock({ a11y, c, uk = "", admin = false, focus = false, firs
     }).catch(() => { setBusy(""); setMsg(pushError("net")); });
   };
   const note = (t) => <p style={{ margin: "8px 0 0", fontSize: 13, lineHeight: 1.5, color: c.sub }}>{t}</p>;
-  const mainBtn = { display: "block", width: "100%", marginTop: 12, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+  const mainBtn = { display: "block", width: "100%", marginTop: 12, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const ghost = { flex: 1, padding: 11, borderRadius: 999, cursor: "pointer", background: "transparent", border: `1px solid ${c.line}`, color: c.text, fontSize: 13.5, fontWeight: "bold" };
   const here = ps.phase === "ready" && !!ps.here;
   const others = ps.phase === "ready" ? Math.max(0, (Number(ps.n) || 0) - (here ? 1 : 0)) : 0;
@@ -160,7 +161,7 @@ export function ChannelPick({ a11y, c, ps, onState }) {
       <div role="group" aria-label="Куда присылать" style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
         {CHANNELS.map(([v, l]) => { const on = ch === v;
           return <button key={v} type="button" aria-pressed={on} data-push-ch={v} onClick={() => pick(v)} disabled={busy}
-            style={{ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+            style={{ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
               color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: "pointer" }}>{l}</button>; })}
       </div>
       <div style={{ fontSize: 12.5, lineHeight: 1.4, color: c.sub, marginTop: 6 }}>

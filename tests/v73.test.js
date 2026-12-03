@@ -10,8 +10,9 @@ import { renderToString } from "react-dom/server";
 import { readFileSync, readdirSync } from "node:fs";
 import { labelStyle, LABEL_CSS, LABEL_FONT } from "../ui/tokens";
 import { S, A } from "../ui/styles";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 const h = React.createElement;
 const R = (el) => renderToString(el).replace(/<!-- -->/g, "").replace(/ /g, " ");
 const UI = ["App.jsx", ...readdirSync("ui").filter((f) => /\.(jsx|js)$/.test(f)).map((f) => "ui/" + f)];

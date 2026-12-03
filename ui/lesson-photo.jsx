@@ -6,6 +6,7 @@
 // строка «Добавить фото к уроку»), в листе — «Выбрать фото» с телефона (сжимается на телефоне, как фото в чате), «Убрать
 // фото» и, у владельца и руководящего состава, куда ставить: для всей сети или только для своего заведения. Сотрудник
 // видит фото своего заведения, а если его нет — фото сети. Фото без подписи: заголовок урока и так над карточкой.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { compressPhoto } from "../lib/chat-photo";
@@ -74,7 +75,7 @@ export function LessonCover({ lessonId, lessonTitle = "", profile, a11y = false,
     return (<>
       <button type="button" data-lp-add="" onClick={open} onTouchStart={(e) => e.stopPropagation()}
         style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", margin: "-4px 0 14px", padding: "9px 12px", borderRadius: 12,
-          border: "1px dashed " + (color || "#C8A96E") + "77", background: "transparent", color: sub, fontFamily: SERIF, fontStyle: "italic", fontSize: a11y ? 14.5 : 13.5, cursor: "pointer" }}>
+          border: "1px dashed " + (color || pcolor("#C8A96E")) + "77", background: "transparent", color: sub, fontFamily: SERIF, fontStyle: "italic", fontSize: a11y ? 14.5 : 13.5, cursor: "pointer" }}>
         <CamIcon s={17} />{chapter ? "Добавить фото к главе" : "Добавить фото к уроку"}
       </button>
       {sheetEl}
@@ -91,7 +92,7 @@ export function LessonCover({ lessonId, lessonTitle = "", profile, a11y = false,
       {canEdit ? (
         <button type="button" data-lp-edit="" data-lens="disc" aria-label={chapter ? "Сменить фото главы" : "Сменить фото урока"} onClick={open} onTouchStart={(e) => e.stopPropagation()}
           style={{ position: "absolute", top: 10, right: 10, width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center", border: 0, cursor: "pointer",
-            color: "#F4E9CF", background: "rgba(20,15,8,0.55)", boxShadow: "inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)",
+            color: "#F4E9CF", background: "rgba(20,15,8,0.55)", boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)"),
             WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)" }}><CamIcon s={18} /></button>
       ) : null}
     </div>
@@ -157,8 +158,8 @@ export function LessonPhotoSheet({ lessonId, lessonTitle, profile, a11y, list, o
     onClose();
   };
   const c = a11y
-    ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: "rgba(139,106,48,0.42)", text: "#2A2113", sub: "#6B5A3E", gold: "#7A5A1E", veil: "rgba(70,52,24,0.42)", err: "#9A3B24" }
-    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: "rgba(214,178,102,0.45)", text: "#EFE4C8", sub: "#B3A58A", gold: "#E8C983", veil: "rgba(8,6,3,0.66)", err: "#F0A08A" };
+    ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", gold: pcolor("#7A5A1E"), veil: "rgba(70,52,24,0.42)", err: "#9A3B24" }
+    : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A" };
   // видно сейчас (своё заведение или сеть) — когда ставят туда, где фото ещё нет: «твоё заменит его для …»
   const seen = !missing && e ? e.best : null;
   const two = !missing && list.can.net && list.can.venue && list.restaurant;
@@ -166,7 +167,7 @@ export function LessonPhotoSheet({ lessonId, lessonTitle, profile, a11y, list, o
     const on = scope === val;
     return (
       <button type="button" data-lp-scope={val === "" ? "net" : "venue"} data-lens-btn={on ? "tab" : "soft"} aria-pressed={on} onClick={() => { vibrate("light"); setScope(val); setMsg(""); }}
-        style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid " + (on ? c.gold : c.edge), background: on ? (a11y ? "rgba(176,138,70,0.16)" : "rgba(214,178,102,0.14)") : "transparent",
+        style={{ flex: 1, minHeight: 40, borderRadius: 999, border: "1px solid " + (on ? c.gold : c.edge), background: on ? (a11y ? pcolor("rgba(176,138,70,0.16)") : pcolor("rgba(214,178,102,0.14)")) : "transparent",
           color: on ? c.gold : c.sub, fontFamily: SERIF, fontWeight: on ? "bold" : "normal", fontSize: 14, cursor: "pointer", padding: "0 10px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</button>
     );
   };
@@ -208,7 +209,7 @@ export function LessonPhotoSheet({ lessonId, lessonTitle, profile, a11y, list, o
         {!missing && scope !== null ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 16 }}>
             <label data-lp-pick="" data-lens-btn="main" className="sa-btn" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 50, borderRadius: 999,
-              background: "linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)", color: "#24180A", fontWeight: "bold", fontSize: 16, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
+              background: pcss("linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)"), color: "#24180A", fontWeight: "bold", fontSize: 16, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}>
               <CamIcon s={18} />{here ? "Сменить фото" : "Выбрать фото"}
               <input type="file" accept="image/*" onChange={pick} disabled={!!busy} style={{ display: "none" }} />
             </label>
@@ -410,8 +411,8 @@ export function CoverEditButton({ id, title = "", profile, a11y = false, list, n
     <button type="button" data-cover-edit={id} data-lens={onPhoto ? undefined : "disc"} aria-label={"Фото раздела «" + title + "»"} onClick={passive ? undefined : open} onKeyDown={stop} onTouchStart={stop}
       tabIndex={passive ? -1 : undefined} aria-hidden={passive ? "true" : undefined}
       style={{ position: "absolute", top: 9, right: 9, zIndex: 2, width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", border: 0, cursor: "pointer", padding: 0,
-        color: onPhoto ? "#F4E9CF" : (a11y ? "#7A5D2A" : "#E8C983"), background: onPhoto ? "rgba(20,15,8,0.55)" : (a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.13)"),
-        boxShadow: onPhoto ? "inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)" : "inset 0 0 0 1px " + (a11y ? "rgba(139,106,48,0.42)" : "rgba(214,178,102,0.4)"),
+        color: onPhoto ? "#F4E9CF" : (a11y ? pcolor("#7A5D2A") : pcolor("#E8C983")), background: onPhoto ? "rgba(20,15,8,0.55)" : (a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)")),
+        boxShadow: onPhoto ? pcss("inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)") : "inset 0 0 0 1px " + (a11y ? pcolor("rgba(139,106,48,0.42)") : pcolor("rgba(214,178,102,0.4)")),
         pointerEvents: passive ? "none" : undefined, ...style }}>
       <CamIcon s={16} /></button>
     {sheet ? <span onClick={stop} onKeyDown={stop}><LessonPhotoSheet kind="section" lessonId={id} lessonTitle={title} profile={profile} a11y={a11y} list={list} note={note} also={also} onClose={() => setSheet(false)} /></span> : null}

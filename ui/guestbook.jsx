@@ -4,6 +4,7 @@
 // «гость недели»: испытание на живом диалоге. Только победы: провал не
 // оставляет плохих страниц — «гость просто ушёл без отзыва и вернётся».
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { readGold } from "../lib/marks";
 import { hintsFor } from "../data/hints";
@@ -26,7 +27,7 @@ import {
 // модули для книги — штатные и свои разделы с отзывом (правка 166)
 const BM = () => bookModules(MODULES);
 
-const GOLD_SOFT = "#D2A85A", PAPER = "#F5EFE2", PAPER_DIM = "#F0E8D8",
+const GOLD_SOFT = pcolor("#D2A85A"), PAPER = "#F5EFE2", PAPER_DIM = "#F0E8D8",
   INK = "#2A1F0E", BROWN = "#735F44", WAX = "#8B3020";
 // v73 (Доп. 386): моноширинный — только цифрам («12/56») и надписям внутри сургучных печатей; подписи — labelStyle
 const MONO = { fontFamily: "ui-monospace, Menlo, monospace" };
@@ -212,7 +213,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
       {/* Звание и прогресс */}
       <div style={{ padding: "10px 16px 0" }}>
         <div data-lens-card="" style={{ ...T.modCard, alignItems: "center", gap: 12 }}>
-          <div data-lens="disc" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, border: `1.5px solid ${GOLD}66`, background: "rgba(200,169,110,.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div data-lens="disc" style={{ width: 42, height: 42, borderRadius: "50%", flexShrink: 0, border: `1.5px solid ${GOLD}66`, background: pcolor("rgba(200,169,110,.1)"), display: "flex", alignItems: "center", justifyContent: "center" }}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke={goldText(a11y)} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.6 7.6"/><circle cx="11" cy="11" r="1.6"/></svg>
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -228,7 +229,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
 
       {/* Разделы книги */}
       <div style={{ padding: "12px 16px 2px" }}>
-        <LiquidSegment a11y={a11y} equal={false} scroll accent={a11y ? "#6B4E14" : GOLD} muted={T.modSub.color}   // активная вкладка лежит на золотистой подложке (правка 172)
+        <LiquidSegment a11y={a11y} equal={false} scroll accent={a11y ? pcolor("#6B4E14") : GOLD} muted={T.modSub.color}   // активная вкладка лежит на золотистой подложке (правка 172)
           itemStyle={{ padding: "8px 13px" }}   // v58 (Доп. 371): у края — намёк «листай»; v73: шрифт — как у остальных переключателей (Georgia), без моноширинного
           items={chips.map(c => ({ id: c.id, render: () => (<>
             {c.label}
@@ -246,7 +247,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
           <div style={{ position: "absolute", inset: "5px -3px -4px -3px", borderRadius: 14, background: "#F2E8D0", transform: "rotate(.7deg)", opacity: .65 }} />
 
           <div key={tab + ":" + idx} className={dir === "r" ? "gb-page-r" : "gb-page-l"}
-            style={{ position: "relative", borderRadius: 14, minHeight: 348, padding: "20px 18px 16px", background: page.kind === "locked" ? PAPER_DIM : PAPER, border: page.kind === "legend" ? `1.5px solid ${GOLD_SOFT}` : "1px solid rgba(140,110,50,.25)", boxShadow: "0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 #fff", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+            style={{ position: "relative", borderRadius: 14, minHeight: 348, padding: "20px 18px 16px", background: page.kind === "locked" ? PAPER_DIM : PAPER, border: page.kind === "legend" ? `1.5px solid ${GOLD_SOFT}` : pcss("1px solid rgba(140,110,50,.25)"), boxShadow: "0 12px 30px rgba(0,0,0,.45), inset 0 1px 0 #fff", overflow: "hidden", display: "flex", flexDirection: "column" }}>
             {/* фактура: линейки + прошивка */}
             <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(transparent, transparent 27px, rgba(122,101,72,.10) 28px)", backgroundPosition: "0 78px", pointerEvents: "none" }} />
             <div style={{ position: "absolute", left: 8, top: 12, bottom: 12, width: 1, borderLeft: "1px dashed rgba(122,101,72,.35)", pointerEvents: "none" }} />
@@ -257,7 +258,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                 <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke={BROWN} strokeWidth="1.3" strokeLinecap="round"><path d="M7 11V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6" /><path d="M5.5 11h13a1.5 1.5 0 0 1 0 3h-13a1.5 1.5 0 0 1 0-3z" /><path d="M6.5 14v7M17.5 14v7M7 17.5h10" /></svg>
                 <div style={{ ...SCRIPT, color: INK, fontSize: 25, lineHeight: 1.2 }}>Гость недели уже за столиком…</div>
                 <div style={{ color: BROWN, fontSize: 14, lineHeight: 1.65, maxWidth: 258 }}>Сложный живой диалог. Проведи его достойно и получи страницу с печатью. Если не получится, гость уйдёт без отзыва, но вернётся: попробуешь снова.</div>
-                <button onClick={onWeekly} {...onActivate(onWeekly)} style={{ fontFamily: "Georgia, serif", marginTop: 4, fontSize: 13.5, color: PAPER, background: `linear-gradient(135deg, ${GOLD_SOFT}, #7A5D2A)`, border: "none", borderRadius: 14, padding: "10px 22px", boxShadow: "0 4px 14px rgba(139,106,48,.4)", cursor: "pointer" }}>Принять стол ›</button>
+                <button onClick={onWeekly} {...onActivate(onWeekly)} style={{ fontFamily: "Georgia, serif", marginTop: 4, fontSize: 13.5, color: PAPER, background: pcss`linear-gradient(135deg, ${GOLD_SOFT}, #7A5D2A)`, border: "none", borderRadius: 14, padding: "10px 22px", boxShadow: pcss("0 4px 14px rgba(139,106,48,.4)"), cursor: "pointer" }}>Принять стол ›</button>
               </div>
             ) : page.kind === "builds" ? (
               <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column" }}>
@@ -270,7 +271,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                   {buildLessons.map(l => {
                     const st = myBuildStars[l.id] || 0;
                     const verdict = st === 3 ? "безупречно" : st === 2 ? "с замечанием" : st === 1 ? "пересобрать" : "ещё не собрано";
-                    const col = st === 3 ? GOLD_SOFT : st === 2 ? "#A98A4E" : st === 1 ? WAX : "rgba(122,101,72,.55)";
+                    const col = st === 3 ? GOLD_SOFT : st === 2 ? pcolor("#A98A4E") : st === 1 ? WAX : "rgba(122,101,72,.55)";
                     return (
                       <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: "1px dashed rgba(122,101,72,.2)" }}>
                         <div style={{ width: 28, height: 28, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11,
@@ -303,7 +304,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
                         <div style={{ ...SCRIPT, color: INK, fontSize: 21 }}>{stamped.length}<span style={{ fontSize: 12.5, color: "#7A654C", marginLeft: 6 }}>из {COCKTAILS.length}{masters ? ` · мастер ${masters}` : ""}</span></div>
                         <div style={{ display: "flex", gap: 2, flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
-                          {stamped.slice(0, 12).map(c => <span key={c.id} title={c.name} style={{ width: 14, height: 14, borderRadius: 6, background: m[c.id].level >= 3 ? `radial-gradient(circle at 34% 30%, ${GOLD_SOFT}, #A98A4E 60%, rgba(0,0,0,.3))` : `radial-gradient(circle at 34% 30%, ${WAX}, #8A3A2A 60%, rgba(0,0,0,.3))`, boxShadow: "0 1px 3px rgba(0,0,0,.3)" }} />)}
+                          {stamped.slice(0, 12).map(c => <span key={c.id} title={c.name} style={{ width: 14, height: 14, borderRadius: 6, background: m[c.id].level >= 3 ? pcss`radial-gradient(circle at 34% 30%, ${GOLD_SOFT}, #A98A4E 60%, rgba(0,0,0,.3))` : `radial-gradient(circle at 34% 30%, ${WAX}, #8A3A2A 60%, rgba(0,0,0,.3))`, boxShadow: "0 1px 3px rgba(0,0,0,.3)" }} />)}
                           {stamped.length > 12 && <span style={{ ...MONO, fontSize: 10.5, color: "#7A654C" }}>+{stamped.length - 12}</span>}
                         </div>
                       </div>
@@ -335,7 +336,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                 <div style={{ marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                   <div style={{ ...labelStyle(13), color: "#7A654C", border: "1px solid rgba(122,101,72,.35)", borderRadius: 9, padding: "4px 10px", transform: "rotate(-2deg)" }}>✓ {page.source}</div>
                   {page.kind === "earned" && page.gold ? (
-                    <div className="gb-seal" aria-label="Золотая тема" style={{ width: 54, height: 54, borderRadius: "50%", flexShrink: 0, background: "radial-gradient(circle at 34% 30%, #F6DD8C, #C99A2E 60%, #7A5612)", boxShadow: "0 4px 10px rgba(122,86,18,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.3)", display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(-10deg)" }}>
+                    <div className="gb-seal" aria-label="Золотая тема" style={{ width: 54, height: 54, borderRadius: "50%", flexShrink: 0, background: pcss("radial-gradient(circle at 34% 30%, #F6DD8C, #C99A2E 60%, #7A5612)"), boxShadow: pcss("0 4px 10px rgba(122,86,18,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.3)"), display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(-10deg)" }}>
                       <div style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid rgba(255,245,210,.55)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1 }}>
                         <span style={{ color: "#3B2A08", display: "inline-flex" }}><Sign n="crown" s={15} sw={1.9} /></span>
                         <span style={{ ...MONO, color: "#3B2A08", fontSize: 10.5, letterSpacing: 1 }}>ЗОЛОТО</span>
@@ -359,18 +360,18 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
         {/* Листание */}
         {pages.length > 1 && (
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12, padding: "0 4px" }}>
-            <button onClick={() => go(-1)} disabled={idx === 0} data-lens={idx === 0 ? undefined : "disc"} data-lens-chev="l" aria-label="Предыдущая страница" style={{ background: "transparent", border: `1px solid ${idx === 0 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === 0 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === 0 ? "default" : "pointer", fontFamily: "Georgia, serif",
+            <button onClick={() => go(-1)} disabled={idx === 0} data-lens={idx === 0 ? undefined : "disc"} data-lens-chev="l" aria-label="Предыдущая страница" style={{ background: "transparent", border: `1px solid ${idx === 0 ? pcolor("rgba(120,100,60,.25)") : GOLD + "66"}`, color: idx === 0 ? pcolor("rgba(120,100,60,.4)") : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === 0 ? "default" : "pointer", fontFamily: "Georgia, serif",
               width: 36, height: 36, boxSizing: "border-box", display: "grid", placeItems: "center" }}>‹</button>
             <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "center", maxWidth: 220 }}>
               {pages.map((p, i) => {
                 const isUnread = (p.kind === "earned" || p.kind === "legend") && !readList.includes(p.key);
                 return (
                 <div key={p.key} onClick={() => { if (i !== idx) vibrate("light"); setDir(i > idx ? "r" : "l"); setIdx(i); }}
-                  style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, cursor: "pointer", transition: "all .25s ease", background: i === idx ? GOLD : p.kind === "locked" ? (a11y ? "rgba(120,100,60,.3)" : "#3A2E1C") : p.kind === "legend" ? WAX : "rgba(200,169,110,.45)", boxShadow: isUnread ? `0 0 7px ${GOLD}` : undefined }} />
+                  style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, cursor: "pointer", transition: "all .25s ease", background: i === idx ? GOLD : p.kind === "locked" ? (a11y ? pcolor("rgba(120,100,60,.3)") : "#3A2E1C") : p.kind === "legend" ? WAX : pcolor("rgba(200,169,110,.45)"), boxShadow: isUnread ? `0 0 7px ${GOLD}` : undefined }} />
                 );
               })}
             </div>
-            <button onClick={() => go(1)} disabled={idx === pages.length - 1} data-lens={idx === pages.length - 1 ? undefined : "disc"} data-lens-chev="r" aria-label="Следующая страница" style={{ background: "transparent", border: `1px solid ${idx === pages.length - 1 ? "rgba(120,100,60,.25)" : GOLD + "66"}`, color: idx === pages.length - 1 ? "rgba(120,100,60,.4)" : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === pages.length - 1 ? "default" : "pointer", fontFamily: "Georgia, serif",
+            <button onClick={() => go(1)} disabled={idx === pages.length - 1} data-lens={idx === pages.length - 1 ? undefined : "disc"} data-lens-chev="r" aria-label="Следующая страница" style={{ background: "transparent", border: `1px solid ${idx === pages.length - 1 ? pcolor("rgba(120,100,60,.25)") : GOLD + "66"}`, color: idx === pages.length - 1 ? pcolor("rgba(120,100,60,.4)") : GOLD, borderRadius: 18, padding: 0, fontSize: 14, cursor: idx === pages.length - 1 ? "default" : "pointer", fontFamily: "Georgia, serif",
               width: 36, height: 36, boxSizing: "border-box", display: "grid", placeItems: "center" }}>›</button>
           </div>
         )}

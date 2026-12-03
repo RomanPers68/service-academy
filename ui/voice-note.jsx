@@ -5,6 +5,7 @@
 // «Сохранить» → файл уходит в облако (voice-upload), в блюде остаётся ссылка. Перезапись заменяет прежний файл.
 // v86 (Доп. 399): скорость 1× / 1,5× (одна на все записи, помнит телефон), «прослушано» у каждой записи; в «Голосах
 // шефа и сомелье» — плеер внизу экрана: полоса, пауза, назад и вперёд по очереди, скорость; «Только новые».
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -160,7 +161,7 @@ export function VoiceRecorder({ kind, value, onChange, restaurant, dishId, gold,
 
   const btn = (primary, danger) => ({ padding: "8px 14px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", font: "inherit", fontFamily: "Georgia, serif",
     border: `1px solid ${danger ? (red || "#D9776A") + "88" : gold + (primary ? "" : "77")}`,
-    background: primary ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: primary ? "#1A1008" : danger ? (red || "#D9776A") : text });
+    background: primary ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent", color: primary ? "#1A1008" : danger ? (red || "#D9776A") : text });
   const box = { borderRadius: 14, padding: "12px 12px 12px", marginBottom: 10, border: `1px solid ${gold}44`, background: a11y ? "rgba(255,255,255,0.35)" : "rgba(255,248,230,0.04)" };
 
   return (
@@ -176,7 +177,7 @@ export function VoiceRecorder({ kind, value, onChange, restaurant, dishId, gold,
             <span className="sa-rec-dot" aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: red || "#D9776A", flexShrink: 0 }} />
             <span style={{ fontFamily: "Georgia, serif", fontSize: 18, color: text, fontVariantNumeric: "tabular-nums" }}>{clipTime(sec)}</span>
             <span style={{ fontSize: 11, color: sub }}>из {clipTime(VOICE_MAX_SEC)}</span>
-            <span aria-hidden="true" style={{ flex: 1, height: 4, borderRadius: 2, background: a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.16)", overflow: "hidden" }}>
+            <span aria-hidden="true" style={{ flex: 1, height: 4, borderRadius: 2, background: a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.16)"), overflow: "hidden" }}>
               <span style={{ display: "block", height: "100%", width: `${Math.round(Math.max(0.04, level) * 100)}%`, background: gold, transition: "width .08s linear" }} />
             </span>
           </div>

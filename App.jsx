@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import React from "react";
@@ -131,9 +132,9 @@ function ScreenLoader({ T }) {
   // мерцающие строки «текста» и пульсирующий знак SA внизу.
   const glass = {
     background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-    border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-    borderTop: T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)",
-    boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset",
+    border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+    borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)"),
+    boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset"),
     borderRadius: 18, padding: 16, marginBottom: 12,
   };
   // Режим «для чтения»: реальные тексты там крупнее (заголовки 19, абзацы 15),
@@ -156,7 +157,7 @@ function ScreenLoader({ T }) {
         </div>
       ))}
       <div className="sa-pagein" style={{ textAlign: "center", marginTop: 22, ...later(4) }}>
-        <span className="sa-pulse" style={{ color: T.a11y ? "#7A5D2A" : "#C8A96E", fontFamily: "Georgia, serif", fontSize: T.a11y ? 15 : 14, letterSpacing: 3 }}>SA</span>
+        <span className="sa-pulse" style={{ color: T.a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontFamily: "Georgia, serif", fontSize: T.a11y ? 15 : 14, letterSpacing: 3 }}>SA</span>
       </div>
     </div>
   );
@@ -230,14 +231,14 @@ function WelcomeIntro({ T, a11y, isAdmin, canHire, onClose }) {
     setLeaving(true);
     setTimeout(onClose, 280);
   };
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   const last = idx === cards.length - 1;
   const card = cards[idx];
   const glass = {
-    background: T.lessGlass?.bg || (a11y ? "rgba(250,242,222,0.60)" : "rgba(226,186,116,0.11)"),
-    border: T.lessGlass?.border || (a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)"),
+    background: T.lessGlass?.bg || (a11y ? "rgba(250,242,222,0.60)" : pcolor("rgba(226,186,116,0.11)")),
+    border: T.lessGlass?.border || (a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)"),
     borderTop: T.lessGlass?.borderTop || (a11y ? "1px solid rgba(255,252,240,0.9)" : "1px solid rgba(255,255,255,0.20)"),
-    boxShadow: T.lessGlass?.shadow || (a11y ? "inset 0 0 22px rgba(255,250,235,0.5), 0 6px 20px rgba(120,90,30,0.10)" : "inset 0 0 22px rgba(255,248,230,0.07), 0 6px 20px rgba(0,0,0,0.35)"),
+    boxShadow: T.lessGlass?.shadow || (a11y ? pcss("inset 0 0 22px rgba(255,250,235,0.5), 0 6px 20px rgba(120,90,30,0.10)") : "inset 0 0 22px rgba(255,248,230,0.07), 0 6px 20px rgba(0,0,0,0.35)"),
     borderRadius: 22, padding: "26px 22px",
   };
   return (
@@ -257,20 +258,20 @@ function WelcomeIntro({ T, a11y, isAdmin, canHire, onClose }) {
           transform: leaving ? "translateY(10px) scale(0.98)" : undefined, transition: "transform .28s ease" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <div className="sa-pop" style={{ width: 58, height: 58, borderRadius: 29, display: "flex", alignItems: "center", justifyContent: "center",
-              background: "rgba(200,169,110,0.12)", border: `1px solid ${gold}55`, animationDelay: "0.08s" }}>{card.icon(gold)}</div>
+              background: pcolor("rgba(200,169,110,0.12)"), border: `1px solid ${gold}55`, animationDelay: "0.08s" }}>{card.icon(gold)}</div>
         </div>
         <div style={{ color: T.lessHeadTitle?.color || "#F0E8D8", fontFamily: ACCENT_SERIF, fontSize: a11y ? 21 : 19, fontWeight: "bold", textAlign: "center", marginBottom: 10 }}>{card.title}</div>
         <div style={{ color: T.modSub?.color || "#C8B898", fontSize: a11y ? 15 : 13.5, lineHeight: 1.7, textAlign: "center", marginBottom: 18 }}>{card.text}</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 7, marginBottom: 18 }}>
           {cards.map((_, i) => (
             <span key={i} style={{ width: i === idx ? 20 : 7, height: 7, borderRadius: 4,
-              background: i === idx ? gold : "rgba(160,130,80,0.35)", transition: "all .25s ease" }} />
+              background: i === idx ? gold : pcolor("rgba(160,130,80,0.35)"), transition: "all .25s ease" }} />
           ))}
         </div>
         <button className="sa-btn" onClick={() => { if (last) close(); else go(1); }}
           style={{ padding: "14px", borderRadius: 14, border: "none", width: "100%", fontSize: 16, fontFamily: "Georgia, serif",
             fontWeight: "bold", cursor: "pointer", color: "#fff",
-            background: "linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)", boxShadow: "0 4px 18px rgba(200,160,80,0.25)" }}>
+            background: pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"), boxShadow: pcss("0 4px 18px rgba(200,160,80,0.25)") }}>
           {last ? "Начать" : "Дальше"}
         </button>
         {!last && (
@@ -325,7 +326,7 @@ function AiFab({ a11y, onClick, screen }) {
     try { return localStorage.getItem("sa_ai_fab") === "1"; } catch (e) { return true; }
   });
   const hid = useHideOnScroll(screen);
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   const tap = () => {
     try { localStorage.setItem("sa_ai_fab", "1"); } catch (e) {}
     setSeen(true);
@@ -339,9 +340,9 @@ function AiFab({ a11y, onClick, screen }) {
       style={{ position: "relative",
         width: 58, height: 58, borderRadius: 29, cursor: "pointer",
         display: "flex", alignItems: "center", justifyContent: "center",
-        background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.10)",
+        background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.10)"),
         backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
-        boxShadow: `inset 0 0 0 1px ${a11y ? "rgba(139,106,48,0.5)" : "rgba(214,178,102,0.40)"}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : "rgba(255,230,170,0.10)"}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}, 0 8px 24px rgba(0,0,0,${a11y ? 0.18 : 0.45})` }}>
+        boxShadow: `inset 0 0 0 1px ${a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.40)")}, inset 0 0 18px ${a11y ? "rgba(255,255,255,0.45)" : pcolor("rgba(255,230,170,0.10)")}, inset 0 1.5px 0 ${a11y ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.18)"}, 0 8px 24px rgba(0,0,0,${a11y ? 0.18 : 0.45})` }}>
       {!seen && (
         <span className="sa-pulse" style={{ position: "absolute", inset: -5, borderRadius: 34,
           border: `1.5px solid ${gold}`, pointerEvents: "none" }} />
@@ -415,6 +416,7 @@ const StatsScreen = lazyOf(loadGamification, "StatsScreen");
 const TeamScreen = lazyOf(loadTeamScreens, "TeamScreen");
 const CodeLoginScreen = lazyOf(loadTeamScreens, "CodeLoginScreen");
 const AccountScreen = lazyOf(loadTeamScreens, "AccountScreen");
+const AppearanceScreen = lazyOf(loadTeamScreens, "AppearanceScreen");   // v236 (Доп. 562): «Внешний вид»
 const ChecklistScreen = lazyOf(loadAdminScreens, "ChecklistScreen");
 const OnboardingScreen = lazyOf(loadAdminScreens, "OnboardingScreen");
 const AnalyticsScreen = lazyOf(loadAdminScreens, "AnalyticsScreen");
@@ -706,7 +708,7 @@ function ServiceAcademy() {
       // высоты контента и капризов body — разнотемье исключено.
       const scene = a11y
         ? "radial-gradient(130% 80% at 50% -5%, rgba(255,251,240,0.9) 0%, rgba(255,251,240,0) 55%), #E8DEC8"
-        : "radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)";
+        : pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)");
       try {
         let sc = document.getElementById("sa-scene");
         if (!sc) {
@@ -870,6 +872,8 @@ function ServiceAcademy() {
       clearTimeout(fallback);
       setStorageLoaded(true);
       if (verify) verifyLater(verify.token, verify.cached);   // v55: сервер подтверждает вход уже после показа
+      // v236 (Доп. 562): цвет приложения сменили в «Внешнем виде» — приложение перезапустилось; возвращаем туда же
+      try { if (sessionStorage.getItem("sa_reopen") === "appearance") { sessionStorage.removeItem("sa_reopen"); screenRef.current = "appearance"; setScreen("appearance"); } } catch (e) {}
     })();
   }, []);
 
@@ -3459,7 +3463,7 @@ function ServiceAcademy() {
         {!["profile","login"].includes(screen) && (
           <div style={T.a11yBar} ref={saBarRef} data-sa-topbar="">
             {/* v73 (Доп. 386): «SA» — шрифтом с засечками, без звёздочки ✦ и моноширинного */}
-            <span style={{ ...T.a11yLabel, color: a11y ? "#765E2F" : GOLD_LOGO, fontSize:14, letterSpacing:2.5, fontFamily:"Georgia, serif" }}>SA</span>
+            <span style={{ ...T.a11yLabel, color: a11y ? pcolor("#765E2F") : GOLD_LOGO, fontSize:14, letterSpacing:2.5, fontFamily:"Georgia, serif" }}>SA</span>
             <span style={{ flex: 1 }} data-sa-topspace="" />
             {/* v91 (Доп. 404): значок чата из этой строки переехал вниз, к панели вкладок (ui/tabbar.jsx, ChatDisc): наверху он
                 уезжал при прокрутке. В тесте, на экзамене и в собеседовании кандидата панели нет, а значит, и чата */}
@@ -3468,18 +3472,18 @@ function ServiceAcademy() {
             {profile && !["search", "exam", "certificate", "candidate"].includes(screen) && !(screen === "lesson" && activeLesson && activeLesson.type === "quiz") ? (
               <button className="sa-btn sa-hit" data-top-search data-lens="disc" aria-label="Поиск: блюдо, аллерген, вино, коктейль, термин" onClick={() => { vibrate("light"); navigate("search"); }}
                 style={{ width: 28, height: 26, marginRight: 10, borderRadius: 11, border: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
-                  background: a11y ? "rgba(139,106,48,0.12)" : "rgba(200,169,110,0.10)",
-                  boxShadow: a11y ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 1px 0 rgba(255,255,255,0.8)" : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 1px 0 rgba(255,255,255,0.16)" }}>
-                {GAME_SVG.search(a11y ? "#6B4E1A" : "#D2A85A", 13)}
+                  background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
+                  boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 1px 0 rgba(255,255,255,0.8)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 1px 0 rgba(255,255,255,0.16)") }}>
+                {GAME_SVG.search(a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"), 13)}
               </button>
             ) : null}
             <button style={{ ...T.a11yBtn,
               // Капелька-канон (рецепт AI-кнопки): золото вместо светофора
-              background: a11y ? "rgba(139,106,48,0.12)" : "rgba(200,169,110,0.10)",
-              color: a11y ? "#6B4E1A" : "#D2A85A",
+              background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
+              color: a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"),
               boxShadow: a11y
-                ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 14px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)"
-                : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 14px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.16)" }}
+                ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 14px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)")
+                : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 14px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.16)") }}
               onClick={() => setA11y(!a11y)} aria-label={a11y ? "Тёмная тема" : "Для чтения: светлая тема и крупный текст"}>
               <span style={{ display:"inline-flex", alignItems:"center", gap:5 }}>{a11y ? UI_SVG.moon("currentColor", 12) : UI_SVG.eye("currentColor", 12)}<span className="sa-topbar-lbl">{a11y ? "Тёмная" : "Для чтения"}</span></span>
             </button>
@@ -3494,7 +3498,7 @@ function ServiceAcademy() {
         {/* Доп. 301: разминка до смены — слой «у стола» поверх вкладки */}
         {warmupOpen && tbMod && warmSits.length ? (
           <tbMod.TableCheck mode="warmup" situations={warmSits} modules={programAllMods} shift={shiftText} dishes={warmDishes} onDish={onWarmDish}
-            color={TRACK_COLOR[role] || "#C8A96E"} a11y={a11y} profile={profile} streak={streak} mistakeBank={mistakeBank}
+            color={TRACK_COLOR[role] || pcolor("#C8A96E")} a11y={a11y} profile={profile} streak={streak} mistakeBank={mistakeBank}
             mentorName={mentorName} goal={{ steps: todaySteps, goal }} onFinish={finishWarmup} onActivity={logActivity}
             onMistakes={addMistakes} onResolveMistake={resolveMistake} onFailMistake={failMistake} onAskMentor={askMentor}
             onClose={() => setWarmupOpen(false)} />
@@ -3503,7 +3507,7 @@ function ServiceAcademy() {
         {special && tbMod ? (
           <tbMod.TableCheck key={special.key} mode={special.mode} mod={special.mod} situations={special.sits} modules={programAllMods} timer={special.timer || 0}
             intro={special.intro || null} record={special.record || null} extra={special.extra || null} onBegin={special.onBegin || null}
-            color={TRACK_COLOR[role] || "#C8A96E"} a11y={a11y} profile={profile} streak={streak} mistakeBank={mistakeBank} mentorName={mentorName}
+            color={TRACK_COLOR[role] || pcolor("#C8A96E")} a11y={a11y} profile={profile} streak={streak} mistakeBank={mistakeBank} mentorName={mentorName}
             goal={{ steps: todaySteps, goal }} verdict={special.verdict} onFinish={finishSpecial} onActivity={logActivity}
             onMistakes={addMistakes} onResolveMistake={resolveMistake} onFailMistake={failMistake} onAskMentor={askMentor}
             onAgain={special.mode === "credit" || special.mode === "probe" || special.mode === "cases" ? null : special.mode === "freshall" ? openFreshAll : () => openTopicRun(special.mode, special.mod)}
@@ -3511,7 +3515,7 @@ function ServiceAcademy() {
         ) : null}
         {/* v30 (Доп. 319): «Радио в дорогу» */}
         {radioList && profile ? (
-          <Suspense fallback={null}><RadioScreen a11y={a11y} uk={ukP} color={TRACK_COLOR[role] || "#C8A96E"} episodes={radioList}
+          <Suspense fallback={null}><RadioScreen a11y={a11y} uk={ukP} color={TRACK_COLOR[role] || pcolor("#C8A96E")} episodes={radioList}
             onMistakes={addMistakes} onActivity={logActivity} onTouch={touchStreak} onClose={() => setRadioList(null)} /></Suspense>
         ) : null}
         {/* v30 (Доп. 320): «Итоги месяца» */}
@@ -3527,7 +3531,7 @@ function ServiceAcademy() {
         ) : null}
         {/* v30 (Доп. 312): «Живой гость» */}
         {guestOpen && profile ? (
-          <Suspense fallback={null}><LiveGuestScreen a11y={a11y} profile={profile} role={role} uk={ukP} color={TRACK_COLOR[role] || "#C8A96E"}
+          <Suspense fallback={null}><LiveGuestScreen a11y={a11y} profile={profile} role={role} uk={ukP} color={TRACK_COLOR[role] || pcolor("#C8A96E")}
             track={programAllMods} modules={[...programAllMods, ...Object.values(MODULES).flat()]} mistakeBank={mistakeBank}
             onMistakes={addMistakes} onActivity={logActivity} onTouch={touchStreak}
             onOpenLesson={(id) => { setGuestOpen(false); assistantNavigate({ lesson: id }); }}
@@ -3591,7 +3595,7 @@ function ServiceAcademy() {
         {/* ── Книга отзывов ── */}
         {screen === "guestbook" && <Suspense fallback={<ScreenLoader T={T} />}><GuestBookScreen T={T} a11y={a11y} profile={profile} role={role} completed={completed} quizDone={quizDone} examResults={examResults} practiceStars={practiceStars} focusId={bookFocus} onBack={() => { setBookFocus(null); goBack(); }} onWeekly={() => navigate("weeklyGuest")} /></Suspense>}
         {/* «Гость недели»: живой диалог из книги; завершение = страница в книге */}
-        {screen === "weeklyGuest" && <Suspense fallback={<ScreenLoader T={T} />}><LiveDialogue key={weeklyLessonId()} dialogueId={weeklyId} inline={weeklyInline} hintKey="weeklyGuest" T={T} color={"#C8A96E"} onClose={(finished) => {
+        {screen === "weeklyGuest" && <Suspense fallback={<ScreenLoader T={T} />}><LiveDialogue key={weeklyLessonId()} dialogueId={weeklyId} inline={weeklyInline} hintKey="weeklyGuest" T={T} color={pcolor("#C8A96E")} onClose={(finished) => {
           try {
             const uk = profile ? `_${profile.name}_${profile.surname||""}` : "";
             const wid = weeklyLessonId();
@@ -3664,7 +3668,8 @@ function ServiceAcademy() {
           onLiveQuestions={profile ? () => navigate("lcEditor") : null} /></Suspense>}
         {/* v167 (Доп. 492): редактор справочника — только владелец (сервер проверяет то же: этап 53) */}
         {screen === "refEditor" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><RefEditorScreen T={T} a11y={a11y} profile={profile} startId={refEdit} onBack={() => goBack("reference")} /></Suspense>}
-        {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} /></Suspense>}
+        {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} onAppearance={() => navigate("appearance")} /></Suspense>}
+        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} onBack={() => goBack("profile")} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {
@@ -3778,7 +3783,7 @@ function ServiceAcademy() {
             <div role="button" tabIndex={0} className="sa-pairline" onClick={() => { vibrate("light"); if (pairLine.warm && warmSits.length >= 2) openWarmup(); else setPairOpen(true); }}
               {...onActivate(() => { if (pairLine.warm && warmSits.length >= 2) openWarmup(); else setPairOpen(true); })}
               style={{ display: "flex", alignItems: "center", gap: 8, margin: "0 4px 9px", padding: "7px 11px", borderRadius: 12, fontSize: 12.5, cursor: "pointer",
-                color: a11y ? "#6B4E1A" : "#D9B87C", border: `1px solid ${a11y ? "rgba(139,106,48,0.32)" : "rgba(214,178,102,0.28)"}`, background: a11y ? "rgba(255,250,238,0.5)" : "rgba(214,178,102,0.06)" }}>
+                color: a11y ? pcolor("#6B4E1A") : pcolor("#D9B87C"), border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.32)") : pcolor("rgba(214,178,102,0.28)")}`, background: a11y ? "rgba(255,250,238,0.5)" : pcolor("rgba(214,178,102,0.06)") }}>
               {/* v70 (Доп. 383), владелец: «свечка некрасивая, в обеих темах одинаковая палитра» — свеча стояла вне «стола» (.tbv)
                   и не получала цветов темы (тёмный воск). Из показанного выбрано «пламя» — как у серии на табличке выше */}
               <Flame lit s={18} a11y={a11y} />
@@ -3794,7 +3799,7 @@ function ServiceAcademy() {
           qdayCard={qdayData && qdayData.item && (!Number.isInteger(qdayData.item.answer) || qdayKeep) ? <QdayCard a11y={a11y} data={qdayData} busy={qdayBusy} err={qdayErr} onAnswer={answerQday} onMistakes={() => navigate("mistakes")} onHide={() => setQdayKeep(false)} menu={!!qdayMenuOf(ukP, qdayData.item.q)} /> : null}   /* v88; v89 — отвеченный только сразу после ответа */
           warmupCard={warmShow ? <WarmupCard compact a11y={a11y} shift={shiftText} known={!!shiftToday} done={warmDone === todayKey} onStart={openWarmup} what={warmWhat(warmSits.some((s) => s.genre !== "quiz") ? "ситуации" : "вопроса", warmDishes.length)}>
             {!tgRemind && inTelegramApp() ? <div role="button" tabIndex={0} onClick={() => setRemindOpen(true)} {...onActivate(() => setRemindOpen(true))}
-              style={{ margin: "6px 4px 0", fontSize: 12, color: a11y ? "#7A5D2A" : "#D9B87C", cursor: "pointer" }}>Напоминать в Telegram за час до смены ›</div> : null}
+              style={{ margin: "6px 4px 0", fontSize: 12, color: a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C"), cursor: "pointer" }}>Напоминать в Telegram за час до смены ›</div> : null}
           </WarmupCard> : null} /></div>}
         {screen === "glossary" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><GlossaryScreen T={T} a11y={a11y} onBack={() => goBack("roleSelect")} color={toolColor("gl", a11y)} saved={saved} onToggleFav={toggleFav} onSetNote={setNote} /></Suspense></div>}
         {screen === "leaderboard" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><LeaderboardScreen T={T} leaderboard={leaderboard} scores={titledScores} profile={profile} practiceStars={liveStars} masters={mastersIdx} onBack={() => goBack("roleSelect")} onLeague={() => navigate("league")} /></Suspense></div>}
@@ -3954,7 +3959,7 @@ function ServiceAcademy() {
               : pairInfo && pairInfo.invites && pairInfo.invites.length ? "Тебя зовут в пару. Ответь" : "Общая серия с напарником или наставником",
             badge: pairInfo && pairInfo.invites && pairInfo.invites.length ? String(pairInfo.invites.length) : null, onClick:() => { vibrate("light"); setPairOpen(true); } },
           CERTIFICATES_ENABLED && { key:"cert", group:"Итоги и документы", icon:"cert", label:"Сертификаты", sub:"Пройденные роли с печатью", onClick:() => navigate("certificates") },
-          { key:"acc", group:"Помощь и настройки", icon:"profile", label:"Аккаунт и настройки", sub:"Карта обучения, «Для чтения», выход", onClick:() => navigate("profile") },
+          { key:"acc", group:"Помощь и настройки", icon:"profile", label:"Аккаунт и настройки", sub:"Цвет и вид, «Для чтения», карта обучения, выход", onClick:() => navigate("profile") },
           { key:"roles", group:"Мой путь", icon:"roles", label:"Мои роли", sub:"Сменить трек или открыть новый", onClick:() => navigate("roleSelect") },
           { ...offlineHelp, group:"Помощь и настройки" },
         ]} groupOrder={["Мой путь", "Итоги и документы", "Вместе", "Помощь и настройки"]} compactGroups={true} fold hubId="me" /* v110: группы кнопками */ /></div>}
@@ -3986,12 +3991,12 @@ function ServiceAcademy() {
           <div onClick={() => setLessonLockMsg(null)} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "rgba(0,0,0,0.45)" }}>
             <div onClick={e => e.stopPropagation()} style={{ maxWidth: 340, borderRadius: 20, padding: "22px 20px", textAlign: "center",
               background: a11y ? "rgba(250,242,222,0.96)" : "rgba(28,20,8,0.96)",
-              border: a11y ? "1px solid rgba(139,106,48,0.4)" : "1px solid rgba(255,255,255,0.16)",
-              boxShadow: a11y ? "inset 0 0 26px rgba(255,250,235,0.6), 0 12px 40px rgba(70,50,15,0.3)" : "inset 0 0 26px rgba(255,248,230,0.08), 0 12px 40px rgba(0,0,0,0.55)" }}>
-              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10, color: a11y ? "#7A5D2A" : "#C8A96E" }}><Sign n="lock" s={30} /></div>
+              border: a11y ? pcss("1px solid rgba(139,106,48,0.4)") : "1px solid rgba(255,255,255,0.16)",
+              boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,250,235,0.6), 0 12px 40px rgba(70,50,15,0.3)") : "inset 0 0 26px rgba(255,248,230,0.08), 0 12px 40px rgba(0,0,0,0.55)" }}>
+              <div style={{ display: "flex", justifyContent: "center", marginBottom: 10, color: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E") }}><Sign n="lock" s={30} /></div>
               <div style={{ fontFamily: "Georgia, serif", fontSize: 15, lineHeight: 1.6, color: a11y ? "#3A2E1C" : "#EFE6D2", marginBottom: 16 }}>{lessonLockMsg}</div>
               <button onClick={() => setLessonLockMsg(null)} style={{ padding: "10px 24px", borderRadius: 999, border: "none", cursor: "pointer",
-                background: "linear-gradient(135deg, #C8A96E, #7A5D2A)", color: "#fff", fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold" }}>Понятно</button>
+                background: pcss("linear-gradient(135deg, #C8A96E, #7A5D2A)"), color: "#fff", fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold" }}>Понятно</button>
             </div>
           </div>
         )}
@@ -4064,11 +4069,11 @@ function ServiceAcademy() {
               transition: "opacity .24s ease, transform .24s ease",
               background: a11y ? "rgba(250,246,236,0.94)" : "rgba(30,22,10,0.94)",
               backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
-              border: a11y ? "1px solid rgba(139,106,48,0.45)" : "1px solid rgba(200,160,80,0.42)",
+              border: a11y ? pcss("1px solid rgba(139,106,48,0.45)") : pcss("1px solid rgba(200,160,80,0.42)"),
               boxShadow: a11y
-                ? "inset 0 1px 0 rgba(255,255,255,0.9), 0 10px 30px rgba(70,50,15,0.25)"
+                ? pcss("inset 0 1px 0 rgba(255,255,255,0.9), 0 10px 30px rgba(70,50,15,0.25)")
                 : "inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 30px rgba(0,0,0,0.5)" }}>
-            <span className="sa-pulse" style={{ display: "flex", flexShrink: 0 }}>{UI_SVG.target(a11y ? "#7A5D2A" : "#C8A96E", 18)}</span>
+            <span className="sa-pulse" style={{ display: "flex", flexShrink: 0 }}>{UI_SVG.target(a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), 18)}</span>
             <div onClick={() => closeMistakeHint(true)} {...onActivate(() => closeMistakeHint(true))}
               style={{ flex: 1, cursor: "pointer", color: T.modSub?.color || "#C8B898", fontSize: a11y ? 14 : 12.5, lineHeight: 1.5 }}>
               Появились вопросы на повторение. Загляни в «Работу над ошибками»
@@ -4089,7 +4094,7 @@ function ServiceAcademy() {
         {!online && (
           // v69 (Доп. 382): отступ под строку состояния — сверху (был снизу: под вырезом экрана текст прятался)
           <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:500, padding:"calc(6px + var(--sa-st, env(safe-area-inset-top, 0px))) 12px 6px", textAlign:"center", fontSize:12, letterSpacing:0.5,
-            background: a11y ? "rgba(139,106,48,0.92)" : "rgba(60,44,16,0.92)", color:"#EFE4C8", backdropFilter:"blur(6px)" }}>
+            background: a11y ? pcolor("rgba(139,106,48,0.92)") : "rgba(60,44,16,0.92)", color:"#EFE4C8", backdropFilter:"blur(6px)" }}>
             Без сети. Работаем на сохранённом и синхронизируем, когда появится связь
           </div>
         )}
@@ -4201,17 +4206,17 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div style={{ minHeight: "calc(100vh - var(--sa-st, 0px))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center", background: "linear-gradient(160deg, #14100A 0%, #1C1509 50%, #14110A 100%)", fontFamily: "Georgia, serif" }}>
-          <div style={{ marginBottom: 16, display: "flex", justifyContent: "center" }}>{ROLE_SVG.bar("#C8A96E", 44)}</div>
+          <div style={{ marginBottom: 16, display: "flex", justifyContent: "center" }}>{ROLE_SVG.bar(pcolor("#C8A96E"), 44)}</div>
           <div style={{ color: CREAM, fontSize: 20, fontWeight: "bold", marginBottom: 10 }}>{this.state.updating ? "Приложение обновилось" : this.state.offline ? "Экран не докачался" : "Что-то пошло не так"}</div>
           <div style={{ color: "#7A654C", fontSize: 14, lineHeight: 1.7, maxWidth: 320, marginBottom: 24 }}>
             {this.state.updating ? "Вышла новая версия. Перезагружаю, секунду…" : this.state.offline ? "Похоже, связь оборвалась на полпути. Прогресс на месте. Проверь интернет и нажми «Повторить»." : "Произошёл сбой при загрузке экрана. Прогресс сохранён, перезагрузи приложение."}
           </div>
-          <button onClick={this.handleReload} style={{ background: "linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)", color: "#fff", border: "none", borderRadius: 14, padding: "14px 28px", fontSize: 16, fontFamily: "Georgia, serif", cursor: "pointer", boxShadow: "0 4px 18px rgba(200,160,80,0.3)" }}>
+          <button onClick={this.handleReload} style={{ background: pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"), color: "#fff", border: "none", borderRadius: 14, padding: "14px 28px", fontSize: 16, fontFamily: "Georgia, serif", cursor: "pointer", boxShadow: pcss("0 4px 18px rgba(200,160,80,0.3)") }}>
             Перезагрузить
           </button>
           {/* Диагностика: текст ошибки для скриншота в поддержку */}
           {(this.state.errMsg || this.state.errStack) && (
-            <div style={{ marginTop: 22, maxWidth: 330, padding: "10px 12px", borderRadius: 12, border: "1px solid rgba(140,106,38,0.3)", background: "rgba(0,0,0,0.25)" }}>
+            <div style={{ marginTop: 22, maxWidth: 330, padding: "10px 12px", borderRadius: 12, border: pcss("1px solid rgba(140,106,38,0.3)"), background: "rgba(0,0,0,0.25)" }}>
               <div style={{ ...labelStyle(13), color: "#918879", marginBottom: 5 }}>Для поддержки · сделай скриншот</div>
               <div style={{ color: "#7A654C", fontSize: 10.5, fontFamily: "monospace", lineHeight: 1.6, wordBreak: "break-word" }}>{this.state.errMsg}{this.state.errStack ? " | " + this.state.errStack : ""}</div>
             </div>

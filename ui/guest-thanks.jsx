@@ -7,20 +7,21 @@
 // v87 (Доп. 400): страница в кремово-золотых тонах, как бумажная карточка в папке для счёта (гость открывает её
 //   в обычном браузере, днём и в светлом зале); после отправки сердце рисуется золотой линией и один раз «бьётся».
 //   Кто выключил анимацию в телефоне (prefers-reduced-motion), видит сердце сразу целиком.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc } from "../lib/supabase";
 import { THANKS_TAGS, THANKS_TEXT_MAX, posLabel, deviceId, reviewButtons, HEART_PATH } from "../lib/guest-thanks";
 
 // цвета бумаги: текст золотом — тёмное золото (6:1 на бумаге), светлое золото — только линии и рисунок
-export const GUEST_PAPER = { ink: "#2A1F0E", sub: "#6B5B40", gold: "#7A5D2A", line: "#B88C3A", page: "#F4EAD5" };
+export const GUEST_PAPER = { ink: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5D2A"), line: pcolor("#B88C3A"), page: "#F4EAD5" };
 const { ink: INK, sub: SUB, gold: GOLD } = GUEST_PAPER;
 const shell = { minHeight: "100vh", boxSizing: "border-box", display: "flex", justifyContent: "center", padding: "max(26px, var(--sa-st, env(safe-area-inset-top, 0px))) 16px 30px",
-  background: "radial-gradient(120% 70% at 50% -8%, rgba(226,186,110,0.40) 0%, rgba(226,186,110,0) 58%), radial-gradient(90% 55% at 50% 112%, rgba(210,168,90,0.20) 0%, rgba(210,168,90,0) 60%), linear-gradient(175deg, #FBF5E8 0%, #F4EAD5 60%, #EEE0C2 100%)",
+  background: pcss("radial-gradient(120% 70% at 50% -8%, rgba(226,186,110,0.40) 0%, rgba(226,186,110,0) 58%), radial-gradient(90% 55% at 50% 112%, rgba(210,168,90,0.20) 0%, rgba(210,168,90,0) 60%), linear-gradient(175deg, #FBF5E8 0%, #F4EAD5 60%, #EEE0C2 100%)"),
   fontFamily: "Georgia, serif", color: INK };
 const label = { fontStyle: "italic", fontSize: 14.5, color: GOLD };
 
 // анимация и состояния — классами: псевдоклассы (:active, :focus-visible) и prefers-reduced-motion строками стилей не задать
-const CSS = `
+const CSS = pcss`
 .gt-card{position:relative;width:100%;max-width:440px;box-sizing:border-box;padding:24px 20px 22px;border-radius:20px;
   background:linear-gradient(180deg,#FFFDF8 0%,#FBF4E4 100%);border:1px solid rgba(150,112,44,.30);
   box-shadow:0 18px 40px rgba(120,85,25,.16),0 2px 6px rgba(120,85,25,.08)}

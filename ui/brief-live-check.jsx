@@ -6,6 +6,7 @@
 // он не входит, его видит только тот, кто проводит.
 // Кого спросить: кто сегодня в графике (тот же расчёт, что «Сегодня на смене»), сначала те, кому пора; графика нет —
 // из всей команды, и руководитель меняет тех, кого нет. Одному из людей — вопрос о блюде, если меню заведено.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -96,8 +97,8 @@ export function BriefLcBlock({ lc, c, a11y }) {
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
         <div style={{ ...labelStyle(13.5), color: c.gold, flex: 1 }}>Проверка на брифинге</div>
         {has ? <button type="button" role="switch" aria-checked={lc.on} aria-label={(lc.on ? "Убрать из брифинга: " : "Включить в брифинг: ") + "проверка на брифинге"} onClick={() => { vibrate("light"); lc.setOn(!lc.on); }}
-          style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${lc.on ? c.gold : c.line}`, background: lc.on ? (a11y ? "rgba(139,106,48,0.25)" : "rgba(200,169,110,0.35)") : "transparent", cursor: "pointer", flexShrink: 0 }}>
-          <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: lc.on ? (a11y ? "#8B6A30" : "#E4C88C") : c.sub, transform: lc.on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+          style={{ position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${lc.on ? c.gold : c.line}`, background: lc.on ? (a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(200,169,110,0.35)")) : "transparent", cursor: "pointer", flexShrink: 0 }}>
+          <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: lc.on ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : c.sub, transform: lc.on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
         </button> : null}
       </div>
       <div style={{ fontSize: 12.5, color: c.sub, lineHeight: 1.45, marginBottom: has ? 8 : 0 }}>
@@ -140,7 +141,7 @@ export function BriefLcPage({ lc, it, c }) {
           const onp = got.includes(j);
           return <button key={j} type="button" data-brief-lc-pt={j} aria-pressed={onp} onClick={() => toggle(j)} disabled={!!mk.saved}
             style={{ display: "flex", alignItems: "flex-start", gap: 10, width: "100%", textAlign: "left", margin: "0 0 8px", padding: "12px 14px", borderRadius: 14, cursor: mk.saved ? "default" : "pointer",
-              border: `1px solid ${onp ? c.gold : c.line}`, background: onp ? (c.a11y ? "rgba(139,106,48,0.16)" : "rgba(200,169,110,0.20)") : "transparent", color: c.text, fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.4 }}>
+              border: `1px solid ${onp ? c.gold : c.line}`, background: onp ? (c.a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(200,169,110,0.20)")) : "transparent", color: c.text, fontFamily: "Georgia, serif", fontSize: 17, lineHeight: 1.4 }}>
             <span aria-hidden="true" style={{ width: 20, flexShrink: 0, textAlign: "center", color: onp ? c.gold : c.sub, fontWeight: "bold" }}>{onp ? "✓" : "○"}</span>
             <span>{x}</span>
           </button>;

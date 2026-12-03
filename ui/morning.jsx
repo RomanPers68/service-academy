@@ -7,6 +7,7 @@
 // v111 (Доп. 424): в виде «Линза» карточки, кружки строк и кнопки — линзой (метки data-lens-*, правила — ui/home-look.jsx).
 // v221 (Доп. 547): в какие дни присылать — «Каждый день» или «Только в мои смены» по графику (morning_shift_set, этап 75;
 // у менеджера по умолчанию только в смены) и что будет сегодня: выходной, отпуск или «тебя нет в графике».
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
@@ -20,8 +21,8 @@ import { eqpChecks, EQP_LESSON } from "../lib/equip-checks";   // v143 (Доп. 
 
 const REPO = "https://github.com/RomanPers68/service-academy/blob/main/supabase/";
 const P = (a11y) => (a11y
-  ? { ok: "#2C6B48", warn: "#8B5A12", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", gold: "#7A5D2A", soft: "rgba(139,106,48,0.16)" }
-  : { ok: "#8AD8AF", warn: "#E4B36A", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", gold: GOLD, soft: "rgba(200,169,110,0.22)" });
+  ? { ok: "#2C6B48", warn: "#8B5A12", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), gold: pcolor("#7A5D2A"), soft: pcolor("rgba(139,106,48,0.16)") }
+  : { ok: "#8AD8AF", warn: "#E4B36A", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), gold: GOLD, soft: pcolor("rgba(200,169,110,0.22)") });
 // v110 (Доп. 423): слева от строки — кружок со значком того, о чём строка (смена, брифинг, стоп-лист, «спасибо»…); нужно
 // внимание — отметка «!» на кружке, сделано — галочка (ui/glyphs.jsx). Было: у всех сведений одна точка в кружке.
 const shiftIcon = (from) => (from >= 15 || from < 5 ? "moon" : "sun");
@@ -113,7 +114,7 @@ export function MorningScreen({ T, a11y, profile, onBack, onGo = () => {}, onRem
   const ghost = { flex: "0 0 auto", alignSelf: "center", padding: "6px 12px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: text,
     fontSize: 12.5, fontFamily: "Georgia, serif", cursor: "pointer", whiteSpace: "nowrap" };
   const main = { marginTop: 8, width: "100%", padding: "11px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 14.5,
-    fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+    fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   // строка: значок, текст, подпись, справа — кнопка; вся строка — переход (go), если он есть
   const row = (key, kind, title, opt = {}) => {
     const { sub: s = null, go = null, act = null, first = false, extra = null, icon = "" } = opt;
@@ -237,7 +238,7 @@ export function MorningScreen({ T, a11y, profile, onBack, onGo = () => {}, onRem
                   <span style={{ display: "block", fontSize: 12.5, lineHeight: 1.4, color: sub }}>{morningPrefsLine(prefs)}</span>
                 </span>
                 <span aria-hidden="true" style={{ flex: "0 0 auto", position: "relative", width: 40, height: 24, borderRadius: 12, border: "1px solid " + (prefs.on ? c.gold : c.line), background: prefs.on ? c.soft : "transparent" }}>
-                  <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: prefs.on ? (a11y ? "#8B6A30" : "#E4C88C") : sub, transform: prefs.on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+                  <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: prefs.on ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : sub, transform: prefs.on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
                 </span>
               </button>
               {prefs.on ? (

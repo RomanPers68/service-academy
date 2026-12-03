@@ -5,6 +5,7 @@
 //   3) «Опиши за 60 секунд» — расскажи о блюде вслух, сравни с эталоном
 // Плюс редактор блюд для менеджеров (localStorage: sa_menu_custom).
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
 import { hintsFor, hintKey } from "../data/hints";
@@ -82,9 +83,9 @@ const saveHide = (obj) => { try { localStorage.setItem(HIDE_SAMPLES_KEY, JSON.st
 // Фирменная «стеклянная» плашка — те же токены, что у карточек уроков (обе темы)
 const glass = (T) => ({
   background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-  border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-  borderTop: T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)",
-  boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+  border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+  borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)"),
+  boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
   backdropFilter: T.lessGlass?.blur || "none",
   WebkitBackdropFilter: T.lessGlass?.blur || "none",
   borderRadius: 18,
@@ -103,7 +104,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
   const uk = profile ? `_${profile.name}_${profile.surname || ""}` : "";
   // Цвет приходит от кнопки, которой сюда вошли, — как у SOS. Без него
   // остаётся прежний золотой, чтобы прочие входы не поменяли вид.
-  const gold = accent || (a11y ? "#7A5D2A" : "#C8A96E");
+  const gold = accent || (a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"));
   // Роль берётся из профиля: редактор меню доступен только руководству,
   // и подсказка про публикацию сотруднику не нужна.
   const mBoss = !!profile?.is_admin || ["manager", "senior"].includes(profile?.position);
@@ -281,7 +282,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
     { key: "say", icon: (c) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>,
       title: "Как произносить", sub: "Вино, кухня, бар: ударение, звучание в оригинале, повторить за голосом", any: true },
   ];
-  const iconBox = { width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: a11y ? "rgba(200,150,50,0.14)" : "rgba(200,169,110,0.13)", marginRight: 4 };
+  const iconBox = { width: 38, height: 38, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: a11y ? pcolor("rgba(200,150,50,0.14)") : pcolor("rgba(200,169,110,0.13)"), marginRight: 4 };
   return (
     <div style={T.screen} className="sa-screen">
       {/* v58 (Доп. 371): заголовок «Меню» — название ресторана и так в выбранной вкладке ниже (было дважды подряд) */}
@@ -305,7 +306,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
       <div style={{ padding: "8px 18px 0", color: T.modSub.color, fontSize: 12.5, lineHeight: 1.5 }}>
         {/* v224 (Доп. 550): служебная строка (сколько блюд, откуда, номер сборки, пищевая ценность) — только тем, кто правит
             меню. Официанту она ни о чём не говорит: владелец увидел её на снимке экрана сотрудника. */}
-        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v235</span></span> : null}
+        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v236</span></span> : null}
         {/* Доп. 274: видно, у каких блюд ИМЕННО ВАШЕГО меню нет пищевой ценности */}
         {canEdit && dishes.length > 0 && (() => {
           const miss = dishes.filter(d => !dishNutrition(d));
@@ -511,7 +512,7 @@ function MenuList({ T, gold, red, dishes, Head, restaurant, a11y }) {
   const allGroups = React.useMemo(() => groupByCat(dishes.filter(d => dishMatches(d, q))), [dishes, q]);
   const sub = T.modSub.color, text = T.modTitle.color;
   const pill = (on) => ({ padding: "5px 11px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-    border: `1px solid ${on ? gold : gold + "55"}`, background: on ? `linear-gradient(180deg,#E4C88C,${gold})` : "transparent",
+    border: `1px solid ${on ? gold : gold + "55"}`, background: on ? pcss`linear-gradient(180deg,#E4C88C,${gold})` : "transparent",
     color: on ? "#1a160f" : sub, fontWeight: on ? "bold" : "normal" });
 
   if (open) {
@@ -1233,7 +1234,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
     const hints = suggestAllergens(ingList, form.allergens);
     const cats = [...CAT_ORDER, ...[...new Set([...list, ...(shared || []), ...(RESTAURANT_MENUS[restaurant] || [])].map(d => normCat(d.cat)).filter(Boolean))].filter(c => !CAT_ORDER.some(x => x.toLowerCase() === c.toLowerCase()))];
     const chip = (on, danger) => ({ padding: "6px 11px", borderRadius: 9, fontSize: 12.5, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap",
-      border: `1px solid ${on ? (danger ? red : gold) : gold + "55"}`, background: on ? (danger ? "rgba(224,120,120,0.15)" : "rgba(214,178,102,0.16)") : "transparent", color: on ? (danger ? red : textColor) : T.modSub.color });
+      border: `1px solid ${on ? (danger ? red : gold) : gold + "55"}`, background: on ? (danger ? "rgba(224,120,120,0.15)" : pcolor("rgba(214,178,102,0.16)")) : "transparent", color: on ? (danger ? red : textColor) : T.modSub.color });
     const canSave = !!String(form.name || "").trim();
     const isEdit = !!form.id && list.some(d => d.id === form.id);
     return (
@@ -1309,7 +1310,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
             <div className="sa-fadein" data-menu-desc-variants={aiVariants.length} style={{ ...glass(T), padding: "10px 12px", marginBottom: 12 }}>
               <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 8 }}>Выбери, потом поправишь</div>
               {aiVariants.map((x, i) => { const v = x.text, on = form.desc === v || form.short === v; return (
-                <div key={i} data-menu-desc-variant={x.angle || i} style={{ padding: "9px 11px", borderRadius: 12, marginBottom: 6, fontSize: 14, lineHeight: 1.5, color: T.para?.color, border: `1px solid ${on ? gold : gold + "33"}`, background: on ? "rgba(214,178,102,0.12)" : "transparent" }}>
+                <div key={i} data-menu-desc-variant={x.angle || i} style={{ padding: "9px 11px", borderRadius: 12, marginBottom: 6, fontSize: 14, lineHeight: 1.5, color: T.para?.color, border: `1px solid ${on ? gold : gold + "33"}`, background: on ? pcolor("rgba(214,178,102,0.12)") : "transparent" }}>
                   {x.label ? <div data-menu-desc-angle="" style={{ ...labelStyle(12), color: gold, marginBottom: 3 }}>{x.label}</div> : null}
                   <div onClick={() => { setForm(f => ({ ...f, desc: v })); vibrate("light"); }} {...onActivate(() => setForm(f => ({ ...f, desc: v })))} style={{ cursor: "pointer" }}><span style={{ color: gold, marginRight: 6 }}>{i + 1}.</span>{v}</div>
                   <div style={{ display: "flex", gap: 12, marginTop: 6, fontSize: 12.5 }}>
@@ -1419,7 +1420,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
                   <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2 }}>{ings.slice(0, 6).join(", ") || "состав не распознан"}</div>
                   {d.short && <div data-import-short-dish style={{ fontSize: 12.5, color: gold, marginTop: 4 }}>{MENU_NO_DETAIL}</div>}
                   <div className="sa-hscroll" style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px 0 2px" }}>
-                    {catsAll.map(c => <span key={c} onClick={() => upd(i, { cat: normCat(d.cat).toLowerCase() === c.toLowerCase() ? "" : c })} style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap", border: `1px solid ${normCat(d.cat).toLowerCase() === c.toLowerCase() ? gold : gold + "44"}`, background: normCat(d.cat).toLowerCase() === c.toLowerCase() ? "rgba(214,178,102,0.16)" : "transparent", color: normCat(d.cat).toLowerCase() === c.toLowerCase() ? textColor : T.modSub.color }}>{c}</span>)}
+                    {catsAll.map(c => <span key={c} onClick={() => upd(i, { cat: normCat(d.cat).toLowerCase() === c.toLowerCase() ? "" : c })} style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap", border: `1px solid ${normCat(d.cat).toLowerCase() === c.toLowerCase() ? gold : gold + "44"}`, background: normCat(d.cat).toLowerCase() === c.toLowerCase() ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: normCat(d.cat).toLowerCase() === c.toLowerCase() ? textColor : T.modSub.color }}>{c}</span>)}
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
                     {ALLERGENS_LIST.map(al => { const on = als.includes(al); return <span key={al} onClick={() => upd(i, { allergens: on ? als.filter(x => x !== al) : [...als, al] })} style={{ padding: "4px 9px", borderRadius: 999, fontSize: 11, cursor: "pointer", border: `1px solid ${on ? red : gold + "44"}`, background: on ? "rgba(224,120,120,0.15)" : "transparent", color: on ? red : T.modSub.color }}>{allergenLabel(al)}</span>; })}
@@ -1509,7 +1510,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
             <input className="sa-field" value={eq} onChange={e => setEq(e.target.value)} placeholder="Найти блюдо в редакторе…" data-lens-field="" style={{ ...inputSt, marginBottom: 8, padding: "9px 12px", fontSize: 14 }} {...SEARCH_ATTRS} />
             <div className="sa-hscroll" style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 2 }}>
               {[{ cat: "", n: list.length + orphanShared.length + sampleList.length }, ...groupByCat([...list, ...orphanShared, ...sampleList]).map(g => ({ cat: g.cat, n: g.items.length }))].map(g => (
-                <span key={g.cat || "_all"} data-lens-btn={(g.cat || "") === ecat ? "tab" : "soft"} data-lens-ink="" onClick={() => setEcat(g.cat === ecat ? "" : g.cat)} style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap", border: `1px solid ${ecat === g.cat ? gold : gold + "55"}`, background: ecat === g.cat ? "rgba(214,178,102,0.16)" : "transparent", color: ecat === g.cat ? textColor : T.modSub.color }}>{g.cat || "Все"} · {g.n}</span>
+                <span key={g.cat || "_all"} data-lens-btn={(g.cat || "") === ecat ? "tab" : "soft"} data-lens-ink="" onClick={() => setEcat(g.cat === ecat ? "" : g.cat)} style={{ padding: "4px 10px", borderRadius: 999, fontSize: 11, cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap", border: `1px solid ${ecat === g.cat ? gold : gold + "55"}`, background: ecat === g.cat ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: ecat === g.cat ? textColor : T.modSub.color }}>{g.cat || "Все"} · {g.n}</span>
               ))}
             </div>
           </div>

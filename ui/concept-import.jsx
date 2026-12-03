@@ -13,6 +13,7 @@
 // (lib/docx-text.js), помощник в плане говорит, к какому блоку какая (иначе — по меткам в выдержке блока); в просмотре у
 // блока — его фото (убрать или отдать другому блоку), фото без блока — отдельной строкой; при сохранении фото сжимаются,
 // как снятые телефоном, и встают в блок.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
@@ -47,7 +48,7 @@ export function Seg({ items, value, onPick, c, label, mark, wrap = false }) {   
         return <button key={k} type="button" role="tab" aria-selected={on} data-seg={k} data-lens-btn={on ? "tab" : undefined} onClick={() => { if (!on) { vibrate("light"); onPick(k); } }}
           style={{ flex: 1, minWidth: 0, padding: wrap ? "6px 6px" : "7px 10px", borderRadius: wrap ? 18 : 999, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: wrap ? 12.5 : 13,
             lineHeight: 1.25, whiteSpace: wrap ? "normal" : "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-            background: on ? "linear-gradient(180deg,#E4C88C," + GOLD + ")" : "transparent", color: on ? "#1A1008" : c.soft, fontWeight: on ? "bold" : "normal" }}>{t}</button>;
+            background: on ? pcss("linear-gradient(180deg,#E4C88C,") + GOLD + ")" : "transparent", color: on ? "#1A1008" : c.soft, fontWeight: on ? "bold" : "normal" }}>{t}</button>;
       })}
     </div>);
 }

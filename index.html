@@ -93,6 +93,12 @@
       try{if(localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").className="light"}catch(e){}
       /* v87: страница гостя «Сказать спасибо» (?thanks=) — светлая, заставка тоже светлая, без вспышки тёмного */
       try{if(/[?&]thanks=/.test(location.search))document.getElementById("sa-splash").className="light"}catch(e){}
+      /* v236 (Доп. 562): заставка — в палитре сотрудника (lib/palette.js), без вспышки золота перед приложением.
+         Цвета посчитаны заранее, tests/v236.test.js сверяет их с lib/palette.js: [тёмная, светлая, текст ошибки] */
+      window.__saPal = null;
+      try{if(!/[?&]thanks=/.test(location.search)){var SA_PAL={"champagne":["#B6AD94","#786F58","#4D4636"],"copper":["#DE9F78","#9D613C","#663D23"],"emerald":["#81B99E","#457A60","#294E3C"],"sapphire":["#90B0D7","#527296","#324961"],"rose":["#DD9D9C","#9B5F61","#643C3D"]};
+        var pal=SA_PAL[localStorage.getItem("sa_palette")]||SA_PAL[localStorage.getItem("sa_palette_venue")];
+        if(pal){window.__saPal=pal;var sp0=document.getElementById("sa-splash");sp0.querySelector(".mark").style.color=pal[sp0.className==="light"?1:0];}}}catch(e){}
       /* Диагностика запуска: любая ранняя ошибка записывается, а если за
          8 секунд приложение не поднялось — заставка сама говорит, что
          случилось, вместо вечного мерцания (прод-кейс: Telegram держал
@@ -108,7 +114,7 @@
           var sp = document.getElementById("sa-splash");
           if (sp && root && !root.firstChild) {
             var light = sp.className === "light";
-            sp.innerHTML = '<div style="max-width:280px;text-align:center;font-family:Georgia,serif;line-height:1.65;color:' + (light ? "#5A431B" : "#C8A96E") + '">' +
+            sp.innerHTML = '<div style="max-width:280px;text-align:center;font-family:Georgia,serif;line-height:1.65;color:' + (light ? (window.__saPal ? window.__saPal[2] : "#5A431B") : (window.__saPal ? window.__saPal[0] : "#C8A96E")) + '">' +
               '<div style="font-size:15px;letter-spacing:5px;margin-bottom:14px">SA</div>' +
               '<div style="font-size:14px;font-weight:bold;margin-bottom:8px">Не удалось запустить приложение</div>' +
               '<div style="font-size:12px;opacity:.85">Закрой мини-приложение полностью и открой заново. Если повторится — скажи менеджеру.' +

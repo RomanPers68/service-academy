@@ -9,6 +9,7 @@
 // после перерыва — «С возвращением», ответ на «как прошла» — разбор с Наставником; в обычный день (без «сейчас») —
 // приглашение к следующему шагу трека (mode: "track"). Нижние строки — «Дальше» (следующий урок), «Разминка» и
 // «Шаг дня» (в обычный день); вся карточка и корешок — одно нажатие.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { UI_SVG } from "./icons";
@@ -98,11 +99,11 @@ export function WaxSeal({ size = 50, icon = "clock" }) {   // v162: печать
 function Lens({ size = 44, icon = "clock", light = false }) {
   return (
     <span aria-hidden="true" data-now-lens={light ? "light" : ""} style={{ position: "relative", width: size, height: size, borderRadius: "50%", display: "grid", placeItems: "center", flexShrink: 0,
-      background: light ? "rgba(139,106,48,0.09)" : "rgba(200,169,110,0.12)",
-      boxShadow: light ? "inset 0 0 0 1px rgba(139,106,48,0.55), inset 0 0 18px rgba(255,255,255,0.5), inset 0 1.5px 0 rgba(255,255,255,0.95)"
-        : "inset 0 0 0 1px rgba(214,178,102,0.45), inset 0 0 18px rgba(255,230,170,0.12), inset 0 1.5px 0 rgba(255,255,255,0.18)" }}>
-      <span style={{ position: "absolute", inset: -4, borderRadius: "50%", border: "1.5px solid " + (light ? "rgba(139,106,48,0.7)" : GOLD), pointerEvents: "none" }} />
-      {glyph(icon, light ? "#7A5D2A" : GOLD, Math.round(size * 0.46))}
+      background: light ? pcolor("rgba(139,106,48,0.09)") : pcolor("rgba(200,169,110,0.12)"),
+      boxShadow: light ? pcss("inset 0 0 0 1px rgba(139,106,48,0.55), inset 0 0 18px rgba(255,255,255,0.5), inset 0 1.5px 0 rgba(255,255,255,0.95)")
+        : pcss("inset 0 0 0 1px rgba(214,178,102,0.45), inset 0 0 18px rgba(255,230,170,0.12), inset 0 1.5px 0 rgba(255,255,255,0.18)") }}>
+      <span style={{ position: "absolute", inset: -4, borderRadius: "50%", border: "1.5px solid " + (light ? pcolor("rgba(139,106,48,0.7)") : GOLD), pointerEvents: "none" }} />
+      {glyph(icon, light ? pcolor("#7A5D2A") : GOLD, Math.round(size * 0.46))}
     </span>
   );
 }
@@ -110,7 +111,7 @@ function Lens({ size = 44, icon = "clock", light = false }) {
 // лёгкая фактура бумаги: шум поверх цвета, едва заметный
 const GRAIN = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.22'/></svg>\")";
 // золотое тиснение заголовка на карте тёмной темы
-const FOIL = { background: "linear-gradient(180deg,#F8E8BE 0%,#DDBD7F 48%,#A9833F 100%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
+const FOIL = { background: pcss("linear-gradient(180deg,#F8E8BE 0%,#DDBD7F 48%,#A9833F 100%)"), WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" };
 const STUB = 100;
 // полукруглые вырезы по линии отрыва — настоящие (маска): сквозь них видно фон экрана
 const CUT = `radial-gradient(circle at calc(100% - ${STUB}px) 0, transparent 9px, #000 9.5px) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - ${STUB}px) 100%, transparent 9px, #000 9.5px) bottom / 100% 51% no-repeat`;
@@ -120,7 +121,7 @@ const CUT = `radial-gradient(circle at calc(100% - ${STUB}px) 0, transparent 9px
 const notchRim = (c) => [0, 100].map((y) => `radial-gradient(circle at calc(100% - ${STUB}px) ${y}%, transparent 9.1px, ${c} 9.6px, ${c} 10.3px, transparent 10.9px)`).join(", ");
 
 // тон плиток главной (ui/screens-roleselect.jsx saInner: rgba(226,186,116,0.11)) — диагональю, как прежний чёрный фон
-const TILE_TONE = "linear-gradient(160deg, rgba(226,186,116,0.18) 0%, rgba(226,186,116,0.10) 58%, rgba(226,186,116,0.15) 100%)";
+const TILE_TONE = pcss("linear-gradient(160deg, rgba(226,186,116,0.18) 0%, rgba(226,186,116,0.10) 58%, rgba(226,186,116,0.15) 100%)");
 
 // v164 (Доп. 489): вид фото раздела в билете. Владелец (15.11) на «в «Для чтения» билет остался бумажным»: «Давай сразу
 // добавим». На бумажном билете фото смотрится отпечатком: правая часть, слева тает в бумагу раньше, чем в тёмной теме
@@ -176,12 +177,12 @@ export function NowInvitation({ refEl, ctx, a11y, rows = [], foot = null, on, on
   // прежняя: свет из левого верхнего угла и диагональ светлее — темнее — светлее; контуры — прежние: золотая кромка,
   // кольца вокруг вырезов, золотая рамка внутри, перфорация, тень.
   const P = dark
-    ? { ink: "#EFE4C8", sub: "#A99B7E", lead: "#C8A96E", gold: "#D9B87C", perf: "2px dotted rgba(214,178,102,0.45)", rowLine: "1px dashed rgba(214,178,102,0.30)",
-        frame: "rgba(214,178,102,0.42)", bg: "radial-gradient(120% 90% at 20% 0%, rgba(214,178,102,0.10), transparent 60%), " + TILE_TONE,
-        rim: "rgba(214,178,102,0.38)", shadow: "0 10px 16px rgba(0,0,0,0.6)" }
-    : { ink: "#2A1F0E", sub: "#6E5A38", lead: "#8A6524", gold: "#8A6524", perf: "2px dashed rgba(122,93,42,0.38)", rowLine: "1px dashed rgba(122,93,42,0.38)",
-        frame: "rgba(139,106,48,0.42)", bg: GRAIN + ", linear-gradient(180deg,#FFFDF8 0%,#F7EEDC 100%)",
-        rim: null, shadow: "0 5px 12px rgba(120,85,25,0.20)" };
+    ? { ink: "#EFE4C8", sub: "#A99B7E", lead: pcolor("#C8A96E"), gold: pcolor("#D9B87C"), perf: pcss("2px dotted rgba(214,178,102,0.45)"), rowLine: pcss("1px dashed rgba(214,178,102,0.30)"),
+        frame: pcolor("rgba(214,178,102,0.42)"), bg: pcss("radial-gradient(120% 90% at 20% 0%, rgba(214,178,102,0.10), transparent 60%), ") + TILE_TONE,
+        rim: pcolor("rgba(214,178,102,0.38)"), shadow: "0 10px 16px rgba(0,0,0,0.6)" }
+    : { ink: "#2A1F0E", sub: pcolor("#6E5A38"), lead: pcolor("#8A6524"), gold: pcolor("#8A6524"), perf: pcss("2px dashed rgba(122,93,42,0.38)"), rowLine: pcss("1px dashed rgba(122,93,42,0.38)"),
+        frame: pcolor("rgba(139,106,48,0.42)"), bg: GRAIN + ", linear-gradient(180deg,#FFFDF8 0%,#F7EEDC 100%)",
+        rim: null, shadow: pcss("0 5px 12px rgba(120,85,25,0.20)") };
   const mood = ctx.action === "mood";
   const icon = ctx.glyph || ICON[ctx.action] || ctx.icon || "clock";
   const list = (rows || []).filter((r) => r && r.title);

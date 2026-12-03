@@ -26,6 +26,7 @@
 // «Послушать»; «★ советуем» (руководитель отмечает прямо в карточке; раздел «Советуем»); у позиций без фото — нарисованная
 // бутылка в цвете вина или форме вида крепкого (lib/bottle-art.js); шапка карточки компактнее: бутылка слева, справа — откуда,
 // сорт, цены, и «Одной фразой гостю» видна сразу; у разделов — цветная точка.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useGoToday } from "../lib/use-go-today";   // v141
 import { GOLD, labelStyle } from "./tokens";
@@ -69,7 +70,7 @@ export const BottleGlyph = ({ color, w = 22 }) => (
 export const WineThumb = ({ w, gold, a11y, onClick = null }) => (
   <div data-wine-thumb={w.img ? "photo" : "art"} aria-hidden="true" onClick={onClick || undefined}
     style={{ width: 38, height: 52, flexShrink: 0, borderRadius: 8, overflow: "hidden", display: "grid", placeItems: "center", cursor: onClick ? "pointer" : undefined,
-      border: `1px solid ${gold}${w.img ? "55" : "2E"}`, background: a11y ? "rgba(139,106,48,0.06)" : "rgba(255,248,230,0.04)" }}>
+      border: `1px solid ${gold}${w.img ? "55" : "2E"}`, background: a11y ? pcolor("rgba(139,106,48,0.06)") : "rgba(255,248,230,0.04)" }}>
     {w.img ? <img src={w.img} alt="" loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
       : <img src={bottleUrl(w.kind === "spirit" ? "spirit" : "wine", w)} alt="" style={{ height: 46, width: "auto", display: "block" }} />}
   </div>);
@@ -113,7 +114,7 @@ export function useTeamMenu(restaurant) {
 export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind = "wine", tabs = null, som = null, pinTabs = null, listTitle = "Винная карта", cocktails = [], onOpenCocktail = null, team = null, cardBack = null, note = "",
   keep = null, onKeep = null, others = null, onOther = null, onSearchIn = null, fromText = "", onPrint = null, onShareChat = null }) {
   const K = drinkOf(kind);
-  const gold = a11y ? "#7A5D2A" : GOLD, text = T.modTitle.color, sub = T.modSub.color;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD, text = T.modTitle.color, sub = T.modSub.color;
   const red = a11y ? "#A33A2A" : "#E07878", amber = a11y ? "#8A5A12" : "#E4B36A", green = a11y ? "#2E7D52" : "#5DBB8A";
   const restaurant = (profile && profile.restaurant) || "";
   const uk = profile ? `_${profile.name}_${profile.surname || ""}` : "";
@@ -232,7 +233,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
     </div>
   );
   const chip = (on) => ({ flexShrink: 0, padding: "6px 12px", borderRadius: 999, fontSize: 13, fontFamily: SERIF, cursor: "pointer", whiteSpace: "nowrap",
-    border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(214,178,102,0.16)") : "transparent", color: on ? text : sub });
+    border: `1px solid ${on ? gold : gold + "44"}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(214,178,102,0.16)")) : "transparent", color: on ? text : sub });
   const badge = (t, c) => <span style={{ fontSize: 11.5, padding: "1px 7px", borderRadius: 999, border: `1px solid ${c}88`, color: c, whiteSpace: "nowrap" }}>{t}</span>;
   // v141 (Доп. 458): «гоу-лист» — смена советует это сегодня (брифинг дня)
   const goBadge = (x) => (!x.stop && inGo(x) ? <span data-go-badge="" style={{ fontSize: 11.5, padding: "1px 7px", borderRadius: 999, border: `1px solid ${gold}88`, color: gold, whiteSpace: "nowrap" }}>гоу-лист</span> : null);
@@ -307,7 +308,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
               <div data-wine-photo-big="" role="button" tabIndex={0} aria-label="Фото бутылки крупно" onClick={() => { vibrate("light"); setPhotoBig(true); }} {...onActivate(() => setPhotoBig(true))}
                 style={{ width: 86, flexShrink: 0, cursor: "zoom-in" }}>
                 <img src={w.img} alt={"Бутылка: " + K.title(w)} decoding="async" style={{ display: "block", width: "100%", maxHeight: 150, borderRadius: 10, objectFit: "contain",
-                  border: `1px solid ${gold}44`, boxShadow: a11y ? "0 4px 12px rgba(120,85,25,0.16)" : "0 8px 20px rgba(0,0,0,0.4)" }} />
+                  border: `1px solid ${gold}44`, boxShadow: a11y ? pcss("0 4px 12px rgba(120,85,25,0.16)") : "0 8px 20px rgba(0,0,0,0.4)" }} />
               </div>) : (
               <div data-wine-art="" aria-hidden="true" style={{ width: 62, flexShrink: 0, display: "flex", justifyContent: "center", paddingTop: 2 }}>
                 <img src={bottleUrl(K.kind, w)} alt="" style={{ height: 140, width: "auto", display: "block" }} />
@@ -392,7 +393,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
   const filterNote = (compact) => <FilterNote parts={[onlyLabel, qt ? "по запросу «" + qt + "»" : "", pickN ? "фильтр" : ""].filter(Boolean)} n={shown.length} total={all.length}
     onReset={resetAll} gold={gold} text={text} sub={sub} a11y={a11y} compact={compact} />;
   const secList = secNow ? groups.find(([k]) => k === secNow) : null;
-  const pinLine = filtered ? filterNote(true) : secList ? <div data-bar-pin-sec={secNow} style={{ ...labelStyle(13), color: a11y ? "#6B4E1A" : gold, marginTop: 5 }}>{K.GROUP[secNow] + " · " + secList[1].length}</div> : null;
+  const pinLine = filtered ? filterNote(true) : secList ? <div data-bar-pin-sec={secNow} style={{ ...labelStyle(13), color: a11y ? pcolor("#6B4E1A") : gold, marginTop: 5 }}>{K.GROUP[secNow] + " · " + secList[1].length}</div> : null;
   const elsewhere = others && onOther && qt.length >= 2 ? others(qt, K.kind) : [];   // v129: поиск смотрит всю карту
   const firstId = groups.length && groups[0][1].length ? groups[0][1][0].id : null;   // v136: в порядке «Цена» и «А–Я» список может быть пустым
   // v129: строка «Учить» — как у коктейлей: каждая кнопка сразу в дело; всё остальное — «Ещё» (прежняя «Тренировка»)
@@ -446,7 +447,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
             <SearchField inputRef={searchRef} value={q} onChange={setQ} placeholder={K.t.searchPh} aria={K.t.searchAria} a11y={a11y} gold={gold} text={text} />
             {steps || sweets.length ? <button type="button" className="sa-btn" data-wine-pick-open={pickN} aria-pressed={pickOpen} aria-expanded={pickOpen} data-lens-btn={pickOpen || pickN ? "tab" : "soft"} data-lens-ink=""
               onClick={() => { setPickOpen((v) => !v); vibrate("light"); }} style={{ ...chip(pickOpen || pickN > 0), flexShrink: 0, padding: "0 14px", fontSize: 13.5, display: "inline-flex", alignItems: "center", gap: 6 }}>
-              {FILTER_IC(a11y ? "#6B4E1A" : gold, 14)}{pickN ? "Фильтр · " + pickN : "Фильтр"}</button> : null}
+              {FILTER_IC(a11y ? pcolor("#6B4E1A") : gold, 14)}{pickN ? "Фильтр · " + pickN : "Фильтр"}</button> : null}
           </div>
           {pickOpen ? (
             <div data-wine-pick="" data-lens-card="" style={{ ...T.modCard, display: "block", cursor: "default", margin: "10px 0 0", padding: "10px 13px 12px" }}>
@@ -484,9 +485,9 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
                   style={{ ...T.modCard, display: "flex", gap: 9, alignItems: "center", padding: "9px 10px 9px 13px", marginBottom: 6, opacity: x.stop ? 0.6 : 1 }}>
                   <Dot c={dotOf(K.kind, K.groupKey(x))} a11y={a11y} />
                   <span style={{ flex: 1, minWidth: 0, fontFamily: SERIF, fontSize: 15, color: text, lineHeight: 1.3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{tp.main}</span>
-                  {pr ? <span data-wine-prio="" aria-label="советуем" style={{ color: a11y ? "#6B4E1A" : gold, fontSize: 13, flexShrink: 0 }}>★</span> : null}
+                  {pr ? <span data-wine-prio="" aria-label="советуем" style={{ color: a11y ? pcolor("#6B4E1A") : gold, fontSize: 13, flexShrink: 0 }}>★</span> : null}
                   {/* «бокалом» — значком бокала: в узкой строке слово съедало название; «ходовое» у крепкого — в разделе «Ходовое» */}
-                  {x.stop ? badge("сегодня нет", red) : K.kind === "wine" && K.pathTest(x) ? <span data-wine-short-glass="" role="img" aria-label="бокалом" title="бокалом" style={{ display: "inline-flex", flexShrink: 0 }}>{BUILD_SVG.wineglass(a11y ? "#6B4E1A" : gold, 15)}</span> : null}
+                  {x.stop ? badge("сегодня нет", red) : K.kind === "wine" && K.pathTest(x) ? <span data-wine-short-glass="" role="img" aria-label="бокалом" title="бокалом" style={{ display: "inline-flex", flexShrink: 0 }}>{BUILD_SVG.wineglass(a11y ? pcolor("#6B4E1A") : gold, 15)}</span> : null}
                   {shortPrice(x) ? <span data-wine-short-price="" style={{ flexShrink: 0, fontSize: 13, color: text, whiteSpace: "nowrap" }}>{shortPrice(x)}</span> : null}
                   <Chevron gold={gold} />
                 </div>);
@@ -507,7 +508,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
                   {K.line(x) ? <div style={{ fontSize: 12.5, color: sub, marginTop: 3, lineHeight: 1.4 }}>{K.line(x)}</div> : null}
                   {K.price(x) || unchecked(x) || pr ? <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
                     {K.price(x) ? <span style={{ fontSize: 12.5, color: text }}>{K.price(x)}</span> : null}
-                    {pr ? <span data-wine-prio="" style={{ fontSize: 11.5, lineHeight: 1.45, padding: "0 7px", borderRadius: 999, border: `1px solid ${gold}88`, color: a11y ? "#6B4E1A" : gold }}>★ советуем</span> : null}
+                    {pr ? <span data-wine-prio="" style={{ fontSize: 11.5, lineHeight: 1.45, padding: "0 7px", borderRadius: 999, border: `1px solid ${gold}88`, color: a11y ? pcolor("#6B4E1A") : gold }}>★ советуем</span> : null}
                     {unchecked(x) ? <span data-wine-ai-tag="" title="Это дописал AI, руководитель ещё не проверил" style={{ fontSize: 11, lineHeight: 1.45, padding: "0 6px", borderRadius: 999, border: `1px solid ${sub}88`, color: sub }}>AI</span> : null}
                   </div> : null}
                   </div>

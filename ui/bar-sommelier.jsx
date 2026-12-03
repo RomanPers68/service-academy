@@ -14,6 +14,7 @@
 //   «Другая страна», «Подороже»; на стол из нескольких блюд — одна бутылка на всех или бокал к каждому;
 // • правила дома и «советуем первым» от руководителя; «Гость взял / Не взял» — сомелье учится (этап 47, а без него —
 //   на телефоне), руководителю — итог; у позиции — подача, как произносить и «Послушать», фраза гостю на выбор.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { GOLD, labelStyle } from "./tokens";
@@ -86,16 +87,16 @@ export const SOM_IC = (c, s = 18) => (
 
 /** Строка «Сомелье» под вкладками «Барной карты». */
 export function SomEntry({ T, a11y, onClick }) {
-  const gold = a11y ? "#7A5D2A" : GOLD, text = T.modTitle.color, sub = T.modSub.color;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD, text = T.modTitle.color, sub = T.modSub.color;
   const go = () => { vibrate("light"); onClick(); };
   return (
     <div style={{ padding: "0 16px 12px" }}>
       <div role="button" tabIndex={0} data-bar-som-open="" data-lens-card="" onClick={go} {...onActivate(go)}
         style={{ ...T.modCard, display: "flex", alignItems: "center", gap: 12, padding: "10px 12px 10px 12px", margin: 0, cursor: "pointer",
-          border: `1px solid ${gold}${a11y ? "77" : "66"}`, background: a11y ? "rgba(139,106,48,0.07)" : "linear-gradient(135deg, rgba(214,178,102,0.16), rgba(255,248,230,0.03) 70%)",
-          boxShadow: a11y ? "none" : "0 0 22px rgba(214,178,102,0.10)" }}>
+          border: `1px solid ${gold}${a11y ? "77" : "66"}`, background: a11y ? pcolor("rgba(139,106,48,0.07)") : pcss("linear-gradient(135deg, rgba(214,178,102,0.16), rgba(255,248,230,0.03) 70%)"),
+          boxShadow: a11y ? "none" : pcss("0 0 22px rgba(214,178,102,0.10)") }}>
         <span aria-hidden="true" style={{ width: 36, height: 36, flexShrink: 0, borderRadius: 999, display: "grid", placeItems: "center", border: `1px solid ${gold}55`,
-          background: a11y ? "rgba(139,106,48,0.08)" : "radial-gradient(circle at 50% 40%, rgba(214,178,102,0.22), rgba(214,178,102,0.04))" }}>{SOM_IC(gold, 19)}</span>
+          background: a11y ? pcolor("rgba(139,106,48,0.08)") : pcss("radial-gradient(circle at 50% 40%, rgba(214,178,102,0.22), rgba(214,178,102,0.04))") }}>{SOM_IC(gold, 19)}</span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontFamily: SERIF, fontSize: 15.5, color: text, lineHeight: 1.25 }}>Сомелье</span>
           <span style={{ display: "block", fontSize: 12.5, color: sub, lineHeight: 1.35, marginTop: 2 }}>Подберу гостю из нашей карты</span>
@@ -117,7 +118,7 @@ function withTable(t, names, each) {
 }
 
 export function BarSommelier({ T, a11y, restaurant, cocktails, wines, spirits, start = "all", keep = null, onKeep, onBack, onOpen, onShareChat, team = null, edit = false, who = "" }) {
-  const gold = a11y ? "#7A5D2A" : GOLD, ink = T.modTitle.color, sub = T.modSub.color;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD, ink = T.modTitle.color, sub = T.modSub.color;
   const red = a11y ? "#9A3A2A" : "#E08A7A", ok = a11y ? "#2E6B3A" : "#8FC79A";
   const dishes = React.useMemo(() => { try { return dishesOf(restaurant) || []; } catch (e) { return []; } }, [restaurant]);
   const dishName = (id) => (dishes.find((d) => d && String(d.id) === String(id)) || {}).name || "";
@@ -164,11 +165,11 @@ export function BarSommelier({ T, a11y, restaurant, cocktails, wines, spirits, s
   const glassOk = kinds.includes("wine") && pool.some((c) => c.kind === "wine" && c.byGlass);
   const tNames = tableNames(text), tEach = EACH_RE.test(text);
   const toggle = (key, phrase) => { vibrate("light"); setText(somToggle(text, key, phrase), key === "glass"); };
-  const chip = (on2) => ({ padding: "7px 12px", borderRadius: 999, fontSize: 13, cursor: "pointer", border: `1px solid ${on2 ? gold : gold + "44"}`, background: on2 ? "rgba(214,178,102,0.16)" : "transparent",
+  const chip = (on2) => ({ padding: "7px 12px", borderRadius: 999, fontSize: 13, cursor: "pointer", border: `1px solid ${on2 ? gold : gold + "44"}`, background: on2 ? pcolor("rgba(214,178,102,0.16)") : "transparent",
     color: on2 ? ink : sub, whiteSpace: "nowrap", fontFamily: SERIF, lineHeight: 1.2 });
   const btn = (main) => ({ ...T.doneBtn, margin: 0, padding: "10px 16px", fontSize: 14, flex: main ? "1 1 0" : "0 0 auto", width: "auto", minWidth: 0, background: main ? gold : "transparent", color: main ? "#1A1008" : ink,
     border: main ? "none" : `1px solid ${gold}55`, cursor: "pointer" });
-  const small = (on2) => ({ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 11px", borderRadius: 999, border: `1px solid ${on2 ? gold : gold + "55"}`, background: on2 ? "rgba(214,178,102,0.16)" : "transparent",
+  const small = (on2) => ({ display: "inline-flex", alignItems: "center", gap: 5, padding: "6px 11px", borderRadius: 999, border: `1px solid ${on2 ? gold : gold + "55"}`, background: on2 ? pcolor("rgba(214,178,102,0.16)") : "transparent",
     color: on2 ? ink : sub, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", lineHeight: 1.2 });
 
   // подбор: new — с начала, more — без показанных, cheaper — дешевле показанного, refine — уточнение (refKey)
@@ -302,7 +303,7 @@ export function BarSommelier({ T, a11y, restaurant, cocktails, wines, spirits, s
           {p.why ? <div data-som-why="" style={{ fontSize: 13.5, color: ink, lineHeight: 1.5, marginTop: 9 }}><span style={{ ...labelStyle(13.5), color: gold }}>Почему: </span>{p.why}</div> : null}
         </div>
         {v ? <div data-som-say={v} style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 14, color: ink, lineHeight: 1.5, marginTop: 7, padding: "8px 11px", borderRadius: 10,
-          background: a11y ? "rgba(139,106,48,0.07)" : "rgba(214,178,102,0.08)", borderLeft: `2px solid ${gold}99` }}>{"Гостю: «" + phr[v] + "»"}</div> : null}
+          background: a11y ? pcolor("rgba(139,106,48,0.07)") : pcolor("rgba(214,178,102,0.08)"), borderLeft: `2px solid ${gold}99` }}>{"Гостю: «" + phr[v] + "»"}</div> : null}
         {vOpts.length > 1 ? <div role="group" aria-label="Фраза гостю" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
           {vOpts.map(([x, label]) => <button key={x} type="button" className="sa-btn" data-som-var={x} aria-pressed={v === x} data-lens-btn={v === x ? "tab" : "soft"} data-lens-ink=""
             onClick={() => { vibrate("light"); setVars((s) => ({ ...s, [k]: x })); }} style={small(v === x)}>{label}</button>)}

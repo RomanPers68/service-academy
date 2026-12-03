@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { COCKTAILS } from "../data/cocktails";
 import { readBarcard, withBarcard, cachedShared, houseCocktails, cocktailFaq, cocktailFaqSmart, familyOf, dishLinks, bumpDaily } from "../lib/deck-extras";
@@ -47,7 +48,7 @@ const matches = (c, q) => {
 export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, onOpenDish, onLab, onEdit, onPrint, onShareChat = null, startReverse = false }) {
   // v230 (Доп. 556): «Для чтения» — золото тёмной темы (#C8A96E) на светлых карточках бледное, контраст 1,9 (обход тем,
   // tools/claude/theme-audit.mjs): в светлой — тёмное золото, как у остальных экранов
-  const goldT = a11y ? "#7A5D2A" : GOLD;
+  const goldT = a11y ? pcolor("#7A5D2A") : GOLD;
   // Доп. 210: своя карта бара (флаги в меню команды), свои коктейли из меню, «наоборот», гость спрашивает, мост к меню
   const restaurant = profile?.restaurant || "";
   const uk = profile ? `_${profile.name}_${profile.surname || ""}` : "";
@@ -188,12 +189,12 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
     else setWrap("none", "transform .38s cubic-bezier(.16,1.1,.3,1), opacity .25s ease-out", 1); // не дотянул — пружиной назад
   };
 
-  const glass = a11y ? { bg:"rgba(250,242,222,0.7)", bd:"rgba(150,112,40,0.35)", tx:"#3A2E1C", sub:"#6B5B40" }
-                     : { bg:"rgba(255,250,238,0.035)", bd:"rgba(145,108,40,0.3)", tx:"#EFE4C8", sub:"#9C8760" };
-  const card = { borderRadius:18, background:glass.bg, border:`1px solid ${glass.bd}`, borderTop:`1px solid ${a11y ? "rgba(175,135,50,0.45)" : "rgba(210,168,65,0.35)"}`,
+  const glass = a11y ? { bg:"rgba(250,242,222,0.7)", bd:pcolor("rgba(150,112,40,0.35)"), tx:"#3A2E1C", sub:"#6B5B40" }
+                     : { bg:"rgba(255,250,238,0.035)", bd:pcolor("rgba(145,108,40,0.3)"), tx:"#EFE4C8", sub:pcolor("#9C8760") };
+  const card = { borderRadius:18, background:glass.bg, border:`1px solid ${glass.bd}`, borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.35)")}`,
     boxShadow: a11y ? "inset 0 0 22px rgba(255,255,255,0.5)" : "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.1), 0 14px 40px rgba(0,0,0,0.45)" };
   const pill = (on) => ({ padding:"6px 13px", borderRadius:999, fontSize:12.5, cursor:"pointer", fontFamily:"Georgia, serif",
-    color: on ? INK_DEEP : glass.sub, background: on ? `linear-gradient(180deg,#E4C88C,${goldT})` : "transparent",
+    color: on ? INK_DEEP : glass.sub, background: on ? pcss`linear-gradient(180deg,#E4C88C,${goldT})` : "transparent",
     border: `1px solid ${on ? "transparent" : glass.bd}` });
 
   return (
@@ -202,7 +203,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
       {(() => {
         const open = filters || !!q || !!base;
         const iconBtn = (on) => ({ width:34, height:34, borderRadius:18, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0,
-          border:`1px solid ${on ? goldT + "AA" : glass.bd}`, background: on ? "rgba(214,178,102,0.16)" : glass.bg });
+          border:`1px solid ${on ? goldT + "AA" : glass.bd}`, background: on ? pcolor("rgba(214,178,102,0.16)") : glass.bg });
         const ic = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={goldT} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d}/></svg>;
         return (<>
           <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10 }}>
@@ -344,8 +345,8 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
                 <div style={{ ...labelStyle(13), color:goldT, marginBottom:6 }}>Гость спрашивает</div>
                 {cocktailFaqSmart(c, ALL, inCard).map((f, k) => (
                   <div key={k} onClick={(e) => { e.stopPropagation(); setFaqOpen(faqOpen === c.id + k ? null : c.id + k); vibrate("light"); }} style={{ marginBottom:6, cursor:"pointer" }}>
-                    <div style={{ display:"inline-block", padding:"6px 11px", borderRadius:"14px 14px 14px 4px", background: a11y ? "rgba(139,106,48,0.12)" : "rgba(255,248,230,0.08)", border:`1px solid ${glass.bd}`, fontSize:12.5, color:glass.tx }}>«{f.q}»</div>
-                    {faqOpen === c.id + k && <div className="sa-fadein" style={{ marginTop:4, marginLeft:14, padding:"6px 11px", borderRadius:"14px 4px 14px 14px", background:"rgba(214,178,102,0.14)", border:`1px solid ${goldT}66`, fontSize:12.5, color:glass.tx, display:"inline-block" }}>{f.a}{f.go ? <span onClick={(e) => { e.stopPropagation(); jumpTo(f.go); }} style={{ marginLeft:8, color:goldT, fontWeight:"bold", cursor:"pointer" }}>открыть ›</span> : null}</div>}
+                    <div style={{ display:"inline-block", padding:"6px 11px", borderRadius:"14px 14px 14px 4px", background: a11y ? pcolor("rgba(139,106,48,0.12)") : "rgba(255,248,230,0.08)", border:`1px solid ${glass.bd}`, fontSize:12.5, color:glass.tx }}>«{f.q}»</div>
+                    {faqOpen === c.id + k && <div className="sa-fadein" style={{ marginTop:4, marginLeft:14, padding:"6px 11px", borderRadius:"14px 4px 14px 14px", background:pcolor("rgba(214,178,102,0.14)"), border:`1px solid ${goldT}66`, fontSize:12.5, color:glass.tx, display:"inline-block" }}>{f.a}{f.go ? <span onClick={(e) => { e.stopPropagation(); jumpTo(f.go); }} style={{ marginLeft:8, color:goldT, fontWeight:"bold", cursor:"pointer" }}>открыть ›</span> : null}</div>}
                   </div>
                 ))}
               </div>
@@ -366,7 +367,7 @@ export function CocktailsScreen({ T, a11y, onBack, startId, onBuild, profile, on
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>{links.map(l => <span key={l.id} onClick={(e) => { e.stopPropagation(); onOpenDish(l.id); }} data-lens-btn="soft" style={{ ...pill(false), fontSize:11, color:glass.tx }}>{l.name} ›</span>)}</div>
                 </div>) : null; })()}
               {onBuild && (!c.house || c.full) && (() => { let lv = 0; try { const m = JSON.parse(localStorage.getItem("sa_bar_mastery" + (window.__saUk || "")) || "{}"); lv = (m[c.id] && m[c.id].level) || 0; } catch (e) {}
-                return <div onClick={(e) => { e.stopPropagation(); onBuild(c.id); }} {...onActivate(() => onBuild(c.id))} data-lens-btn="main" style={{ marginTop:10, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 12px", borderRadius:12, border:`1px solid ${goldT}66`, background:"rgba(214,178,102,0.10)", cursor:"pointer" }}>
+                return <div onClick={(e) => { e.stopPropagation(); onBuild(c.id); }} {...onActivate(() => onBuild(c.id))} data-lens-btn="main" style={{ marginTop:10, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"9px 12px", borderRadius:12, border:`1px solid ${goldT}66`, background:pcolor("rgba(214,178,102,0.10)"), cursor:"pointer" }}>
                   <span style={{ fontFamily:"Georgia, serif", fontSize:14, color:glass.tx }}>{lv >= 3 ? "Мастер · собрать ещё" : lv === 2 ? "Печать · собрать ещё" : "Собрать руками"}</span>
                   <span style={{ color:goldT, fontSize:16 }}>›</span>
                 </div>; })()}

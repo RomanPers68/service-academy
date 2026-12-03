@@ -15,6 +15,7 @@
 // обложка возвращается на место кадрами (без «пропадания» на iPhone).
 // v112 (Доп. 425): в виде «Линза» — линзами кнопки, обложка, вкладки выпусков, пластинка (кольцо вокруг) и «К вопросам»
 // (оболочка tb-radio, правила — ui/home-look.jsx, раздел v112); деления фраз, точки выпусков и переключатели — прежние.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { tableShell, tableVars } from "./table";
 import { Ic } from "./table-bits";
@@ -27,7 +28,7 @@ import { LABEL_CSS } from "./tokens";
 
 // v73 (Доп. 386): подписи (вид выпуска, кто говорит, «фраза 3 из 12», «Дальше в плейлисте») — курсивом, обычными
 // буквами; капсулы — строчными. Моноширинный — только «≈ 3 мин». Звёздочка в центре пластинки убрана.
-const CSS = `
+const CSS = pcss`
 /* выпуски — стеклянная капсула, подсветка едет за пальцем (v32) */
 .rd-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin:2px 0 12px;padding:3px;border-radius:16px;
   background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 0 18px var(--inner),inset 0 1px 0 var(--hi)}
@@ -161,10 +162,10 @@ const EASE = "cubic-bezier(.22,.8,.24,1)";
 // тонарм пластинки: лежит на пластинке, пока идёт выпуск
 const Arm = ({ on }) => (
   <svg className={"rd-arm" + (on ? " on" : "")} viewBox="0 0 46 110" aria-hidden="true">
-    <circle cx="34" cy="12" r="9" fill="#2A2116" stroke="#C8A96E" strokeWidth="1.6" />
-    <circle cx="34" cy="12" r="3.2" fill="#C8A96E" />
-    <path d="M34 12 L30 84 L18 100" fill="none" stroke="#D9C49A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    <rect x="9" y="96" width="14" height="9" rx="2" transform="rotate(-38 16 100)" fill="#C8A96E" />
+    <circle cx="34" cy="12" r="9" fill="#2A2116" stroke={pcolor("#C8A96E")} strokeWidth="1.6" />
+    <circle cx="34" cy="12" r="3.2" fill={pcolor("#C8A96E")} />
+    <path d="M34 12 L30 84 L18 100" fill="none" stroke={pcolor("#D9C49A")} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="9" y="96" width="14" height="9" rx="2" transform="rotate(-38 16 100)" fill={pcolor("#C8A96E")} />
   </svg>
 );
 

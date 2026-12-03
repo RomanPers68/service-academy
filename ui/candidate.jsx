@@ -10,6 +10,7 @@
 //    реалистична ли самооценка;
 //  • правильные ответы кандидату не показываются.
 // ─────────────────────────────────────────────────────────────────────
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import React from "react";
 import { CANDIDATE_QUESTIONS } from "../data/candidate-questions";
@@ -190,7 +191,7 @@ function QTimer({ seconds, onExpire }) {
       <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 4 }}>
         <span style={{ color, fontSize: 11, fontFamily: "monospace", fontWeight: "bold" }}>{left} сек</span>
       </div>
-      <div style={{ height: 4, borderRadius: 3, background: "rgba(160,120,60,0.18)", overflow: "hidden" }}>
+      <div style={{ height: 4, borderRadius: 3, background: pcolor("rgba(160,120,60,0.18)"), overflow: "hidden" }}>
         <div style={{ height: "100%", width: pct + "%", background: color, borderRadius: 3, transition: "width 1s linear, background 0.3s ease" }} />
       </div>
     </div>
@@ -257,7 +258,7 @@ function AiReport({ rec, T, a11y, gold, sub, glass, onDecide, compact = false, b
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ flex: 1, minWidth: 0, color: text, fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c}</span>
                   {unsure.has(c) ? <span data-ai-unsure="" style={{ ...labelStyle(12.5), color: GOLD_SOFT, border: `1px solid ${GOLD_SOFT}55`, borderRadius: RADIUS.pill, padding: "0 6px", flexShrink: 0 }}>ИИ не уверен</span> : null}
-                  <div style={{ width: 60, height: 5, borderRadius: 3, background: "rgba(160,120,60,0.18)", overflow: "hidden", flexShrink: 0 }}>
+                  <div style={{ width: 60, height: 5, borderRadius: 3, background: pcolor("rgba(160,120,60,0.18)"), overflow: "hidden", flexShrink: 0 }}>
                     <div style={{ height: "100%", width: Math.max(0, Math.min(100, v)) + "%", background: scoreColor(v) }} />
                   </div>
                   <span style={{ color: scoreColor(v), fontFamily: "monospace", fontSize: 12.5, width: 26, textAlign: "right", flexShrink: 0 }}>{v}</span>
@@ -470,15 +471,15 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
   const [saved, setSaved] = React.useState(false);
   const lock = React.useRef(false);
 
-  const gold = a11y ? "#6B4E1A" : GOLD;
+  const gold = a11y ? pcolor("#6B4E1A") : GOLD;
   const sub = T.modSub.color;
 
   // Фирменная «стеклянная» плашка — те же токены, что у карточек уроков (обе темы)
   const glass = {
     background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-    border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-    borderTop: T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)",
-    boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+    border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+    borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)"),
+    boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
     backdropFilter: T.lessGlass?.blur || "none",
     WebkitBackdropFilter: T.lessGlass?.blur || "none",
     borderRadius: RADIUS.lg, padding: "16px 16px",
@@ -487,26 +488,26 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
   const goldBtn = {
     padding:"14px", borderRadius: RADIUS.md, border:"none", width:"100%",
     fontSize:16, fontFamily:"Georgia, serif", fontWeight:"bold", cursor:"pointer",
-    color:"#fff", background:"linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)",
-    boxShadow:"0 4px 18px rgba(200,160,80,0.25)",
+    color:"#fff", background:pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"),
+    boxShadow:pcss("0 4px 18px rgba(200,160,80,0.25)"),
   };
   const ghostBtn = {
     padding:"13px", borderRadius: RADIUS.md, width:"100%", cursor:"pointer",
-    border: a11y ? "1px solid rgba(139,106,48,0.55)" : "1px solid rgba(200,160,80,0.4)",
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.55)") : pcss("1px solid rgba(200,160,80,0.4)"),
     background:"transparent",
-    color: a11y ? "#7A5D2A" : GOLD, fontSize:14, fontFamily:"Georgia, serif",
+    color: a11y ? pcolor("#7A5D2A") : GOLD, fontSize:14, fontFamily:"Georgia, serif",
   };
   const inputStyle = {
     width:"100%", padding:"13px 14px", borderRadius: RADIUS.sm, fontSize:14,
     fontFamily:"Georgia, serif",
     background: a11y ? "rgba(255,255,255,0.7)" : "rgba(20,14,6,0.5)",
     color: a11y ? "#3A2E1C" : "#F0E8D8",
-    border: a11y ? "1px solid rgba(160,120,60,0.45)" : "1px solid rgba(200,160,80,0.35)",
+    border: a11y ? pcss("1px solid rgba(160,120,60,0.45)") : pcss("1px solid rgba(200,160,80,0.35)"),
     outline:"none", boxSizing:"border-box",
   };
   const optSel = {
-    border: a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E",
-    background: a11y ? "rgba(139,106,48,0.14)" : "rgba(200,169,110,0.18)",
+    border: a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E"),
+    background: a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(200,169,110,0.18)"),
   };
   // Подпись секции — курсив с засечками в обычном регистре, как подписи в меню.
   // v73 (Доп. 386): раньше — моноширинный капс из общего T.secTitle; шрифт перекрываем здесь (тёмная тема 13 px, светлая 15)
@@ -928,7 +929,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                         </div>
                       </div>
                       {open && (
-                        <div style={{ marginTop: 12, borderTop: "1px solid rgba(200,160,80,0.2)", paddingTop: 10 }}>
+                        <div style={{ marginTop: 12, borderTop: pcss("1px solid rgba(200,160,80,0.2)"), paddingTop: 10 }}>
                           <div style={{ color: sub, fontSize: 12.5, marginBottom: 8 }}>
                             {isAiRec(r) ? `балл ${r.pct} из 100` : `${r.score} из ${r.total}`} · опыт: {r.expLabel || "не указан"}{r.place ? ` (${r.place})` : ""}{r.age ? ` · ${r.age}` : ""}{r.by ? ` · провёл(а): ${r.by}` : ""}{r.srvId ? <> · <Sign n="cloud" s={13} title="сохранено на сервере" style={{ verticalAlign: "-2px" }} /></> : null}
                             {cal ? <> · самооценка: <b style={{ color: cal.color }}>{cal.label}</b></> : null}
@@ -984,7 +985,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                 style={{ ...glass, padding: "13px 14px", marginBottom: 8, cursor: "pointer", display: "flex",
                   alignItems: "center", gap: 12, position: "relative", overflow: "hidden",
                   // v65: рамку выбранного меняем целиком (border и borderTop вместе) — иначе React ругается на смесь
-                  ...(role.id === rl.id ? { border: a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E", borderTop: a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E" } : {}) }}>
+                  ...(role.id === rl.id ? { border: a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E"), borderTop: a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E") } : {}) }}>
                 <span style={{ display: "flex", flexShrink: 0 }}>{ROLE_ICO[rl.id](role.id === rl.id ? gold : sub)}</span>
                 <div style={{ flex: 1 }}>
                   <div style={{ ...T.bold, marginTop: 2, marginBottom: 2 }}>{rl.label}</div>
@@ -1028,7 +1029,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
               <div key={x.id} className="sa-btn" data-lens-card={exp?.id === x.id ? "hi" : ""} onClick={() => { vibrate("light"); setExp(x); }} {...onActivate(() => setExp(x))}
                 style={{ ...glass, padding: "12px 14px", marginBottom: 8, cursor: "pointer", display: "flex",
                   alignItems: "center", gap: 12, position: "relative", overflow: "hidden",
-                  ...(exp?.id === x.id ? { border: a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E", borderTop: a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E" } : {}) }}>
+                  ...(exp?.id === x.id ? { border: a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E"), borderTop: a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E") } : {}) }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ ...T.bold, marginTop: 2, marginBottom: 2 }}>{x.label}</div>
                   <div style={{ color: sub, fontSize: 11 }}>{x.note}</div>
@@ -1104,7 +1105,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                 {Array.from({ length: hrInfo.total }, (_, k) => {
                   const passed = hrInfo.done || k < hrInfo.topic, cur = !hrInfo.done && k === hrInfo.topic;
                   return <span key={k} data-hr-seg={passed ? "done" : cur ? "cur" : "next"} style={{ flex: 1, height: 3, borderRadius: 2,
-                    background: passed ? gold : cur ? `${gold}88` : (a11y ? "rgba(139,106,48,0.18)" : "rgba(255,255,255,0.10)") }} />;
+                    background: passed ? gold : cur ? `${gold}88` : (a11y ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.10)") }} />;
                 })}
               </div>
             ) : null}
@@ -1117,12 +1118,12 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                   <div style={{ maxWidth: "88%", padding: "9px 12px", fontSize: 14, lineHeight: 1.55, fontFamily: "Georgia, serif",
                     ...(m.role === "user"
                       ? (a11y
-                        ? { background: "rgba(139,106,48,0.09)", border: "1px solid rgba(139,106,48,0.42)",
+                        ? { background: pcolor("rgba(139,106,48,0.09)"), border: pcss("1px solid rgba(139,106,48,0.42)"),
                             boxShadow: "inset 0 0 22px rgba(255,255,255,0.40), inset 0 1px 0 rgba(255,255,255,0.70)", color: "#3A2E1C" }
-                        : { background: "rgba(200,169,110,0.10)", border: "1px solid rgba(214,178,102,0.35)",
-                            boxShadow: "inset 0 0 22px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.15)", color: "#EFE4C8" })
+                        : { background: pcolor("rgba(200,169,110,0.10)"), border: pcss("1px solid rgba(214,178,102,0.35)"),
+                            boxShadow: pcss("inset 0 0 22px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.15)"), color: "#EFE4C8" })
                       : (a11y
-                        ? { background: "rgba(250,242,222,0.55)", border: "1px solid rgba(139,106,48,0.30)",
+                        ? { background: "rgba(250,242,222,0.55)", border: pcss("1px solid rgba(139,106,48,0.30)"),
                             boxShadow: "inset 0 0 22px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9)", color: "#3A2E1C" }
                         : { background: "rgba(255,250,238,0.05)", border: "1px solid rgba(255,255,255,0.13)",
                             boxShadow: "inset 0 0 22px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.10)", color: "#F0E8D8" })),
@@ -1138,8 +1139,8 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
               {talk && (talkState === "hearing" || talkState === "recognizing") ? (
                 <div data-talk-pending="" style={{ display: "flex", justifyContent: "flex-end" }}>
                   <div style={{ padding: "10px 14px", borderRadius: "14px 14px 4px 14px", color: gold,
-                    background: a11y ? "rgba(139,106,48,0.09)" : "rgba(200,169,110,0.10)",
-                    border: a11y ? "1px solid rgba(139,106,48,0.42)" : "1px solid rgba(214,178,102,0.35)" }}><TalkDots /></div>
+                    background: a11y ? pcolor("rgba(139,106,48,0.09)") : pcolor("rgba(200,169,110,0.10)"),
+                    border: a11y ? pcss("1px solid rgba(139,106,48,0.42)") : pcss("1px solid rgba(214,178,102,0.35)") }}><TalkDots /></div>
                 </div>
               ) : null}
               {aiBusy && (
@@ -1202,7 +1203,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
               <button className="sa-btn" onClick={aiSend} disabled={aiBusy || !aiInput.trim()}
                 style={{ width: 46, height: 46, alignSelf: "flex-end", marginBottom: 3, borderRadius: RADIUS.md, border: "none", cursor: "pointer", flexShrink: 0,
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  background: aiInput.trim() && !aiBusy ? "linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)" : "rgba(160,120,60,0.25)" }}>
+                  background: aiInput.trim() && !aiBusy ? pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)") : pcolor("rgba(160,120,60,0.25)") }}>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
               </button>
               )}
@@ -1247,7 +1248,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                         textAlign: "left", fontFamily: "Georgia, serif", ...(pos >= 0 ? optSel : {}) }}>
                       <span style={{ width: 26, height: 26, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
                         fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 12.5,
-                        border: `1.5px solid ${pos >= 0 ? gold : "rgba(200,160,80,0.4)"}`,
+                        border: `1.5px solid ${pos >= 0 ? gold : pcolor("rgba(200,160,80,0.4)")}`,
                         background: pos >= 0 ? gold : "transparent", color: pos >= 0 ? "#fff" : sub }}>
                         {pos >= 0 ? pos + 1 : ""}
                       </span>
@@ -1397,7 +1398,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
                   {topics.map((t, i) => (
                     <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 0" }}>
                       <span style={{ flex: 1, minWidth: 0, color: T.modTitle.color, fontSize: 12.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.topic}</span>
-                      <div style={{ width: 70, height: 5, borderRadius: 3, background: "rgba(160,120,60,0.18)", overflow: "hidden", flexShrink: 0 }}>
+                      <div style={{ width: 70, height: 5, borderRadius: 3, background: pcolor("rgba(160,120,60,0.18)"), overflow: "hidden", flexShrink: 0 }}>
                         <div style={{ height: "100%", width: Math.min(100, (t.ok / t.n) * 100) + "%", background: topicColor(t) }} />
                       </div>
                       <span style={{ color: sub, fontFamily: "monospace", fontSize: 12.5, width: 34, textAlign: "right", flexShrink: 0 }}>{t.ok}/{t.n}</span>

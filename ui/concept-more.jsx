@@ -10,6 +10,7 @@
 //   • Руководителю: лист ознакомления (AcksPanel: у каждого дата или «ещё нет», PDF для отдела кадров, раздел целиком в PDF),
 //     история блока с «Вернуть» (HistoryPanel), удалённые блоки с «Вернуть» (GonePanel).
 // Вид «Линза» (метки data-lens-*), как у остального «О нас».
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
@@ -55,7 +56,7 @@ export function ConceptCover({ T, a11y, c, sec, where, hero, ack, chg, toc, fema
   return (
     <div data-cn-cover={hero ? "photo" : "text"} data-lens-card="" style={{ ...T.modCard, display: "block", padding: 0, overflow: "hidden", marginBottom: 14, cursor: "default" }}>
       {hero ? (
-        <div style={{ position: "relative", height: 220, background: "rgba(214,178,102,0.08)" }}>
+        <div style={{ position: "relative", height: 220, background: pcolor("rgba(214,178,102,0.08)") }}>
           <HeroImg id={hero.id} />
           <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(10,7,3,0) 30%, rgba(10,7,3,0.78) 100%)" }} />
           <div style={{ position: "absolute", left: 16, right: 16, bottom: 14 }}>

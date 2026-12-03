@@ -1,3 +1,4 @@
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 // ui/css.js
 // Инъекция CSS-анимаций и блокировка горизонтального свайпа.
 // Из App.jsx (строки 4055–4173). Вызов injectStyles() остаётся в App.jsx.
@@ -6,7 +7,7 @@ export const injectStyles = () => {
   if (document.getElementById("sa-styles")) return;
   const style = document.createElement("style");
   style.id = "sa-styles";
-  style.textContent = `
+  style.textContent = pcss`
     /* Убираем мерцающий «квадрат»/системную подсветку при тапе на мобильных */
     * { -webkit-tap-highlight-color: transparent; }
     /* Фокус-рамку у кнопок и тап-элементов прячем при тапе/мыши, но оставляем для клавиатуры (доступность) */

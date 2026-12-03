@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { ACCENT_SERIF } from "./styles";
 // ui/sos.jsx
 // «SOS в смене» — экстренная шпаргалка: здоровье гостя, аллергия, конфликт, эвакуация.
@@ -20,11 +21,11 @@ const glass = (T, a11y, open) => ({
   background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
   border: open
     ? `1px solid ${a11y ? "rgba(160,56,40,0.45)" : "rgba(224,120,120,0.42)"}`
-    : (T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)"),
+    : (T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)")),
   borderTop: open
     ? `1px solid ${a11y ? "rgba(160,56,40,0.55)" : "rgba(224,120,120,0.55)"}`
-    : (T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)"),
-  boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+    : (T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)")),
+  boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
   backdropFilter: T.lessGlass?.blur || "none",
   WebkitBackdropFilter: T.lessGlass?.blur || "none",
   borderRadius: 18,
@@ -146,7 +147,7 @@ export function SOSScreen({ T, a11y, onBack }) {
   const [sHint, sHintDone] = useHintOnce("sos");
   const sSteps = hintsFor("sos");
   const red = sosRed(a11y);
-  const gold = a11y ? "#7A5D2A" : GOLD;
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const text = a11y ? "#2e211a" : "#F5EFE2";
   const sub = T.modSub?.color || "#9A8C74";
   const [open, setOpen] = React.useState(null);

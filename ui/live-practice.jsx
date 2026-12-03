@@ -3,6 +3,7 @@
 // вопросы живой проверки и брифинга, где человек назвал не всё, попадают в «Работу над ошибками». Он отвечает вслух своими
 // словами, открывает пункты и сверяется. «Назвал всё» убирает вопрос до следующей проверки (на телефоне, sa_lc_practice) и
 // идёт в значок «Работа над ошибками». Пересдачу это не портит: на ней будут другие вопросы (lib/live-check.js, pickQuestions).
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -16,7 +17,7 @@ const modTitle = (id) => (id === LC_MENU ? "Меню заведения" : (ALL_
 const plural = (n, a, b, c) => { const d = n % 10, h = n % 100; return d === 1 && h !== 11 ? a : d >= 2 && d <= 4 && (h < 12 || h > 14) ? b : c; };
 
 export function LivePractice({ T, a11y, profile, uk = "", onFixed }) {
-  const gold = a11y ? "#7A5D2A" : "#D9B87C", ok = a11y ? "#2C6B48" : "#8AD8AF", line = a11y ? "rgba(139,106,48,0.22)" : "rgba(214,178,102,0.18)";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C"), ok = a11y ? "#2C6B48" : "#8AD8AF", line = a11y ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(214,178,102,0.18)");
   const sub = T.modSub.color, text = T.modTitle.color;
   const [checks, setChecks] = React.useState(() => ((readMine(uk) || {}).checks || []));
   const lq = useLcQuestions();

@@ -4,13 +4,14 @@
 // поля ввода — полоса разговора: что сейчас происходит, живая волна (твой голос — светлая, ответ —
 // золотая), «Пауза» и «Стоп». Реплики ложатся в чат (его ведёт экран); пока ты говоришь — в чате
 // пузырь с точками, пока звучит ответ — у него значок звука. Движок — lib/talk.js.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createTalk, primeTalk } from "../lib/talk";
 import { voiceSupported } from "../lib/voice";
 import { vibrate } from "../lib/utils";
 import { SUPABASE_URL, SUPABASE_KEY, saToken, fnUrl } from "../lib/supabase";   // v225: адреса функций — fnUrl
 
-const CSS = `
+const CSS = pcss`
 .tkb{--tkb-bg:rgba(28,21,9,.55);--tkb-edge:rgba(200,160,80,.30);--tkb-text:#EFE4C8;--tkb-sub:#B4A584;--tkb-me:rgba(244,232,206,.92);--tkb-them:#D7B06A;
   --tkb-dim:rgba(214,178,102,.26);--tkb-btn:rgba(250,240,215,.08);--tkb-btn-edge:rgba(200,160,80,.35);--tkb-gold:#D2A85A;--tkb-drop:rgba(0,0,0,.38);
   display:flex;flex-direction:column;gap:6px;width:100%}
@@ -76,7 +77,7 @@ export function TalkButton({ size = 44, onClick, disabled, label = "Разгов
     <button type="button" className="sa-btn" data-talk-open="" onClick={tap} disabled={disabled} aria-label={label} title={label}
       style={{ width: size, height: size, borderRadius: size / 2, border: "none", cursor: disabled ? "default" : "pointer", flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center", color: "#2A1C08", opacity: disabled ? 0.5 : 1,
-        background: "linear-gradient(180deg,#F0D9A4 0%,#C8A96E 100%)", boxShadow: "0 4px 14px rgba(200,160,80,0.32), inset 0 1px 0 rgba(255,255,255,0.5)" }}>
+        background: pcss("linear-gradient(180deg,#F0D9A4 0%,#C8A96E 100%)"), boxShadow: pcss("0 4px 14px rgba(200,160,80,0.32), inset 0 1px 0 rgba(255,255,255,0.5)") }}>
       <svg width={Math.round(size * 0.48)} height={Math.round(size * 0.48)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
         <path d="M3.5 10.5v3M7.5 7.5v9M12 4v16M16.5 7.5v9M20.5 10.5v3" />
       </svg>

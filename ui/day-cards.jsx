@@ -6,6 +6,7 @@
 //                 под главной карточкой, после разминки пропадает);
 //   WeekCard    — «Чек недели готов» (по понедельникам);
 //   RemindSheet — «Напоминания» за час до смены (этап 22б); v137 — и уведомления на телефон (этап 48).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { ensureTableCss } from "./table-css";
@@ -20,8 +21,8 @@ import { PushBlock, ChannelPick } from "./push-block";   // v137 (Доп. 450)
 import { RHYTHMS, COUNTS, dishWord, remindLine } from "../lib/menu-repeat";   // v193 (Доп. 518): блюда в разминке — свой ритм
 
 const C = (a11y) => (a11y
-  ? { text: "#2A1F0E", sub: "#6B5B40", gold: "#7A5D2A", line: "rgba(150,112,40,0.30)", bg: "rgba(250,242,222,0.62)", card: "linear-gradient(180deg,rgba(236,214,166,0.5),rgba(250,242,222,0.72))", top: "rgba(175,135,50,0.58)" }
-  : { text: "#EFE4C8", sub: "#A99B7E", gold: "#D9B87C", line: "rgba(214,178,102,0.32)", bg: "rgba(255,250,238,0.035)", card: "linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))", top: "rgba(226,190,120,0.46)" });
+  ? { text: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5D2A"), line: pcolor("rgba(150,112,40,0.30)"), bg: "rgba(250,242,222,0.62)", card: pcss("linear-gradient(180deg,rgba(236,214,166,0.5),rgba(250,242,222,0.72))"), top: pcolor("rgba(175,135,50,0.58)") }
+  : { text: "#EFE4C8", sub: "#A99B7E", gold: pcolor("#D9B87C"), line: pcolor("rgba(214,178,102,0.32)"), bg: "rgba(255,250,238,0.035)", card: pcss("linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))"), top: pcolor("rgba(226,190,120,0.46)") });
 
 export function DayStrip({ a11y, streak, steps = 0, goal = 2, onGoal, today }) {
   ensureTableCss();
@@ -65,7 +66,7 @@ export function DayStrip({ a11y, streak, steps = 0, goal = 2, onGoal, today }) {
 // подписи короче («цель», «мастер»); на широком (430 px, тёмная тема) — длиннее: «дней подряд», «первые шаги».
 // Цель выполнена — цифра зелёным и искра над бокалом (подпись та же: длинная не влезла бы в ячейку).
 // v44 (Доп. 357): «более плотнее» — медальоны 32 px (на узком 28), поля ячеек 7 px.
-const DP_CSS = `
+const DP_CSS = pcss`
 .sa-dp{display:flex;align-items:stretch;border-radius:16px;--dp-m:32px;--dp-i:19px;--dp-l:25px}
 .sa-dp-cell{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:7px 5px;position:relative;cursor:pointer;border-radius:14px;-webkit-tap-highlight-color:transparent}
 .sa-dp-cell.st{cursor:default}
@@ -184,7 +185,7 @@ function GoalSheet({ a11y, goal, onPick, onClose }) {
         {GOALS.map((x) => (
           <button key={x.g} type="button" className="sa-btn" onClick={() => onPick(x.g)}
             style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", margin: "0 0 8px", padding: "12px 14px", borderRadius: 14, cursor: "pointer",
-              border: `1px solid ${x.g === goal ? (a11y ? "#7A5D2A" : "#C8A96E") : c.line}`, background: x.g === goal ? c.card : "transparent", color: c.text }}>
+              border: `1px solid ${x.g === goal ? (a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E")) : c.line}`, background: x.g === goal ? c.card : "transparent", color: c.text }}>
             <span style={{ fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 15, minWidth: 64 }}>{x.t}</span>
             <span style={{ flex: 1, fontSize: 13, color: c.sub, lineHeight: 1.35 }}>{x.s}</span>
             {x.g === goal ? <span style={{ color: a11y ? "#2C6B48" : "#8AD8AF" }}>✓</span> : null}
@@ -257,7 +258,7 @@ export function WarmupCard({ a11y, shift, known = true, done, onStart, compact =
           <div style={{ fontFamily: "Georgia, serif", fontSize: 16, color: c.text, lineHeight: 1.25, marginTop: 2 }}>2 минуты, 3 {what}</div>
           <div style={{ fontSize: 11.5, color: c.sub, marginTop: 2, lineHeight: 1.35 }}>{shift ? "Сегодня: " + shift : known ? "Сегодня смена по графику" : "Перед сменой освежи главное"}. Всё из того, что уже прошёл</div>
         </div>
-        <div style={{ flexShrink: 0, padding: "9px 15px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 13, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" }}>Начать</div>
+        <div style={{ flexShrink: 0, padding: "9px 15px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 13, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") }}>Начать</div>
       </div>
       {children}
     </div>
@@ -379,8 +380,8 @@ function NotifyPrefs({ a11y, c, onLoad }) {
               <span style={{ display: "block", fontFamily: "Georgia, serif", fontSize: 14.5, fontWeight: "bold" }}>{t}</span>
               <span style={{ display: "block", fontSize: 12.5, lineHeight: 1.4, color: c.sub }}>{sub}</span>
             </span>
-            <span aria-hidden="true" style={{ flex: "0 0 auto", position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.25)" : "rgba(200,169,110,0.35)") : "transparent", transition: "background .2s" }}>
-              <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: on ? (a11y ? "#8B6A30" : "#E4C88C") : c.sub, transform: on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
+            <span aria-hidden="true" style={{ flex: "0 0 auto", position: "relative", width: 40, height: 24, borderRadius: 12, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.25)") : pcolor("rgba(200,169,110,0.35)")) : "transparent", transition: "background .2s" }}>
+              <span style={{ position: "absolute", top: 2, left: 2, width: 18, height: 18, borderRadius: "50%", background: on ? (a11y ? pcolor("#8B6A30") : pcolor("#E4C88C")) : c.sub, transform: on ? "translateX(16px)" : "none", transition: "transform .2s" }} />
             </span>
           </button>
           {k === "qday" && on && p.qday_hour_default !== undefined ? (
@@ -388,7 +389,7 @@ function NotifyPrefs({ a11y, c, onLoad }) {
               <span style={{ fontSize: 12.5, color: c.sub, marginRight: 2 }}>Во сколько:</span>
               {QDAY_PICK.map((h) => { const sel = p.qday_hour === h;
                 return <button key={h} type="button" aria-pressed={sel} data-qday-h={h} onClick={() => setHour(h)} disabled={busy === "qday_hour"}
-                  style={{ padding: "5px 10px", borderRadius: 999, border: `1px solid ${sel ? c.gold : c.line}`, background: sel ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+                  style={{ padding: "5px 10px", borderRadius: 999, border: `1px solid ${sel ? c.gold : c.line}`, background: sel ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
                     color: sel ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: "pointer" }}>{h}:00</button>; })}
               {!QDAY_PICK.includes(p.qday_hour) ? <span style={{ fontSize: 12.5, color: c.text }}>{p.qday_hour}:00</span> : null}
               <span style={{ flexBasis: "100%", fontSize: 12.5, color: c.sub }}>Час заведения: {p.qday_hour_default}:00{p.qday_ride && !qdayOwn(p) ? ", а в день смены вопрос приходит вместе с напоминанием. Свой час: вопрос каждый день в него" : ""}. В приложении вопрос дня ждёт на главной с утра.</span>
@@ -402,7 +403,7 @@ function NotifyPrefs({ a11y, c, onLoad }) {
         <div role="group" aria-label="Тихие часы" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {QUIET.map(([f, t, l]) => { const on = quiet.from === f && quiet.to === t;
             return <button key={l} type="button" aria-pressed={on} data-quiet={l} onClick={() => setQ(f, t)} disabled={busy === "quiet"}
-              style={{ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+              style={{ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
                 color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: "pointer" }}>{l}</button>; })}
           {quiet.from != null && !QUIET.some(([f, t]) => f === quiet.from && t === quiet.to) ? <span style={{ padding: "6px 4px", fontSize: 12.5, color: c.text }}>{quietLabel(quiet.from, quiet.to)}</span> : null}
         </div>
@@ -441,7 +442,7 @@ export function RemindExample({ c = C(false), when = "час", shift = "", step 
 // Хранится на телефоне (lib/menu-repeat.js), уходит и на сервер: бот за час до смены называет блюда.
 function DishRhythm({ a11y, c, value, onPick }) {
   const v = value || { r: "each", n: 2 };
-  const chip = (on) => ({ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+  const chip = (on) => ({ padding: "6px 11px", borderRadius: 999, border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
     color: on ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 12.5, cursor: "pointer" });
   return (
     <div data-dish-rhythm={v.r} data-dish-n={v.n} style={{ marginTop: 14 }}>
@@ -515,7 +516,7 @@ export function RemindSheet({ a11y, uk = "", lead = false, admin = false, shift 
   const mins = st.minutes || 60;
   const when = mins === 60 ? "час" : mins + " мин";
   const note = (t) => <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.5, color: c.sub }}>{t}</p>;
-  const mainBtn = { display: "block", width: "100%", marginTop: 12, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+  const mainBtn = { display: "block", width: "100%", marginTop: 12, padding: 13, borderRadius: 999, border: 0, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 15, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const prefs = <NotifyPrefs a11y={a11y} c={c} onLoad={(p) => setHas26(!!p && p.master !== undefined)} />;
   const tgPart = (
     <div data-remind-tg={on ? "on" : linked ? "linked" : "off"} style={{ marginTop: inTg ? 12 : 18 }}>

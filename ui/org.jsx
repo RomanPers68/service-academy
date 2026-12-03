@@ -2,6 +2,7 @@
 // выбора (форма нового сотрудника, перевод сотрудника). Списки и правила — lib/org.js и lib/org-model.js, сервер —
 // этап 61. Владелец (26.11): «Как думаешь как это можно сделать удобно и красиво?» — один экран со списками в
 // «Команде» и пунктирные «+» прямо в форме: добавил, и новое сразу выбрано.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate, onActivate } from "../lib/utils";
@@ -15,21 +16,21 @@ import { UI_SVG } from "./icons";
 
 const SERIF = "Georgia, serif";
 const palette = (a11y) => (a11y
-  ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: "rgba(139,106,48,0.42)", text: "#2A2113", sub: "#6B5A3E", gold: "#7A5A1E", veil: "rgba(70,52,24,0.42)", err: "#9A3B24", pit: "rgba(139,106,48,0.08)", ok: "#2A6B45" }
-  : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: "rgba(214,178,102,0.45)", text: "#EFE4C8", sub: "#B3A58A", gold: "#E8C983", veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: "rgba(226,186,116,0.07)", ok: "#5DBB8A" });
+  ? { bg: "linear-gradient(180deg,#FFF9EC,#F4E8CD)", base: "#F7EEDB", edge: pcolor("rgba(139,106,48,0.42)"), text: "#2A2113", sub: "#6B5A3E", gold: pcolor("#7A5A1E"), veil: "rgba(70,52,24,0.42)", err: "#9A3B24", pit: pcolor("rgba(139,106,48,0.08)"), ok: "#2A6B45" }
+  : { bg: "linear-gradient(180deg,#2E2312,#1E170C)", base: "#241B0E", edge: pcolor("rgba(214,178,102,0.45)"), text: "#EFE4C8", sub: "#B3A58A", gold: pcolor("#E8C983"), veil: "rgba(8,6,3,0.66)", err: "#F0A08A", pit: pcolor("rgba(226,186,116,0.07)"), ok: "#5DBB8A" });
 
 /** Чип выбора — как в форме нового сотрудника */
 export const orgChip = (a11y, active) => ({
   padding: "8px 13px", borderRadius: 18, fontSize: 12.5, fontFamily: SERIF, cursor: "pointer",
-  border: active ? (a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E") : (a11y ? "1px solid rgba(160,120,60,0.4)" : "1px solid rgba(200,160,80,0.3)"),
-  background: active ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(200,169,110,0.12)") : "transparent",
-  boxShadow: active ? (a11y ? "inset 0 0 12px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)" : "inset 0 0 12px rgba(255,230,170,0.09), inset 0 1px 0 rgba(255,255,255,0.14)") : "none",
-  color: active ? (a11y ? "#6B4E1A" : "#E8D9B8") : (a11y ? "#7A6A50" : "#9A8C74"),
+  border: active ? (a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E")) : (a11y ? pcss("1px solid rgba(160,120,60,0.4)") : pcss("1px solid rgba(200,160,80,0.3)")),
+  background: active ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(200,169,110,0.12)")) : "transparent",
+  boxShadow: active ? (a11y ? "inset 0 0 12px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)" : pcss("inset 0 0 12px rgba(255,230,170,0.09), inset 0 1px 0 rgba(255,255,255,0.14)")) : "none",
+  color: active ? (a11y ? pcolor("#6B4E1A") : "#E8D9B8") : (a11y ? "#7A6A50" : "#9A8C74"),
   fontWeight: active ? "bold" : "normal", transition: "all 0.2s ease",
 });
 /** Пунктирный «+» в конце ряда */
 const addChipStyle = (a11y) => ({ ...orgChip(a11y, false), display: "inline-flex", alignItems: "center", gap: 4,
-  border: a11y ? "1px dashed rgba(122,93,42,0.7)" : "1px dashed rgba(214,178,102,0.65)", color: a11y ? "#7A5D2A" : "#D9BE84" });
+  border: a11y ? pcss("1px dashed rgba(122,93,42,0.7)") : pcss("1px dashed rgba(214,178,102,0.65)"), color: a11y ? pcolor("#7A5D2A") : pcolor("#D9BE84") });
 
 /** Ряд выбора: items [{ id, label }]; add — пунктирный «+» (только владельцу) */
 export function ChipRow({ a11y, items, value, onPick, add = null, attr = "data-org-pick" }) {
@@ -53,7 +54,7 @@ export function ChipRow({ a11y, items, value, onPick, add = null, attr = "data-o
 const field = (c) => ({ width: "100%", boxSizing: "border-box", padding: "13px 14px", borderRadius: 14, border: "1px solid " + c.edge, background: c.pit,
   color: c.text, fontFamily: SERIF, fontSize: 16, outline: "none" });
 const mainBtn = (busy) => ({ display: "flex", alignItems: "center", justifyContent: "center", minHeight: 50, borderRadius: 999, border: 0, width: "100%",
-  background: "linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)", color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16,
+  background: pcss("linear-gradient(172deg,#F1DBA4 0%,#DDBE7F 46%,#BC9A5E 100%)"), color: "#24180A", fontFamily: SERIF, fontWeight: "bold", fontSize: 16,
   cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 });
 const softBtn = (c) => ({ minHeight: 44, borderRadius: 999, border: "1px solid " + c.edge, background: "transparent", color: c.sub, fontFamily: SERIF, fontSize: 15, cursor: "pointer", width: "100%" });
 
@@ -212,7 +213,7 @@ export function OrgScreen({ T, a11y, org, onBack }) {
     </div>
   ) : null);
   const row = (key, title, sub, acts, last) => (
-    <div key={key} style={{ borderBottom: last ? "none" : "1px solid " + (a11y ? "rgba(139,106,48,0.18)" : "rgba(214,178,102,0.14)") }}>
+    <div key={key} style={{ borderBottom: last ? "none" : "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(214,178,102,0.14)")) }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 0" }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ color: T.modTitle.color, fontSize: 15, fontWeight: "bold", fontFamily: SERIF, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>

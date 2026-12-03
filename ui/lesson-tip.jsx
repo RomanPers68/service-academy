@@ -1,6 +1,7 @@
 // ui/lesson-tip.jsx — v148 (Доп. 472): совет в конце урока (что показать — lib/lesson-tips.js, тексты — data/lesson-tips.js).
 // Тихая карточка над «Закрепить у стола» / «Урок пройден»: значок функции в линзе, «Совет · <функция>», две фразы,
 // кнопка, которая сразу открывает функцию, и «Не сейчас». Без всплывающих окон и звуков; цвет — цвет трека урока.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { UI_SVG, GAME_SVG, NAV_ICONS } from "./icons";
 import { labelStyle } from "./tokens";
@@ -17,7 +18,7 @@ const ICON = (name) => {
 // тире не начинает строку, короткие слова не висят в конце строки
 const tie = (t) => msTie(t).replace(/ —/g, "\u00A0—");
 
-export function LessonTip({ tip, T, color = "#C8A96E", a11y = false, onGo, onLater, onShown }) {
+export function LessonTip({ tip, T, color = pcolor("#C8A96E"), a11y = false, onGo, onLater, onShown }) {
   // показ считается, когда карточку увидели (половина на экране), а не когда урок открыли: не дочитал — совет дня не потрачен
   const box = React.useRef(null);
   React.useEffect(() => {

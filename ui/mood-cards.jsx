@@ -1,6 +1,7 @@
 // ui/mood-cards.jsx
 // Карточки настроения/серии и их хелперы. Вынесены из App.jsx без изменений кода.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { faceIcon, flameIcon, trophyIcon } from "./icons-extra";
 import { Sign } from "./signs";   // v75 (Доп. 388): значки вместо 📊 и 🔒
@@ -10,8 +11,8 @@ import { BROWN, GOLD, GREEN, GREEN_DARK, INK, labelStyle } from "./tokens";
 
 export function moodPalette(a11y) {
   return a11y
-    ? { cardBg:"rgba(250,242,222,0.55)", border:"rgba(139,106,48,0.30)", top:"rgba(255,252,240,0.9)", shadow:"inset 0 0 20px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9), 0 3px 12px rgba(120,90,30,0.10)", text:INK, muted:BROWN, dim:"#7A654C", gold:"#7A5D2A", green:GREEN_DARK, barTop:GOLD, barBot:"#7A5D2A" }
-    : { cardBg:"rgba(255,250,238,0.05)", border:"rgba(255,255,255,0.13)", top:"rgba(255,255,255,0.20)", shadow:"inset 0 0 20px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.10), 0 5px 16px rgba(0,0,0,0.32)", text:"#EFE4C8", muted:"#9A8C74", dim:"#928A7C", gold:GOLD, green:GREEN, barTop:"#E8C87A", barBot:GOLD };
+    ? { cardBg:"rgba(250,242,222,0.55)", border:pcolor("rgba(139,106,48,0.30)"), top:"rgba(255,252,240,0.9)", shadow:pcss("inset 0 0 20px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9), 0 3px 12px rgba(120,90,30,0.10)"), text:INK, muted:BROWN, dim:"#7A654C", gold:pcolor("#7A5D2A"), green:GREEN_DARK, barTop:GOLD, barBot:pcolor("#7A5D2A") }
+    : { cardBg:"rgba(255,250,238,0.05)", border:"rgba(255,255,255,0.13)", top:"rgba(255,255,255,0.20)", shadow:"inset 0 0 20px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.10), 0 5px 16px rgba(0,0,0,0.32)", text:"#EFE4C8", muted:"#9A8C74", dim:"#928A7C", gold:GOLD, green:GREEN, barTop:pcolor("#E8C87A"), barBot:GOLD };
 }
 
 export const MOOD_FACES = [{lvl:1,l:"Тяжело"},{lvl:2,l:"Так себе"},{lvl:3,l:"Норм"},{lvl:4,l:"Хорошо"},{lvl:5,l:"Отлично"}];
@@ -22,18 +23,18 @@ export const _moodBase = (C, a11y) => ({ background:C.cardBg, border:`1px solid 
 
 export function StreakCard({ streak, a11y }) {
   const C = a11y
-    ? { gold:"#7A5D2A", num:"#9A6B1E", text:INK, muted:BROWN, dim:"#7A654C",
-        cardBg:"rgba(250,242,222,0.55)", border:"rgba(139,106,48,0.30)", top:"rgba(255,252,240,0.9)", shadow:"inset 0 0 20px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9), 0 3px 12px rgba(120,90,30,0.10)",
-        glow:"radial-gradient(circle, rgba(200,150,50,0.16) 0%, transparent 70%)",
+    ? { gold:pcolor("#7A5D2A"), num:pcolor("#9A6B1E"), text:INK, muted:BROWN, dim:"#7A654C",
+        cardBg:"rgba(250,242,222,0.55)", border:pcolor("rgba(139,106,48,0.30)"), top:"rgba(255,252,240,0.9)", shadow:pcss("inset 0 0 20px rgba(255,250,235,0.5), inset 0 1px 0 rgba(255,252,240,0.9), 0 3px 12px rgba(120,90,30,0.10)"),
+        glow:pcss("radial-gradient(circle, rgba(200,150,50,0.16) 0%, transparent 70%)"),
         flameGlow:"radial-gradient(circle at 40% 35%, rgba(216,160,60,0.22), rgba(180,130,40,0.05) 70%)",
-        done:"radial-gradient(circle at 35% 30%, #E8C173, #C2912F 72%)", check:"#3a2c10",
-        miss:"rgba(140,105,40,0.28)", future:"rgba(140,105,40,0.2)", div:"rgba(140,105,40,0.25)" }
-    : { gold:GOLD, num:"#EBCF8E", text:"#EFE4C8", muted:"#9A8C74", dim:"#928A7C",
+        done:pcss("radial-gradient(circle at 35% 30%, #E8C173, #C2912F 72%)"), check:"#3a2c10",
+        miss:pcolor("rgba(140,105,40,0.28)"), future:pcolor("rgba(140,105,40,0.2)"), div:pcolor("rgba(140,105,40,0.25)") }
+    : { gold:GOLD, num:pcolor("#EBCF8E"), text:"#EFE4C8", muted:"#9A8C74", dim:"#928A7C",
         cardBg:"rgba(255,250,238,0.05)", border:"rgba(255,255,255,0.13)", top:"rgba(255,255,255,0.20)", shadow:"inset 0 0 20px rgba(255,248,230,0.06), inset 0 1px 0 rgba(255,255,255,0.10), 0 5px 16px rgba(0,0,0,0.32)",
-        glow:"radial-gradient(circle, rgba(200,169,110,0.16) 0%, transparent 70%)",
+        glow:pcss("radial-gradient(circle, rgba(200,169,110,0.16) 0%, transparent 70%)"),
         flameGlow:"radial-gradient(circle at 40% 35%, rgba(235,207,142,0.28), rgba(200,169,110,0.06) 70%)",
-        done:"radial-gradient(circle at 35% 30%, #EBCF8E, #C8A96E 70%)", check:"#3a2c10",
-        miss:"rgba(160,120,60,0.18)", future:"rgba(160,120,60,0.16)", div:"rgba(160,120,60,0.2)" };
+        done:pcss("radial-gradient(circle at 35% 30%, #EBCF8E, #C8A96E 70%)"), check:"#3a2c10",
+        miss:pcolor("rgba(160,120,60,0.18)"), future:pcolor("rgba(160,120,60,0.16)"), div:pcolor("rgba(160,120,60,0.2)") };
   const serif = "Georgia, 'Times New Roman', serif";
   const ymd = (d) => { const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
   const set = new Set(streak.days || []);

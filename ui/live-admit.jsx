@@ -4,6 +4,7 @@
 // и «ЧП в зале» (lib/live-check.js, admission). У человека понятная цель, и он сам зовёт на проверку.
 //   AdmitCard — новичку в «Первой неделе»: что уже есть, что осталось, «Позвать на живую проверку».
 //   admitLine — руководителю в «Новичках»: «Допуск к залу: 2 из 4» по данным живой проверки (live_check_people).
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
 import { labelStyle } from "./tokens";
@@ -19,8 +20,8 @@ export function admitLine(p) {
 }
 
 export function AdmitCard({ T, a11y, uk = "", quizDone = {}, onLiveCheck = null, card = {} }) {
-  const gold = a11y ? "#7A5D2A" : "#D9B87C", ok = a11y ? "#2C6B48" : "#8AD8AF", warn = a11y ? "#8B5A12" : "#E4B36A";
-  const line = a11y ? "rgba(139,106,48,0.22)" : "rgba(214,178,102,0.18)";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#D9B87C"), ok = a11y ? "#2C6B48" : "#8AD8AF", warn = a11y ? "#8B5A12" : "#E4B36A";
+  const line = a11y ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(214,178,102,0.18)");
   const sub = T.modSub.color, text = T.modTitle.color;
   const [mine, setMine] = React.useState(() => readMine(uk));
   React.useEffect(() => {

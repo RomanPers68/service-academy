@@ -6,8 +6,9 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { verdict, knownOf, summaryOf, archiveOf } from "../tools/claude/e2e-sweep.mjs";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 
 describe("v230 · версия и журнал", () => {
   it("сборка v230, Дополнение 556 со словами владельца, строки не длиннее 120", () => {

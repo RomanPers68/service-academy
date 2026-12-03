@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { createPortal } from "react-dom";
@@ -32,6 +33,7 @@ import { APP_SHARE_URL } from "./screens-gamification";
 import { POS_LABELS, positionLabel } from "../data/positions";
 import { FaceImg, useStaffPhotos } from "./staff-photo";   // v160 (Доп. 485): фото в карточке сотрудника и в «Аккаунте», по нажатию — крупно; v162: лица в строках списка
 import { tgInitData, tgLogin, tgBind, tgTryLogin, tgLoginNote } from "../lib/tg-login";
+export { AppearanceScreen } from "./appearance";   // v236 (Доп. 562): «Внешний вид» — в одном куске с «Аккаунтом»
 // v198 (Доп. 523): заведения и должности — общие списки с сервера (этап 61): «+» в форме, перевод, экран у владельца
 import { useOrg, loadOrg, placeEmployee, createEmployee } from "../lib/org";
 import { venueNames, venuesWithMine, pickPositions, titleOf, titleIdOf, orgErr } from "../lib/org-model";
@@ -39,13 +41,13 @@ import { OrgScreen, OrgSheet, ChipRow } from "./org";   // v99 (Доп. 412): в
 
 // v150 (Доп. 474): кружок сотрудника — линза, как у «Я» в шапке: стекло с золотым ободком, инициалы (у владельца — корона)
 // золотом. Был золотой круг с белыми буквами; владелец (13.11): «Может иконку сотрудника тоже линзой сделаем?» — «Да, пожалуйста»
-const avatarInk = (a11y) => (a11y ? "#7A5D2A" : "#D2A85A");
+const avatarInk = (a11y) => (a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"));
 const avatarLens = (a11y, size) => ({ position:"relative", width:size, height:size, borderRadius:"50%", flexShrink:0, boxSizing:"border-box", display:"flex", alignItems:"center", justifyContent:"center",
-  background: a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.13)", border:`1px solid ${avatarInk(a11y)}55` });
+  background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)"), border:`1px solid ${avatarInk(a11y)}55` });
 
 export function TeamScreen({ T, profile, a11y, onCandidate }) {
   // v230 (Доп. 556): «Для чтения» — золото и цвета статусов тёмной темы на светлом фоне бледные (обход тем, theme-audit.mjs)
-  const goldT = a11y ? "#7A5D2A" : GOLD;
+  const goldT = a11y ? pcolor("#7A5D2A") : GOLD;
   const [view, setView] = React.useState("list");        // list | add | card | code | org
   // v162 (Доп. 487): в строках списка — лица (фото или буквы), когда на сервере есть фото сотрудников (этап 52);
   // этапа нет — строка как была: точка статуса, имя, должность
@@ -110,7 +112,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
 
   const statusOf = (e) => {
     if (e.status === "disabled") return { color:a11y ? "#A4452A" : RED, label:"Отключён" };
-    if (e.has_pending_code && !e.has_session) return { color:a11y ? "#8A6414" : "#D9C75B", label:"Ждёт код" };
+    if (e.has_pending_code && !e.has_session) return { color:a11y ? pcolor("#8A6414") : "#D9C75B", label:"Ждёт код" };
     if (!e.last_seen_at || (Date.now() - new Date(e.last_seen_at).getTime()) > 7*86400000)
       return { color:a11y ? "#6B5B40" : "#9A8C74", label:"Неактивен" };
     return { color:a11y ? "#2F7A4F" : GREEN, label:"Активен" };
@@ -289,31 +291,31 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
     fontFamily:"Georgia, serif",
     background: a11y ? "rgba(255,255,255,0.7)" : "rgba(20,14,6,0.5)",
     color: a11y ? "#3A2E1C" : CREAM,
-    border: a11y ? "1px solid rgba(160,120,60,0.45)" : "1px solid rgba(200,160,80,0.35)",
+    border: a11y ? pcss("1px solid rgba(160,120,60,0.45)") : pcss("1px solid rgba(200,160,80,0.35)"),
     outline:"none", boxSizing:"border-box"
   };
   const chip = (active) => ({
     padding:"8px 13px", borderRadius:18, fontSize:12.5, fontFamily:"Georgia, serif", cursor:"pointer",
-    border: active ? (a11y ? "1.5px solid #7A5D2A" : "1px solid #C8A96E") : (a11y ? "1px solid rgba(160,120,60,0.4)" : "1px solid rgba(200,160,80,0.3)"),
-    background: active ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(200,169,110,0.12)") : "transparent",
+    border: active ? (a11y ? pcss("1.5px solid #7A5D2A") : pcss("1px solid #C8A96E")) : (a11y ? pcss("1px solid rgba(160,120,60,0.4)") : pcss("1px solid rgba(200,160,80,0.3)")),
+    background: active ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(200,169,110,0.12)")) : "transparent",
     boxShadow: active ? (a11y
       ? "inset 0 0 12px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)"
-      : "inset 0 0 12px rgba(255,230,170,0.09), inset 0 1px 0 rgba(255,255,255,0.14)") : "none",
-    color: active ? (a11y ? "#6B4E1A" : "#E8D9B8") : (a11y ? "#7A6A50" : "#9A8C74"),
+      : pcss("inset 0 0 12px rgba(255,230,170,0.09), inset 0 1px 0 rgba(255,255,255,0.14)")) : "none",
+    color: active ? (a11y ? pcolor("#6B4E1A") : "#E8D9B8") : (a11y ? "#7A6A50" : "#9A8C74"),
     fontWeight: active ? "bold" : "normal",
     transition:"all 0.2s ease"
   });
   const goldBtn = {
     padding:"14px", borderRadius:14, border:"none", width:"100%",
     fontSize:16, fontFamily:"Georgia, serif", fontWeight:"bold", cursor:"pointer",
-    color:"#fff", background:"linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)",
-    boxShadow:"0 4px 18px rgba(200,160,80,0.25)"
+    color:"#fff", background:pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"),
+    boxShadow:pcss("0 4px 18px rgba(200,160,80,0.25)")
   };
   const ghostBtn = {
     padding:"13px", borderRadius:14, width:"100%", cursor:"pointer",
-    border: a11y ? "1px solid rgba(139,106,48,0.55)" : "1px solid rgba(200,160,80,0.4)",
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.55)") : pcss("1px solid rgba(200,160,80,0.4)"),
     background:"transparent",
-    color: a11y ? "#7A5D2A" : GOLD, fontSize:14, fontFamily:"Georgia, serif"
+    color: a11y ? pcolor("#7A5D2A") : GOLD, fontSize:14, fontFamily:"Georgia, serif"
   };
 
   // ── Сводка ──
@@ -354,15 +356,15 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
           <div data-lens-card="hi" onClick={() => copyCode(issued.code)} {...onActivate(() => copyCode(issued.code))} style={{
             fontSize:36, fontWeight:"bold", fontFamily:"Georgia, serif", letterSpacing:5, color: a11y ? "#4A3525" : CREAM,
             padding:"18px 28px", borderRadius:18, cursor:"pointer",
-            background:"rgba(200,169,110,0.12)", border:"1.5px solid rgba(200,160,80,0.5)",
-            boxShadow:"0 6px 24px rgba(200,160,80,0.18)" }}>
+            background:pcolor("rgba(200,169,110,0.12)"), border:pcss("1.5px solid rgba(200,160,80,0.5)"),
+            boxShadow:pcss("0 6px 24px rgba(200,160,80,0.18)") }}>
             {issued.code}
           </div>
           <div style={{ color: copied ? GREEN : MUTED_2, fontSize:11, marginTop:10, transition:"color 0.3s" }}>
             {copied ? "✓ Скопировано" : "Нажми на код, чтобы скопировать"}
           </div>
 
-          <div style={{ color:"#B8956A", fontSize:12.5, lineHeight:1.7, textAlign:"center", maxWidth:300, margin:"22px 0" }}>
+          <div style={{ color:pcolor("#B8956A"), fontSize:12.5, lineHeight:1.7, textAlign:"center", maxWidth:300, margin:"22px 0" }}>
             {issued.permanent
               ? <>Код показывается <b>только сейчас</b>. Сохрани его в надёжном месте. Он <b>постоянный</b>: работает сколько угодно раз и на любом устройстве. Если утёк, выдай новый: прежний перестанет работать.</>
               : <>Код показывается <b>только сейчас</b>. Отправь его сразу. Вводится один раз на одном устройстве.</>}
@@ -445,7 +447,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ color:T.modTitle.color, fontSize:16, fontWeight:"bold", fontFamily:"Georgia, serif" }}>
                 {selected.name} {selected.surname}
-                {isSelf && <span style={{ ...labelStyle(13), marginLeft:8, color:goldT, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>это ты</span>}
+                {isSelf && <span style={{ ...labelStyle(13), marginLeft:8, color:goldT, border:pcss("1px solid rgba(200,169,110,0.45)"), borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>это ты</span>}
               </div>
               <div style={{ color:goldT, fontSize:12.5, marginTop:2 }}>{selected.restaurant} · {titleOf(org, selected)}</div>
             </div>
@@ -602,7 +604,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
           </div>
           <button className="sa-btn" data-lens-btn="main" onClick={() => { setActionError(null); setView("add"); }}
             style={{ padding:"9px 16px", borderRadius:18, border:"none", fontSize:14, fontFamily:"Georgia, serif", fontWeight:"bold", cursor:"pointer",
-              color:"#fff", background:"linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)", boxShadow:"0 3px 12px rgba(200,160,80,0.3)" }}>
+              color:"#fff", background:pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"), boxShadow:pcss("0 3px 12px rgba(200,160,80,0.3)") }}>
             + Добавить
           </button>
         </div>
@@ -610,7 +612,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
         {onCandidate && (
           <button className="sa-btn" data-lens-card="" onClick={() => { vibrate("light"); onCandidate(); }}
             style={{ width:"100%", marginBottom:12, padding:"13px 16px", borderRadius:14, cursor:"pointer",
-              border:"1px solid rgba(200,160,80,0.35)", background:"rgba(200,169,110,0.08)",
+              border:pcss("1px solid rgba(200,160,80,0.35)"), background:pcolor("rgba(200,169,110,0.08)"),
               fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:goldT,
               display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.dialog(goldT, 17)}</span>
@@ -622,7 +624,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
         {isOwner && (
           <button className="sa-btn" data-lens-card="" data-team-org="" onClick={() => { vibrate("light"); loadOrg(true); setView("org"); }}
             style={{ width:"100%", marginBottom:12, padding:"13px 16px", borderRadius:14, cursor:"pointer",
-              border:"1px solid rgba(200,160,80,0.35)", background:"rgba(200,169,110,0.08)",
+              border:pcss("1px solid rgba(200,160,80,0.35)"), background:pcolor("rgba(200,169,110,0.08)"),
               fontFamily:"Georgia, serif", fontSize:14, fontWeight:"bold", textAlign:"left", color:goldT,
               display:"flex", alignItems:"center", gap:10 }}>
             <span style={{ display:"flex", flexShrink:0 }}>{UI_SVG.building(goldT, 17)}</span>
@@ -639,7 +641,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
               { n: summary.sleep, label:"спят 7д+", c:"#9A8C74" },
             ].map((s, i) => (
               <div key={i} data-lens-edge="" style={{ flex:1, minWidth:88, textAlign:"center", padding:"10px 6px", borderRadius:14,
-                background:"rgba(200,169,110,0.07)", border:"1px solid rgba(200,160,80,0.2)" }}>
+                background:pcolor("rgba(200,169,110,0.07)"), border:pcss("1px solid rgba(200,160,80,0.2)") }}>
                 <div style={{ color:s.c, fontSize:21, fontWeight:"bold", fontFamily:ACCENT_SERIF }}>{s.n}</div>
                 <div style={{ color:T.modSub.color, fontSize:11, marginTop:2 }}>{s.label}</div>
               </div>
@@ -695,7 +697,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
                     <div style={{ flex:1, minWidth:0 }}>
                       <div style={{ color:T.modTitle.color, fontSize:14, fontWeight:"bold", fontFamily:"Georgia, serif", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
                         {e.name} {e.surname}
-                        {e.is_admin && <span style={{ ...labelStyle(12.5), marginLeft:6, color:goldT, border:"1px solid rgba(200,169,110,0.4)", borderRadius:6, padding:"0 5px", verticalAlign:"2px" }}>владелец</span>}
+                        {e.is_admin && <span style={{ ...labelStyle(12.5), marginLeft:6, color:goldT, border:pcss("1px solid rgba(200,169,110,0.4)"), borderRadius:6, padding:"0 5px", verticalAlign:"2px" }}>владелец</span>}
                       </div>
                       <div style={{ color:T.modSub.color, fontSize:11, marginTop:2 }}>
                         {titleOf(org, e)} · {ago(e.last_seen_at)}
@@ -798,7 +800,7 @@ export function CodeLoginScreen({ T, onSuccess }) {
       {tgTry ? (
         /* v99: пока сервер узнаёт по Telegram — вместо поля кода; «Войти по коду» — не ждать */
         <div data-tg-login="try" style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:14, minHeight:150 }}>
-          <span aria-hidden="true" style={{ width:30, height:30, borderRadius:"50%", border:"3px solid rgba(200,160,80,0.3)", borderTopColor:GOLD, animation:"saSpin 0.9s linear infinite" }} />
+          <span aria-hidden="true" style={{ width:30, height:30, borderRadius:"50%", border:pcss("3px solid rgba(200,160,80,0.3)"), borderTopColor:GOLD, animation:"saSpin 0.9s linear infinite" }} />
           <div role="status" style={{ color:CREAM, fontSize:14.5, fontFamily:"Georgia, serif" }}>Узнаю тебя по Telegram…</div>
           <button type="button" className="sa-btn" data-tg-login-skip="" onClick={() => setTgTry(false)}
             style={{ background:"none", border:"none", color:"#9A8C74", fontSize:12.5, textDecoration:"underline", textUnderlineOffset:3, cursor:"pointer", fontFamily:"Georgia, serif" }}>Войти по коду</button>
@@ -818,7 +820,7 @@ export function CodeLoginScreen({ T, onSuccess }) {
         style={{ width:"100%", maxWidth:280, padding:"16px 18px", borderRadius:14, textAlign:"center",
           fontSize:21, letterSpacing:4, fontFamily:"Georgia, serif", fontWeight:"bold",
           background:"rgba(20,14,6,0.6)", color:CREAM, outline:"none",
-          border: error ? "1.5px solid #E07878" : "1.5px solid rgba(200,160,80,0.45)",
+          border: error ? "1.5px solid #E07878" : pcss("1.5px solid rgba(200,160,80,0.45)"),
           boxShadow:"0 4px 18px rgba(0,0,0,0.35) inset" }}
       />
       {error && (
@@ -830,8 +832,8 @@ export function CodeLoginScreen({ T, onSuccess }) {
         disabled={busy}
         style={{ marginTop:20, width:"100%", maxWidth:280, padding:"15px", borderRadius:14, border:"none",
           fontSize:16, fontFamily:"Georgia, serif", fontWeight:"bold", cursor: busy ? "default" : "pointer",
-          color:"#fff", background: busy ? "rgba(200,169,110,0.4)" : "linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)",
-          boxShadow:"0 4px 18px rgba(200,160,80,0.3)" }}>
+          color:"#fff", background: busy ? pcolor("rgba(200,169,110,0.4)") : pcss("linear-gradient(135deg, #C8A96E 0%, #7A5D2A 100%)"),
+          boxShadow:pcss("0 4px 18px rgba(200,160,80,0.3)") }}>
         {busy ? "Проверяем..." : "Войти"}
       </button>
       <div style={{ color:MUTED_2, fontSize:11, marginTop:20, textAlign:"center", lineHeight:1.7 }}>
@@ -892,8 +894,8 @@ function MentorPinBlock({ T, gold }) {
 function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = null }) {
   const [snd, setSnd] = React.useState(sfxOn);
   const [hap, setHap] = React.useState(hapticsOn);
-  const gold = a11y ? "#7A5D2A" : GOLD;
-  const line = a11y ? "rgba(139,106,48,0.18)" : "rgba(255,255,255,0.08)";
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD;
+  const line = a11y ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   const row = (key, title, sub, on, flip, first) => (
     <div key={key} data-set={key} role="switch" aria-checked={on} aria-label={title} tabIndex={0} onClick={flip}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }}
@@ -903,7 +905,7 @@ function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = nul
         <div style={{ ...T.modSub, whiteSpace:"normal", marginTop:2 }}>{sub}</div>
       </div>
       <span aria-hidden="true" style={{ position:"relative", width:46, height:28, borderRadius:14, flexShrink:0, transition:"background .2s",
-        background: on ? gold : (a11y ? "rgba(139,106,48,0.22)" : "rgba(255,255,255,0.14)") }}>
+        background: on ? gold : (a11y ? pcolor("rgba(139,106,48,0.22)") : "rgba(255,255,255,0.14)") }}>
         <span style={{ position:"absolute", top:3, left: on ? 21 : 3, width:22, height:22, borderRadius:"50%", transition:"left .2s",
           background: on ? "#FFF8E8" : (a11y ? "#FFFDF6" : "#CFC3AA"), boxShadow:"0 1px 3px rgba(0,0,0,0.35)" }} />
       </span>
@@ -921,7 +923,7 @@ function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = nul
   );
 }
 
-export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a11y = false, onA11y = null, themeAuto = false, onThemeAuto = null }) {
+export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, onAppearance = null, a11y = false, onA11y = null, themeAuto = false, onThemeAuto = null }) {
   const [confirmOut, setConfirmOut] = React.useState(false);
   const [acHint, acHintDone] = useHintOnce("profile");
   const acSteps = hintsFor("profile");
@@ -952,10 +954,10 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
           <div style={{ flex:1, minWidth:0 }}>
             <div style={{ color:T.modTitle.color, fontSize:16, fontWeight:"bold", fontFamily:"Georgia, serif" }}>
               {profile?.name} {profile?.surname}
-              {profile?.is_admin && <span style={{ ...labelStyle(13), marginLeft:8, color:a11y ? "#7A5D2A" : GOLD, border:"1px solid rgba(200,169,110,0.45)", borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>владелец</span>}
+              {profile?.is_admin && <span style={{ ...labelStyle(13), marginLeft:8, color:a11y ? pcolor("#7A5D2A") : GOLD, border:pcss("1px solid rgba(200,169,110,0.45)"), borderRadius:9, padding:"1px 7px", verticalAlign:"2px" }}>владелец</span>}
             </div>
-            <div style={{ color:a11y ? "#7A5D2A" : "#C8A96E", fontSize:12.5, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
-              {UI_SVG.building(a11y ? "#7A5D2A" : "#C8A96E", 12)}<span>{profile?.restaurant}</span>
+            <div style={{ color:a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontSize:12.5, marginTop:4, display:"flex", alignItems:"center", gap:4 }}>
+              {UI_SVG.building(a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), 12)}<span>{profile?.restaurant}</span>
             </div>
             <div style={{ color:T.modSub.color, fontSize:12.5, marginTop:2 }}>{posLabel}</div>
           </div>
@@ -968,6 +970,21 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
         {/* ═══ v57 (Доп. 370): настройки — тема, звуки, вибрация ═══ */}
         <AccountSettings T={T} a11y={a11y} onA11y={onA11y} themeAuto={themeAuto} onThemeAuto={onThemeAuto} />
 
+        {/* ═══ v236 (Доп. 562): «Внешний вид» — цвет приложения и вид «Линза» или «Классика» ═══ */}
+        {onAppearance && (
+          <div className="sa-card" data-lens-card="" data-account-appearance="" style={{ ...T.modCard, marginBottom:12, cursor:"pointer" }}
+            onClick={onAppearance} {...onActivate(onAppearance)}>
+            <div data-lens="disc" style={{ width:34, height:34, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:pcolor("rgba(200,169,110,0.13)") }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={a11y ? pcolor("#7A5D2A") : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.6" cy="11.2" r="1.1"/><circle cx="10.4" cy="7.3" r="1.1"/><circle cx="15.2" cy="7.6" r="1.1"/></svg>
+            </div>
+            <div style={{ flex:1, minWidth:0, paddingLeft:6 }}>
+              <div style={T.modTitle}>Внешний вид</div>
+              <div style={{ ...T.modSub, whiteSpace:"normal" }}>Цвет приложения и вид: «Линза» или «Классика»</div>
+            </div>
+            <div style={T.modArrow}>›</div>
+          </div>
+        )}
+
         {/* ═══ PIN наставника — только руководящий состав. Этим PIN заверяются допуски. ═══ */}
         {(["manager","senior"].includes(profile?.position) || profile?.is_admin) && (() => {
           const gold = GOLD;
@@ -978,8 +995,8 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
         {onTrainingCard && (
           <div className="sa-card" data-lens-card="" style={{ ...T.modCard, marginBottom:12, cursor:"pointer" }}
             onClick={onTrainingCard} {...onActivate(onTrainingCard)}>
-            <div data-lens="disc" style={{ width:34, height:34, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:"rgba(200,169,110,0.13)" }}>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={a11y ? "#7A5D2A" : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v6H7z"/><path d="M5 9h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2z"/><path d="M7 15h10"/></svg>
+            <div data-lens="disc" style={{ width:34, height:34, borderRadius:"50%", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:pcolor("rgba(200,169,110,0.13)") }}>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke={a11y ? pcolor("#7A5D2A") : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v6H7z"/><path d="M5 9h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2z"/><path d="M7 15h10"/></svg>
             </div>
             <div style={{ flex:1, minWidth:0, paddingLeft:6 }}>
               <div style={T.modTitle}>Карта обучения</div>
@@ -1003,7 +1020,7 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, a1
             </div>
             <div style={{ display:"flex", gap:10 }}>
               <button className="sa-btn" data-lens-btn="soft" onClick={() => setConfirmOut(false)}
-                style={{ flex:1, padding:"13px", borderRadius:14, border:"1px solid rgba(200,160,80,0.4)", background:"transparent", color:GOLD, fontSize:14, fontFamily:"Georgia, serif", cursor:"pointer" }}>
+                style={{ flex:1, padding:"13px", borderRadius:14, border:pcss("1px solid rgba(200,160,80,0.4)"), background:"transparent", color:GOLD, fontSize:14, fontFamily:"Georgia, serif", cursor:"pointer" }}>
                 Остаться
               </button>
               <button className="sa-btn" data-lens-btn="danger" onClick={onLogout}

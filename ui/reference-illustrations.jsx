@@ -1,6 +1,7 @@
 // ui/reference-illustrations.jsx
 // Линейные SVG-иллюстрации раздела «Справочник» (бокалы, приборы, тарелки, сцены)
 // + фото национальных школ (base64) + реестр ILL/renderIll.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { REFERENCE_PHOTOS } from "../data/reference-photos";
 import { GOLD } from "./tokens";
@@ -23,15 +24,15 @@ export const Ico = {
 // ── Бокалы ──
 const GLASS = {
   water: { bowl: "M19 16 Q19 64 40 73 Q61 64 61 16", rim: "M19 16 Q40 27 61 16", liquid: "M24 42 Q24 60 40 68 Q56 60 56 42 Q40 49 24 42", stemY: 73, fill: { d: "rgba(120,170,200,0.28)", l: "rgba(90,140,180,0.30)" } },
-  white: { bowl: "M26 16 Q26 58 40 66 Q54 58 54 16", rim: "M26 16 Q40 24 54 16", liquid: "M30 40 Q30 54 40 60 Q50 54 50 40 Q40 46 30 40", stemY: 66, fill: { d: "rgba(225,205,125,0.40)", l: "rgba(190,160,70,0.38)" } },
+  white: { bowl: "M26 16 Q26 58 40 66 Q54 58 54 16", rim: "M26 16 Q40 24 54 16", liquid: "M30 40 Q30 54 40 60 Q50 54 50 40 Q40 46 30 40", stemY: 66, fill: { d: pcolor("rgba(225,205,125,0.40)"), l: pcolor("rgba(190,160,70,0.38)") } },
   red: { bowl: "M17 15 Q17 64 40 74 Q63 64 63 15", rim: "M17 15 Q40 28 63 15", liquid: "M23 38 Q23 60 40 69 Q57 60 57 38 Q40 47 23 38", stemY: 74, fill: { d: "rgba(150,40,48,0.52)", l: "rgba(150,45,45,0.46)" } },
-  flute: { bowl: "M33 8 Q33 72 40 80 Q47 72 47 8", rim: "M33 8 Q40 12 47 8", liquid: "M35 34 Q35 70 40 76 Q45 70 45 34 Q40 38 35 34", stemY: 80, fill: { d: "rgba(232,205,130,0.42)", l: "rgba(200,170,80,0.42)" }, bubbles: true },
+  flute: { bowl: "M33 8 Q33 72 40 80 Q47 72 47 8", rim: "M33 8 Q40 12 47 8", liquid: "M35 34 Q35 70 40 76 Q45 70 45 34 Q40 38 35 34", stemY: 80, fill: { d: pcolor("rgba(232,205,130,0.42)"), l: pcolor("rgba(200,170,80,0.42)") }, bubbles: true },
 };
 function Glass({ type = "red", c, dark, size = 76 }) {
   const g = GLASS[type]; const liq = dark ? g.fill.d : g.fill.l; const baseY = 128;
   return (<svg width={size} height={size * 1.85} viewBox="0 0 80 150" fill="none">
     <path d={g.liquid} fill={liq} />
-    {g.bubbles && [0, 1, 2, 3].map(i => <circle key={i} cx={38 + (i % 2) * 4} cy={68 - i * 8} r={1.1} fill={dark ? "#EBCF8E" : "#9A6B1E"} />)}
+    {g.bubbles && [0, 1, 2, 3].map(i => <circle key={i} cx={38 + (i % 2) * 4} cy={68 - i * 8} r={1.1} fill={dark ? pcolor("#EBCF8E") : pcolor("#9A6B1E")} />)}
     <path d={g.bowl} stroke={c} strokeWidth="2.1" strokeLinecap="round" fill="none" />
     <path d={g.rim} stroke={c} strokeWidth="2.1" strokeLinecap="round" fill="none" />
     <line x1="40" y1={g.stemY} x2="40" y2={baseY} stroke={c} strokeWidth="2.1" strokeLinecap="round" />
@@ -53,7 +54,7 @@ function Snifter({ c, dark, size = 64 }) {
 }
 function Rocks({ c, dark, size = 56 }) {
   const liq = dark ? "rgba(205,130,45,0.46)" : "rgba(170,100,38,0.42)";
-  const ice = dark ? "#EFE4C8" : "#7A5F37";
+  const ice = dark ? "#EFE4C8" : pcolor("#7A5F37");
   // Виски-рокс: низкий широкий тумблер с толстым дном и кубиками льда
   return (<svg width={size} height={size * 0.875} viewBox="0 0 96 84" fill="none">
     <path d="M18 30 Q48 38 78 30 L80 68 Q48 77 16 68 Z" fill={liq} />
@@ -211,7 +212,7 @@ function CkCoupe({ c, dark, liq, rim, lime, cherry, beans, foam, size = 62, labe
   return (<div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
     <svg width={size} height={size} viewBox="0 0 80 80" fill="none">
       <path d="M18 24 Q19 40 40 40 Q61 40 62 24 Z" fill={liq} />
-      {foam && <rect x="17" y="22" width="46" height="4" fill={dark ? "rgba(230,205,165,0.6)" : "rgba(140,90,40,0.3)"} />}
+      {foam && <rect x="17" y="22" width="46" height="4" fill={dark ? pcolor("rgba(230,205,165,0.6)") : "rgba(140,90,40,0.3)"} />}
       <path d="M16 22 Q17 41 40 41 Q63 41 64 22" stroke={c} strokeWidth="2.1" strokeLinecap="round" fill="none" />
       <path d="M15 22 H65" stroke={c} strokeWidth={rim ? 3.4 : 2.1} strokeLinecap="round" opacity={rim ? 0.9 : 1} />
       <path d="M40 41 V62 M27 66 Q40 60 53 66" stroke={c} strokeWidth="2.1" strokeLinecap="round" fill="none" />
@@ -250,7 +251,7 @@ function CkMartini({ c, dark, liq, olive, size = 62, label }) {
 }
 
 function EspressoCup({ c, dark, size = 66 }) {
-  const crema = dark ? "rgba(210,160,90,0.6)" : "rgba(160,100,40,0.4)";
+  const crema = dark ? pcolor("rgba(210,160,90,0.6)") : "rgba(160,100,40,0.4)";
   const liq = dark ? "rgba(120,70,30,0.55)" : "rgba(90,55,25,0.45)";
   return (<svg width={size} height={size} viewBox="0 0 80 80" fill="none">
     <path d="M20 40 L22 56 Q23 62 30 62 L50 62 Q57 62 58 56 L60 40 Z" fill={liq} />
@@ -291,9 +292,9 @@ export const ILL = {
   cocktail_sour: (c, d) => <Row>
     <CkCoupe c={c} dark={d} liq={d ? "rgba(200,215,140,0.4)" : "rgba(170,190,100,0.35)"} lime label="дайкири" />
     <CkCoupe c={c} dark={d} liq={d ? "rgba(170,210,130,0.4)" : "rgba(150,190,110,0.35)"} rim lime label="маргарита" />
-    <CkHigh c={c} dark={d} liq={d ? "rgba(240,230,200,0.45)" : "rgba(225,210,170,0.5)"} straw label="колада" size={58} /></Row>,
+    <CkHigh c={c} dark={d} liq={d ? "rgba(240,230,200,0.45)" : pcolor("rgba(225,210,170,0.5)")} straw label="колада" size={58} /></Row>,
   cocktail_strong: (c, d) => <Row>
-    <CkRocks c={c} dark={d} liq={d ? "rgba(200,140,50,0.5)" : "rgba(180,120,40,0.4)"} big zest label="олд фэшн" />
+    <CkRocks c={c} dark={d} liq={d ? pcolor("rgba(200,140,50,0.5)") : "rgba(180,120,40,0.4)"} big zest label="олд фэшн" />
     <CkCoupe c={c} dark={d} liq={d ? "rgba(160,50,50,0.5)" : "rgba(140,40,40,0.4)"} cherry label="манхэттен" />
     <CkCoupe c={c} dark={d} liq={d ? "rgba(90,60,35,0.6)" : "rgba(80,50,30,0.5)"} foam beans label="эспрессо-мартини" /></Row>,
   cocktail_zero: (c, d) => <Row>
@@ -359,7 +360,7 @@ export const FLAGS = {
     <rect x="0.6" y="0.6" width="22.8" height="14.8" rx="2.5" fill="none" stroke={GOLD} strokeWidth="0.7"/></svg>),
   '_me': (size=22) => (<svg viewBox="0 0 24 16" width={size} height={size*2/3} style={{display:"inline-block",verticalAlign:"-3px",flexShrink:0}}>
     <defs><clipPath id="fl_me"><rect x="0.5" y="0.5" width="23" height="15" rx="2.6"/></clipPath></defs>
-    <g clipPath="url(#fl_me)"><rect width="24" height="16" fill="#1F6E54"/><circle cx="9.5" cy="8" r="5" fill="#E8C56A"/><circle cx="11.3" cy="7.2" r="5" fill="#1F6E54"/><polygon points="15.00,5.90 15.50,7.31 17.00,7.35 15.81,8.26 16.23,9.70 15.00,8.85 13.77,9.70 14.19,8.26 13.00,7.35 14.50,7.31" fill="#E8C56A"/></g>
+    <g clipPath="url(#fl_me)"><rect width="24" height="16" fill="#1F6E54"/><circle cx="9.5" cy="8" r="5" fill={pcolor("#E8C56A")}/><circle cx="11.3" cy="7.2" r="5" fill="#1F6E54"/><polygon points="15.00,5.90 15.50,7.31 17.00,7.35 15.81,8.26 16.23,9.70 15.00,8.85 13.77,9.70 14.19,8.26 13.00,7.35 14.50,7.31" fill={pcolor("#E8C56A")}/></g>
     <rect x="0.6" y="0.6" width="22.8" height="14.8" rx="2.5" fill="none" stroke={GOLD} strokeWidth="0.7"/></svg>),
   'ru': (size=22) => (<svg viewBox="0 0 24 16" width={size} height={size*2/3} style={{display:"inline-block",verticalAlign:"-3px",flexShrink:0}}>
     <defs><clipPath id="fl_ru"><rect x="0.5" y="0.5" width="23" height="15" rx="2.6"/></clipPath></defs>

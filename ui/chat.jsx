@@ -24,6 +24,7 @@
 // карточки, которые делают дело в приложении (ui/chat-cards.jsx), Наставник в переписке, подсказки по тексту.
 // v92 (Доп. 405): свои чаты — руководитель и старший заводят чат с названием и выбранными коллегами («Написать» →
 // «Новый чат»); нажатие на шапку своего чата — участники, переименовать, добавить, убрать, выйти, удалить.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate, onActivate } from "../lib/utils";
@@ -69,24 +70,24 @@ const wallSvg = (c, o) => `<svg xmlns='http://www.w3.org/2000/svg' width='240' h
 const wallUrl = (c, o) => `url("data:image/svg+xml,${encodeURIComponent(wallSvg(c, o))}")`;
 const TAIL = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 16'><path d='M6 0C6 7.5 4.6 12.6 0 16h11v-5H6z'/></svg>")}")`;
 
-const DARK = `--bg:#14110A;--bg-2:#1C1509;--glow:rgba(214,170,80,0.10);--text:#EFE4C8;--sub:#AA9D80;--faint:#8A7E66;
+const DARK = pcss`--bg:#14110A;--bg-2:#1C1509;--glow:rgba(214,170,80,0.10);--text:#EFE4C8;--sub:#AA9D80;--faint:#8A7E66;
   --gold:#C8A96E;--gold-hi:#E4C88C;--gold-ink:#D9B87C;--on-gold:#1A1008;--bad:#E07878;--bad-ink:#F3A8A8;--ok-ink:#8AD8AF;
   --edge:rgba(255,255,255,0.10);--edge-gold:rgba(214,178,102,0.42);--head:rgba(22,17,9,0.97);--head-line:rgba(214,178,102,0.16);
   --in:#2C2419;--in-text:#F1E8D6;--in-meta:rgba(241,232,214,0.48);--in-shadow:0 1px 2px rgba(0,0,0,0.3);
   --out-a:#E6CB92;--out-b:#C9A96B;--out-text:#1E1408;--out-meta:rgba(30,20,8,0.6);--out-shadow:0 1px 2px rgba(0,0,0,0.32);
   --svc:rgba(8,6,3,0.62);--svc-text:#DACEB4;--card:rgba(33,26,15,0.96);--row-hover:rgba(255,250,238,0.05);
   --pane:linear-gradient(180deg,#271E10,#1B150B);--pane-line:rgba(215,170,68,0.4);--pane-shadow:0 -10px 28px rgba(0,0,0,0.34);
-  --field:rgba(255,250,238,0.06);--opt:rgba(255,250,238,0.05);--opt-edge:rgba(214,178,102,0.28);--fs:15.5px;--wall:${wallUrl("#D6B266", 0.07)}`;
-const LIGHT = `--bg:#E8DEC8;--bg-2:#EFE6D3;--glow:rgba(255,251,240,0.85);--text:#2A1F0E;--sub:#64523A;--faint:#7E6E52;
+  --field:rgba(255,250,238,0.06);--opt:rgba(255,250,238,0.05);--opt-edge:rgba(214,178,102,0.28);--fs:15.5px;--wall:${wallUrl(pcolor("#D6B266"), 0.07)}`;
+const LIGHT = pcss`--bg:#E8DEC8;--bg-2:#EFE6D3;--glow:rgba(255,251,240,0.85);--text:#2A1F0E;--sub:#64523A;--faint:#7E6E52;
   --gold:#A8843F;--gold-hi:#D9B978;--gold-ink:#76561C;--on-gold:#1A1008;--bad:#C2503F;--bad-ink:#8B3020;--ok-ink:#25643F;
   --edge:rgba(139,106,48,0.22);--edge-gold:rgba(139,106,48,0.5);--head:rgba(246,239,224,0.97);--head-line:rgba(139,106,48,0.22);
   --in:#FFFDF7;--in-text:#2A1F0E;--in-meta:rgba(42,31,14,0.5);--in-shadow:0 1px 2px rgba(120,85,25,0.18);
   --out-a:#E6C987;--out-b:#D2AE66;--out-text:#22170A;--out-meta:rgba(34,23,10,0.6);--out-shadow:0 1px 2px rgba(120,85,25,0.22);
   --svc:rgba(120,90,40,0.16);--svc-text:#4F3F22;--card:rgba(255,252,244,0.97);--row-hover:rgba(139,106,48,0.07);
   --pane:linear-gradient(180deg,#F8F1E2,#F1E7D2);--pane-line:rgba(139,106,48,0.3);--pane-shadow:0 -8px 22px rgba(120,85,25,0.14);
-  --field:rgba(255,255,255,0.7);--opt:rgba(255,255,255,0.66);--opt-edge:rgba(139,106,48,0.3);--fs:17px;--wall:${wallUrl("#7A5D2A", 0.085)}`;
+  --field:rgba(255,255,255,0.7);--opt:rgba(255,255,255,0.66);--opt-edge:rgba(139,106,48,0.3);--fs:17px;--wall:${wallUrl(pcolor("#7A5D2A"), 0.085)}`;
 
-export const CHAT_CSS = `
+export const CHAT_CSS = pcss`
 .sa-dlg.ch{${DARK};--tail:${TAIL};position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;overflow:hidden;
   color:var(--text);font-family:Georgia,'PT Serif','Times New Roman',serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;
   background-color:var(--bg);background-image:var(--wall),radial-gradient(130% 70% at 50% 0%,var(--glow),transparent 60%),linear-gradient(160deg,var(--bg),var(--bg-2) 50%,var(--bg));

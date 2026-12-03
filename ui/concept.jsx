@@ -25,6 +25,7 @@
 // заведение, фото зала, оглавление), «Что изменилось» после твоей отметки (в блоке видно, что именно), внизу
 // «Ознакомлен(а)» вместо «Прочитал(а)» и раздел целиком в PDF; у блока «Рассказ гостю» — тренажёр. Руководителю: лист
 // ознакомления с датами и PDF для отдела кадров, история блока с «Вернуть», удалённые блоки (ui/concept-more.jsx, этап 58).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
@@ -47,8 +48,8 @@ import { ConceptImport, ConceptRestyle, KindIcon, Seg } from "./concept-import";
 
 // v230 (Доп. 556): gold — золото надписей и значков по теме: #C8A96E в «Для чтения» на светлом бледное (контраст 1,8–2)
 const P = (a11y) => (a11y
-  ? { line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)", gold: "#7A5D2A" }
-  : { line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)", gold: GOLD });
+  ? { line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)", gold: pcolor("#7A5D2A") }
+  : { line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)", gold: GOLD });
 const SERIF = "Georgia, 'Times New Roman', serif";
 const TITLE = "'Piazzolla', Georgia, serif";
 const trackLabel = (id) => (TRACKS.find((t) => t.id === id) || {}).label || id;
@@ -81,7 +82,7 @@ function BlockCard({ b, T, a11y, c, lead, where, chg = null, diff = false, onDif
       <ConceptPhotos photos={b.photos} a11y={a11y} />
       {onPitch && b.kind === "pitch" ? <button type="button" data-lens-btn="main" data-cn-pitch="" onClick={() => { vibrate("light"); onPitch(); }}
         style={{ marginTop: 10, width: "100%", padding: "10px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: SERIF, fontSize: 14, fontWeight: "bold", color: "#1A1008",
-          background: "linear-gradient(180deg,#E4C88C,#C8A96E)" }}>Потренироваться: рассказ за 30 секунд</button> : null}
+          background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") }}>Потренироваться: рассказ за 30 секунд</button> : null}
     </div>);
 }
 
@@ -146,7 +147,7 @@ export function AboutScreen({ T, a11y, profile, role, concept, onRaw, onBack, st
     </div>);
   const ghost = { padding: "7px 14px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: T.modTitle.color, fontSize: 13, fontFamily: SERIF, cursor: "pointer" };
   const main = { width: "100%", padding: "12px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: SERIF, fontSize: 14.5, fontWeight: "bold", color: "#1A1008",
-    background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+    background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const h = (t, extra = null) => <div style={{ ...labelStyle(13.5), color: c.gold, margin: "6px 2px 8px", display: "flex", alignItems: "baseline", gap: 8 }}><span style={{ flex: 1 }}>{t}</span>{extra}</div>;
 
   if (mode === "edit" && lead && d) {
@@ -348,7 +349,7 @@ function ConceptEditor({ T, a11y, c, data, mine, rest, head, ghost, main, h, onR
   const hiddenSet = new Set(hiddenVenues(org).map((v) => v.name));
   const venueList = [...new Set([mine, ...venueNames(org), ...(data.venues || []).filter((v) => !hiddenSet.has(v))].filter(Boolean))];
   const tab = (on) => ({ flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: 13.5,
-    whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", background: on ? "linear-gradient(180deg,#E4C88C," + GOLD + ")" : "transparent",
+    whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", background: on ? pcss("linear-gradient(180deg,#E4C88C,") + GOLD + ")" : "transparent",
     color: on ? "#1A1008" : c.soft, fontWeight: on ? "bold" : "normal" });
   const count = (n) => <span data-cn-tabn={n} style={{ fontWeight: "normal", opacity: 0.8 }}>{" · " + n}</span>;
   const busyPanel = pick || doc || restyle;

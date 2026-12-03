@@ -6,6 +6,7 @@
 // Данные — сервер (этап 24: league_week). Свои очки видны и без сервера — по журналу дня.
 // v31 (этап 25): подиум, стрелки «как неделю назад», «до места — N очков: это 2 живых гостя»,
 // итоги прошлой недели и победы, нарисованный кубок и сколько недель он у заведения.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { PlaceCard, MasterMark } from "./screens-gamification";
@@ -121,7 +122,7 @@ export function LeagueScreen({ T, a11y, profile, activity = {}, onBack, masters 
   const now = new Date();
   const left = 6 - ((now.getDay() + 6) % 7);
   const ws = weekStart(now);
-  const card = { background: a11y ? "rgba(250,242,222,0.55)" : "rgba(226,186,116,0.06)", border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 };
+  const card = { background: a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.06)"), border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 };
   // место в текущем виде: с учётом своих очков с телефона
   const ptsOf = (r) => (r.me ? myPts : r.pts);
   const sorted = [...view].sort((a, b) => ptsOf(b) - ptsOf(a));
@@ -147,7 +148,7 @@ export function LeagueScreen({ T, a11y, profile, activity = {}, onBack, masters 
       <div style={{ ...T.lessHead, justifyContent: "space-between" }}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Назад" onClick={onBack}>‹</button>
         <div style={{ ...T.lessHeadTitle, display: "flex", alignItems: "center", gap: 8 }}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={a11y ? "#7A5D2A" : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z" /></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={a11y ? pcolor("#7A5D2A") : GOLD} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z" /></svg>
           <span>Лига недели</span></div>
         <div style={{ width: 24 }} />
       </div>

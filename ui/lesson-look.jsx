@@ -7,6 +7,7 @@
 // точки, 🔹, «ёлочки» — фраза гостю, строка-значок — разделитель. Без словаря терминов и диалогов: это просмотр.
 // Где: «О нас» (текст блоков), правка блока («Как в уроке»), «Из документа» (что получится) и «Оформить как в уроках».
 // cards — показать, где экран урока начнёт новую карточку (lib/lesson-cards.js).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { UI_SVG, MARKER_RE } from "./icons";
 import { SitIcon } from "./table-bits";
@@ -71,7 +72,7 @@ function Line({ line, i, T, color, lead }) {
   }
   if (t.startsWith("«") && t.includes("»")) return <div data-look="quote" style={{ ...T.quote, borderLeftColor: color }}>{typo(t)}</div>;
   if (lead && line === lead.line) {
-    const hi = T.a11y ? "#7A5A1E" : "#E8C983";
+    const hi = T.a11y ? pcolor("#7A5A1E") : pcolor("#E8C983");
     const big = lead.lead.includes("**") ? lead.lead.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((p, k) => (p.startsWith("**") && p.endsWith("**")
       ? <span key={k} style={{ color: hi }}>{typo(p.slice(2, -2))}</span> : <React.Fragment key={k}>{typo(p)}</React.Fragment>)) : typo(lead.lead);
     return (
@@ -97,8 +98,8 @@ export function LessonLook({ text, T, color = GOLD, title = "", cards = false, c
   return (
     <div data-lesson-look={parts.length}>
       {title ? <div style={{ fontFamily: ACCENT_SERIF, fontSize: compact ? 17 : 19, fontWeight: 700, color: T.modTitle && T.modTitle.color, lineHeight: 1.3, margin: "2px 2px 8px" }}>{typo(title)}</div> : null}
-      <div data-lens-card="" style={{ background: glass.bg || "rgba(255,250,238,0.05)", border: glass.border || "1px solid rgba(150,112,42,0.38)",
-        borderTop: glass.borderTop || "1px solid rgba(215,170,68,0.46)", borderRadius: compact ? 18 : 22, boxShadow: glass.shadow || "none",
+      <div data-lens-card="" style={{ background: glass.bg || "rgba(255,250,238,0.05)", border: glass.border || pcss("1px solid rgba(150,112,42,0.38)"),
+        borderTop: glass.borderTop || pcss("1px solid rgba(215,170,68,0.46)"), borderRadius: compact ? 18 : 22, boxShadow: glass.shadow || "none",
         padding: compact ? "14px 14px" : "18px 16px", position: "relative" }}>
         {parts.map((lines, ci) => (
           <div key={ci} data-look-card={ci + 1}>

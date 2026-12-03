@@ -5,6 +5,7 @@
 // откуда сохраняется в PDF. Сам лист всегда «бумажный» (светлый) —
 // это документ, а не экран; рамка вокруг подстраивается под тему.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import { useHintOnce, HintBubble } from "./widgets";
 import React from "react";
@@ -58,9 +59,9 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
 
   const doPrint = () => { vibrate("light"); try { window.print(); } catch (e) {} };
 
-  const gold = "#7A5D2A";       // золото документа — глубокое, печатное
+  const gold = pcolor("#7A5D2A");       // золото документа — глубокое, печатное
   const ink = "#2A1F0E";
-  const line = "1px solid rgba(139,106,48,0.35)";
+  const line = pcss("1px solid rgba(139,106,48,0.35)");
 
   return (
     <div style={T.screen} className="sa-screen">
@@ -90,8 +91,8 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
       <div id="sa-print-card" style={{
         margin: "12px 14px 14px", padding: "22px 20px", borderRadius: 6,
         background: "linear-gradient(170deg, #F5EFE2 0%, #F0E8D8 100%)",
-        border: "1px solid rgba(139,106,48,0.45)",
-        boxShadow: a11y ? "0 4px 16px rgba(120,85,25,0.22)" : "0 8px 26px rgba(0,0,0,0.5)",
+        border: pcss("1px solid rgba(139,106,48,0.45)"),
+        boxShadow: a11y ? pcss("0 4px 16px rgba(120,85,25,0.22)") : "0 8px 26px rgba(0,0,0,0.5)",
         color: ink, fontFamily: "Georgia, 'Times New Roman', serif",
       }}>
         {/* Шапка документа */}
@@ -119,7 +120,7 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
         <div style={{ ...labelStyle(11.5), color: gold, borderBottom: line, paddingBottom: 4, marginBottom: 8 }}>Треки обучения</div>
         <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginBottom: 16 }}><tbody>
           {tracks.map(({ r, done, total, pct }) => (
-            <tr key={r.id} style={{ borderBottom: "1px solid rgba(139,106,48,0.15)" }}>
+            <tr key={r.id} style={{ borderBottom: pcss("1px solid rgba(139,106,48,0.15)") }}>
               <td style={{ padding: "6px 0" }}>{r.label}</td>
               <td style={{ padding: "6px 0", color: "#735F44", textAlign: "right", whiteSpace: "nowrap" }}>{done} / {total}</td>
               <td style={{ padding: "6px 0 6px 12px", fontWeight: "bold", textAlign: "right", width: 64, color: pct === 100 ? "#2A6B45" : ink }}>{pct === 100 ? "100% ✓" : `${pct}%`}</td>
@@ -133,7 +134,7 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
           ? <div style={{ fontSize: 12.5, color: "#735F44", marginBottom: 16 }}>Экзамены пока не сданы.</div>
           : <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginBottom: 16 }}><tbody>
               {exams.map(({ r, res, until, expired }) => (
-                <tr key={r.id} style={{ borderBottom: "1px solid rgba(139,106,48,0.15)" }}>
+                <tr key={r.id} style={{ borderBottom: pcss("1px solid rgba(139,106,48,0.15)") }}>
                   <td style={{ padding: "6px 0" }}>{r.label}</td>
                   <td style={{ padding: "6px 0", textAlign: "right", fontWeight: "bold", whiteSpace: "nowrap" }}>{res.score}%</td>
                   <td style={{ padding: "6px 0 6px 12px", textAlign: "right", color: expired ? "#8B3020" : "#735F44", fontSize: 11, whiteSpace: "nowrap" }}>
@@ -149,7 +150,7 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
           ? <div style={{ fontSize: 12.5, color: "#735F44", marginBottom: 16 }}>Подтверждённых навыков пока нет.</div>
           : <table style={{ width: "100%", fontSize: 12.5, borderCollapse: "collapse", marginBottom: 16 }}><tbody>
               {confirmed.map(s => (
-                <tr key={s.id} style={{ borderBottom: "1px solid rgba(139,106,48,0.15)" }}>
+                <tr key={s.id} style={{ borderBottom: pcss("1px solid rgba(139,106,48,0.15)") }}>
                   <td style={{ padding: "5px 0", lineHeight: 1.35 }}>{s.label}</td>
                   <td style={{ padding: "5px 0 5px 12px", textAlign: "right", color: "#735F44", fontSize: 11, whiteSpace: "nowrap" }}>
                     {s.mentor} · {s.date}{s.hall ? " · в зале ✓" : s.verified ? " · PIN ✓" : ""}
@@ -163,7 +164,7 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
           <div style={{ fontSize: 9, color: "#735F44", lineHeight: 1.5 }}>
             Данные из приложения Service Academy.<br />Допуски с отметкой «PIN ✓» заверены наставником через сервер.
           </div>
-          <div style={{ fontFamily: "monospace", fontSize: 9, letterSpacing: 1.5, color: gold, border: `1px solid rgba(139,106,48,0.5)`, borderRadius: 9, padding: "4px 9px", transform: "rotate(-4deg)", flexShrink: 0 }}>SA · {today}</div>
+          <div style={{ fontFamily: "monospace", fontSize: 9, letterSpacing: 1.5, color: gold, border: pcss`1px solid rgba(139,106,48,0.5)`, borderRadius: 9, padding: "4px 9px", transform: "rotate(-4deg)", flexShrink: 0 }}>SA · {today}</div>
         </div>
       </div>
 
@@ -171,7 +172,7 @@ export function TrainingCardScreen({ T, a11y, profile, completed = {}, quizDone 
           кнопка — стекло со светлой надписью, а вписанный тёмный значок пропадал в тёмной теме */}
       <div style={{ padding: "0 16px 26px" }} className="sa-no-print">
         <button className="sa-btn" data-lens-btn="main" onClick={doPrint} {...onActivate(doPrint)}
-          style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: `linear-gradient(135deg, ${GOLD}, #7A5D2A)`, color: "#1A1008", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 14, cursor: "pointer" }}>
+          style={{ width: "100%", padding: "13px", borderRadius: 12, border: "none", background: pcss`linear-gradient(135deg, ${GOLD}, #7A5D2A)`, color: "#1A1008", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 14, cursor: "pointer" }}>
           <span style={{ display: "inline-flex", verticalAlign: "-3px", marginRight: 8 }}>
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3h10v6H7z"/><path d="M5 9h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2z"/><path d="M7 15h10"/></svg>
           </span>Распечатать · сохранить в PDF

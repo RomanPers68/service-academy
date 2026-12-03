@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
 import { createPortal } from "react-dom";
@@ -111,7 +112,7 @@ export function ChecklistScreen({ T, a11y, profile, onBack, initialTab = "open" 
 
   const itemCard = { background:C.cardBg, border:`1px solid ${C.border}`, borderTop:`1px solid ${C.top}`, boxShadow:C.shadow, borderRadius:14, marginBottom:8 };
   const iconBtn = { width:26, height:18, border:"none", background:"transparent", cursor:"pointer", color:C.muted, fontSize:12.5, lineHeight:1, padding:0 };
-  const trackBg = a11y ? "rgba(140,105,40,0.16)" : "rgba(160,120,60,0.2)";
+  const trackBg = a11y ? pcolor("rgba(140,105,40,0.16)") : pcolor("rgba(160,120,60,0.2)");
 
   return (
     <div style={{ minHeight:"100%", paddingBottom:24, color:C.text }}>
@@ -154,7 +155,7 @@ export function ChecklistScreen({ T, a11y, profile, onBack, initialTab = "open" 
               </div>
             ))}
             <button onClick={dAdd} data-lens-btn="soft" style={{ width:"100%", padding:"12px", borderRadius:12, border:`1.5px dashed ${C.gold}`, background:"transparent", color:C.gold, fontFamily:serif, fontSize:14, fontWeight:"bold", cursor:"pointer", marginTop:2 }}>+ Добавить пункт</button>
-            <button onClick={saveEdit} disabled={saving} data-lens-btn="main" style={{ width:"100%", marginTop:12, padding:"14px", borderRadius:14, border:"none", background:"linear-gradient(135deg,#C8A96E,#7A5D2A)", color:"#fff", fontFamily:serif, fontSize:14, fontWeight:"bold", cursor:"pointer", opacity:saving?0.6:1 }}>{saving?"Сохраняю…":"Сохранить чек-лист"}</button>
+            <button onClick={saveEdit} disabled={saving} data-lens-btn="main" style={{ width:"100%", marginTop:12, padding:"14px", borderRadius:14, border:"none", background:pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color:"#fff", fontFamily:serif, fontSize:14, fontWeight:"bold", cursor:"pointer", opacity:saving?0.6:1 }}>{saving?"Сохраняю…":"Сохранить чек-лист"}</button>
           </>
         ) : (
           <>
@@ -183,7 +184,7 @@ export function ChecklistScreen({ T, a11y, profile, onBack, initialTab = "open" 
         )}
       </div>
 
-      {toast && <div style={{ position:"fixed", bottom:100, left:"50%", transform:"translateX(-50%)", background:"linear-gradient(135deg,#C8A96E,#7A5D2A)", color:"#fff", padding:"11px 20px", borderRadius:14, fontWeight:"bold", fontFamily:serif, fontSize:14, zIndex:60 }}>{toast}</div>}
+      {toast && <div style={{ position:"fixed", bottom:100, left:"50%", transform:"translateX(-50%)", background:pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color:"#fff", padding:"11px 20px", borderRadius:14, fontWeight:"bold", fontFamily:serif, fontSize:14, zIndex:60 }}>{toast}</div>}
     </div>
   );
 }
@@ -240,7 +241,7 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
     try { hapticsOn() && navigator.vibrate && navigator.vibrate(10); } catch(e){}   // v57: выключатель вибрации
   };
 
-  const trackBg = a11y ? "rgba(140,105,40,0.16)" : "rgba(160,120,60,0.2)";
+  const trackBg = a11y ? pcolor("rgba(140,105,40,0.16)") : pcolor("rgba(160,120,60,0.2)");
   const card = { background:C.cardBg, border:`1px solid ${C.border}`, borderTop:`1px solid ${C.top}`, boxShadow:C.shadow, borderRadius:14 };
 
   return (
@@ -258,9 +259,9 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
 
       {isNew && isLeader && (
         <div style={{ padding:"0 14px", marginBottom:12 }}>
-          <div style={{ display:"flex", gap:4, padding:4, borderRadius:12, background:a11y?"rgba(140,105,40,0.12)":"rgba(160,120,60,0.14)" }}>
+          <div style={{ display:"flex", gap:4, padding:4, borderRadius:12, background:a11y?pcolor("rgba(140,105,40,0.12)"):pcolor("rgba(160,120,60,0.14)") }}>
             {[["me","Мой путь"],["mentor","Новички"]].map(([k,label])=>(
-              <button key={k} onClick={()=>setView(k)} style={{ flex:1, padding:"8px 0", borderRadius:9, border:"none", fontFamily:serif, fontSize:12.5, fontWeight:"bold", cursor:"pointer", background:view===k?"linear-gradient(135deg,#C8A96E,#7A5D2A)":"transparent", color:view===k?"#fff":C.muted }}>{label}</button>
+              <button key={k} onClick={()=>setView(k)} style={{ flex:1, padding:"8px 0", borderRadius:9, border:"none", fontFamily:serif, fontSize:12.5, fontWeight:"bold", cursor:"pointer", background:view===k?pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"):"transparent", color:view===k?"#fff":C.muted }}>{label}</button>
             ))}
           </div>
         </div>
@@ -273,7 +274,7 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
               <div style={{ color:C.text, fontFamily:serif, fontSize:16, fontWeight:"bold" }}>Добро пожаловать в команду</div>
               <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:12 }}>
                 <div style={{ flex:1, height:8, borderRadius:6, background:trackBg, overflow:"hidden" }}>
-                  <div style={{ width:`${pct}%`, height:"100%", borderRadius:6, background:"linear-gradient(90deg,#C8A96E,#7A5D2A)", transition:"width .3s" }} />
+                  <div style={{ width:`${pct}%`, height:"100%", borderRadius:6, background:pcss("linear-gradient(90deg,#C8A96E,#7A5D2A)"), transition:"width .3s" }} />
                 </div>
                 <span style={{ color:C.gold, fontFamily:serif, fontSize:14, fontWeight:"bold" }}>{pct}%</span>
               </div>
@@ -305,7 +306,7 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
             ) : list.map((h,i)=>{ const tot=h.total||ONB_TOTAL; const p=Math.round(((h.checked||0)/tot)*100); const ini=((h.name||"?")[0]||"")+((h.surname||"")[0]||""); return (
               <div key={i} style={{ ...card, padding:"14px 16px", marginBottom:10 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-                  <div style={{ position:"relative", width:40, height:40, borderRadius:"50%", flexShrink:0, background:"linear-gradient(135deg,#C8A96E,#7A5D2A)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontFamily:serif, fontWeight:"bold", fontSize:14 }}>{ini.toUpperCase()}<FaceImg who={{ name: h.name, surname: h.surname, restaurant: h.restaurant }} zoom /></div>
+                  <div style={{ position:"relative", width:40, height:40, borderRadius:"50%", flexShrink:0, background:pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), display:"flex", alignItems:"center", justifyContent:"center", color:"#fff", fontFamily:serif, fontWeight:"bold", fontSize:14 }}>{ini.toUpperCase()}<FaceImg who={{ name: h.name, surname: h.surname, restaurant: h.restaurant }} zoom /></div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ color:C.text, fontFamily:serif, fontSize:14, fontWeight:"bold" }}>{h.name} {h.surname||""}</div>
                     <div style={{ color:C.muted, fontSize:12.5 }}>{h.restaurant||""}</div>
@@ -313,7 +314,7 @@ export function OnboardingScreen({ T, a11y, profile, role, onBack }) {
                   <span style={{ color:C.gold, fontFamily:serif, fontSize:14, fontWeight:"bold" }}>{p}%</span>
                 </div>
                 <div style={{ height:6, borderRadius:3, background:trackBg, overflow:"hidden", marginTop:10 }}>
-                  <div style={{ width:`${p}%`, height:"100%", background:"linear-gradient(90deg,#C8A96E,#7A5D2A)" }} />
+                  <div style={{ width:`${p}%`, height:"100%", background:pcss("linear-gradient(90deg,#C8A96E,#7A5D2A)") }} />
                 </div>
               </div>
             ); })}
@@ -361,7 +362,7 @@ function BackupCard({ C, cardBase, serif, a11y = false }) {
   return (
     <div data-lens-edge="" style={{ ...cardBase, padding: "14px 16px", marginTop: 12 }}>
       {/* v230 (Доп. 556): в «Для чтения» — тёмным янтарём (#D6A33A на светлом — контраст 2) */}
-      <div style={{ color: a11y ? "#8A6414" : "#D6A33A", fontSize: 11, letterSpacing: 1.5, fontWeight: "bold", marginBottom: 6 }}>РЕЗЕРВНАЯ КОПИЯ</div>
+      <div style={{ color: a11y ? pcolor("#8A6414") : pcolor("#D6A33A"), fontSize: 11, letterSpacing: 1.5, fontWeight: "bold", marginBottom: 6 }}>РЕЗЕРВНАЯ КОПИЯ</div>
       <div style={{ color: C.text, fontSize: 14, lineHeight: 1.5 }}>Все таблицы базы одним файлом JSON: сотрудники, меню, графики, результаты. Скачивай копию раз в неделю.</div>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
         <button className="sa-btn" data-lens-btn="soft" onClick={run} disabled={st === "working"} {...onActivate(run)}
@@ -548,7 +549,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
   }, [scoped, weak]);
 
   const scopeLabel = allScope ? (vName || "вся сеть") : (profile?.restaurant || "ваш ресторан");
-  const trackBg = a11y ? "rgba(140,105,40,0.16)" : "rgba(160,120,60,0.2)";
+  const trackBg = a11y ? pcolor("rgba(140,105,40,0.16)") : pcolor("rgba(160,120,60,0.2)");
   const cardBase = { background:C.cardBg, border:`1px solid ${C.border}`, borderTop:`1px solid ${C.top}`, boxShadow:C.shadow, borderRadius:14 };
 
   // ── Отрисовка — «морозный лёд», как у ачивки (кирпичики — ui/analytics-kit.jsx) ──
@@ -679,7 +680,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
                 {/* где сосредоточены ошибки: полоса по тестам, самый тяжёлый — цветом */}
                 <div style={{ display:"flex", gap:3, marginTop:10, height:6 }}>
                   {p.tests.map((t, j) => <span key={j} style={{ flex: t.fails, borderRadius:3,
-                    background: j === 0 ? TN[tone] : (a11y ? "rgba(107,78,20,0.28)" : "rgba(214,178,102,0.32)") }} />)}
+                    background: j === 0 ? TN[tone] : (a11y ? pcolor("rgba(107,78,20,0.28)") : pcolor("rgba(214,178,102,0.32)")) }} />)}
                 </div>
                 <div style={{ color:muted, fontSize:11.5, marginTop:5 }}>в {p.tests.length} {vTeste(p.tests.length)} · больше всего в «{p.tests[0] ? p.tests[0].title : ""}»</div>
                 {open ? p.tests.map((t, j) => (
@@ -696,7 +697,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
         </>) : view === "retries" ? (<>
           <div style={{ ...G({ padding:"14px 14px", marginTop:8 }), display:"flex", gap:12, alignItems:"center" }}>
             <span style={{ width:48, height:48, borderRadius:"50%", flexShrink:0, display:"grid", placeItems:"center",
-              background:"conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)", boxShadow: a11y ? "none" : "0 0 18px rgba(214,178,102,0.25)" }}>
+              background:pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"), boxShadow: a11y ? "none" : pcss("0 0 18px rgba(214,178,102,0.25)") }}>
               <span style={{ width:41, height:41, borderRadius:"50%", display:"grid", placeItems:"center",
                 background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)" }}>{Icon.key(TN.gold, 21)}</span>
             </span>
@@ -715,7 +716,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
               <div key={i} data-lens-edge="" style={G({ padding:"10px 12px", marginBottom:8 })}>
                 {allScope ? <div style={{ color:muted, fontSize:11, marginBottom:4 }}>{rest}</div> : null}
                 {list.slice(0, 5).map((p, j) => (
-                  <div key={j} style={{ display:"flex", alignItems:"center", gap:10, padding:"5px 0", borderTop: j ? `1px solid ${a11y ? "rgba(107,78,20,0.10)" : "rgba(214,178,102,0.08)"}` : "none" }}>
+                  <div key={j} style={{ display:"flex", alignItems:"center", gap:10, padding:"5px 0", borderTop: j ? `1px solid ${a11y ? pcolor("rgba(107,78,20,0.10)") : pcolor("rgba(214,178,102,0.08)")}` : "none" }}>
                     <span style={{ width:18, textAlign:"center", fontFamily:serif, fontWeight:"bold", fontSize:14, color: j === 0 ? TN.gold : muted }}>{j + 1}</span>
                     <Avatar who={p.who} rest={rest} size={30} a11y={a11y} />
                     <span style={{ flex:1, minWidth:0, color:C.text, fontFamily:serif, fontSize:14, fontWeight: j === 0 ? "bold" : "normal" }}>{p.who}</span>
@@ -768,7 +769,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
             <div key={i} data-lens-edge="" style={G({ padding:"12px 12px", marginBottom:8 })}>
               <div style={{ display:"flex", gap:10, alignItems:"flex-start" }}>
                 <span style={{ width:24, height:24, borderRadius:"50%", flexShrink:0, display:"grid", placeItems:"center", fontFamily:serif, fontWeight:"bold", fontSize:12,
-                  color: i < 3 ? "#1F160A" : muted, background: i < 3 ? "linear-gradient(135deg, #F1DFA8, #B8914A)" : "transparent", border: i < 3 ? "none" : `1px solid ${muted}55` }}>{i + 1}</span>
+                  color: i < 3 ? "#1F160A" : muted, background: i < 3 ? pcss("linear-gradient(135deg, #F1DFA8, #B8914A)") : "transparent", border: i < 3 ? "none" : `1px solid ${muted}55` }}>{i + 1}</span>
                 <span style={{ flex:1, minWidth:0, color:C.text, fontFamily:serif, fontSize:14, fontWeight:"bold", lineHeight:1.4 }}>{q.question}</span>
                 <span style={{ color:TN[tone], fontFamily:serif, fontSize:18, fontWeight:"bold", flexShrink:0 }}>{q.fail_pct}%</span>
               </div>

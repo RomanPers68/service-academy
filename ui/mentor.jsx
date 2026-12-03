@@ -11,6 +11,7 @@
 // и подтверждает, когда своими глазами увидел навык в зале (или «ещё рано» с запиской).
 // Подтверждённое в зале попадает в допуск так же, как по PIN. PIN и «по фамилии» — как раньше.
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { ROLE_SKILLS } from "../data/skills";
@@ -28,9 +29,9 @@ const save = (profile, obj) => { try { localStorage.setItem(keyFor(profile), JSO
 // Фирменная «стеклянная» плашка — те же токены, что у карточек уроков (обе темы)
 const glass = (T) => ({
   background: T.lessGlass?.bg || "rgba(255,250,238,0.05)",
-  border: T.lessGlass?.border || "1px solid rgba(150,112,42,0.38)",
-  borderTop: T.lessGlass?.borderTop || "1px solid rgba(215,170,68,0.46)",
-  boxShadow: T.lessGlass?.shadow || "0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset",
+  border: T.lessGlass?.border || pcss("1px solid rgba(150,112,42,0.38)"),
+  borderTop: T.lessGlass?.borderTop || pcss("1px solid rgba(215,170,68,0.46)"),
+  boxShadow: T.lessGlass?.shadow || pcss("0 6px 22px rgba(0,0,0,0.50), 0 2px 0 rgba(200,160,60,0.18) inset, 0 -2px 4px rgba(0,0,0,0.38) inset"),
   backdropFilter: T.lessGlass?.blur || "none",
   WebkitBackdropFilter: T.lessGlass?.blur || "none",
   borderRadius: 18,
@@ -49,7 +50,7 @@ const ago = (iso) => {
 const DECLINE_NOTES = ["Покажи ещё раз на смене", "Нужно потренироваться"];
 
 export function MentorScreen({ T, a11y, profile, role, roleObj, onBack, onInbox, extraSkills = [] }) {
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   const green = "#5DBB8A";
   const textColor = a11y ? "#2e211a" : "#F5EFE2";
   // Доп. 310: навыки своих разделов ресторана (редактор контента) — рядом со штатными
@@ -279,7 +280,7 @@ export function MentorScreen({ T, a11y, profile, role, roleObj, onBack, onInbox,
 
       {modal && createPortal(
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 100, display: "flex", alignItems: "flex-end" }} onClick={closeModal}>
-          <div onClick={e => e.stopPropagation()} style={{ width: "100%", boxSizing: "border-box", maxHeight: "85vh", overflowY: "auto", background: a11y ? "rgba(250,246,236,0.96)" : "rgba(30,22,10,0.96)", borderTop: a11y ? "1px solid rgba(255,245,215,0.95)" : "1px solid rgba(215,170,68,0.5)", boxShadow: "0 -12px 44px rgba(0,0,0,0.45)", borderRadius: "22px 22px 0 0", padding: "22px 18px", paddingBottom: "max(30px, env(safe-area-inset-bottom))", color: textColor }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: "100%", boxSizing: "border-box", maxHeight: "85vh", overflowY: "auto", background: a11y ? "rgba(250,246,236,0.96)" : "rgba(30,22,10,0.96)", borderTop: a11y ? "1px solid rgba(255,245,215,0.95)" : pcss("1px solid rgba(215,170,68,0.5)"), boxShadow: "0 -12px 44px rgba(0,0,0,0.45)", borderRadius: "22px 22px 0 0", padding: "22px 18px", paddingBottom: "max(30px, env(safe-area-inset-bottom))", color: textColor }}>
             <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 6 }}>Подтверждение навыка</div>
             <div style={{ fontSize: 18, fontWeight: "bold", marginBottom: 6, color: T.bold?.color }}>{modal.label}</div>
             {/* Доп. 303: старший подтвердит у себя в телефоне */}

@@ -9,6 +9,7 @@
 //             когда горят обе, пламя общее; неделя — подписанными строками; «Подтолкнуть» (одно
 //             сообщение в Telegram в день); вехи 7, 30 и 100 дней. Без пары — приглашения и выбор.
 // Лениво: грузится вместе с вкладкой, приложению на старте не нужен.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { Candle, Ic } from "./table-bits";
@@ -27,7 +28,7 @@ import { POSITION_LABEL } from "../data/positions";
 const SERIF = "'Piazzolla',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
 // v73 (Доп. 386): подписи (.tg-tag, печать, «вдвоём», вехи) — курсивом с засечками в обычном регистре
-const CSS = `
+const CSS = pcss`
 .tg-tag{${LABEL_CSS};font-size:13px;color:#D2A85A}
 html.sa-light .tg-tag{color:#7A5D2A}
 .tg-h{font-family:Georgia,serif;font-size:19px;line-height:1.2;color:#EFE4C8;margin:6px 0 2px}
@@ -493,7 +494,7 @@ export function PairSheet({ a11y, profile, onClose, onGo, onChange }) {
               goTo && onGo ? <button type="button" className="tg-nudge" onClick={() => onGo(goTo)}><Candle s={20} lit /><span style={{ flex: 1 }}>{nudgeLine}</span><span aria-hidden="true">›</span></button>
                 : <div className="tg-nudge" role="status"><Candle s={20} lit={pair.me_today && pair.me_today.state === 2} /><span style={{ flex: 1 }}>{nudgeLine}</span></div>
             ) : null}
-            {canNudge ? <button type="button" className="tg-ghost" style={{ marginTop: 10, border: "1px solid rgba(214,178,102,.45)", borderRadius: 999, color: a11y ? "#6B4E1A" : "#D9B87C" }} onClick={doNudge} disabled={nudge.busy || nudge.sent}>{nudge.busy ? "Минуту…" : nudge.sent ? "Сообщение ушло ✓" : "Подтолкнуть: " + pn + " получит сообщение"}</button> : null}
+            {canNudge ? <button type="button" className="tg-ghost" style={{ marginTop: 10, border: pcss("1px solid rgba(214,178,102,.45)"), borderRadius: 999, color: a11y ? pcolor("#6B4E1A") : pcolor("#D9B87C") }} onClick={doNudge} disabled={nudge.busy || nudge.sent}>{nudge.busy ? "Минуту…" : nudge.sent ? "Сообщение ушло ✓" : "Подтолкнуть: " + pn + " получит сообщение"}</button> : null}
             {nudge.msg ? <div className="tg-note" role="status" style={{ textAlign: "center" }}>{nudge.msg}</div> : null}
             {confirmEnd ? (
               <div className="tg-inv">

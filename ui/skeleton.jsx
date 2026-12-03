@@ -2,12 +2,13 @@
 // карточек мерцают их контуры — экран сразу похож на себя, а не на пустую страницу со словом.
 // Мерцание — класс .sa-skel из css.js (при «меньше движения» — без анимации).
 // Экранному диктору остаётся слово «Загружаю…»: его видно только ему.
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 
 const srOnly = { position: "absolute", width: 1, height: 1, margin: -1, padding: 0, overflow: "hidden",
   clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 };
 
-const edge = (a11y) => (a11y ? "1px solid rgba(139,106,48,0.20)" : "1px solid rgba(255,255,255,0.07)");
+const edge = (a11y) => (a11y ? pcss("1px solid rgba(139,106,48,0.20)") : "1px solid rgba(255,255,255,0.07)");
 
 /** Строки «текста» — подзаголовок или абзац, пока цифры едут. */
 export function SkelLines({ a11y, widths = ["68%", "42%"], h = 11, gap = 7, style, label = "Загружаю…" }) {

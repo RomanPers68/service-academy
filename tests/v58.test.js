@@ -7,8 +7,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { trackForPosition, POS_TRACK } from "../lib/position-track.js";
 import { serverMissing, serverError, serverStage } from "../lib/server-text.js";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 
 describe("v58: трек по должности (неудобство 3)", () => {
   it("официант — «Новичок», хостес — «Хостес», бармены — «Бар», менеджер — «Менеджер», старший — «Сервис-менеджер»; владелец и повар — выбирают сами", () => {

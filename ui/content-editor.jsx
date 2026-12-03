@@ -17,6 +17,7 @@
 // гостя», «Правда или миф», «Собери правило», «Быстрое решение»), у каждого свои поля и проверки;
 // «Сыграть практику» и «Сыграть диалог» — настоящие экраны игры с черновиком, без записи прогресса;
 // у диалога — своя фраза и заголовок, когда гость уходит (guest.walk / guest.walkTitle).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import { useHintOnce, HintBubble } from "./widgets";
 import React from "react";
@@ -161,8 +162,8 @@ const blankLesson = () => ({ id: "", role: "seasonal", module: "", title: "", co
 const hasWork = (d) => !!(d && ((d.title || "").trim() || (d.content || "").trim() || (d.questions || []).length || (d.situations || []).length || d.dialogue || d.build || d.review || (d.skills || []).length));
 // Сборка у бара (правка 160) — одна на урок, в questions с пометкой kind: "build"
 const blankBStep = () => ({ id: uid(), label: "", q: "", cost: "", options: [{ t: "", ok: true, fb: "" }, { t: "", ok: false, fb: "" }, { t: "", ok: false, fb: "" }, { t: "", ok: false, fb: "" }] });
-const newBuild = () => ({ title: "", glass: "rocks", tint: "#C8A96E", win: "", lose: "", steps: [blankBStep(), blankBStep()] });
-const withBIds = (b) => b ? { title: b.title || "", glass: b.glass || "rocks", tint: b.tint || "#C8A96E", win: b.win || "", lose: b.lose || "",
+const newBuild = () => ({ title: "", glass: "rocks", tint: pcolor("#C8A96E"), win: "", lose: "", steps: [blankBStep(), blankBStep()] });
+const withBIds = (b) => b ? { title: b.title || "", glass: b.glass || "rocks", tint: b.tint || pcolor("#C8A96E"), win: b.win || "", lose: b.lose || "",
   steps: (b.steps || []).map(st => ({ id: uid(), label: st.label || "", q: st.q || "", cost: st.cost || "", options: (st.options || []).map(o => ({ t: o.t || "", ok: !!o.ok, fb: o.fb || "" })) })) } : null;
 const GLASSES = [["high", "Хайбол"], ["rocks", "Рокс"], ["coupe", "Купе"], ["wine", "Винный"], ["pint", "Пинта"]];
 const TINTS = ["#C8A96E", "#B8352A", "#E8B04A", "#8FC471", "#6FA8C8", "#EDE3CF"];
@@ -311,10 +312,10 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
   const ceSteps = hintsFor("contentEditor");
   const dark = !a11y;
   const TN = tones(a11y);
-  const gold = dark ? GOLD : "#6B4E14";
+  const gold = dark ? GOLD : pcolor("#6B4E14");
   const txt = dark ? "#EFE4C8" : "#2A2113";
   const muted = dark ? "#BFAE8A" : "#5E4E30";
-  const brd = dark ? "rgba(214,178,102,0.30)" : "rgba(107,78,20,0.28)";
+  const brd = dark ? pcolor("rgba(214,178,102,0.30)") : pcolor("rgba(107,78,20,0.28)");
   const G = (extra) => glassOf(null, a11y, extra);
   const token = saToken();
   const trackInk = (t) => dark ? t.color : t.ink;
@@ -660,8 +661,8 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
   // бликом по кромке, как у остальных светлых экранов, а не серо-белые плоские коробки.
   const input = { width: "100%", boxSizing: "border-box", borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
     background: dark ? "rgba(20,14,6,0.55)" : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
-    border: `1px solid ${dark ? brd : "rgba(139,106,48,0.26)"}`, color: txt,
-    boxShadow: dark ? "none" : "inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)" };
+    border: `1px solid ${dark ? brd : pcolor("rgba(139,106,48,0.26)")}`, color: txt,
+    boxShadow: dark ? "none" : pcss("inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)") };
   const iconBtn = { background: "transparent", border: "none", cursor: "pointer", padding: 6, display: "flex", alignItems: "center", flexShrink: 0 };
   const fieldLab = { ...labelStyle(dark ? 13 : 13.5), color: muted, margin: "2px 2px 5px" };   // v40: поле вида; v73 (Доп. 386): курсивом, не моноширинным капсом
   // Выбранная метка в светлой теме — тонированная в свой цвет, с чёткой рамкой (раньше —
@@ -674,15 +675,15 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
         border: `${on ? 1.5 : 1}px solid ${on ? c : c + "55"}`, fontWeight: on ? "bold" : "normal",
         boxShadow: on ? `inset 0 1px 0 rgba(255,255,255,0.9), 0 2px 6px ${c}22` : "inset 0 1px 0 rgba(255,255,255,0.9)" });
   const primary = { width: "100%", padding: "14px", borderRadius: 14, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: 15, fontWeight: "bold",
-    color: "#1F160A", background: "linear-gradient(135deg, #E2C487, #A67C3A)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.3)" };
+    color: "#1F160A", background: pcss("linear-gradient(135deg, #E2C487, #A67C3A)"), boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.3)") };
   const ghost = dark
     ? { width: "100%", padding: "13px", borderRadius: 14, cursor: "pointer", fontFamily: SERIF, fontSize: 14, background: "transparent", color: muted, border: `1px solid ${brd}` }
     : { width: "100%", padding: "13px", borderRadius: 14, cursor: "pointer", fontFamily: SERIF, fontSize: 14, color: gold,
-        background: "linear-gradient(180deg, rgba(255,252,245,0.7), rgba(248,240,222,0.6))", border: "1px solid rgba(139,106,48,0.32)",
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(120,90,30,0.08)" };
+        background: "linear-gradient(180deg, rgba(255,252,245,0.7), rgba(248,240,222,0.6))", border: pcss("1px solid rgba(139,106,48,0.32)"),
+        boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.95), 0 2px 8px rgba(120,90,30,0.08)") };
   const aiBtn = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", borderRadius: 12, cursor: "pointer", fontFamily: SERIF, fontSize: 13,
-    background: dark ? "rgba(214,178,102,0.10)" : "linear-gradient(180deg, rgba(255,250,238,0.85), rgba(244,232,206,0.8))", color: gold,
-    border: `1px solid ${dark ? gold + "55" : "rgba(139,106,48,0.38)"}`, boxShadow: dark ? "none" : "inset 0 1px 0 rgba(255,255,255,0.95)" };
+    background: dark ? pcolor("rgba(214,178,102,0.10)") : "linear-gradient(180deg, rgba(255,250,238,0.85), rgba(244,232,206,0.8))", color: gold,
+    border: `1px solid ${dark ? gold + "55" : pcolor("rgba(139,106,48,0.38)")}`, boxShadow: dark ? "none" : "inset 0 1px 0 rgba(255,255,255,0.95)" };
   const header = (title, back) => (
     <div style={T.lessHead}><button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Назад" onClick={back}>‹</button><div style={T.lessHeadTitle}>{title}</div></div>);
 

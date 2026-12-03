@@ -5,6 +5,7 @@
 // больше всех и кто не занимался ни разу («Напомнить» — morning_nudge, этап 40). «Прислать в Telegram» — gain_send_now.
 // v111 (Доп. 424): в виде «Линза» карточки, кружки с инициалами, кнопки и выбор месяца — линзой (метки data-lens-*, правила —
 // ui/home-look.jsx): выбранный месяц — стеклянная плашка с кольцом.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
@@ -19,8 +20,8 @@ import { VenueLens, LensNote } from "./venue-lens";
 
 const REPO = "https://github.com/RomanPers68/service-academy/blob/main/supabase/";
 const P = (a11y) => (a11y
-  ? { ok: "#2C6B48", warn: "#8B5A12", line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", gold: "#7A5D2A", soft: "rgba(139,106,48,0.16)" }
-  : { ok: "#8AD8AF", warn: "#E4B36A", line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", gold: GOLD, soft: "rgba(200,169,110,0.22)" });
+  ? { ok: "#2C6B48", warn: "#8B5A12", line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), gold: pcolor("#7A5D2A"), soft: pcolor("rgba(139,106,48,0.16)") }
+  : { ok: "#8AD8AF", warn: "#E4B36A", line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), gold: GOLD, soft: pcolor("rgba(200,169,110,0.22)") });
 // названия уроков приложения: номер урока → название (тесты в итоге — по урокам)
 const BASE_TITLES = (() => {
   const m = {};
@@ -37,7 +38,7 @@ const errText = (r) => (r && r.error === "auth" ? "Сессия устарела
 const ini = (name) => String(name || "").trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
 const Ava = ({ name, size = 32 }) => (
   <span aria-hidden="true" data-lens="person" style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "inline-grid", placeItems: "center",
-    background: "linear-gradient(135deg,#C8A96E,#7A5D2A)", color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 12 }}>{ini(name)}</span>);
+    background: pcss("linear-gradient(135deg,#C8A96E,#7A5D2A)"), color: "#fff", fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: 12 }}>{ini(name)}</span>);
 
 /** month — открыть этот месяц («ГГГГ-ММ», из кнопки бота); onGo("report") — «Отчёты по сотрудникам»; onRemind — подключить Telegram. */
 export function GainScreen({ T, a11y, profile, month: month0 = "", onBack, onGo = () => {}, onRemind = null }) {

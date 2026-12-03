@@ -1,3 +1,4 @@
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import { useHintOnce, HintBubble } from "./widgets";
 import React from "react";
@@ -30,7 +31,7 @@ export function CocktailEditor({ T, a11y, profile, onBack, onOpenCard, startEdit
   const [ckHint, ckHintDone] = useHintOnce("ckEditor");
   const [ckStep, setCKStep] = React.useState(0);
   const ckSteps = hintsFor("ckEditor");
-  const gold = a11y ? "#7A5D2A" : GOLD; const text = T.modTitle.color, sub = T.modSub.color, frost = frostOf(a11y);
+  const gold = a11y ? pcolor("#7A5D2A") : GOLD; const text = T.modTitle.color, sub = T.modSub.color, frost = frostOf(a11y);
   const restaurant = profile?.restaurant || "";
   const [shared, setShared] = React.useState(() => cachedShared(restaurant));
   const [busy, setBusy] = React.useState(false);
@@ -100,7 +101,7 @@ export function CocktailEditor({ T, a11y, profile, onBack, onOpenCard, startEdit
     }
     return { ing, steps };
   };
-  const pill = (on, extra) => ({ padding: "6px 11px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? "rgba(214,178,102,0.16)" : "transparent", color: on ? text : sub, whiteSpace: "nowrap", ...extra });
+  const pill = (on, extra) => ({ padding: "6px 11px", borderRadius: 999, fontSize: 12.5, cursor: "pointer", border: `1px solid ${on ? gold : gold + "44"}`, background: on ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: on ? text : sub, whiteSpace: "nowrap", ...extra });
   const inputSt = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 12, border: `1px solid ${gold}44`, background: a11y ? "rgba(255,255,255,0.6)" : "rgba(255,248,230,0.05)", color: text, fontSize: 14, fontFamily: "Georgia, serif", outline: "none" };
   const label = (t) => <div style={{ ...labelStyle(13.5), color: gold, margin: "14px 0 6px" }}>{t}</div>;   // v73 (Доп. 386): подпись поля — курсивом обычными буквами
   const Head = (title, back) => (

@@ -5,6 +5,7 @@
 // поле поиска со своим золотым крестиком, строка «Показаны: Красные, 7 из 30 · Показать все» и конец списка, «Нашлось во
 // вкладке «Вина»» (поиск во вкладке смотрит всю карту), строка «Учить» (одна и та же во всех вкладках), золотая стрелка у
 // строки, листание карточек пальцем, раздел под копией шапки, место списка вкладки и подсказка первого входа.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { labelStyle } from "./tokens";
 import { onActivate, vibrate } from "../lib/utils";
@@ -26,7 +27,7 @@ const PRINTER = (c, s = 15) => (
     <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" /><path d="M6 14h12v7H6z" /></svg>);
 /** «Печать» в строке под вкладками (справа от «30 вин · бокалом 8»): лист под А4, как «Меню для печати». */
 export function PrintLink({ onClick, gold, text, a11y }) {
-  const ink = a11y ? "#6B4E1A" : gold;
+  const ink = a11y ? pcolor("#6B4E1A") : gold;
   return <button type="button" className="sa-btn" data-bar-print-open="" data-lens-btn="soft" data-lens-ink="" onClick={() => { vibrate("light"); onClick(); }}
     style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, border: `1px solid ${gold}55`, background: "transparent", color: text, fontFamily: SERIF, fontSize: 13, cursor: "pointer", lineHeight: 1.2 }}>
     {PRINTER(ink, 15)}Печать</button>;
@@ -49,7 +50,7 @@ export function SearchField({ inputRef, value, onChange, placeholder, aria, a11y
       <input ref={inputRef} data-lens-field="" data-bar-search="" type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={aria}
         style={{ width: "100%", boxSizing: "border-box", padding: value ? "11px 40px 11px 14px" : "11px 14px", borderRadius: 14, border: `1px solid ${gold}55`, background: a11y ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.22)", color: text, fontSize: 14.5, fontFamily: SERIF, outline: "none" }} {...SEARCH_ATTRS} />
       {value ? <button type="button" data-bar-search-clear="" aria-label="Очистить поиск" onClick={clear}
-        style={{ position: "absolute", right: 5, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: 16, border: "none", background: "transparent", color: a11y ? "#6B4E1A" : gold, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>✕</button> : null}
+        style={{ position: "absolute", right: 5, top: "50%", transform: "translateY(-50%)", width: 32, height: 32, borderRadius: 16, border: "none", background: "transparent", color: a11y ? pcolor("#6B4E1A") : gold, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: 0 }}>✕</button> : null}
     </div>);
 }
 
@@ -60,7 +61,7 @@ export function FilterNote({ parts, n, total, onReset, gold, text, sub, a11y, co
     <div data-bar-filter={n + "/" + total} style={{ display: "flex", alignItems: "center", gap: 8, margin: compact ? "6px 0 0" : "8px 2px 2px", fontSize: compact ? 12.5 : 13, color: sub, lineHeight: 1.4 }}>
       <span style={{ flex: 1, minWidth: 0 }}>{"Показаны: " + parts.join(", ") + ", " + n + " из " + total}</span>
       <button type="button" className="sa-btn" data-bar-filter-reset="" data-lens-btn="soft" data-lens-ink="" onClick={() => { vibrate("light"); onReset(); }}
-        style={{ flexShrink: 0, padding: "4px 11px", borderRadius: 999, border: `1px solid ${gold}77`, background: "transparent", color: a11y ? "#6B4E1A" : text, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" }}>Показать все</button>
+        style={{ flexShrink: 0, padding: "4px 11px", borderRadius: 999, border: `1px solid ${gold}77`, background: "transparent", color: a11y ? pcolor("#6B4E1A") : text, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", whiteSpace: "nowrap" }}>Показать все</button>
     </div>);
 }
 
@@ -70,7 +71,7 @@ export function EndNote({ text, button, onClick, gold, sub, a11y }) {
     <div data-bar-end="" style={{ textAlign: "center", padding: "12px 6px 2px", fontSize: 13, color: sub, lineHeight: 1.5 }}>
       <div>{text}</div>
       {button ? <button type="button" className="sa-btn" data-bar-end-all="" data-lens-btn="soft" data-lens-ink="" onClick={() => { vibrate("light"); onClick(); }}
-        style={{ marginTop: 8, padding: "7px 14px", borderRadius: 999, border: `1px solid ${gold}77`, background: "transparent", color: a11y ? "#6B4E1A" : gold, fontFamily: SERIF, fontSize: 13.5, cursor: "pointer" }}>{button}</button> : null}
+        style={{ marginTop: 8, padding: "7px 14px", borderRadius: 999, border: `1px solid ${gold}77`, background: "transparent", color: a11y ? pcolor("#6B4E1A") : gold, fontFamily: SERIF, fontSize: 13.5, cursor: "pointer" }}>{button}</button> : null}
     </div>);
 }
 
@@ -227,7 +228,7 @@ export function useListPref(kind) {
 /** Строка над списком: порядок («Разделы · Цена · А–Я») и вид («Подробно · Кратко»). */
 export function ViewBar({ sorts, sort, onSort, short, onShort, gold, text, sub, a11y }) {
   const seg = (on) => ({ padding: "5px 11px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: 12.5, whiteSpace: "nowrap", lineHeight: 1.2,
-    background: on ? (a11y ? "rgba(139,106,48,0.16)" : "rgba(214,178,102,0.18)") : "transparent", color: on ? text : sub, fontWeight: on ? "bold" : "normal" });
+    background: on ? (a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(214,178,102,0.18)")) : "transparent", color: on ? text : sub, fontWeight: on ? "bold" : "normal" });
   const box = { display: "inline-flex", gap: 2, padding: 2, borderRadius: 999, border: `1px solid ${gold}44`, background: a11y ? "rgba(255,255,255,0.4)" : "rgba(255,248,230,0.03)" };
   return (
     <div data-bar-view={sort + (short ? ",short" : "")} style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, margin: "10px 0 2px" }}>
@@ -252,7 +253,7 @@ export function HowToSay({ words, gold, text, a11y }) {
     <div data-bar-say={found.map((e) => plainText(e.w)).join(",")} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", margin: "10px 2px 0", fontSize: 14, color: text, lineHeight: 1.5 }}>
       <span><span style={{ ...labelStyle(13.5), color: gold }}>Как сказать: </span>{found.map((e) => stressText(e.w)).join(" · ")}</span>
       {canSpeak() ? <button type="button" className="sa-btn" data-bar-listen="" data-lens-btn="soft" data-lens-ink="" onClick={() => { vibrate("light"); speakText(found.map((e) => plainText(e.w)).join(", "), { cancelBefore: true, rate: 0.9 }); }}
-        style={{ padding: "4px 11px", borderRadius: 999, border: `1px solid ${gold}66`, background: "transparent", color: a11y ? "#6B4E1A" : gold, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer" }}>Послушать</button> : null}
+        style={{ padding: "4px 11px", borderRadius: 999, border: `1px solid ${gold}66`, background: "transparent", color: a11y ? pcolor("#6B4E1A") : gold, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer" }}>Послушать</button> : null}
     </div>);
 }
 
@@ -260,7 +261,7 @@ export function HowToSay({ words, gold, text, a11y }) {
 export function PrioToggle({ on, busy, onClick, gold, text }) {
   return <button type="button" className="sa-btn" data-bar-prio={on ? "on" : "off"} aria-pressed={on} data-lens-btn={on ? "tab" : "soft"} data-lens-ink="" disabled={busy}
     onClick={(e) => { e.stopPropagation(); vibrate("light"); onClick(); }}
-    style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, border: `1px solid ${on ? gold : gold + "55"}`, background: on ? "rgba(214,178,102,0.16)" : "transparent", color: text, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", lineHeight: 1.2 }}>
+    style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, border: `1px solid ${on ? gold : gold + "55"}`, background: on ? pcolor("rgba(214,178,102,0.16)") : "transparent", color: text, fontFamily: SERIF, fontSize: 12.5, cursor: "pointer", lineHeight: 1.2 }}>
     {on ? "★ Советуем первым" : "☆ Советовать первым"}</button>;
 }
 

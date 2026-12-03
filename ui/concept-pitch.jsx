@@ -6,6 +6,7 @@
 // раздела и отвечает: что получилось, что упущено, один совет и как это могло звучать (/api/lesson-assist, режим
 // concept_pitch, lib/concept-pitch.js). Помощник не ответил — разбор по словам образца здесь же. Образец открывается
 // после попытки, чтобы не пересказывать его с экрана.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { SUPABASE_URL, SUPABASE_KEY, fnUrl } from "../lib/supabase";   // v225: адрес функции — fnUrl
 import { vibrate } from "../lib/utils";
@@ -40,8 +41,8 @@ function Ring({ left, total, over, c, T }) {
 
 export function PitchScreen({ T, a11y, concept, track, onBack }) {
   const c = a11y
-    ? { line: "rgba(139,106,48,0.22)", chip: "rgba(139,106,48,0.10)", soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)" }
-    : { line: "rgba(214,178,102,0.18)", chip: "rgba(214,178,102,0.10)", soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)" };
+    ? { line: pcolor("rgba(139,106,48,0.22)"), chip: pcolor("rgba(139,106,48,0.10)"), soft: "#5C4A2A", warn: "#8B5A12", ok: "#2C6B48", field: "rgba(255,250,238,0.75)" }
+    : { line: pcolor("rgba(214,178,102,0.18)"), chip: pcolor("rgba(214,178,102,0.10)"), soft: "rgba(232,215,180,0.72)", warn: "#E4B36A", ok: "#8AD8AF", field: "rgba(30,24,14,0.6)" };
   const p = React.useMemo(() => conceptPitch(concept, track), [concept, track]);
   const [phase, setPhase] = React.useState("intro");   // intro | talk | wait | result
   const [text, setText] = React.useState("");
@@ -67,7 +68,7 @@ export function PitchScreen({ T, a11y, concept, track, onBack }) {
       <div style={T.lessHeadTitle}>Рассказ гостю</div>
     </div>);
   const main = { width: "100%", padding: "12px", borderRadius: 999, border: 0, cursor: "pointer", fontFamily: SERIF, fontSize: 14.5, fontWeight: "bold", color: "#1A1008",
-    background: "linear-gradient(180deg,#E4C88C,#C8A96E)" };
+    background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const ghost = { padding: "8px 16px", borderRadius: 999, border: "1px solid " + c.line, background: c.chip, color: T.modTitle.color, fontSize: 13.5, fontFamily: SERIF, cursor: "pointer" };
   const card = { ...T.modCard, display: "block", padding: "14px 16px", marginBottom: 12, cursor: "default" };
   const h = (t) => <div style={{ fontFamily: SERIF, fontWeight: "bold", fontSize: 14.5, color: T.modTitle.color, margin: "0 0 6px" }}>{t}</div>;

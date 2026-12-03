@@ -1,3 +1,4 @@
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 // Витраж коктейля: силуэт бокала по легенде карточек заведения, жидкость
 // своего цвета с глубиной, лёд, гарниш, стеклянный блик. Всё в морозном льде.
@@ -20,7 +21,7 @@ export const GLASS = {   // v130: и для печати «Барной карт
 const Garnish = ({ kind, x, y }) => {
   switch (kind) {
     case "orange": case "lemon": case "lime": {
-      const col = kind === "orange" ? ["#F3B14C","#C96A1E"] : kind === "lemon" ? ["#F6E27A","#D9B21E"] : ["#B9E07A","#6EA83A"];
+      const col = kind === "orange" ? [pcolor("#F3B14C"),"#C96A1E"] : kind === "lemon" ? ["#F6E27A",pcolor("#D9B21E")] : ["#B9E07A","#6EA83A"];
       return (<g transform={`translate(${x} ${y}) rotate(-25)`}>
         <path d="M-17 0 A17 17 0 0 1 17 0 Z" fill={col[0]} /><path d="M-17 0 A17 17 0 0 1 17 0" stroke={col[1]} strokeWidth="2" fill="none" />
         <path d="M-14 -1 A14 14 0 0 1 14 -1 Z" fill="#FFF" fillOpacity="0.16" />
@@ -34,7 +35,7 @@ const Garnish = ({ kind, x, y }) => {
     case "peel": case "peel-lemon": {
       // Твист: широкая плоская лента кожуры, одна петля через кромку.
       // Наружная сторона — кожура (насыщенная, с бликом), внутренняя — светлый альбедо.
-      const col = kind === "peel" ? ["#F28A1E", "#B4540E", "#FFD9A8"] : ["#F2D24A", "#B99512", "#FFF6C8"];
+      const col = kind === "peel" ? ["#F28A1E", "#B4540E", pcolor("#FFD9A8")] : [pcolor("#F2D24A"), pcolor("#B99512"), "#FFF6C8"];
       const rib = "M-18 -6 C -2 -14, 16 -10, 14 4 C 12 16, -4 20, -6 12 C -8 4, 8 2, 10 12 C 11 22, 2 34, -6 40";
       return (<g transform={`translate(${x - 4} ${y + 2}) rotate(-8)`}>
         <path d={rib} stroke="#000" strokeOpacity="0.28" strokeWidth="11" fill="none" strokeLinecap="round" transform="translate(2 3)" filter="none" />

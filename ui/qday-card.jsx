@@ -4,23 +4,24 @@
 // v89 (Доп. 402): отвеченный вопрос не висит на главной. Разбор виден, пока ты на главной (App держит карточку, только
 // если ответ дан сейчас); «Понятно» (onHide) убирает её сразу. Ушёл с главной, перезапустил, ответил в Telegram —
 // карточки нет до завтрашнего вопроса.
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate, onActivate } from "../lib/utils";
 import { labelStyle } from "./tokens";
 import { QDAY_LETTERS, qdayStreakText, qdayVerdict } from "../lib/qday";
 
 const P = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
   ok: a11y ? "#4F6B2E" : "#B9D58C",
   bad: a11y ? "#A0412F" : "#EBA595",
   card: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
     boxShadow: a11y
-      ? "inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)"
+      ? pcss("inset 0 0 26px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(120,85,25,0.14)")
       : "inset 0 0 26px rgba(255,248,230,0.07), inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 24px rgba(0,0,0,0.45)",
   },
 });
@@ -60,7 +61,7 @@ export function QdayCard({ a11y, data, busy = false, err = "", onAnswer, onMista
               aria-disabled={!done && busy ? "true" : undefined} aria-label={done ? undefined : QDAY_LETTERS[i] + ". " + o}
               data-lens-opt={right ? "ok" : wrong ? "bad" : ""}
               style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 12, border: `1px solid ${bd}`, cursor: done || busy ? "default" : "pointer",
-                background: right ? (a11y ? "rgba(139,106,48,0.14)" : "rgba(210,168,90,0.16)") : wrong ? (a11y ? "rgba(160,65,47,0.10)" : "rgba(224,138,122,0.12)") : "transparent",
+                background: right ? (a11y ? pcolor("rgba(139,106,48,0.14)") : pcolor("rgba(210,168,90,0.16)")) : wrong ? (a11y ? "rgba(160,65,47,0.10)" : "rgba(224,138,122,0.12)") : "transparent",
                 opacity: busy && !done ? 0.6 : done && !right && !wrong ? 0.65 : 1 }}>
               <span aria-hidden="true" style={{ flex: "0 0 auto", width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", fontSize: 12.5,
                 border: `1px solid ${right ? c.gold : wrong ? c.bad : c.line}`, color: right ? c.gold : wrong ? c.bad : c.sub }}>{QDAY_LETTERS[i]}</span>

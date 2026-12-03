@@ -1,3 +1,4 @@
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { startVoice, voiceSupported } from "../lib/voice";
 import { vibrate } from "../lib/utils";
@@ -32,8 +33,8 @@ export function MicButton({ onText, onError, a11y, sttUrl, headers, size = 44, o
     });
   };
   const rec = state === "listening", busy = state === "processing";
-  const gold = a11y ? "#6B4E1A" : "#D2A85A";
-  const goldDim = a11y ? "rgba(107,78,26,0.22)" : "rgba(214,178,102,0.20)";
+  const gold = a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A");
+  const goldDim = a11y ? pcolor("rgba(107,78,26,0.22)") : pcolor("rgba(214,178,102,0.20)");
 
   // Пять столбиков: центральный выше, крайние ниже; лёгкий сдвиг фазы —
   // чтобы даже на ровной громкости волна жила, а не стояла столбом.
@@ -48,10 +49,10 @@ export function MicButton({ onText, onError, a11y, sttUrl, headers, size = 44, o
       title={rec ? "Остановить" : "Сказать голосом"}
       style={{ width: size, height: size, borderRadius: size / 2, border: "none", cursor: "pointer", flexShrink: 0,
         display: "flex", alignItems: "center", justifyContent: "center", position: "relative",
-        background: rec ? (a11y ? "rgba(139,106,48,0.16)" : "rgba(214,178,102,0.14)") : (a11y ? "rgba(139,106,48,0.10)" : "rgba(200,169,110,0.08)"),
+        background: rec ? (a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(214,178,102,0.14)")) : (a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.08)")),
         boxShadow: rec ? "none"
-          : (a11y ? "inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 12px rgba(255,255,255,0.4)"
-                  : "inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 12px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.14)"),
+          : (a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 12px rgba(255,255,255,0.4)")
+                  : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 12px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.14)")),
         opacity: busy ? 0.55 : 1, transition: "box-shadow .25s, background .25s, opacity .25s" }}>
       {/* Кольцо-таймер: золото набегает по кругу за 30 секунд записи */}
       {rec && <div aria-hidden="true" style={{ position: "absolute", inset: -2, borderRadius: "50%", pointerEvents: "none",

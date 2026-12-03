@@ -9,6 +9,7 @@
 // после «Спасибо передано».
 // v87 (Доп. 400): «Картинка для печати» — выбор вида с предпросмотром: карточка, домик на стол (A4, код с двух сторон),
 // вкладыш в папку для счёта, наклейка (ui/thanks-print.js).
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -22,15 +23,15 @@ import { PRINT_LAYOUTS, PRINT_ORDER, drawThanksPrint, printFontsReady } from "./
 const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 const dayOf = (iso) => { const d = new Date(iso || 0); return isNaN(d) ? "" : d.getDate() + " " + MONTHS[d.getMonth()]; };
 const C = (a11y) => ({
-  gold: a11y ? "#7A5D2A" : "#D2A85A",
+  gold: a11y ? pcolor("#7A5D2A") : pcolor("#D2A85A"),
   text: a11y ? "#2A1F0E" : "#EFE4C8",
   sub: a11y ? "#6B5B40" : "#A99A7C",
-  line: a11y ? "rgba(139,106,48,0.28)" : "rgba(214,178,102,0.22)",
+  line: a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)"),
   red: a11y ? "#A0412F" : "#E08A7A",
   frost: {
-    background: a11y ? "rgba(250,242,222,0.62)" : "rgba(226,186,116,0.09)",
-    border: a11y ? "1px solid rgba(139,106,48,0.30)" : "1px solid rgba(255,255,255,0.13)",
-    boxShadow: a11y ? "inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)" : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
+    background: a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.09)"),
+    border: a11y ? pcss("1px solid rgba(139,106,48,0.30)") : "1px solid rgba(255,255,255,0.13)",
+    boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.55), 0 6px 18px rgba(120,85,25,0.14)") : "inset 0 0 26px rgba(255,248,230,0.07), 0 8px 24px rgba(0,0,0,0.45)",
     borderRadius: 18,
   },
 });
@@ -89,7 +90,7 @@ function LayoutPicker({ c, a11y, url, name, pos, restaurant, onMsg }) {
           return (
             <button key={k} type="button" role="radio" aria-checked={on} data-thanks-layout={k} onClick={() => { if (!on) { vibrate("light"); onMsg(""); setKind(k); } }}
               style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 10px", borderRadius: 14, textAlign: "left", cursor: "pointer", fontFamily: "Georgia, serif",
-                border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? "rgba(139,106,48,0.16)" : "rgba(200,169,110,0.20)") : "transparent" }}>
+                border: `1px solid ${on ? c.gold : c.line}`, background: on ? (a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(200,169,110,0.20)")) : "transparent" }}>
               <svg width="34" height="26" viewBox="0 0 48 36" fill="none" stroke={c.gold} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" style={{ flexShrink: 0 }}>{LAYOUT_ICON[k]}</svg>
               <span style={{ minWidth: 0 }}>
                 <span style={{ display: "block", fontSize: 13.5, color: c.text, lineHeight: 1.25 }}>{P.t}</span>
@@ -114,14 +115,14 @@ function QrCard({ c, url, name, pos, restaurant }) {
   const n = qr.size + 8;
   return (
     <div data-thanks-qr="" data-qr-version={qr.version} style={{ background: PAPER, borderRadius: 20, padding: "18px 18px 16px", textAlign: "center", boxShadow: "0 10px 26px rgba(0,0,0,0.35)" }}>
-      <div style={{ fontStyle: "italic", fontSize: 14, color: "#8B6A30" }}>{restaurant}</div>
+      <div style={{ fontStyle: "italic", fontSize: 14, color: pcolor("#8B6A30") }}>{restaurant}</div>
       <div style={{ fontFamily: "Georgia, serif", fontSize: 20, color: INK, margin: "4px 0 10px" }}>Скажите спасибо</div>
       <svg viewBox={"0 0 " + n + " " + n} width="100%" style={{ maxWidth: 260, display: "block", margin: "0 auto", background: "#fff", borderRadius: 6 }}
         shapeRendering="crispEdges" role="img" aria-label={"QR-код: спасибо для " + (name || "сотрудника")}>
         <path d={qrPath(qr, 4)} fill={INK} />
       </svg>
       <div style={{ fontFamily: "Georgia, serif", fontSize: 22, color: INK, marginTop: 10 }}>{name}</div>
-      {pos ? <div style={{ fontStyle: "italic", fontSize: 14, color: "#8B6A30" }}>{pos}</div> : null}
+      {pos ? <div style={{ fontStyle: "italic", fontSize: 14, color: pcolor("#8B6A30") }}>{pos}</div> : null}
     </div>
   );
 }
@@ -154,15 +155,15 @@ export function QrFull({ url, name, pos, restaurant, onClose }) {
       style={{ position: "fixed", inset: 0, zIndex: 1100, background: PAPER, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         padding: "max(16px, var(--sa-st, env(safe-area-inset-top, 0px))) 18px calc(18px + env(safe-area-inset-bottom, 0px))", boxSizing: "border-box", fontFamily: "Georgia, serif", textAlign: "center" }}>
       <button type="button" data-sa-back="" aria-label="Закрыть" onClick={onClose}
-        style={{ position: "absolute", top: "max(10px, var(--sa-st, env(safe-area-inset-top, 0px)))", right: 12, width: 44, height: 44, border: 0, background: "none", color: "#8B6A30", fontSize: 30, lineHeight: 1, cursor: "pointer" }}>×</button>
-      <div style={{ fontStyle: "italic", fontSize: 17, color: "#8B6A30" }}>{restaurant}</div>
+        style={{ position: "absolute", top: "max(10px, var(--sa-st, env(safe-area-inset-top, 0px)))", right: 12, width: 44, height: 44, border: 0, background: "none", color: pcolor("#8B6A30"), fontSize: 30, lineHeight: 1, cursor: "pointer" }}>×</button>
+      <div style={{ fontStyle: "italic", fontSize: 17, color: pcolor("#8B6A30") }}>{restaurant}</div>
       <div style={{ fontSize: 30, color: INK, margin: "6px 0 16px" }}>Скажите спасибо</div>
       <svg viewBox={"0 0 " + n + " " + n} shapeRendering="crispEdges" role="img" aria-label={"QR-код: спасибо для " + (name || "сотрудника")}
         style={{ width: "min(84vw, 56vh)", height: "min(84vw, 56vh)", display: "block", background: "#fff", borderRadius: 8 }}>
         <path d={qrPath(qr, 4)} fill={INK} />
       </svg>
       <div style={{ fontSize: 30, color: INK, marginTop: 16 }}>{name}</div>
-      {pos ? <div style={{ fontStyle: "italic", fontSize: 17, color: "#8B6A30" }}>{pos}</div> : null}
+      {pos ? <div style={{ fontStyle: "italic", fontSize: 17, color: pcolor("#8B6A30") }}>{pos}</div> : null}
       <div style={{ fontSize: 15, color: "#5A4628", marginTop: 12 }}>Наведите камеру телефона на код</div>
     </div>
   );
@@ -189,7 +190,7 @@ function Mine({ c, a11y, st, profile, onRotate, rotating }) {
       <div style={{ display: "flex", gap: 10 }}>
         <button type="button" data-thanks-share="" data-lens-btn="soft" onClick={share} style={{ ...btn(c), flex: 1 }}>Поделиться ссылкой</button>
         <button type="button" data-thanks-print="" data-lens-btn="soft" data-lens-hi={print ? "" : undefined} aria-expanded={print} onClick={() => { vibrate("light"); setMsg(""); setPrint((v) => !v); }}
-          style={{ ...btn(c), flex: 1, ...(print ? { background: a11y ? "rgba(139,106,48,0.16)" : "rgba(200,169,110,0.20)" } : null) }}>Картинка для печати</button>
+          style={{ ...btn(c), flex: 1, ...(print ? { background: a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(200,169,110,0.20)") } : null) }}>Картинка для печати</button>
       </div>
       {print ? <LayoutPicker c={c} a11y={a11y} url={url} name={st.name} pos={pos} restaurant={st.restaurant} onMsg={setMsg} /> : null}
       {msg ? <div role="status" style={{ fontSize: 13, color: c.text, margin: "10px 2px 0", lineHeight: 1.45, wordBreak: /^https?:/.test(msg) ? "break-all" : "normal" }}>{msg}</div> : null}
@@ -331,7 +332,7 @@ export function ThanksScreen({ T, a11y, profile, lead = false, startTab = "mine"
   };
   const tabBtn = (k, t) => (
     <button key={k} type="button" role="tab" aria-selected={tab === k} data-thanks-tab={k} data-lens-btn={tab === k ? "tab" : "soft"} onClick={() => { vibrate("light"); setTab(k); }}
-      style={{ flex: 1, padding: "9px 10px", borderRadius: 999, border: `1px solid ${tab === k ? c.gold : c.line}`, background: tab === k ? (a11y ? "rgba(139,106,48,0.18)" : "rgba(200,169,110,0.22)") : "transparent",
+      style={{ flex: 1, padding: "9px 10px", borderRadius: 999, border: `1px solid ${tab === k ? c.gold : c.line}`, background: tab === k ? (a11y ? pcolor("rgba(139,106,48,0.18)") : pcolor("rgba(200,169,110,0.22)")) : "transparent",
         color: tab === k ? c.text : c.sub, fontFamily: "Georgia, serif", fontSize: 14, cursor: "pointer" }}>{t}</button>);
   return (
     <div style={T.screen} className="sa-screen">

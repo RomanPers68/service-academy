@@ -7,6 +7,7 @@
 // v128 (Доп. 441), владелец: «Как ещё проще и удобнее мы можем сделать?» — «Да, давай». Поиск находит всю «Барную карту»:
 // коктейли, вина и крепкое; касание открывает карточку там же, в «Барной карте» (onCocktail, onDrink).
 
+import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GLOSSARY } from "../data/glossary";
 import { REFERENCE_COURSE, REFERENCE_WINE_COURSE, REFERENCE_COFFEE_COURSE, REFERENCE_BAR_COURSE, REFERENCE_APP_COURSE } from "../data/reference";
@@ -59,7 +60,7 @@ export function SearchScreen({ T, a11y, role, modules = [], profile, onOpen, onR
     return () => clearTimeout(t);
   }, [q]);
   const [openKey, setOpenKey] = React.useState(null);
-  const gold = a11y ? "#7A5D2A" : "#C8A96E";
+  const gold = a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E");
   const red = a11y ? "#A33A2A" : "#E07878";
   const textColor = a11y ? "#2e211a" : "#F5EFE2";
   // v73 (Доп. 386): подписи разделов — курсивом обычными буквами (T.secTitle — моноширинный капс); цветные полоски
@@ -150,8 +151,8 @@ export function SearchScreen({ T, a11y, role, modules = [], profile, onOpen, onR
           <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:8 }}>
             {recent.map(t => (
               <span key={t} onClick={() => setQ(t)}
-                style={{ fontSize:11, color:"#C8A96E", padding:"5px 11px", borderRadius:999, cursor:"pointer",
-                  background:"rgba(200,169,110,0.08)", border:"1px solid rgba(200,169,110,0.3)",
+                style={{ fontSize:11, color:pcolor("#C8A96E"), padding:"5px 11px", borderRadius:999, cursor:"pointer",
+                  background:pcolor("rgba(200,169,110,0.08)"), border:pcss("1px solid rgba(200,169,110,0.3)"),
                   WebkitTapHighlightColor:"transparent" }}>{t}</span>
             ))}
           </div>
@@ -167,7 +168,7 @@ export function SearchScreen({ T, a11y, role, modules = [], profile, onOpen, onR
 
       {nothing && (
         <div style={{ textAlign: "center", padding: "44px 24px" }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12, color: T.modSub?.color || "#9A865F" }}>{GAME_SVG.search("currentColor", 34)}</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12, color: T.modSub?.color || pcolor("#9A865F") }}>{GAME_SVG.search("currentColor", 34)}</div>
           <div style={{ fontSize: 14, color: T.para?.color }}>Ничего не нашлось. Попробуй другое слово или его часть.</div>
         </div>
       )}

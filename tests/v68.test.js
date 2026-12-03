@@ -18,8 +18,9 @@ import { fresherStreak, liveStreak, nextStreak } from "../lib/streak.js";
 import { NowInvitation, nowLead } from "../ui/now-hero";
 import { WarmupCard } from "../ui/day-cards";
 import { StepLine } from "../ui/mastery-card";
+import { unpc } from "./_unpc.js";   // v236 (Доп. 562): исходник без обёрток палитры — для сверки текста
 
-const rd = (f) => readFileSync(f, "utf8");
+const rd = (f) => unpc(readFileSync(f, "utf8"));
 const noop = () => {};
 const h = React.createElement;
 const R = (el) => renderToString(el).replace(/<!-- -->/g, "").replace(/ /g, " ").replace(/&quot;/g, '"').replace(/&#x27;/g, "'");

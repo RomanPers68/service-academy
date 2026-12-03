@@ -2,9 +2,10 @@
 // вместе с ленивым модулем ui/table.jsx, на старт приложения не попадают.
 // Переменные палитры, иконки, свеча и меню раздела — в ui/table-css.js.
 
+import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { LABEL_CSS } from "./tokens";   // v73 (Доп. 386): подписи — курсивом с засечками; чек и печать «ЗОЛОТО» — моноширинные, как были
 
-export const TABLE_LESSON_CSS = `
+export const TABLE_LESSON_CSS = pcss`
 /* ── оболочка урока ── */
 .tb{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;color:var(--text);font-family:var(--font-body);
   background:radial-gradient(130% 80% at 50% -5%,var(--glow),transparent 55%),linear-gradient(160deg,var(--bg),var(--bg-2) 50%,var(--bg));

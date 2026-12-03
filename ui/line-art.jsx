@@ -1,6 +1,7 @@
 // ui/line-art.jsx — v87 (Доп. 400): рисунки золотой линией для пустых мест — в стиле логотипа (тонкая линия, без
 // заливки, приглушённо). Колокол у брифинга, поднос с клошем у случаев из зала, сердце у «спасибо», стол сверху у
 // рассадки, микрофон у голосов шефа и сомелье, реплика со слогами у «Как произносить». Только украшение: aria-hidden.
+import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 
 const ART = {
@@ -62,7 +63,7 @@ const ART = {
 export const LINE_ARTS = Object.keys(ART);
 
 /** Рисунок золотой линией. kind — bell | tray | heart | table | mic | say; color — золото темы. */
-export function LineArt({ kind, color = "#D2A85A", size = 150, style }) {
+export function LineArt({ kind, color = pcolor("#D2A85A"), size = 150, style }) {
   const p = ART[kind];
   if (!p) return null;
   return (

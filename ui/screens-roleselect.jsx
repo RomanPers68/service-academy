@@ -40,6 +40,7 @@ import { nextStep, finishText, finishShort } from "../lib/next-step";   // v231 
 import { NowInvitation } from "./now-hero";   // v68 (Доп. 381): главная карточка «Приглашение»
 import { PhotosAhead } from "./lesson-photo";   // v163 (Доп. 488): фото разделов готовятся заранее, пока человек на главной
 import { calmOn } from "../lib/motion.js";   // v240 (Доп. 566): спокойный режим
+import { homeBlocks, BLOCKS_EVENT, ORDERABLE, blockOrder, TAIL_ORDER } from "../lib/home-blocks.js";   // v241 (Доп. 567): главная под себя
 import { IntroWarm } from "./intro-video";   // v177 (Доп. 502): видео-знакомство первого урока — заранее
 import { introUk } from "../lib/intro-video";
 import { lookClass } from "../lib/home-look";   // v101 (Доп. 414): вид главной с общим элементом
@@ -256,6 +257,12 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
   // v238 (Доп. 564): подсказка к кисти «Внешний вид» в верхней строке (App.jsx, id sa-top-brush). Не в один заход с туром
   // главной и ярлычком роли: без chain, пауза в 10 минут. Объявлена после них, поэтому их отметка «последняя подсказка»
   // ставится раньше, и в первый заход новичка кисть не вылезает вместе с туром. Нажал кисть сам — подсказки не будет.
+  // v241 (Доп. 567): главная под себя — порядок блоков и скрытые (lib/home-blocks.js); меняется сразу
+  const [hb, setHb] = React.useState(() => homeBlocks());
+  React.useEffect(() => { const on = () => setHb(homeBlocks()); window.addEventListener(BLOCKS_EVENT, on); return () => window.removeEventListener(BLOCKS_EVENT, on); }, []);
+  // свой порядок: шапка — колонкой с CSS order, блоки — в обёртках со своим местом; как было — без обёрток, слово в слово
+  const custom = hb.order.join() !== ORDERABLE.join();
+  const W = (id, node, ord = blockOrder(hb, id)) => (!custom || !node ? node : <div data-home-block={id} style={{ order: ord }}>{node}</div>);
   const [brushHint, brushHintDone] = useHintOnce("top_brush", !!role && !!profile && hintsReady && !homeHint && !orbHint && hintsFor("top_brush").length > 0);
   const [homeStep, setHomeStep] = React.useState(0);
   // Цели подсказки главного экрана: карточка трека и лента инструментов.
@@ -324,7 +331,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
       {brushHint && hintsReady && !homeHint && !orbHint ? (
         <HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={look === "lens"} passTap onClose={brushHintDone} />
       ) : null}
-      <div style={{ ...T.roleHeader, position:"relative", overflow:"hidden" }}>
+      <div style={{ ...T.roleHeader, position:"relative", overflow:"hidden", ...(custom ? { display:"flex", flexDirection:"column" } : null) }}>
         {/* Доп. 146: свет по времени суток — утром теплее и светлее, вечером глубже и золотистее */}
         {(() => {
           const h = new Date().getHours();
@@ -423,7 +430,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
         {/* Доп. 298, 306: ритм дня (из App). v43 (Доп. 356): табличка во всю ширину под приветствием —
             пламя серии, бокал «цель дня» и венок «Путь мастера» в медальонах, с трека и без. До v43 значки
             стояли в строке роли (без трека — под заведением) и были «мелкие и невзрачные». v44: плотнее. */}
-        {profile && dayStrip ? <div data-day-chips="" style={{ padding:"0 14px " + F.stripPb + "px" }}>{dayStrip}</div> : null}
+        {W("day", profile && dayStrip && !hb.hidden.includes("day") ? <div data-day-chips="" style={{ padding:"0 14px " + F.stripPb + "px" }}>{dayStrip}</div> : null)}
 
         {/* v31: строка напарника; без трека — с теми же полями, что у карточек ниже */}
         {!role && dayNote ? <div style={{ padding:"0 10px" }}>{dayNote}</div> : null}
@@ -431,7 +438,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
         {/* v163 (Доп. 488): трек ещё не выбран — заранее готовим хотя бы фото разделов «Справочника» */}
         {profile && !(role && onContinueLesson) ? <PhotosAhead /> : null}
         {/* ═══ Карточка «Твой трек»: урок → ошибки → гость недели ═══ */}
-        {role && onContinueLesson && (() => {
+        {W("now", role && onContinueLesson && !hb.hidden.includes("now") && (() => {
           const roleObj = ROLES.find(r => r.id === role);
           const mods = countable([...(MODULES[role] || []), ...(customByRole[role] || [])]);   // свои разделы — как родные (правка 165); v144: без тем для ознакомления
           if (!mods.length) return <div style={{ padding:"0 14px 9px" }}><SkeletonCard a11y={a11y} h={92} style={{ borderRadius:14 }} /></div>; // Доп. 132/146: уроки едут — мерцающий силуэт
@@ -538,13 +545,13 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               {qdayCard ? <div data-qday-slot="" style={{ margin:"9px -14px 0" }}>{qdayCard}</div> : null}
             </div>
           );
-        })()}
+        })())}
 
         {/* Доп. 305: «Чек недели» (если App передаст карточку; сейчас он во вкладке «Я») */}
-        {weekCard}
+        {W("week", weekCard, blockOrder(hb, "now") + 1)}
 
         {/* Пульс недели: владельцу — командная сводка одним взглядом */}
-        {profile?.is_admin && scores.length > 0 && (() => {
+        {W("pulse", profile?.is_admin && scores.length > 0 && (() => {
           const pu = weekPulse(scores);   // lib/week-pulse.js: тесты с понедельника, люди, лидер
           if (!pu) return null;
           const wk = { length: pu.tests }, ppl = pu.people, lead = pu.leader;
@@ -590,7 +597,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               </span>{leadRest ? <span style={{ color: pg }}> {leadRest}</span> : null}</> : null}
             </div>
           );
-        })()}
+        })(), blockOrder(hb, "now") + 2)}
 
         {/* ═══ «График смен» и «Книга отзывов» ═══
             v44 (Доп. 357): две плитки в один ряд (раньше — две карточки во всю ширину, одна под другой). На узком
@@ -601,9 +608,11 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             Книга отзывов (Доп. 185: витрина вернулась на главную — она про человека, а не про раздел): страницы,
             ранг, печати, ляссе, золотая нить прогресса и бейдж непрочитанных — как были; монограмма и
             «Личная · имя» ушли из плитки ради места (имя и так в приветствии). */}
-        {(() => {
+        {W("tiles", (() => {
           const mgr = !!profile?.is_admin;
-          const bs = onGuestBook && profile ? bookStats(MODULES, completed, quizDone, examResults) : null;
+          const noSched = hb.hidden.includes("schedule"), noBook = hb.hidden.includes("book");   // v241: плитки по отдельности
+          const bs = onGuestBook && profile && !noBook ? bookStats(MODULES, completed, quizDone, examResults) : null;
+          if (noSched && !bs) return null;
           const unread = bs ? countUnreadPages(completed, quizDone, examResults) : 0;
           // v159 (Доп. 484): какая печать следующая и сколько до её экзамена (data/reviews.js: nextSealOf)
           const nextSeal = bs && bs.seals < (bs.sealTotal || 0) ? nextSealOf({ role, examResults, progressOf, unlocked: effectiveUnlocked }) : null;
@@ -612,8 +621,8 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           const tile = { flex:"1 1 150px", minWidth:0, boxSizing:"border-box", position:"relative", borderRadius:14, cursor:"pointer", background: saInner(a11y), boxShadow: glass };
           return (
             <div data-home-tiles="" style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"0 14px " + F.tilesPb + "px" }}>
-              <ScheduleTile a11y={a11y} mgr={mgr} tile={tile} frame={saFrame(a11y, "mid")}
-                onOpen={() => onSchedule && onSchedule()} act={onActivate(() => onSchedule && onSchedule())} />
+              {noSched ? null : <ScheduleTile a11y={a11y} mgr={mgr} tile={tile} frame={saFrame(a11y, "mid")}
+                onOpen={() => onSchedule && onSchedule()} act={onActivate(() => onSchedule && onSchedule())} />}
               {bs ? (
                 <div data-tile="book" onClick={onGuestBook} {...onActivate(onGuestBook)} style={{ ...tile, border:`1px solid ${saFrame(a11y, "full")}` }}>
                   {unread > 0 && (
@@ -650,9 +659,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               ) : null}
             </div>
           );
-        })()}
+        })())}
 
-        {(() => {
+        {W("tools", (() => {
           const Cc = moodPalette(a11y);
           const sosR = a11y ? "#A33A2A" : "#EA8C8C";   // на тёмно-красной плитке 4,23 → 5,0 (правка 172)
           const tiles = [];
@@ -867,7 +876,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             )}
             </>
           );
-        })()}
+        })())}
+        {/* v241 (Доп. 567): свой порядок — разделитель, «Треки обучения» и ряд треков — ниже всех блоков */}
+        {(custom ? (kids) => <div data-home-block="tail" style={{ order: TAIL_ORDER }}>{kids}</div> : (kids) => kids)(<>
         {/* v73 (Доп. 386): разделитель — одна тонкая линия, без звёздочки ✦ посередине; высота строки прежняя */}
         <div style={{ display:"flex", alignItems:"center", height:F.divH, padding:"0 20px " + F.divPb + "px" }}>
           <div style={{ flex:1, height:"1px", background:pcss("linear-gradient(to right, transparent, #D2A85A55, transparent)") }} />
@@ -900,6 +911,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             onSelect={onSelect} onPick={orbHint ? orbHintDone : null} frame={saFrame(a11y, "mid")}
             nudge={orbHint && hintsReady} />
         ) : null}
+        </>)}
       </div>
 
       {/* v50: в две колонки заголовок треков — над правой колонкой */}

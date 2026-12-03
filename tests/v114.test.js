@@ -22,7 +22,8 @@ describe("v114: панели Наставника — под шапкой и в 
   it("вкладки «Смена», «Команда», «Я»: экран без общего въезда, карточки въезжают все разом (без очереди по 45 мс)", () => {
     const app = rd("App.jsx"), hubs = rd("ui/home-hubs.jsx"), css = rd("ui/css.js");
     expect(app).toContain('const HUB_TABS = ["shift", "teamHub", "me"];');
-    expect(app).toContain('className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>');
+    // v241 (Доп. 567): и без въезда, когда тот же экран пересобран (тема, размер текста, спокойный режим)
+    expect(app).toContain('className={HUB_TABS.includes(screen) || pageStill ? undefined : "sa-pagein"}>');
     expect(hubs).not.toContain("animationDelay");
     expect(hubs).toContain('<div style={T.screen} className="sa-screen sa-hubscreen">');
     // строки внутри карточки хаба не въезжают по очереди (каскад .sa-pagein > div:nth-child)

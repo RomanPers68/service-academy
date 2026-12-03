@@ -694,6 +694,7 @@ function seed() {
   keep.add("sa_palette"); keep.add("sa_palette_venue");   // v236 (Доп. 562): цвет приложения — настройка телефона, не человека
   keep.add("sa_palette_custom");   // v239 (Доп. 565): свой цвет — тоже
   keep.add("sa_bg"); keep.add("sa_calm");   // v240 (Доп. 566): фон тёмной темы и спокойный режим — тоже
+  keep.add("sa_home_blocks");   // v241 (Доп. 567): порядок и блоки главной — тоже
   keep.add("sa_text");   // v237 (Доп. 563): размер текста — тоже настройка телефона
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки

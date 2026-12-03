@@ -183,9 +183,9 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain("Внешний вид");
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(8);   // 6 цветов + 2 вида
+    expect((html.match(/role="radio"/g) || []).length).toBe(15);   // v239: 6 цветов + свой + 6 готовых стилей + 2 вида
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
-    expect(html).toContain('data-appear-sample="gold"');
+    expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");
     expect(html).toContain("Медали, треки, вино и смены в графике остаются своими.");
   });
@@ -199,7 +199,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(now).toContain("Меняется сразу, на всех экранах.");
     const src = rd("ui/appearance.jsx");
     expect(src).toContain('try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}');
-    expect(src).toContain("setPalette(picked);");
+    expect(src).toContain("if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);");   // v239: и свой цвет
     expect(src).toContain("setHomeLook(v);");
   });
   it("вход — карточка в «Аккаунте»; экран в App; после перезапуска — снова «Внешний вид»; меню пишет «Цвет и вид»", () => {
@@ -226,7 +226,9 @@ describe("v236 · заставка в палитре (index.html)", () => {
     expect(Object.keys(pal).sort()).toEqual(COLORED.map((p) => p.id).sort());
     for (const p of COLORED) expect(pal[p.id], p.id).toEqual(["#C8A96E", "#8B6A30", "#5A431B"].map((c) => toneOf(p.id, c)));
     expect(html).toContain('if(!/[?&]thanks=/.test(location.search)){var SA_PAL=');
-    expect(html).toContain('SA_PAL[localStorage.getItem("sa_palette")]||SA_PAL[localStorage.getItem("sa_palette_venue")]');
+    // v239 (Доп. 565): свой цвет и своё «Золото» сильнее стиля заведения
+    expect(html).toContain('var own=localStorage.getItem("sa_palette"),pal=SA_PAL[own]||null;');
+    expect(html).toContain('if(!pal&&!own)pal=SA_PAL[localStorage.getItem("sa_palette_venue")]||null;');
     expect(html).toContain('(light ? (window.__saPal ? window.__saPal[2] : "#5A431B") : (window.__saPal ? window.__saPal[0] : "#C8A96E"))');
   });
 });

@@ -126,7 +126,7 @@ describe("v50: колонка экрана и классы на <html>", () => {
     for (const f of ["ui/content-editor.jsx", "ui/menu-trainer.jsx", "ui/cocktail-editor.jsx"]) expect(rd(f)).toContain('<div className="sa-colbar" style={{ position: "fixed", left: 0, right: 0,');
   });
   it("телефон лёжа: шапки ниже (тема), у слоёв «у стола» — компактные шапка и кнопки", () => {
-    expect(app).toContain('const T = useMemo(() => (vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },');
+    expect(app).toContain('let t = vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },');   // v240: и фон тёмной темы
     expect(css).toContain("html.sa-short .tb-head { padding-top: max(10px, var(--sa-st, env(safe-area-inset-top, 0px))); }");   // v69: и кнопки Telegram
     expect(css).toContain("html.sa-short .sa-tophead { padding-top: 14px !important; }");
     for (const f of ["ui/screens-learning.jsx", "ui/module-menu.jsx", "ui/build.jsx"]) expect(rd(f)).toContain('className="sa-tophead"');

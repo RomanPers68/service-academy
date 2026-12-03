@@ -1,7 +1,7 @@
 // ui/routine.jsx — v141 (Доп. 459): «Распорядок смены» — руководителю в «Смене», под карточкой «Руководителю смены».
 // Четыре шага, как в уроке «Админ на смене»: открытие (чек-лист), брифинг с гоу-листом, закрытие (чек-лист), итог гоу-листа.
 // Сделанное отмечается само (lib/routine.js), каждый шаг открывает свой экран, строка внизу — следующий шаг.
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { rpc, saToken } from "../lib/supabase";
@@ -42,7 +42,7 @@ export function RoutineCard({ a11y, brief, briefKnown = true, onOpen }) {
   const open = (k) => { vibrate("light"); onOpen && onOpen(k); };
   return (
     <div className="sa-card sa-pagein" data-routine="" data-lens-card="" style={{ ...frostOf(a11y), borderRadius: 18, padding: "13px 14px 12px", marginTop: 10, marginBottom: 4 }}>
-      <div style={{ ...labelStyle(bigText() ? 14.5 : 13.5), color: c.gold }}>Распорядок смены</div>
+      <div style={{ ...labelStyle(tsize(13.5, 14.5)), color: c.gold }}>Распорядок смены</div>
       <div role="list" style={{ display: "flex", alignItems: "flex-start", marginTop: 10 }}>
         {steps.map((s, i) => {
           const now = next && next.k === s.k;

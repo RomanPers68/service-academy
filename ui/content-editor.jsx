@@ -17,7 +17,7 @@
 // гостя», «Правда или миф», «Собери правило», «Быстрое решение»), у каждого свои поля и проверки;
 // «Сыграть практику» и «Сыграть диалог» — настоящие экраны игры с черновиком, без записи прогресса;
 // у диалога — своя фраза и заголовок, когда гость уходит (guest.walk / guest.walkTitle).
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { hintsFor } from "../data/hints";
 import { useHintOnce, HintBubble } from "./widgets";
@@ -665,7 +665,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
     border: `1px solid ${dark ? brd : pcolor("rgba(139,106,48,0.26)")}`, color: txt,
     boxShadow: dark ? "none" : pcss("inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)") };
   const iconBtn = { background: "transparent", border: "none", cursor: "pointer", padding: 6, display: "flex", alignItems: "center", flexShrink: 0 };
-  const fieldLab = { ...labelStyle(bigText() ? 13.5 : 13), color: muted, margin: "2px 2px 5px" };   // v40: поле вида; v73 (Доп. 386): курсивом, не моноширинным капсом
+  const fieldLab = { ...labelStyle(tsize(13, 13.5)), color: muted, margin: "2px 2px 5px" };   // v40: поле вида; v73 (Доп. 386): курсивом, не моноширинным капсом
   // Выбранная метка в светлой теме — тонированная в свой цвет, с чёткой рамкой (раньше —
   // тяжёлая заливка, «Новичок» становился тёмно-зелёным пятном)
   const pill = (on, c) => dark
@@ -1005,10 +1005,10 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
                   <span style={{ width: 20, height: 20, borderRadius: 6, flexShrink: 0, marginTop: 1, display: "grid", placeItems: "center",
                     border: `1.5px solid ${ai.picked[i] ? TN.good : brd}`, background: ai.picked[i] ? TN.good : "transparent" }}>{ai.picked[i] ? ico.check(dark ? "#1A1008" : "#fff") : null}</span>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ ...labelStyle(bigText() ? 13.5 : 13), color: gold }}>{GENRE_RU[g]}</div>
-                    {g === "empathy" && x.guestThought ? <div style={{ color: muted, fontFamily: SERIF, fontStyle: "italic", fontSize: bigText() ? 13 : 12.5, lineHeight: 1.35, marginBottom: 2 }}>Мысли гостя: «{unq(String(x.guestThought).trim())}»</div> : null}
+                    <div style={{ ...labelStyle(tsize(13, 13.5)), color: gold }}>{GENRE_RU[g]}</div>
+                    {g === "empathy" && x.guestThought ? <div style={{ color: muted, fontFamily: SERIF, fontStyle: "italic", fontSize: tsize(12.5, 13), lineHeight: 1.35, marginBottom: 2 }}>Мысли гостя: «{unq(String(x.guestThought).trim())}»</div> : null}
                     <div style={{ color: txt, fontFamily: SERIF, fontSize: 13.5, lineHeight: 1.35 }}>{x.emoji ? x.emoji + " " : ""}{g === "truefalse" ? "«" + unq(String(x.statement || "").trim()) + "»" : g === "complete" ? x.start + " …" : x.scene}</div>
-                    <div style={{ color: TN.good, fontSize: bigText() ? 13 : 12, marginTop: 2 }}>верно: {g === "complete" ? "… " : ""}{sitAnswer(x)}</div>
+                    <div style={{ color: TN.good, fontSize: tsize(12, 13), marginTop: 2 }}>верно: {g === "complete" ? "… " : ""}{sitAnswer(x)}</div>
                   </div>
                 </div>); })}
               <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
@@ -1046,7 +1046,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
         {/* Практика ситуаций — между текстом и тестом, как шаги в программе (правка 158) */}
         <div ref={secRef.sit} />
         <SectionLabel a11y={a11y} right={(draft.situations || []).length ? `${draft.situations.length}` : "необязательно"}>Практика ситуаций</SectionLabel>
-        {!(draft.situations || []).length ? <div style={{ color: muted, fontSize: bigText() ? 13 : 12.5, lineHeight: 1.45, margin: "-2px 2px 8px" }}>Шесть видов, как в штатных уроках: «Что делаешь?», «Найди ошибку», «Глазами гостя», «Правда или миф», «Собери правило», «Быстрое решение». В игре до 6 случайных, со звёздами.</div> : null}
+        {!(draft.situations || []).length ? <div style={{ color: muted, fontSize: tsize(12.5, 13), lineHeight: 1.45, margin: "-2px 2px 8px" }}>Шесть видов, как в штатных уроках: «Что делаешь?», «Найди ошибку», «Глазами гостя», «Правда или миф», «Собери правило», «Быстрое решение». В игре до 6 случайных, со звёздами.</div> : null}
         {(draft.situations || []).map((x, si) => { const g = genreOfS(x); return openCard.sit !== x.id
           ? cardRow("sit", x.id, `Ситуация ${si + 1} · ${GENRE_RU[g]}`, sitHead(x), !sitProblem(x), si, draft.situations.length, moveS)
           : (
@@ -1061,9 +1061,9 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
             <div style={{ display: "flex", gap: 6, marginBottom: 7, flexWrap: "wrap" }} role="group" aria-label="Вид ситуации">
               {GENRES.map(([gg, lab]) => (
                 <button key={gg} onClick={() => { const p = switchGenre(x, gg); setS(x.id, { genre: p.genre, question: p.question }); }} aria-pressed={g === gg}
-                  style={{ ...pill(g === gg, gold), padding: "6px 11px", fontSize: bigText() ? 13 : 12.5 }}>{lab}</button>))}
+                  style={{ ...pill(g === gg, gold), padding: "6px 11px", fontSize: tsize(12.5, 13) }}>{lab}</button>))}
             </div>
-            <div data-genre-hint={g} style={{ color: muted, fontSize: bigText() ? 13 : 11.5, lineHeight: 1.45, margin: "0 2px 9px" }}>{GENRE_HINT[g]}</div>
+            <div data-genre-hint={g} style={{ color: muted, fontSize: tsize(11.5, 13), lineHeight: 1.45, margin: "0 2px 9px" }}>{GENRE_HINT[g]}</div>
             <div style={{ display: "flex", gap: 4, marginBottom: 8, flexWrap: "wrap" }} role="group" aria-label="Значок сцены">
               {SIT_EMOJI.map(e => <button key={e} onClick={() => setS(x.id, { emoji: x.emoji === e ? "" : e })} aria-label={SIT_EMOJI_WORD[e]} aria-pressed={x.emoji === e} title={SIT_EMOJI_WORD[e]}
                 style={{ width: 34, height: 34, borderRadius: 10, cursor: "pointer", display: "grid", placeItems: "center", color: x.emoji === e ? gold : muted, background: x.emoji === e ? `${gold}22` : "transparent", border: `1px solid ${x.emoji === e ? gold : brd}` }}><SitIcon name={iconForEmoji(e) || "guest"} s={18} /></button>)}
@@ -1078,11 +1078,11 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
               <textarea data-lens-field="" style={{ ...input, minHeight: 56, lineHeight: 1.5, marginBottom: 8, resize: "vertical" }} value={x.statement || ""} onChange={e => setS(x.id, { statement: e.target.value })}
                 placeholder="Напр. «Приборы можно выносить к столу голыми руками, если быстро»" aria-label="Утверждение" />
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6, flexWrap: "wrap" }} role="group" aria-label="Правда или миф">
-                <span style={{ color: muted, fontSize: bigText() ? 13 : 12.5, marginRight: 2 }}>По уроку это:</span>
+                <span style={{ color: muted, fontSize: tsize(12.5, 13), marginRight: 2 }}>По уроку это:</span>
                 <button onClick={() => setS(x.id, { isTrue: true })} aria-pressed={x.isTrue === true} style={{ ...pill(x.isTrue === true, TN.good), padding: "6px 14px", fontSize: 13 }}>Правда</button>
                 <button onClick={() => setS(x.id, { isTrue: false })} aria-pressed={x.isTrue === false} style={{ ...pill(x.isTrue === false, TN.bad), padding: "6px 14px", fontSize: 13 }}>Миф</button>
               </div>
-              <div style={{ color: muted, fontSize: bigText() ? 13 : 11, lineHeight: 1.45, margin: "0 2px 9px" }}>Сотрудник нажмёт одну из двух кнопок: «Правда» (так и есть) или «Миф» (так только кажется).</div>
+              <div style={{ color: muted, fontSize: tsize(11, 13), lineHeight: 1.45, margin: "0 2px 9px" }}>Сотрудник нажмёт одну из двух кнопок: «Правда» (так и есть) или «Миф» (так только кажется).</div>
             </>) : g === "complete" ? (<>
               <div style={fieldLab}>Начало правила</div>
               <textarea data-lens-field="" style={{ ...input, minHeight: 52, lineHeight: 1.5, marginBottom: 8, resize: "vertical" }} value={x.start || ""} onChange={e => setS(x.id, { start: e.target.value })}
@@ -1101,12 +1101,12 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
                   {x.options.length > 2 ? <button onClick={() => setS(x.id, { options: x.options.filter((_, k) => k !== oi), correct: x.correct === oi ? 0 : x.correct > oi ? x.correct - 1 : x.correct })} style={iconBtn} aria-label="Убрать вариант">{ico.trash(muted, 15)}</button> : null}
                 </div>); })}
               <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "2px 0 8px" }}>
-                {x.options.length < 4 ? <button onClick={() => setS(x.id, { options: [...x.options, ""] })} style={{ ...iconBtn, color: gold, fontFamily: SERIF, fontSize: bigText() ? 13 : 12.5, gap: 4, padding: 2 }}>{ico.plus(gold, 14)} вариант</button> : null}
-                <span style={{ color: muted, fontSize: bigText() ? 13 : 11 }}>зелёный кружок отмечает верный, в остальных ошибка по уроку</span>
+                {x.options.length < 4 ? <button onClick={() => setS(x.id, { options: [...x.options, ""] })} style={{ ...iconBtn, color: gold, fontFamily: SERIF, fontSize: tsize(12.5, 13), gap: 4, padding: 2 }}>{ico.plus(gold, 14)} вариант</button> : null}
+                <span style={{ color: muted, fontSize: tsize(11, 13) }}>зелёный кружок отмечает верный, в остальных ошибка по уроку</span>
               </div>
-              {answerTell(x.options, x.correct) ? <div data-len-tell="sit" style={{ color: TN.mid, fontSize: bigText() ? 13 : 11.5, lineHeight: 1.45, margin: "-2px 2px 8px" }}>Верный вариант заметно длиннее остальных, его угадают по длине. Допиши неверные до той же длины: правдоподобно, но с ошибкой.</div> : null}
+              {answerTell(x.options, x.correct) ? <div data-len-tell="sit" style={{ color: TN.mid, fontSize: tsize(11.5, 13), lineHeight: 1.45, margin: "-2px 2px 8px" }}>Верный вариант заметно длиннее остальных, его угадают по длине. Допиши неверные до той же длины: правдоподобно, но с ошибкой.</div> : null}
               {g === "complete" && String(x.start || "").trim() && String(x.options[x.correct] || "").trim()
-                ? <div data-reads="" style={{ color: muted, fontSize: bigText() ? 13 : 12, lineHeight: 1.45, margin: "-2px 2px 8px" }}>Читается так: <span style={{ color: txt, fontFamily: SERIF }}>«{String(x.start).trim()} {String(x.options[x.correct]).trim()}»</span></div> : null}
+                ? <div data-reads="" style={{ color: muted, fontSize: tsize(12, 13), lineHeight: 1.45, margin: "-2px 2px 8px" }}>Читается так: <span style={{ color: txt, fontFamily: SERIF }}>«{String(x.start).trim()} {String(x.options[x.correct]).trim()}»</span></div> : null}
             </>) : null}
             <input data-lens-field="" style={{ ...input, fontSize: 13.5, marginBottom: 8 }} value={x.win || ""} onChange={e => setS(x.id, { win: e.target.value })} placeholder="Реакция, если верно: «Точно! …»" />
             <input data-lens-field="" style={{ ...input, fontSize: 13.5 }} value={x.fail || ""} onChange={e => setS(x.id, { fail: e.target.value })} placeholder="Реакция на любой неверный ответ: подсказка" />
@@ -1141,7 +1141,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
                 onChange={e => setGuest({ walk: e.target.value })} placeholder={"Что происходит: «" + dlgWalkText(gn) + "»"} aria-label="Что происходит, когда гость уходит" />
               <input data-lens-field="" style={{ ...input, fontSize: 13.5 }} value={draft.dialogue.guest.walkTitle || ""} maxLength={60} onChange={e => setGuest({ walkTitle: e.target.value })}
                 placeholder={"Заголовок в конце: «" + gn + " " + (gr === "pl" ? "ушли" : gr === "f" ? "ушла" : "ушёл") + "»"} aria-label="Заголовок, когда гость ушёл" />
-              <div style={{ color: muted, fontSize: bigText() ? 13 : 11, lineHeight: 1.45, margin: "6px 2px 0" }}>Гость уходит, если после неверного ответа его настроение падает до самого низкого. Пустые поля заменит серый текст.</div>
+              <div style={{ color: muted, fontSize: tsize(11, 13), lineHeight: 1.45, margin: "6px 2px 0" }}>Гость уходит, если после неверного ответа его настроение падает до самого низкого. Пустые поля заменит серый текст.</div>
             </>); })()}
           </div>
           {draft.dialogue.steps.map((st, i) => openCard.st !== st.id
@@ -1336,20 +1336,20 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
         <SectionLabel a11y={a11y}>Как увидит сотрудник</SectionLabel>
         {/* v40: проба на настоящих экранах игры — с черновиком, без записи прогресса */}
         <div data-play-card="" data-lens-edge="" style={G({ padding: "12px 12px", marginBottom: 10 })}>
-          <div style={{ color: muted, fontSize: bigText() ? 13 : 12.5, lineHeight: 1.45, marginBottom: 10 }}>Пройди практику и диалог на тех же экранах, что и сотрудник. Это проба: звёзды, ошибки и прогресс не записываются.</div>
+          <div style={{ color: muted, fontSize: tsize(12.5, 13), lineHeight: 1.45, marginBottom: 10 }}>Пройди практику и диалог на тех же экранах, что и сотрудник. Это проба: звёзды, ошибки и прогресс не записываются.</div>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={playPractice} disabled={!sitsAll.length || playBusy} style={{ ...aiBtn, flex: 1, minWidth: 0, justifyContent: "center", padding: "10px 6px", fontSize: 13.5, opacity: sitsAll.length ? 1 : 0.45 }}>{ico.play(gold)} {playBusy ? "Открываю…" : "Сыграть практику"}</button>
             <button onClick={playDialogue} disabled={!draft.dialogue} style={{ ...aiBtn, flex: 1, minWidth: 0, justifyContent: "center", padding: "10px 6px", fontSize: 13.5, opacity: draft.dialogue ? 1 : 0.45 }}>{ico.play(gold)} Сыграть диалог</button>
           </div>
-          {!sitsAll.length && !draft.dialogue ? <div style={{ color: muted, fontSize: bigText() ? 13 : 11.5, lineHeight: 1.45, marginTop: 8 }}>Добавь ситуации или диалог выше, чтобы сыграть их здесь.</div>
-            : sitsOk.length && sitsOk.length < sitsAll.length ? <div style={{ color: muted, fontSize: bigText() ? 13 : 11.5, lineHeight: 1.45, marginTop: 8 }}>В пробу попадут заполненные ситуации: {sitsOk.length} из {sitsAll.length}.</div> : null}
-          {playMsg ? <div role="status" data-play-msg="" style={{ color: TN.bad, fontSize: bigText() ? 13 : 12.5, lineHeight: 1.45, marginTop: 8 }}>{playMsg}</div> : null}
+          {!sitsAll.length && !draft.dialogue ? <div style={{ color: muted, fontSize: tsize(11.5, 13), lineHeight: 1.45, marginTop: 8 }}>Добавь ситуации или диалог выше, чтобы сыграть их здесь.</div>
+            : sitsOk.length && sitsOk.length < sitsAll.length ? <div style={{ color: muted, fontSize: tsize(11.5, 13), lineHeight: 1.45, marginTop: 8 }}>В пробу попадут заполненные ситуации: {sitsOk.length} из {sitsAll.length}.</div> : null}
+          {playMsg ? <div role="status" data-play-msg="" style={{ color: TN.bad, fontSize: tsize(12.5, 13), lineHeight: 1.45, marginTop: 8 }}>{playMsg}</div> : null}
         </div>
         {showPreview || two ? (<>
         <div style={{ ...T.modCard, margin: "0 0 10px" }}>
           <div style={{ ...T.modIcon, display: "flex", alignItems: "center", justifyContent: "center" }}>{MOD_SVG[secIcon] ? MOD_SVG[secIcon](track.color, 28) : null}</div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ ...T.modTag, ...labelStyle(bigText() ? 15 : 13), color: track.color }}>Своё · {track.label}</div>
+            <div style={{ ...T.modTag, ...labelStyle(tsize(13, 15)), color: track.color }}>Своё · {track.label}</div>
             <div style={T.modTitle}>{draft.module.trim() || "Свой раздел"}</div>
             <div style={T.modSub}>Раздел вашего ресторана</div>
           </div>
@@ -1363,7 +1363,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
         {(draft.situations || []).length ? (() => { const x = draft.situations[0]; const g = genreOfS(x); return (
           <div data-lens-edge="" style={G({ padding: "14px 14px", marginBottom: 16 })}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-              <span style={{ ...labelStyle(bigText() ? 13.5 : 13), color: track.color }}>{GENRE_RU[g]}</span>
+              <span style={{ ...labelStyle(tsize(13, 13.5)), color: track.color }}>{GENRE_RU[g]}</span>
               <span style={{ color: muted, fontSize: 11.5 }}>практика · {draft.situations.length}</span>
             </div>
             {g === "empathy" && String(x.guestThought || "").trim() ? <div style={{ color: muted, fontFamily: SERIF, fontStyle: "italic", fontSize: 13.5, lineHeight: 1.5, marginBottom: 6 }}>Мысли гостя: «{unq(String(x.guestThought).trim())}»</div> : null}

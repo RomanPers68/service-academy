@@ -189,7 +189,7 @@ describe("v214 · экран графика", () => {
     expect(S.split("...(closedOf(d) ? { background: closedBg } : null),").length - 1).toBe(3);
     expect(S).toContain('data-strip-closed={cl ? "1" : undefined}');
     expect(S).toContain('{closedOf(today) ? " · заведение закрыто" : ""}');
-    expect(S).toContain('<span data-cal-closed={d} style={{ fontSize: bigText() ? 9.5 : 8.5, lineHeight:1, color:P.sub }}>закр.</span>');
+    expect(S).toContain('<span data-cal-closed={d} style={{ fontSize: tsize(8.5, 9.5), lineHeight:1, color:P.sub }}>закр.</span>');
     expect(S).toContain("if (closedOf(d) && !k) { hatch(cx, y + 1, ROW - 1); continue; }");
     expect(S).toContain(': vac ? "Отпуск" : closedOf(d) ? "Заведение закрыто" : "";');
     expect(S).toContain("заведение закрыто\n            </span>) : null}");

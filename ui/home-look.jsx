@@ -315,6 +315,13 @@ html.sa-lens.sa-light [data-lens-btn="soft"]{color:#6B4E1A!important}
 html.sa-lens [data-sched-more]{color:var(--lk-gold)!important}
 html.sa-lens [data-lens-seg]{position:relative;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-lens-seg=""]::after{content:"";position:absolute;inset:-3.5px;border-radius:999px;border:1px solid var(--lk-ring);pointer-events:none}
+/* v240 (Доп. 566): переключатели «вкл/выкл» («Аккаунт», «Внешний вид») — стекло с ободком; включённый — золотое стекло с кольцом */
+html.sa-lens [data-lens-switch]{background:var(--lk-glass)!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
+html.sa-lens [data-lens-switch="on"]{background:radial-gradient(120% 160% at 30% 0%,rgba(232,201,131,0.62),rgba(200,169,110,0.38) 70%)!important;
+  box-shadow:inset 0 0 0 1px rgba(232,201,131,0.8),inset 0 1.5px 0 var(--lk-hl),0 0 0 3px var(--lk-ring)!important}
+html.sa-lens.sa-light [data-lens-switch="on"]{background:radial-gradient(120% 160% at 30% 0%,rgba(176,138,70,0.55),rgba(139,106,48,0.42) 70%)!important;
+  box-shadow:inset 0 0 0 1px rgba(139,106,48,0.7),inset 0 1.5px 0 rgba(255,255,255,0.6),0 0 0 3px var(--lk-ring)!important}
+html.sa-lens [data-lens-switch]>span{box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.75),0 1px 4px rgba(0,0,0,0.35)!important}
 html.sa-lens .sa-schedsec{border-color:var(--lk-edge)!important;box-shadow:inset 0 1.5px 0 var(--lk-hl),inset 0 0 14px var(--lk-cglow),0 4px 14px rgba(0,0,0,0.28)!important}
 html.sa-lens.sa-light .sa-schedsec{box-shadow:inset 0 1.5px 0 var(--lk-hl),inset 0 0 14px var(--lk-cglow),0 3px 10px rgba(120,85,25,0.12)!important}
 html.sa-lens .sa-schedno{position:relative;background:var(--lk-glass)!important;border-color:transparent!important;color:var(--lk-gold)!important;

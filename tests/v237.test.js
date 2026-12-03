@@ -49,7 +49,7 @@ describe("v237 · размер текста (lib/textsize.js)", () => {
     expect(textChoice(get({ sa_a11y: "1", sa_theme_auto: "1" }))).toBe("normal");
     expect(textChoice(get({ sa_a11y: "0" }))).toBe("normal");
     expect(textChoice(get({}))).toBe("normal");
-    expect(textChoice(get({ sa_text: "huge", sa_a11y: "1" }))).toBe("big");   // неизвестное — как не выбирали
+    expect(textChoice(get({ sa_text: "giant", sa_a11y: "1" }))).toBe("big");   // неизвестное — как не выбирали (v240: «huge» — уже размер)
   });
   it("выбор из старого «Для чтения» запоминается при первом запуске (иначе выключи «Для чтения» — крупный пропал бы)", () => {
     const src = rd("lib/textsize.js");
@@ -87,8 +87,8 @@ describe("v237 · переделка размеров (tools/claude/textsize-spl
     const RE = /(fontSize|lineHeight|letterSpacing):\s*(!?a11y|T\.a11y|light|dark)\s*\?\s*-?[\d.]+\s*:\s*-?[\d.]+|labelStyle\(\s*(!?a11y|T\.a11y|light|dark)\s*\?\s*[\d.]+/;
     for (const f of SRC()) rd(f).split("\n").forEach((ln, i) => { if (RE.test(ln)) bad.push(f + ":" + (i + 1)); });
     expect(bad).toEqual([]);
-    expect(rd("ui/screens-learning.jsx")).toContain("fontSize: bigText() ? 21.5 : 19.5, lineHeight: 1.36,");
-    expect(rd("ui/content-editor.jsx")).toMatch(/labelStyle\(bigText\(\) \? 13\.5 : 13\)/);   // dark ? 13 : 13.5 — ветки поменялись
+    expect(rd("ui/screens-learning.jsx")).toContain("fontSize: tsize(19.5, 21.5), lineHeight: 1.36,");
+    expect(rd("ui/content-editor.jsx")).toMatch(/labelStyle\(tsize\(13, 13\.5\)\)/);   // dark ? 13 : 13.5 — ветки поменялись (v240: tsize(обычный, крупный))
     expect(rd("ui/mastery-card.jsx")).toContain("export const msSmall = (a11y, px) => (bigText() ? Math.max(13, px) : Math.max(12, px));");
     expect(rd("ui/cellar.jsx")).toContain("const small = (px) => (bigText() ? Math.max(13, px) : px);");
     // тема остаётся темой: прозрачность и толщина линий
@@ -131,7 +131,7 @@ describe("v237 · кисть «Внешний вид» в верхней стр�
   });
   it("App: тема и размер — отдельно (themeOf), смена размера перерисовывает экран; демо хранит размер", () => {
     const app = rd("App.jsx");
-    expect(app).toContain("const T0 = themeOf(a11y, big);");
+    expect(app).toContain("const T0 = themeOf(a11y, big, tlev === 2);");   // v240: и очень крупный
     expect(app).toContain("const [big, setBig] = useState(() => bigText());");
     expect(app).toContain('(a11y ? "|r" : "|d") + (big ? "+" : "")');
     expect(app).toContain("<AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize}");   // v239: и «Авто»

@@ -9,7 +9,7 @@
 //     34 ч ≈ 5 см.», «норма закрыта», «+3 520 ₽ за 2 смены», «из них 6 пиковых»; расчёт заработка
 //     и прошлый месяц — строкой под табличкой.
 // Расчёты — чистые функции (nextShift, shiftStatus, staffMonthCells): их проверяют тесты.
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { ACCENT_SERIF } from "./styles";
@@ -110,9 +110,9 @@ export function MonthMedals({ a11y, cells, note, payMain, style, compact }) {
               <Medal s={ms} pct={x.pct || 0} a11y={a11y}>{ICONS[x.key](p.gold)}</Medal>
               {x.key === "pay" && payMain ? <Val main={payMain} a11y={a11y} big={(cells.length > 2 ? 17 : 19) - dz} /> : <Val main={x.main} of={x.of} a11y={a11y} big={(x.key === "pay" ? (cells.length > 2 ? 17 : 19) : 20) - dz} />}
             </div>
-            <div style={{ ...labelStyle(bigText() ? 13.5 : 13), color: p.sub }}>{x.cap}</div>
-            {x.sub ? <div data-medal-sub="" style={{ fontSize: bigText() ? 11.5 : 10.5, lineHeight: 1.25, color: p.gold, textAlign: "center" }}>{x.sub}</div> : null}
-            {x.sub2 ? <div style={{ fontSize: bigText() ? 11 : 10.5, lineHeight: 1.25, color: p.sub, textAlign: "center" }}>{x.sub2}</div> : null}
+            <div style={{ ...labelStyle(tsize(13, 13.5)), color: p.sub }}>{x.cap}</div>
+            {x.sub ? <div data-medal-sub="" style={{ fontSize: tsize(10.5, 11.5), lineHeight: 1.25, color: p.gold, textAlign: "center" }}>{x.sub}</div> : null}
+            {x.sub2 ? <div style={{ fontSize: tsize(10.5, 11), lineHeight: 1.25, color: p.sub, textAlign: "center" }}>{x.sub2}</div> : null}
           </div>
         ))}
       </div>
@@ -132,7 +132,7 @@ export function ShiftHero({ a11y, card, d, sh, when, dowName, dowShort, monthR, 
   const st = shiftStatus(sh, isToday, nowH);
   const to = sh.to > 24 ? sh.to - 24 : sh.to;
   const len = endOf(sh) - sh.from;
-  const eyebrow = labelStyle(bigText() ? 13.5 : 13);
+  const eyebrow = labelStyle(tsize(13, 13.5));
   const pill = { display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 13px", borderRadius: 999, fontFamily: serif, fontSize: 12.5, cursor: "pointer", WebkitTapHighlightColor: "transparent", whiteSpace: "nowrap" };
   const gold = { ...pill, fontWeight: "bold", color: "#1A1008", background: pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") };
   const ghost = { ...pill, color: p.gold, border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(200,169,110,0.45)")}`, background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)" };
@@ -193,7 +193,7 @@ export function NoShiftHero({ a11y, card, todayD }) {
     <div data-sched-hero="" data-hero-status="none" data-lens-edge="" style={{ ...card, flexShrink: 0, display: "flex", alignItems: "center", gap: 14 }}>
       <CalendarPage day={todayD} p={p} a11y={a11y} off w={40} h={44} />
       <div>
-        <div style={{ ...labelStyle(bigText() ? 13.5 : 13), color: p.sub }}>Ближайшая смена</div>
+        <div style={{ ...labelStyle(tsize(13, 13.5)), color: p.sub }}>Ближайшая смена</div>
         <div style={{ fontSize: 14, color: p.sub, marginTop: 3 }}>в этом месяце смен больше нет</div>
       </div>
     </div>

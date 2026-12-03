@@ -9,7 +9,7 @@
 // больше всего не хватает часов до нормы, соблюдая правила заведения.
 // Всё, что менеджер поправил руками, закрепляется и генератором не трогается.
 
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useHintOnce, HintBubble } from "./widgets";
@@ -3668,7 +3668,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
               border:`1px solid ${a11y ? pcolor("rgba(175,140,65,0.3)") : pcolor("rgba(150,112,42,0.3)")}`, background: a11y ? pcolor("rgba(120,90,30,0.08)") : "rgba(0,0,0,0.25)" }}>
               {[["cal", "месяц"], ["list", "списком"]].map(([kv, t]) => (
                 <button key={kv} className="sa-btn" aria-pressed={calView === kv} data-lens-btn={calView === kv ? "tab" : undefined} onClick={() => { setCalView(kv); setWishRange(null); setDaySheet(0); vibrate("light"); }}
-                  style={{ border:"none", cursor:"pointer", padding:"5px 12px", borderRadius:999, fontFamily:serif, fontSize: bigText() ? 12.5 : 11.5, letterSpacing:0, textTransform:"none",
+                  style={{ border:"none", cursor:"pointer", padding:"5px 12px", borderRadius:999, fontFamily:serif, fontSize: tsize(11.5, 12.5), letterSpacing:0, textTransform:"none",
                     background: calView === kv ? pcss`linear-gradient(180deg,#E4C88C,${GOLD})` : "transparent", color: calView === kv ? INK_DEEP : P.sub, fontWeight: calView === kv ? "bold" : "normal" }}>{t}</button>
               ))}
             </span>
@@ -3694,7 +3694,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             return (
               <div data-sched-cal="" style={{ marginBottom:12 }}>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(7, 1fr)", gap:4 }}>
-                  {DOWL.map((w, wi) => <div key={w} style={{ ...labelStyle(bigText() ? 13.5 : 11.5), color: wi >= 5 ? P.acc : P.sub, textAlign:"center", paddingBottom:2 }}>{w}</div>)}
+                  {DOWL.map((w, wi) => <div key={w} style={{ ...labelStyle(tsize(11.5, 13.5)), color: wi >= 5 ? P.acc : P.sub, textAlign:"center", paddingBottom:2 }}>{w}</div>)}
                   {Array.from({ length: dow(1) }, (_, i) => <div key={"e" + i} />)}
                   {Array.from({ length: DAYS }, (_, i) => i + 1).map(d => {
                     const kk = plan[me.id]?.[d], sh = shiftOf(kk), col = sh ? colorOf(kk) : null;
@@ -3713,8 +3713,8 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                           border:`1px ${offerHere ? "dashed" : "solid"} ${isT || selOn ? GOLD : sh && col ? (a11y ? col.bdL : col.bd) : offerHere ? pcolor("rgba(214,178,102,0.6)") : cellBd}`,
                           boxShadow: isT ? pcss("0 0 0 2px rgba(214,178,102,0.25), 0 0 12px rgba(214,178,102,0.35)") : "none" }}>
                         <span style={{ fontFamily:serif, fontSize:13.5, lineHeight:1, color: holOf(d) && !sh ? P.warn : fg, fontWeight: isT ? "bold" : "normal" }}>{d}</span>
-                        {sh ? <span style={{ fontFamily:mono, fontSize: bigText() ? 9.5 : 8.5, lineHeight:1.1, color: fg, opacity:0.9 }}>{sh.from}–{sh.to > 24 ? sh.to - 24 : sh.to}</span>
-                          : cl && !vac ? <span data-cal-closed={d} style={{ fontSize: bigText() ? 9.5 : 8.5, lineHeight:1, color:P.sub }}>закр.</span>
+                        {sh ? <span style={{ fontFamily:mono, fontSize: tsize(8.5, 9.5), lineHeight:1.1, color: fg, opacity:0.9 }}>{sh.from}–{sh.to > 24 ? sh.to - 24 : sh.to}</span>
+                          : cl && !vac ? <span data-cal-closed={d} style={{ fontSize: tsize(8.5, 9.5), lineHeight:1, color:P.sub }}>закр.</span>
                           : wish ? <IcoSun size={11} color={P.acc} /> : hd ? <IcoBan size={11} color={P.warn} />
                           : vac ? <IcoWave size={11} color={a11y ? "#3C6E8F" : "#9CC7E0"} /> : offerHere ? <span style={{ fontSize:11, lineHeight:1, color:P.acc }}>⇄</span>
                           : off ? <span style={{ fontSize:10, lineHeight:1, color:P.sub }}>✕</span> : <span style={{ height:11 }} />}
@@ -3724,7 +3724,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                     );
                   })}
                 </div>
-                <div style={{ display:"flex", flexWrap:"wrap", gap:"6px 11px", marginTop:11, fontSize: bigText() ? 11 : 10, color:P.sub, alignItems:"center" }}>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:"6px 11px", marginTop:11, fontSize: tsize(10, 11), color:P.sub, alignItems:"center" }}>
                   {(cfg.shifts || []).filter(s2 => used.has(s2.k)).map(s2 => { const c2 = colorOf(s2.k);
                     return <span key={s2.k} style={lg}><i style={{ width:10, height:10, borderRadius:3, display:"inline-block", background: a11y ? c2.bgL : c2.bg, border:`1px solid ${a11y ? c2.bdL : c2.bd}` }} />{s2.name}</span>; })}
                   {anyWish ? <span style={lg}><IcoSun size={10} color={P.acc} />прошу выходной</span> : null}
@@ -4105,7 +4105,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             const chatMine = cb ? cb.mine.find(r => r.day === d) : null;
             const chatTake = cb ? cb.take.filter(r => r.day === d) : [];
             const pp = palette(a11y);
-            const lab = { ...labelStyle(bigText() ? 13 : 11.5), color:P.sub };   // v73: подписи листа — курсивом, не капсом
+            const lab = { ...labelStyle(tsize(11.5, 13)), color:P.sub };   // v73: подписи листа — курсивом, не капсом
             const ink = a11y ? pcolor("#7A5A22") : GOLD;   // светлая тема: тёмное золото — светлое на кремовом не читалось
             const act2 = { ...ghost, flex:"1 1 46%", boxSizing:"border-box", padding:"10px 8px", fontSize:12.5, color: ink, borderColor: a11y ? pcolor("rgba(122,90,34,0.5)") : GOLD + "66" };
             const goldBtn = { ...btn, flex:"1 1 46%", boxSizing:"border-box", padding:"10px 8px", fontSize:12.5 };
@@ -4123,7 +4123,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                       color: a11y ? c2.fgL : c2.fg, background: a11y ? c2.bgL : "#2A1F0E", border:`1px solid ${a11y ? c2.bdL : c2.bd}` }}>{xs.k}</span> : null}
                   </div>
                   <div style={{ fontSize:11, color:P.text, lineHeight:1.2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{x.name.split(" ")[1] || x.name}</div>
-                  <div style={{ fontSize: bigText() ? 10 : 9, color: on ? P.acc : P.sub }}>{isLead ? "старший" : posName(x.pos).toLowerCase()}</div>
+                  <div style={{ fontSize: tsize(9, 10), color: on ? P.acc : P.sub }}>{isLead ? "старший" : posName(x.pos).toLowerCase()}</div>
                 </div>
               );
             };
@@ -5000,7 +5000,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             </div>
             <MonthMedals a11y={a11y} cells={cells} note={note} payMain={po ? <NumUp v={po.sum} /> : null} style={{ margin:"12px 0 0" }} compact />
             <div data-person-cal="" style={{ display:"grid", gridTemplateColumns:"repeat(7, 1fr)", gap:4, marginTop:12 }}>
-              {DOWL.map((w, wi) => <div key={w} style={{ ...labelStyle(bigText() ? 13.5 : 11.5), color: wi >= 5 ? P.acc : P.sub, textAlign:"center", paddingBottom:2 }}>{w}</div>)}
+              {DOWL.map((w, wi) => <div key={w} style={{ ...labelStyle(tsize(11.5, 13.5)), color: wi >= 5 ? P.acc : P.sub, textAlign:"center", paddingBottom:2 }}>{w}</div>)}
               {Array.from({ length: dow(1) }, (_, i) => <div key={"e" + i} />)}
               {Array.from({ length: DAYS }, (_, i) => i + 1).map(d => {
                 const kk = plan[s.id]?.[d], sh = shiftOf(kk), col = sh ? colorOf(kk) : null;
@@ -5020,7 +5020,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                       border:`1px solid ${isT ? GOLD : sh && col ? (a11y ? col.bdL : col.bd) : cellBd}`,
                       boxShadow: isT ? pcss("0 0 0 2px rgba(214,178,102,0.25), 0 0 12px rgba(214,178,102,0.35)") : "none" }}>
                     <span style={{ fontFamily:serif, fontSize:13, lineHeight:1, color: holOf(d) && !sh ? P.warn : fg, fontWeight: isT ? "bold" : "normal" }}>{d}</span>
-                    {sh ? <span style={{ fontFamily:mono, fontSize: bigText() ? 9.5 : 8.5, lineHeight:1.1, color: fg, opacity:0.9 }}>{sh.from}–{to}</span>
+                    {sh ? <span style={{ fontFamily:mono, fontSize: tsize(8.5, 9.5), lineHeight:1.1, color: fg, opacity:0.9 }}>{sh.from}–{to}</span>
                       : wish ? <IcoSun size={11} color={P.acc} /> : hd ? <IcoBan size={11} color={P.warn} />
                       : vac ? <IcoWave size={11} color={waveC} /> : off ? <span style={{ fontSize:10, lineHeight:1, color:P.sub }}>✕</span> : <span style={{ height:11 }} />}
                     {clash ? <i data-person-clash="" style={{ position:"absolute", top:3, right:3, width:6, height:6, borderRadius:3, background: hd ? P.warn : GOLD }} /> : null}
@@ -5030,7 +5030,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
               })}
             </div>
             {used.size ? (
-              <div style={{ display:"flex", flexWrap:"wrap", gap:"6px 11px", marginTop:10, fontSize: bigText() ? 11 : 10, color:P.sub, alignItems:"center" }}>
+              <div style={{ display:"flex", flexWrap:"wrap", gap:"6px 11px", marginTop:10, fontSize: tsize(10, 11), color:P.sub, alignItems:"center" }}>
                 {(cfg.shifts || []).filter(s2 => used.has(s2.k)).map(s2 => { const c2 = colorOf(s2.k);
                   return <span key={s2.k} style={lg}><i style={{ width:10, height:10, borderRadius:3, display:"inline-block", background: a11y ? c2.bgL : c2.bg, border:`1px solid ${a11y ? c2.bdL : c2.bd}` }} />{s2.name}</span>; })}
               </div>
@@ -5816,7 +5816,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                 const wi = weeks.findIndex(w => w.includes(td)); setWeekIdx(wi >= 0 ? wi : 0); } vibrate("light"); };
               return (
                 <button key={kv} className="sa-btn" aria-pressed={onB} data-lens-btn={onB ? "tab" : undefined} onClick={pickWeek}
-                  style={{ border:"none", cursor:"pointer", padding:"5px 12px", borderRadius:999, fontFamily:serif, fontSize: bigText() ? 12.5 : 11.5,
+                  style={{ border:"none", cursor:"pointer", padding:"5px 12px", borderRadius:999, fontFamily:serif, fontSize: tsize(11.5, 12.5),
                     background: onB ? pcss`linear-gradient(180deg,#E4C88C,${GOLD})` : "transparent", color: onB ? INK_DEEP : P.sub, fontWeight: onB ? "bold" : "normal" }}>{t}</button>
               );
             })}

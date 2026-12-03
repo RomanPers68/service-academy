@@ -14,10 +14,12 @@
 // • Свой цвет: радуга (любой оттенок) и «спокойный — сочный» на том же движке палитр.
 // • Тема: Тёмная, Светлая, Авто (как на телефоне). Тема, текст и вид по отдельности — сразу, как раньше.
 // • «Вернуть как было»: тёмная, обычный текст, золото, «Линза» — тоже через примерку.
+// v240 (Доп. 566): фон тёмной темы (тёплый, графит, чёрный — lib/backdrop.js), текст в три размера ползунком с образцом
+// «Аа» (lib/textsize.js), спокойный режим (lib/motion.js); стилей девять (Сад, Ночь, Крупно). Всё это — сразу.
 // • Плитки стилей и цветов — сколько влезает в ряд: на узком телефоне (320) стили по два, цвета по три — названия целиком.
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
-import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
+import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import React from "react";
 import { createPortal } from "react-dom";
 import { PALETTES, paletteNow, toneOf, swatchOf, setPalette, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
@@ -27,6 +29,7 @@ import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
+import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH } from "../lib/backdrop.js";
 
 export const REOPEN_KEY = "sa_reopen";
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -62,16 +65,28 @@ function Seg({ light, label, opts, value, onPick, sub }) {
   const gold = light ? GOLD_INK : GOLD;
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   return (
-    <div role="radiogroup" aria-label={label} data-ql-seg={label} data-lens-seg="" style={{ display: "flex", flex: 1, minWidth: 0, padding: 3, borderRadius: 999,
+    <div role="radiogroup" aria-label={label} data-ql-seg={label} data-lens-seg="" style={{ display: "flex", flex: "1 1 190px", minWidth: 0, padding: 3, borderRadius: 999,
       background: light ? pcolor("rgba(139,106,48,0.08)") : "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px " + line }}>
       {opts.map(([v, lab]) => { const on = v === value; return (
         <button key={v} type="button" role="radio" aria-checked={on} data-ql={label + ":" + v} data-lens-btn={on ? "tab" : undefined} onClick={() => { if (!on && onPick) { vibrate("light"); onPick(v); } }}
-          style={{ flex: 1, minWidth: 0, padding: "7px 4px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: bigText() ? 14 : 13, whiteSpace: "nowrap",
+          style={{ flex: 1, minWidth: 0, padding: "7px 4px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: tsize(13, 14), whiteSpace: "nowrap",
             color: on ? (light ? "#FFF8E8" : "#1A1008") : sub, fontWeight: on ? "bold" : "normal",
             background: on ? (light ? gold : pcss("linear-gradient(180deg,#E4C88C,#C8A96E)")) : "transparent", transition: "background .2s, color .2s" }}>{lab}</button>); })}
     </div>);
 }
 const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["auto", "Авто"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]];
+const BG_OPTS = BACKDROPS.map((v) => [v, BG_NAMES[v]]);   // v240: Тёплый, Графит, Чёрный
+const TEXT_NAMES = ["Обычный", "Крупный", "Очень крупный"];
+
+/** v240: переключатель «вкл/выкл», как в «Аккаунте»; в «Линзе» — стекло с кольцом (data-lens-switch, ui/home-look.jsx). */
+function Toggle({ on, light, gold }) {
+  return (
+    <span aria-hidden="true" data-lens-switch={on ? "on" : ""} style={{ position: "relative", width: 46, height: 28, borderRadius: 14, flexShrink: 0, transition: "background .2s",
+      background: on ? gold : (light ? pcolor("rgba(139,106,48,0.22)") : "rgba(255,255,255,0.14)") }}>
+      <span style={{ position: "absolute", top: 3, left: on ? 21 : 3, width: 22, height: 22, borderRadius: "50%", transition: "left .2s",
+        background: on ? "#FFF8E8" : (light ? "#FFFDF6" : "#CFC3AA"), boxShadow: "0 1px 3px rgba(0,0,0,0.35)" }} />
+    </span>);
+}
 
 /** Кружок палитры: цвет акцента в этой теме, у выбранного — галочка. id — готовая палитра или свой цвет (объект). */
 function Swatch({ id, light, on, size = 30, rainbow = false }) {
@@ -98,12 +113,14 @@ const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6
 const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
 const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, big, look, pal, pending }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm" }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
   const lens = look === "lens";
-  const f = (a, b) => (big ? b : a);
+  const big = level >= 1;
+  const f = (a, b) => (level === 0 ? a : level === 1 ? b : hugeOf(a, b));
+  const bgs = BG_SWATCH[bg] || BG_SWATCH.warm;
   const hl = light ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.18)";
   // стекло «Линзы»: свет слева сверху, ободок и тонкое кольцо; «Классика» — плоский ободок
   const glass = (ring = true) => (lens
@@ -114,9 +131,9 @@ function Fitting({ light, big, look, pal, pending }) {
     <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
   const sos = light ? "#A33A2A" : "#E88C8C";
   return (
-    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={big ? "big" : "normal"} data-fit-look={look} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
+    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={TEXT_LEVELS[level]} data-fit-look={look} data-fit-bg={light ? undefined : bg} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
       style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
-        background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : "linear-gradient(180deg,#231C11,#120E07)",
+        background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : `linear-gradient(180deg,${bgs.a},${bgs.b})`,
         boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14), 0 6px 16px rgba(60,45,20,0.16)" : "inset 0 0 0 1px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <span style={{ fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 2, color: logo }}>SA</span>
@@ -163,13 +180,13 @@ function Fitting({ light, big, look, pal, pending }) {
 function StyleThumb({ st }) {
   const light = st.theme === "light", base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(st.palette, base.accent), fill = toneOf(st.palette, base.fill), rim = toneOf(st.palette, base.rim);
-  const big = st.text === "big", lens = st.look === "lens";
+  const big = st.text === "big" || st.text === "huge", lens = st.look === "lens", bgs = BG_SWATCH[st.bg] || BG_SWATCH.warm;
   const inkA = (a) => (light ? `rgba(42,31,14,${a})` : `rgba(239,228,200,${a})`);
   return (
     <span aria-hidden="true" style={{ display: "block", position: "relative", height: 46, borderRadius: 10, overflow: "hidden",
-      background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : "linear-gradient(180deg,#231C11,#120E07)",
+      background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : `linear-gradient(180deg,${bgs.a},${bgs.b})`,
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
-      <span style={{ position: "absolute", left: 8, top: 9, width: big ? "50%" : "42%", height: big ? 6 : 4.5, borderRadius: 3, background: inkA(0.78) }} />
+      <span style={{ position: "absolute", left: 8, top: 9, width: st.text === "huge" ? "58%" : big ? "50%" : "42%", height: st.text === "huge" ? 7.5 : big ? 6 : 4.5, borderRadius: 3, background: inkA(0.78) }} />
       <span style={{ position: "absolute", left: 8, top: big ? 20 : 18, width: "28%", height: big ? 4 : 3, borderRadius: 2, background: inkA(0.3) }} />
       <span style={{ position: "absolute", left: 8, bottom: 9, width: "50%", height: 3, borderRadius: 2, background: rgba(fill, 0.25) }}>
         <span style={{ display: "block", width: "64%", height: "100%", borderRadius: 2, background: fill }} />
@@ -181,11 +198,13 @@ function StyleThumb({ st }) {
   );
 }
 
-export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null, onBack }) {
+export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
+  level = null, bg = "warm", calm = false, onBg = null, onCalm = null, onBack }) {
   const light = !!a11y;
   const now = paletteNow();
   const curPal = now.id === CUSTOM_ID ? now : now.id;
-  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: big ? "big" : "normal", palette: curPal, look };
+  const lv = level == null ? (big ? 1 : 0) : level;   // v240: 0 — обычный, 1 — крупный, 2 — очень крупный
+  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg };
   const [draft, setDraft] = React.useState(null);
   // свой цвет: с чего начать ползунки — сохранённый свой, иначе оттенок текущей палитры (у золота — бирюза, чтобы сразу видно)
   const [mine, setMine] = React.useState(() => (now.id === CUSTOM_ID ? { hue: now.hue, chroma: now.chroma } : { hue: now.hue != null ? now.hue : 200, chroma: now.hue != null ? now.chroma : 0.8 }));
@@ -199,7 +218,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const gold = light ? GOLD_INK : GOLD;
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   const card = { ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 };
-  const head = (t) => <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold }}>{t}</div>;
+  const head = (t) => <div style={{ ...labelStyle(tsize(13, 14)), color: gold }}>{t}</div>;
   const note = (t) => <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>{t}</div>;
   const optBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "11px 4px 9px", borderRadius: 14, cursor: "pointer",
     background: "transparent", fontFamily: "Georgia, serif", WebkitTapHighlightColor: "transparent", minWidth: 0 };
@@ -209,11 +228,12 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const drop = (k) => setDraft((d) => { if (!d || d[k] == null) return d; const n = { ...d }; delete n[k]; return n; });
   const put = (fields, label = null) => setDraft((d) => ({ ...(d || {}), ...fields, label }));
   const pickTheme = (v) => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); };
-  const pickText = (v) => { if (onBig) onBig(v === "big"); drop("text"); };
+  const pickText = (v) => { if (onBig) onBig(level == null ? v !== "normal" : v); drop("text"); };   // v240: имя размера
+  const pickBg = (v) => { if (onBg) onBg(v); drop("bg"); };
   const pickLook = (v) => { if (v === look) return; vibrate("light"); setHomeLook(v); drop("look"); };
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
-  const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, label: st.name }); };
+  const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name }); };   // v240: и фон (у светлых его нет)
   const reset = () => { vibrate("light"); setDraft({ ...DEFAULTS, label: "Как было" }); };
   const cancel = () => { vibrate("light"); setDraft(null); };
   const apply = () => {
@@ -224,7 +244,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
       if (d.theme === "auto") { if (onThemeAuto) onThemeAuto(true); }
       else { if (onA11y) onA11y(d.theme === "light"); try { localStorage.setItem("sa_a11y", d.theme === "light" ? "1" : "0"); } catch (e) {} }
     }
-    if (diff.includes("text") && onBig) onBig(d.text === "big");
+    if (diff.includes("text") && onBig) onBig(level == null ? d.text !== "normal" : d.text);
+    if (diff.includes("bg") && onBg) onBg(d.bg);
     if (diff.includes("look")) setHomeLook(d.look);
     if (diff.includes("palette")) {
       try { sessionStorage.setItem(REOPEN_KEY, "appearance"); } catch (e) {}
@@ -256,11 +277,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         <div data-appear="preview" style={{ marginBottom: 14 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 2px 8px" }}>
             {head("Примерка")}
-            <span style={{ ...T.modSub, fontStyle: "italic", fontSize: bigText() ? 13 : 12, color: pending ? gold : T.modSub.color }}>
+            <span style={{ ...T.modSub, fontStyle: "italic", fontSize: tsize(12, 13), color: pending ? gold : T.modSub.color }}>
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} big={view.text === "big"} look={view.look} pal={vPal} pending={pending} />
+          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} />
         </div>
 
         {/* ── готовые стили ── */}
@@ -277,7 +298,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
                   style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
                   <StyleThumb st={st} />
-                  <span style={{ fontSize: bigText() ? 13.5 : 12.5, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
+                  <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
                 </div>
               );
             })}
@@ -298,7 +319,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
                   style={{ ...optBase, ...tile(on, edge) }}>
                   <Swatch id={p.id} light={light} on={on} />
-                  <span style={{ fontSize: bigText() ? 13 : 12, lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
+                  <span style={{ fontSize: tsize(12, 13), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
                 </div>
               );
             })}
@@ -311,8 +332,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   style={{ ...optBase, gridColumn: "span 2", flexDirection: "row", gap: 10, padding: "10px 12px", justifyContent: "flex-start", ...tile(on, mineSwatch) }}>
                   <Swatch id={mineSpec} light={light} on={on} rainbow={!on} />
                   <span style={{ minWidth: 0, textAlign: "left" }}>
-                    <span style={{ display: "block", fontSize: bigText() ? 14 : 13, color: on ? T.modTitle.color : T.modSub.color }}>Свой цвет</span>
-                    <span style={{ display: "block", fontSize: bigText() ? 12.5 : 11.5, color: T.modSub.color, marginTop: 1 }}>любой оттенок</span>
+                    <span style={{ display: "block", fontSize: tsize(13, 14), color: on ? T.modTitle.color : T.modSub.color }}>Свой цвет</span>
+                    <span style={{ display: "block", fontSize: tsize(11.5, 12.5), color: T.modSub.color, marginTop: 1 }}>любой оттенок</span>
                   </span>
                 </div>
               );
@@ -320,17 +341,17 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
           </div>
           {vCustom ? (
             <div data-appear-custom="" style={{ marginTop: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: bigText() ? 13.5 : 12.5 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5) }}>
                 <span>Оттенок</span><span style={{ width: 14, height: 14, borderRadius: "50%", background: mineSwatch, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.2)" }} />
               </div>
               <input type="range" className="sa-ap-range" data-hue-slider="" min={0} max={359} step={1} value={mine.hue} aria-label="Оттенок"
                 onChange={(e) => pickMine(+e.target.value, mine.chroma)} style={{ "--trk": hueTrack, "--thumb": mineSwatch }} />
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: bigText() ? 13.5 : 12.5, marginTop: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>
                 <span>Спокойный</span><span>Сочный</span>
               </div>
               <input type="range" className="sa-ap-range" data-chroma-slider="" min={Math.round(CHROMA_MIN * 100)} max={Math.round(CHROMA_MAX * 100)} step={1} value={Math.round(mine.chroma * 100)}
                 aria-label="Насыщенность: спокойный или сочный" onChange={(e) => pickMine(mine.hue, +e.target.value / 100)} style={{ "--trk": chromaTrack, "--thumb": mineSwatch }} />
-              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginTop: 6, fontSize: bigText() ? 13 : 12 }}>Яркость остаётся как у золота, поэтому текст читается при любом цвете.</div>
+              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginTop: 6, fontSize: tsize(12, 13) }}>Яркость остаётся как у золота, поэтому текст читается при любом цвете.</div>
             </div>
           ) : null}
         </div>
@@ -341,16 +362,53 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             {head("Тема и текст")}
             {note("Светлая тема и крупный текст в любом сочетании, меняются сразу.")}
             {onA11y ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Тема</span>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Тема</span>
                 <Seg light={light} label="Тема" opts={onThemeAuto ? THEME_OPTS : THEME_OPTS.slice(0, 2)} value={current.theme} onPick={pickTheme} sub={T.modSub.color} />
               </div>) : null}
-            {onA11y && themeAuto ? <div style={{ ...T.modSub, fontSize: bigText() ? 13 : 12, margin: "6px 0 0 68px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
-            {onBig ? (
+            {onA11y && themeAuto ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
+            {/* v240: фон тёмной темы — сразу; в светлой теме запоминается до тёмной */}
+            {onBg ? (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
+                <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />
+              </div>) : null}
+            {onBg && light ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
+            {onBig && level == null ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color }}>Текст</span>
+                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
                 <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={pickText} sub={T.modSub.color} />
               </div>) : null}
+            {/* v240: три размера — ползунок с образцом «Аа» */}
+            {onBig && level != null ? (
+              <div data-appear-size="" style={{ marginTop: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
+                  <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[lv]}</span>
+                  <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: [16, 19, 22][lv], lineHeight: 1, color: T.modTitle.color, transition: "font-size .2s" }}>Аа</span>
+                </div>
+                <input type="range" className="sa-ap-range sa-ap-steps" data-size-slider="" min={0} max={2} step={1} value={lv} aria-label="Размер текста" aria-valuetext={TEXT_NAMES[lv]}
+                  onChange={(e) => { const v = TEXT_LEVELS[+e.target.value] || "normal"; if (v !== current.text) { vibrate("light"); pickText(v); } }}
+                  style={{ marginTop: 6, "--trk": `linear-gradient(90deg, ${rgba(gold, 0.85)} 0%, ${rgba(gold, 0.85)} ${lv * 50}%, ${rgba(light ? "#000000" : "#FFFFFF", light ? 0.1 : 0.12)} ${lv * 50}%)`, "--thumb": gold }} />
+                <div style={{ display: "flex", justifyContent: "space-between", ...T.modSub, fontSize: tsize(11.5, 12.5), marginTop: 2 }}>
+                  {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === lv ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1 }}>{n}</span>)}
+                </div>
+              </div>) : null}
+          </div>) : null}
+
+        {/* ── v240: удобство — спокойный режим ── */}
+        {onCalm ? (
+          <div data-lens-card="" data-appear="calm" style={card}>
+            {head("Удобство")}
+            <div data-set="calm" role="switch" aria-checked={!!calm} aria-label="Спокойный режим" tabIndex={0}
+              onClick={() => { vibrate("light"); onCalm(!calm); }} onKeyDown={onActivate(() => { vibrate("light"); onCalm(!calm); }).onKeyDown}
+              style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Спокойный режим</div>
+                <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>Без огней, пульса и лишнего движения. Экраны меняются сразу, без плавных переходов.</div>
+              </div>
+              <Toggle on={!!calm} light={light} gold={gold} />
+            </div>
           </div>) : null}
 
         {/* ── вид: «Линза» или прежний ── */}
@@ -367,8 +425,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
                   <LookGlyph kind={v} gold={gold} light={light} />
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: bigText() ? 15 : 14, color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
-                    <span style={{ display: "block", fontSize: bigText() ? 13 : 12, color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
+                    <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
+                    <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
                   </span>
                 </div>
               );
@@ -381,7 +439,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
           <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
             <button className="sa-btn" data-appear-reset="" data-lens-btn="soft" onClick={reset}
               style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "10px 18px", borderRadius: 999, border: "1px solid " + line, background: "transparent",
-                color: T.modSub.color, fontSize: bigText() ? 14.5 : 13.5, fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                color: T.modSub.color, fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: "pointer" }}>
               {ic(<><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></>, T.modSub.color, 14)}Вернуть как было
             </button>
           </div>) : null}
@@ -396,18 +454,18 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
           <div style={{ maxWidth: 520, margin: "0 auto" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
               {diff.includes("palette") ? <Swatch id={vPal} light={vLight} size={22} /> : null}
-              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, fontSize: bigText() ? 14 : 13 }}>
+              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, fontSize: tsize(13, 14) }}>
                 <b style={{ color: T.modTitle.color, fontWeight: "normal" }}>{draft && draft.label === "Как было" ? "Вернуть как было" : draft && draft.label ? "Стиль «" + draft.label + "»" : "Новое"}</b>
                 {what ? ": " + what + "." : "."}{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}
               </div>
             </div>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="sa-btn" data-lens-btn="soft" onClick={cancel}
-                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: bigText() ? 15 : 14, fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(14, 15), fontFamily: "Georgia, serif", cursor: "pointer" }}>
                 Оставить
               </button>
               <button className="sa-btn" data-lens-btn="main" onClick={apply}
-                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: bigText() ? 15 : 14, fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                style={{ flex: 1, padding: "12px", borderRadius: 14, border: "none", background: gold, color: light ? "#FFF8E8" : "#1A1008", fontSize: tsize(14, 15), fontWeight: "bold", fontFamily: "Georgia, serif", cursor: "pointer" }}>
                 Применить
               </button>
             </div>

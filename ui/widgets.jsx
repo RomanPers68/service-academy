@@ -88,6 +88,10 @@ export function useHintOnce(key, ready = true, chain = false) {
   }, [key]);
   return [on, close];
 }
+// v238 (Доп. 564): отметить подсказку «видел», не показывая: человек сам нашёл то, о чём она (тап по кисти «Внешний вид»)
+export function markHintSeen(key) {
+  try { localStorage.setItem("sa_hint_v" + HINTS_VERSION + "_" + key, "1"); } catch (e) {}
+}
 
 /** Шаг подсказки: одна строка — иконка, текст с полосками шагов, кнопка.
  *  Крестик вместо слова «скрыть»: жест закрытия привычен и не требует слов.

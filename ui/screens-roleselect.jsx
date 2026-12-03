@@ -252,6 +252,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
     orbShownAt.current = performance.now();
     return () => { if (orbShownAt.current && performance.now() - orbShownAt.current > 4000) { try { localStorage.setItem("sa_hint_v" + HINTS_VERSION + "_track_orb", "1"); } catch (e) {} } };
   }, [orbHint]);
+  // v238 (Доп. 564): подсказка к кисти «Внешний вид» в верхней строке (App.jsx, id sa-top-brush). Не в один заход с туром
+  // главной и ярлычком роли: без chain, пауза в 10 минут. Объявлена после них, поэтому их отметка «последняя подсказка»
+  // ставится раньше, и в первый заход новичка кисть не вылезает вместе с туром. Нажал кисть сам — подсказки не будет.
+  const [brushHint, brushHintDone] = useHintOnce("top_brush", !!role && !!profile && hintsReady && !homeHint && !orbHint && hintsFor("top_brush").length > 0);
   const [homeStep, setHomeStep] = React.useState(0);
   // Цели подсказки главного экрана: карточка трека и лента инструментов.
   const refTrack = React.useRef(null);
@@ -313,6 +317,12 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
     // Телефон лёжа — логотип меньше, чтобы под ним сразу было видно день.
     <div ref={rootRef} style={T.screen} className={"sa-screen" + (wideCols ? " sa-home2" : "") + lk} data-home-look={look}
       data-home-fit={fitOn && fit.k ? fit.k.toFixed(2) : undefined} data-home-tail={fitOn && fit.tail !== null ? fit.tail : undefined}>
+      {/* v238 (Доп. 564): кисть «Внешний вид» — обводка вокруг кисти в верхней строке (в «Линзе» кругом), тап по самой кисти
+          проходит насквозь и открывает экран (passTap), тап мимо закрывает. Пузырь — поверх всего (портал); не нашлась
+          кисть — встанет здесь, в начале главной, рядом с верхней строкой */}
+      {brushHint && hintsReady && !homeHint && !orbHint ? (
+        <HintBubble a11y={a11y} text={hintsFor("top_brush")[0]} anchorId="sa-top-brush" round={look === "lens"} passTap onClose={brushHintDone} />
+      ) : null}
       <div style={{ ...T.roleHeader, position:"relative", overflow:"hidden" }}>
         {/* Доп. 146: свет по времени суток — утром теплее и светлее, вечером глубже и золотистее */}
         {(() => {

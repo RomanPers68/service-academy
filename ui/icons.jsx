@@ -167,6 +167,17 @@ export const UI_SVG = {
       <path d="M20 13.5A8.5 8.5 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5z" />
     </svg>
   ),
+  // v237 (Доп. 563): кисть «Внешний вид» в верхней строке — широкая, как для стен (владелец: «в виде широкой кисти,
+  // для покраски стен»): ручка, обжим, щетина с краской на кончике, наклонена — будто красит
+  brush: (c, s=13) => (
+    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(12 12) rotate(-40) scale(.92) translate(-12 -11.2)">
+        <rect x="10.5" y="0.9" width="3" height="7.6" rx="1.5" /><rect x="7.1" y="8.5" width="9.8" height="3.2" rx="0.9" />
+        <path d="M7.4 11.7h9.2v6.9a1.8 1.8 0 0 1-1.8 1.8H9.2a1.8 1.8 0 0 1-1.8-1.8z" />
+        <path d="M7.4 16.4h9.2v2.2a1.8 1.8 0 0 1-1.8 1.8H9.2a1.8 1.8 0 0 1-1.8-1.8z" fill={c} stroke="none" />
+      </g>
+    </svg>
+  ),
   checkSquare: (c, s=14) => (
     <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3.5" y="3.5" width="17" height="17" rx="3.5" /><path d="M8.3 12.2l2.5 2.5 4.9-5.2" />

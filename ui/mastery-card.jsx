@@ -10,6 +10,7 @@
 //                           в кольце) в строке роли — главная снова минималистичная;
 //   BadgeToast            — новый значок (плашка снизу, над вкладками) и «Мастер роли» (окно по центру).
 // Грузится сразу с главной — держим маленьким: только React, lib/mastery.js, lib/utils.js, ui/tokens.js.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -28,9 +29,9 @@ export const msPal = (a11y) => (a11y
       muted: "#8A7A5C", chipBg: pcolor("rgba(201,154,46,0.18)"), chip: pcolor("#6B4E0E"), card: "rgba(250,242,222,0.62)", cardLine: pcolor("rgba(139,106,48,0.30)") }
   : { text: "#EFE4C8", sub: "#B5A78A", gold: pcolor("#D9B87C"), line: pcolor("rgba(214,178,102,0.28)"), faint: pcolor("rgba(214,178,102,0.16)"), ok: "#8AD8AF", okLine: "rgba(93,187,138,0.45)",
       muted: "#8C7F66", chipBg: pcolor("rgba(232,197,106,0.16)"), chip: pcolor("#F0D9A0"), card: pcolor("rgba(226,186,116,0.09)"), cardLine: "rgba(255,255,255,0.13)" });
-export const msSmall = (a11y, px) => (a11y ? Math.max(13, px) : Math.max(12, px));
+export const msSmall = (a11y, px) => (bigText() ? Math.max(13, px) : Math.max(12, px));   // v237: от размера текста (a11y — по-старому, не нужен)
 // v73 (Доп. 386): надзаголовок — курсивом с засечками в обычном регистре (был моноширинный капс 10,5/11 px)
-export const msEye = (a11y) => labelStyle(a11y ? 13.5 : 13, { lineHeight: 1.3 });
+export const msEye = (a11y) => labelStyle(bigText() ? 13.5 : 13, { lineHeight: 1.3 });
 export const msPrimary = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, border: 0, borderRadius: 999, cursor: "pointer",
   background: pcss("linear-gradient(180deg,#E4C88C,") + GOLD + ")", color: "#1A1008", fontFamily: BODY, fontWeight: "bold" };
 
@@ -251,13 +252,13 @@ export function MasteryHomeCard({ a11y, step, state, newCount = 0, onStep, onOpe
               <div style={{ ...msEye(a11y), color: c.gold, display: "flex", alignItems: "center", gap: 6 }}>
                 <FamIcon id={stepIcon(step)} size={14} color={c.gold} strokeWidth={1.9} />Шаг дня
               </div>
-              <div className={"ms-clamp " + (longT && !done ? "ms-l3" : "ms-c3")} style={{ fontFamily: BODY, fontSize: a11y ? 16.5 : 15.5, lineHeight: 1.28, color: c.text, marginTop: 4 }}>{done ? "Шаг дня сделан ✓" : msTie(step.text)}</div>
+              <div className={"ms-clamp " + (longT && !done ? "ms-l3" : "ms-c3")} style={{ fontFamily: BODY, fontSize: bigText() ? 16.5 : 15.5, lineHeight: 1.28, color: c.text, marginTop: 4 }}>{done ? "Шаг дня сделан ✓" : msTie(step.text)}</div>
               {done || step.sub ? <div className={"ms-clamp" + (longT && !done ? " ms-l1" : "")} style={{ fontSize: msSmall(a11y, 12.5), lineHeight: 1.38, color: c.sub, marginTop: 3 }}>{done ? "Завтра будет новый" : msTie(step.sub)}</div> : null}
             </div>
             {done ? (
               <span className="ms-step-go ms-ok" aria-hidden="true" style={{ width: 36, height: 36, borderRadius: "50%", display: "grid", placeItems: "center", boxSizing: "border-box", border: "1.5px solid " + c.okLine, color: c.ok }}><CheckMark size={17} color={c.ok} /></span>
             ) : (
-              <span className="ms-step-go" aria-hidden="true" style={{ ...msPrimary, padding: "9px 16px", fontSize: a11y ? 14.5 : 13.5, whiteSpace: "nowrap" }}>Сделать</span>
+              <span className="ms-step-go" aria-hidden="true" style={{ ...msPrimary, padding: "9px 16px", fontSize: bigText() ? 14.5 : 13.5, whiteSpace: "nowrap" }}>Сделать</span>
             )}
           </div>
         </div>
@@ -281,7 +282,7 @@ export function MasteryHomeCard({ a11y, step, state, newCount = 0, onStep, onOpe
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-              <span style={{ minWidth: 0, fontFamily: BODY, fontSize: a11y ? 15.5 : 14.5, lineHeight: 1.25, color: c.text }}>{firstWeek ? msTie("Первые шаги в академии") : "Путь мастера"}</span>
+              <span style={{ minWidth: 0, fontFamily: BODY, fontSize: bigText() ? 15.5 : 14.5, lineHeight: 1.25, color: c.text }}>{firstWeek ? msTie("Первые шаги в академии") : "Путь мастера"}</span>
               {newCount > 0 ? <span data-ms-newcount="" style={{ flexShrink: 0, padding: "2px 9px", borderRadius: 999, background: c.chipBg, color: c.chip, fontSize: msSmall(a11y, 12), fontWeight: "bold", lineHeight: 1.35, whiteSpace: "nowrap" }}>{newLabel(newCount)}</span> : null}
             </div>
             <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "2px 8px", marginTop: 3, fontSize: msSmall(a11y, 12), lineHeight: 1.35, color: c.sub }}>
@@ -329,7 +330,7 @@ export function StepLine({ a11y, step, onStep, pill = false }) {
         border: "1px solid " + c.line, background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,240,205,0.05)" }}>
       <span style={{ flexShrink: 0, display: "inline-flex" }}><FamIcon id={stepIcon(step)} size={16} color={c.gold} strokeWidth={1.9} /></span>
       <span style={{ flex: 1, minWidth: 0 }} aria-hidden="true">
-        <span style={{ ...msEye(a11y), fontSize: a11y ? 13 : 12.5, color: c.gold, display: "block" }}>Шаг дня</span>
+        <span style={{ ...msEye(a11y), fontSize: bigText() ? 13 : 12.5, color: c.gold, display: "block" }}>Шаг дня</span>
         {/* в узкой плашке слова переносятся свободно (без неразрывной склейки последних слов, как в строке) */}
         <span className="ms-clamp ms-c3" style={{ fontFamily: BODY, fontSize: 12.5, lineHeight: 1.3, color: c.text, marginTop: 1 }}>{String(step.text).replace(/^Попробуй:\s*/, "").replace(/^./, (x) => x.toUpperCase())}</span>
       </span>
@@ -500,12 +501,12 @@ function TierToast({ a11y, item, state, onOpen, onClose }) {
           </span>
           <div style={{ flex: 1, minWidth: 0, paddingRight: 26 }}>
             <div style={{ ...msEye(a11y), color: tierText(tier, a11y) }}>{"Новый значок" + (first ? "" : " · " + TIERS[tier])}</div>
-            <div style={{ fontFamily: SERIF, fontSize: a11y ? 19 : 18, fontWeight: 700, lineHeight: 1.2, color: c.text, marginTop: 3 }}>{msTie(title)}</div>
+            <div style={{ fontFamily: SERIF, fontSize: bigText() ? 19 : 18, fontWeight: 700, lineHeight: 1.2, color: c.text, marginTop: 3 }}>{msTie(title)}</div>
             {line ? <div style={{ fontSize: msSmall(a11y, 13), lineHeight: 1.38, color: c.sub, marginTop: 3 }}>{line}</div> : null}
           </div>
         </div>
         <button type="button" className="sa-btn" data-lens-btn="main" onClick={() => { vibrate("light"); finish(true); }}
-          style={{ ...msPrimary, width: "100%", minHeight: 44, marginTop: 12, fontSize: a11y ? 16 : 15 }}>Путь мастера ›</button>
+          style={{ ...msPrimary, width: "100%", minHeight: 44, marginTop: 12, fontSize: bigText() ? 16 : 15 }}>Путь мастера ›</button>
         <button type="button" aria-label="Закрыть" data-lens="disc" data-lens-x="" onClick={() => finish(false)}
           style={{ position: "absolute", top: 2, right: 2, width: 44, height: 44, display: "grid", placeItems: "center", border: 0, background: "none", cursor: "pointer", padding: 0, color: c.sub }}><XIcon /></button>
       </div>
@@ -552,13 +553,13 @@ function TierMoment({ a11y, item, state, onOpen, onClose }) {
           </span>
           {burst(SPARKS, false)}
         </div>
-        <div style={{ ...msEye(a11y), color: tierText(tier, a11y), fontSize: a11y ? 15 : 14 }}>{first ? "Новый значок" : "Новый значок · " + TIERS[tier]}</div>
-        <h2 style={{ margin: "6px 0 6px", fontFamily: SERIF, fontWeight: 700, fontSize: a11y ? 32 : 30, lineHeight: 1.12, color: c.text, textWrap: "balance" }}>{msTie(title)}</h2>
-        {line ? <p style={{ margin: "0 auto 22px", maxWidth: 300, fontSize: a11y ? 16.5 : 15.5, lineHeight: 1.45, color: a11y ? c.sub : "#D8CBAE" }}>{line}</p> : <div style={{ height: 16 }} />}
+        <div style={{ ...msEye(a11y), color: tierText(tier, a11y), fontSize: bigText() ? 15 : 14 }}>{first ? "Новый значок" : "Новый значок · " + TIERS[tier]}</div>
+        <h2 style={{ margin: "6px 0 6px", fontFamily: SERIF, fontWeight: 700, fontSize: bigText() ? 32 : 30, lineHeight: 1.12, color: c.text, textWrap: "balance" }}>{msTie(title)}</h2>
+        {line ? <p style={{ margin: "0 auto 22px", maxWidth: 300, fontSize: bigText() ? 16.5 : 15.5, lineHeight: 1.45, color: a11y ? c.sub : "#D8CBAE" }}>{line}</p> : <div style={{ height: 16 }} />}
         <button type="button" className="sa-btn" data-lens-btn="main" onClick={once(onOpen)}
-          style={{ ...msPrimary, width: "100%", minHeight: 52, fontSize: a11y ? 17 : 16 }}>Путь мастера ›</button>
+          style={{ ...msPrimary, width: "100%", minHeight: 52, fontSize: bigText() ? 17 : 16 }}>Путь мастера ›</button>
         <button type="button" className="sa-btn" data-sa-back="" onClick={once(onClose)}
-          style={{ display: "block", width: "100%", minHeight: 44, marginTop: 6, border: 0, background: "none", cursor: "pointer", color: a11y ? c.sub : "#CFC2A4", fontFamily: BODY, fontSize: a11y ? 16 : 15, fontWeight: "bold" }}>Позже</button>
+          style={{ display: "block", width: "100%", minHeight: 44, marginTop: 6, border: 0, background: "none", cursor: "pointer", color: a11y ? c.sub : "#CFC2A4", fontFamily: BODY, fontSize: bigText() ? 16 : 15, fontWeight: "bold" }}>Позже</button>
       </div>
     </div>
   );
@@ -584,11 +585,11 @@ function MasterModal({ a11y, item, onOpen, onClose }) {
           {burst(SPARKS, false)}
         </div>
         <div style={{ ...msEye(a11y), color: c.gold }}>Главная награда</div>
-        <h2 style={{ margin: "6px 0 8px", fontFamily: SERIF, fontWeight: 700, fontSize: a11y ? 26 : 25, lineHeight: 1.18, color: c.text, textWrap: "balance" }}>{title}</h2>
-        <p style={{ margin: "0 0 16px", fontSize: a11y ? 16 : 15, lineHeight: 1.5, color: a11y ? c.sub : "#CFC2A4" }}>{"Роль пройдена, 5\u00A0золотых тем, серия 14\u00A0дней и 10\u00A0значков. Коллеги увидят знак мастера у\u00A0твоего имени."}</p>
-        <button type="button" className="sa-btn" data-lens-btn="main" onClick={once(onOpen)} style={{ ...msPrimary, width: "100%", minHeight: 52, fontSize: a11y ? 17 : 16 }}>Сертификат мастера ›</button>
+        <h2 style={{ margin: "6px 0 8px", fontFamily: SERIF, fontWeight: 700, fontSize: bigText() ? 26 : 25, lineHeight: 1.18, color: c.text, textWrap: "balance" }}>{title}</h2>
+        <p style={{ margin: "0 0 16px", fontSize: bigText() ? 16 : 15, lineHeight: 1.5, color: a11y ? c.sub : "#CFC2A4" }}>{"Роль пройдена, 5\u00A0золотых тем, серия 14\u00A0дней и 10\u00A0значков. Коллеги увидят знак мастера у\u00A0твоего имени."}</p>
+        <button type="button" className="sa-btn" data-lens-btn="main" onClick={once(onOpen)} style={{ ...msPrimary, width: "100%", minHeight: 52, fontSize: bigText() ? 17 : 16 }}>Сертификат мастера ›</button>
         <button type="button" className="sa-btn" data-sa-back="" onClick={once(onClose)}
-          style={{ display: "block", width: "100%", minHeight: 44, marginTop: 4, border: 0, background: "none", cursor: "pointer", color: a11y ? c.sub : "#CFC2A4", fontFamily: BODY, fontSize: a11y ? 16 : 15, fontWeight: "bold" }}>Позже</button>
+          style={{ display: "block", width: "100%", minHeight: 44, marginTop: 4, border: 0, background: "none", cursor: "pointer", color: a11y ? c.sub : "#CFC2A4", fontFamily: BODY, fontSize: bigText() ? 16 : 15, fontWeight: "bold" }}>Позже</button>
       </div>
     </div>
   );

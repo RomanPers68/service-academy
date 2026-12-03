@@ -337,7 +337,7 @@ if (want("MOMENT")) {
 if (want("LIGHT")) {
   const { ctx, page } = await open({ who: "maria" });
   await closeBadge(page);
-  await page.getByText("Для чтения").first().click(); await page.waitForTimeout(1300);
+  await page.getByText("Для чтения").first().click(); await page.waitForTimeout(1300); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */
   await nav(page, "roleSelect", 1200);
   const g = await page.evaluate(() => {
     const st = document.querySelector("[data-now-stub]"), bar = document.querySelector('[data-track-chip="bar"]');

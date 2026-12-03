@@ -57,7 +57,7 @@ async function open({ who = "anna", light = false, width = 390, height = 844, ho
     localStorage.setItem("__demo_t", JSON.stringify({ off: new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, 0, 0).getTime() - real, at: real })); }, hour);
   await page.goto(URL0, { waitUntil: "load" });
   await ready(page, errs);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 // другой человек демо в том же окне: сервер (и фото на телефоне) остаются

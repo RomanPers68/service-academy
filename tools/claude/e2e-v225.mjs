@@ -265,7 +265,7 @@ if (want("COVER")) {
     await page.goto(LOCAL, { waitUntil: "load" });
     await page.evaluate(() => { localStorage.clear(); localStorage.setItem("__demo_who", "anna"); });
     await page.goto(LOCAL, { waitUntil: "load" }); await ready(page, errs);
-    if (light) { await page.getByText("Для чтения").first().click(); await page.waitForTimeout(900); }
+    if (light) { await page.getByText("Для чтения").first().click(); await page.waitForTimeout(900); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
     await nav(page, "home", 2200);
     const r = await until(async () => { const x = await measure(page); return x && !x.noimg ? x : false; }, 8000);
     const tag = "COVER " + width + (light ? " светлая" : "");

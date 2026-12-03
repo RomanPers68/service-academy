@@ -7,6 +7,7 @@
 //    «Путь мастера» — чипом рядом со свечой и стаканом, вместо карточки v40 под треком.
 // Вид в браузере (обе темы, 320 и 390 px) — /home/claude/preview/e2e-v41.mjs.
 import { describe, it, expect } from "vitest";
+import { asRead } from "./_legacy-read.js";   // v237: «Для чтения» как было — светлая тема с крупным текстом
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { readFileSync, readdirSync } from "node:fs";
@@ -140,7 +141,7 @@ describe("v41: «Шаг дня» — строкой в карточке трек
     expect(R(h(StepLine, { step: null }))).toBe("");
   });
   it("светлая тема: надпись 13,5 px курсивом (v73; была метка 11 px), дело 14 px; последнее слово не остаётся одно на строке", () => {
-    const html = R(h(StepLine, { a11y: true, step: STEP, onStep: noop }));
+    const html = asRead(true, () => R(h(StepLine, { a11y: true, step: STEP, onStep: noop })));
     expect(html).toMatch(/font-style:italic;font-weight:normal;font-size:13\.5px;letter-spacing:0\.1px;text-transform:none/);
     expect(html).toMatch(/font-size:14px;line-height:1\.25;color:#2A1F0E/);
     const raw = renderToString(h(StepLine, { a11y: true, step: STEP, onStep: noop }));

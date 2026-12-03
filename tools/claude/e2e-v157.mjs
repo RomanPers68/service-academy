@@ -50,7 +50,7 @@ async function open({ who = "anna", light = false, width = 390, height = 844, ho
     const g = [...document.querySelectorAll("#demo-tgchat button, #demo-tgchat [role=button]")].find((x) => /Готово/.test(x.textContent)); if (g) g.click(); }, 150); });
   await page.addStyleTag({ content: "#demo-tg{display:none!important}" });
   if (noSched) await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^sa_sched_(cache|bg)_/.test(k)) localStorage.removeItem(k); });
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 const nav = async (page, s, ms = 1800) => { await page.evaluate((n) => window.__saNav && window.__saNav(n), s); await page.waitForTimeout(ms);

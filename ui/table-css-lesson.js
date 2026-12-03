@@ -247,25 +247,25 @@ export const TABLE_LESSON_CSS = pcss`
 
 /* v40: светлая тема «Для чтения» — мелкий текст крупнее: подписи — от 13 px, метки курсивом (v73) — на 0,5 px
    крупнее тёмной темы, цифры в чипах — 11 px. Тёмная тема — как была. Чек остаётся «кассовым» (моноширинный 12,5 px) */
-html.sa-light .tb-host-t span{font-size:13px}
-html.sa-light .tb-k{font-size:13.5px}
-html.sa-light .tb-k span{font-size:13px}
-html.sa-light .tb-chip{font-size:11px;letter-spacing:.6px}
-html.sa-light .tb-where{font-size:13.5px}
-html.sa-light .tb-who,html.sa-light .tb-note .na,html.sa-light .tb-claim .na,html.sa-light .tb-peek .ey{font-size:13.5px}
-html.sa-light .tb-myth small{font-size:13px}
-html.sa-light .tb-autohint{font-size:13px}
-html.sa-light .tb-spare,html.sa-light .tb-spare small{font-size:13px}
-html.sa-light .tb-say .mic-row span,html.sa-light .tb-heard{font-size:13px}
+html.sa-big .tb-host-t span{font-size:13px}
+html.sa-big .tb-k{font-size:13.5px}
+html.sa-big .tb-k span{font-size:13px}
+html.sa-big .tb-chip{font-size:11px;letter-spacing:.6px}
+html.sa-big .tb-where{font-size:13.5px}
+html.sa-big .tb-who,html.sa-big .tb-note .na,html.sa-big .tb-claim .na,html.sa-big .tb-peek .ey{font-size:13.5px}
+html.sa-big .tb-myth small{font-size:13px}
+html.sa-big .tb-autohint{font-size:13px}
+html.sa-big .tb-spare,html.sa-big .tb-spare small{font-size:13px}
+html.sa-big .tb-say .mic-row span,html.sa-big .tb-heard{font-size:13px}
 /* подсказка «Проговори фразу вслух…» (без микрофона) — размер задан в ui/table.jsx прямо в разметке */
-html.sa-light .tb-say>div:not([class]){font-size:13px!important}
-html.sa-light .tb-recap h4{font-size:13.5px}
-html.sa-light .tb-recap .s{font-size:13px}
-html.sa-light .r-brand{font-size:11px;letter-spacing:2.6px}
-html.sa-light .r-note,html.sa-light .r-by{font-size:13px}
-html.sa-light .r-stamp{font-size:11px;letter-spacing:1.6px}
-html.sa-light .r-week small{font-size:11px;letter-spacing:0}
-html.sa-light .r-topics li button{font-size:13px}
+html.sa-big .tb-say>div:not([class]){font-size:13px!important}
+html.sa-big .tb-recap h4{font-size:13.5px}
+html.sa-big .tb-recap .s{font-size:13px}
+html.sa-big .r-brand{font-size:11px;letter-spacing:2.6px}
+html.sa-big .r-note,html.sa-big .r-by{font-size:13px}
+html.sa-big .r-stamp{font-size:11px;letter-spacing:1.6px}
+html.sa-big .r-week small{font-size:11px;letter-spacing:0}
+html.sa-big .r-topics li button{font-size:13px}
 
 @keyframes tbPop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes tbShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}

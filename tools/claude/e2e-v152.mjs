@@ -51,7 +51,7 @@ async function prep(page, errs, light) {
   await page.evaluate(() => { setInterval(() => { const b = document.querySelector("[data-ms-moment] [data-sa-back], .ms-toast [data-lens-x]"); if (b) b.click();
     const g = [...document.querySelectorAll("#demo-tgchat button, #demo-tgchat [role=button]")].find((x) => /Готово/.test(x.textContent)); if (g) g.click(); }, 150); });
   await page.addStyleTag({ content: "#demo-tg{display:none!important}" });
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   await page.evaluate(() => {
     const f = window.fetch; window.__gaps = []; window.__web = []; window.__chat = 0; window.__webFail = false; window.__answerFail = false; window.__opened = [];
     window.open = (u) => { window.__opened.push(String(u)); return null; };

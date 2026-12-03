@@ -50,7 +50,7 @@ async function open({ who = "roman", light = false, width = 440, height = 956, f
   await page.evaluate(([w, f]) => { localStorage.clear(); sessionStorage.clear(); localStorage.setItem("__demo_who", w); for (const [k, v] of Object.entries(f)) localStorage.setItem(k, v); }, [who, flags]);
   await page.goto(URL0, { waitUntil: "load" });
   await ready(page, errs);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1100); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1100); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 // другой человек в той же вкладке: сервер демо (и правки справочника в нём) остаётся

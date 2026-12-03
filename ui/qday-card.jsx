@@ -4,6 +4,7 @@
 // v89 (Доп. 402): отвеченный вопрос не висит на главной. Разбор виден, пока ты на главной (App держит карточку, только
 // если ответ дан сейчас); «Понятно» (onHide) убирает её сразу. Ушёл с главной, перезапустил, ответил в Telegram —
 // карточки нет до завтрашнего вопроса.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate, onActivate } from "../lib/utils";
@@ -47,11 +48,11 @@ export function QdayCard({ a11y, data, busy = false, err = "", onAnswer, onMista
   return (
     <div data-qday-card={done ? (it.correct ? "ok" : "bad") : "ask"} data-lens-card="" style={{ margin: "0 14px 10px", borderRadius: 18, padding: "12px 14px 13px", fontFamily: "Georgia, serif", ...c.card }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-        <span style={{ ...labelStyle(a11y ? 14.5 : 13.5), color: c.gold }}>Вопрос дня</span>
+        <span style={{ ...labelStyle(bigText() ? 14.5 : 13.5), color: c.gold }}>Вопрос дня</span>
         {it.t ? <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: c.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>· {it.t}</span> : <span style={{ flex: 1 }} />}
         {streak ? <span data-qday-streak={data.streak} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12, color: c.gold, whiteSpace: "nowrap" }}><Flame color={c.gold} size={13} />{streak}</span> : null}
       </div>
-      <div data-qday-q="" style={{ fontSize: a11y ? 16.5 : 15.5, lineHeight: 1.35, color: c.text, marginBottom: 10 }}>{it.q}</div>
+      <div data-qday-q="" style={{ fontSize: bigText() ? 16.5 : 15.5, lineHeight: 1.35, color: c.text, marginBottom: 10 }}>{it.q}</div>
       <div role="group" aria-label="Варианты ответа" style={{ display: "flex", flexDirection: "column", gap: 7 }}>
         {it.o.map((o, i) => {
           const right = done && i === Number(it.c), mine = done && i === it.answer, wrong = mine && !it.correct;

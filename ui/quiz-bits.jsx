@@ -5,6 +5,7 @@
 // бусины прогресса (верно — золото, ошибка — красная), правило словами на первом вопросе и буквы у ответов.
 // Правила НЕ менялись — те же, что в App.jsx (handleQuiz) и на экране результата: третья ошибка завершает
 // тест, зачёт — от 70% верных.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, RED, GREEN, CREAM, INK, MUTED_3, labelStyle } from "./tokens";
@@ -126,7 +127,7 @@ export function OptLetter({ i, state = null, light = false }) {
 export function QuizMeta({ n, step, light = false }) {
   const { need } = quizRule(n);
   // v73 (Доп. 386): подпись курсивом в обычном регистре (было: моноширинный капс)
-  const label = labelStyle(light ? 14.5 : 13.5);
+  const label = labelStyle(bigText() ? 14.5 : 13.5);
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
       <span data-quiz-step style={{ ...label, color: light ? "#6B5536" : MUTED_3 }}>Вопрос {Math.min(n, step + 1)} из {n}</span>
@@ -141,7 +142,7 @@ export function QuizRuleNote({ n, light = false, self = false }) {
     <div data-quiz-rule role="note" data-lens-edge="" style={{ display: "flex", gap: 10, alignItems: "flex-start", margin: "12px 0 4px", padding: "10px 12px", borderRadius: 12,
       background: light ? pcolor("rgba(139,106,48,0.07)") : pcolor("rgba(214,178,102,0.07)"), boxShadow: "inset 0 0 0 1px " + (light ? pcolor("rgba(139,106,48,0.22)") : pcolor("rgba(214,178,102,0.20)")) }}>
       <span style={{ marginTop: 1 }}><Plate ok light={light} /></span>
-      <span style={{ fontSize: light ? 15 : 13, lineHeight: 1.5, color: light ? INK : CREAM, opacity: light ? 0.9 : 0.86 }}>{rulePhrase(n, self)}</span>
+      <span style={{ fontSize: bigText() ? 15 : 13, lineHeight: 1.5, color: light ? INK : CREAM, opacity: light ? 0.9 : 0.86 }}>{rulePhrase(n, self)}</span>
     </div>
   );
 }

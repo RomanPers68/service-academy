@@ -8,6 +8,7 @@
 //   • Гид по приложению: кнопки темы — названиями плиток v40, новый пункт «Путь мастера», значки в отчёте.
 // В браузере: /home/claude/preview/e2e-v40-editor.mjs (проба), e2e-table.mjs и e2e-table2.mjs (сотрудник).
 import { describe, it, expect } from "vitest";
+import { asRead } from "./_legacy-read.js";   // v237: «Для чтения» как было — светлая тема с крупным текстом
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -161,9 +162,9 @@ describe("подсказка без микрофона: размер — как 
   it("светлая тема — 13 px, как правило html.sa-light; тёмная — 12,5 px, как было", async () => {
     const { TablePractice } = await tp();
     const css = read("ui/table-css-lesson.js");
-    const m = css.match(/html\.sa-light \.tb-say>div:not\(\[class\]\)\{font-size:([\d.]+)px!important\}/);
+    const m = css.match(/html\.sa-big \.tb-say>div:not\(\[class\]\)\{font-size:([\d.]+)px!important\}/);   // v237: крупный текст — html.sa-big
     expect(!!m).toBe(true);
-    const size = (a11y) => (P(TablePractice, RIGHT, { a11y }).match(/<div style="font-size:([\d.]+)px;color:var\(--sub\);margin:0 0 10px;line-height:1.45">Проговори фразу вслух/) || [])[1];
+    const size = (a11y) => asRead(a11y, () => (P(TablePractice, RIGHT, { a11y }).match(/<div style="font-size:([\d.]+)px;color:var\(--sub\);margin:0 0 10px;line-height:1.45">Проговори фразу вслух/) || [])[1]);
     expect(size(true)).toBe(m[1]);
     expect(size(false)).toBe("12.5");
   });

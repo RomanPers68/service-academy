@@ -97,7 +97,7 @@ async function open({ who = "anna", light = false, cards = true, width = 393, he
   // демо готовит телефон заново (boot.js, seed) — выбор и место в уроке ставим уже после
   await page.evaluate(([s, p, k, uk]) => { if (s) localStorage.setItem(k + uk, JSON.stringify(s)); if (p) localStorage.setItem("sa_card_pos" + uk, JSON.stringify(p)); },
     [seen, pos, SEEN_KEY, ANNA]);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 const lesson = async (page, id, ms = 1600) => { const r = await page.evaluate((x) => (window.__saLesson ? window.__saLesson(x) : false), id); await page.waitForTimeout(ms); return r; };

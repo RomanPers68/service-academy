@@ -120,7 +120,7 @@ async function open({ who = "anna", light = false, width = 440, height = 956, ho
   await page.evaluate(() => new Promise((r) => { const q = indexedDB.deleteDatabase("sa_photos"); q.onsuccess = q.onerror = q.onblocked = () => r(); }));
   await page.goto(URL0, { waitUntil: "load" });
   await ready(page, errs); await page.waitForTimeout(wait);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 // приложение закрыли и открыли на том же телефоне: память пуста, телефон (IndexedDB, localStorage) прежний

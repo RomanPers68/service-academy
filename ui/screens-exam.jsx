@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
@@ -309,9 +310,9 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
         </button>
         <button type="button" onClick={shareText} className="sa-btn" data-lens-btn="soft" data-cert-sharetext=""
           style={{ ...wide, minHeight:46, padding:"0 14px", borderRadius:14, border:`1px solid ${color}55`, background:"transparent", color: T.para?.color || "#C8B898", fontWeight:"bold", fontFamily:"Georgia, serif", fontSize:14, cursor:"pointer" }}>Поделиться текстом</button>
-        {sent ? <p role="status" data-cert-sent="" style={{ margin:0, textAlign:"center", fontFamily:"Georgia, serif", fontSize: a11y ? 14 : 13.5, color: T.para?.color || "#C8B898" }}>{sent}</p> : null}
+        {sent ? <p role="status" data-cert-sent="" style={{ margin:0, textAlign:"center", fontFamily:"Georgia, serif", fontSize: bigText() ? 14 : 13.5, color: T.para?.color || "#C8B898" }}>{sent}</p> : null}
         <button type="button" onClick={onExit} className="sa-btn" data-cert-done-btn=""
-          style={{ minHeight:44, padding:"0 24px", border:0, background:"none", cursor:"pointer", color: a11y ? "#5E4E30" : "rgba(243,233,210,0.8)", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize: a11y ? 15.5 : 15 }}>Готово</button>
+          style={{ minHeight:44, padding:"0 24px", border:0, background:"none", cursor:"pointer", color: a11y ? "#5E4E30" : "rgba(243,233,210,0.8)", fontFamily:"Georgia, serif", fontWeight:"bold", fontSize: bigText() ? 15.5 : 15 }}>Готово</button>
       </div>
       {pvEl && typeof document !== "undefined" && document.body ? createPortal(pvEl, document.body) : pvEl}
     </div>
@@ -398,7 +399,7 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
                   <div style={{ color, fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14 }}>{r.label}</div>
                   <div data-cert-status="" style={{ ...T.modSub, fontSize:12.5, color: passed && expired ? redC : passed && expiring ? amber : T.modSub.color }}>{statusLine}</div>
                 </div>
-                {onPath && (path.done > 0 || mine) ? <div data-cert-pct="" aria-hidden="true" style={{ flexShrink:0, color, fontFamily:"Georgia, serif", fontWeight:"bold", fontSize: a11y ? 15 : 14 }}>{path.pct}%</div> : null}
+                {onPath && (path.done > 0 || mine) ? <div data-cert-pct="" aria-hidden="true" style={{ flexShrink:0, color, fontFamily:"Georgia, serif", fontWeight:"bold", fontSize: bigText() ? 15 : 14 }}>{path.pct}%</div> : null}
               </div>
               {onPath && (path.done > 0 || mine) ? (
                 <div data-cert-bar="" role="progressbar" aria-label={"Пройдено уроков: " + r.label} aria-valuemin={0} aria-valuemax={path.total} aria-valuenow={path.done}
@@ -407,7 +408,7 @@ export function CertificatesScreen({ T, a11y, profile, completedRoles = new Set(
                 </div>
               ) : null}
               {onPath && mine ? (
-                <div data-cert-left="" style={{ ...T.modSub, fontSize: a11y ? 13.5 : 13, lineHeight:1.45, color: T.modSub.color }}>
+                <div data-cert-left="" style={{ ...T.modSub, fontSize: bigText() ? 13.5 : 13, lineHeight:1.45, color: T.modSub.color }}>
                   {/* «ещё 78 уроков» — не разрываем строку внутри */}
                   {`Экзамен откроется, когда пройдёшь весь трек: ещё\u00A0${left}\u00A0${plural(left, "урок", "урока", "уроков")}.`}
                 </div>

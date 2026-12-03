@@ -3,6 +3,7 @@
 // «Для чтения» — мелкий текст от 13 px (метки — от 11 px). Здесь — разметка и стили; размеры на экране,
 // перекрытия и обе темы на 320–430 px — в браузере: /home/claude/preview/e2e-v40-visual.mjs.
 import { describe, it, expect } from "vitest";
+import { asRead } from "./_legacy-read.js";   // v237: «Для чтения» как было — светлая тема с крупным текстом
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -105,7 +106,7 @@ describe("v40: стили", () => {
     expect(num(TABLE_CSS, /\.tbm-act\{[^}]*min-height:(\d+)px/)).toBeGreaterThanOrEqual(52);
     expect(TABLE_CSS).toMatch(/\.tbm-act-t\{font-size:15\.5px;font-weight:700/);
     expect(TABLE_CSS).toMatch(/\.tbm-act-s\{font-size:12\.5px/);
-    expect(TABLE_CSS).toContain("html.sa-light .tbm-act-s{font-size:13px");
+    expect(TABLE_CSS).toContain("html.sa-big .tbm-act-s{font-size:13px");   // v237: крупный текст — html.sa-big
     expect(TABLE_CSS).toMatch(/\.tbm-act-ic\{[^}]*border-radius:50%/);
     // «Погреб тем ›» — капсула 36 px, 14 px; свежесть — 14,5 px курсивом (v73: был моноширинный капс 12,5 px), цвета прежние
     expect(num(TABLE_CSS, /\.tbm-cellar\{[^}]*min-height:(\d+)px/)).toBeGreaterThanOrEqual(36);
@@ -151,7 +152,8 @@ describe("v40: стили", () => {
     const { TABLE_CSS } = await import("../ui/table-css");
     const { TABLE_LESSON_CSS } = await import("../ui/table-css-lesson");
     const css = TABLE_CSS + TABLE_LESSON_CSS;
-    const light = (sel) => num(css, new RegExp("html\\.sa-light " + sel.replace(/\./g, "\\.") + "[,{][^}]*font-size:([\\d.]+)px"));
+    // v237 (Доп. 563): крупный текст — отдельно от темы, правила размеров — под html.sa-big
+    const light = (sel) => num(css, new RegExp("html\\.sa-big " + sel.replace(/\./g, "\\.") + "[,{][^}]*font-size:([\\d.]+)px"));
     for (const s of [".tbm-s", ".tbp-peek span", ".tbp-pin-t", ".tb-host-t span", ".tb-k span", ".tb-myth small", ".tb-autohint", ".tb-heard", ".tb-recap .s", ".r-note", ".r-by", ".r-topics li button"]) expect([s, light(s)]).toEqual([s, 13]);
     for (const s of [".tbm-eyebrow", ".tbm-mk .nm", ".tbm-ck", ".tbm-kchip", ".tbm-foot", ".tbm-sealnote", ".tb-k", ".tb-chip", ".tb-where", ".tb-who", ".tb-spare", ".tb-recap h4", ".r-brand", ".r-stamp", ".r-week small"]) expect([s, light(s) >= 11]).toEqual([s, true]);
     // тёмная — прежние размеры
@@ -170,7 +172,7 @@ describe("v40: стили", () => {
     const { c, q } = doneOf(S0);
     const props = { T, modules: [S0, S1], completed: c, quizDone: q, marks: { fresh: { s0: { t: Date.now() - 40 * 864e5, n: 0 } }, credit: {}, gold: {} },
       onBack: noop, onOpenTopic: noop, onRefresh: noop, onGold: noop, onCredit: noop, onFreshAll: noop, onProbe: noop, probeCount: 2 };
-    const lt = R(h(CellarScreen, { ...props, a11y: true })), dk = R(h(CellarScreen, { ...props, a11y: false }));
+    const lt = asRead(true, () => R(h(CellarScreen, { ...props, a11y: true }))), dk = R(h(CellarScreen, { ...props, a11y: false }));
     expect(lt).not.toMatch(/font-size:(11\.5|12\.5)px|font:700 12\.5px/);
     expect(lt).toMatch(/font-size:13px/);
     expect(dk).toMatch(/font-size:11\.5px/);

@@ -1,3 +1,4 @@
+import { bigText, setTextSize, TEXT_EVENT, applyTextClass } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -139,7 +140,7 @@ function ScreenLoader({ T }) {
   };
   // Режим «для чтения»: реальные тексты там крупнее (заголовки 19, абзацы 15),
   // поэтому и полоски-заготовки выше — контент не «прыгает» после загрузки.
-  const up = T.a11y ? 3 : 0;
+  const up = bigText() ? 3 : 0;
   const line = (w, h = 12, last = false) => ({ height: h + up, width: w, borderRadius: 7, marginBottom: last ? 0 : 10 + up / 2 });
   const later = (i) => ({ animationDelay: (i * 0.09) + "s" });
   const headW = ["62%", "48%", "70%"], tailW = ["76%", "84%", "58%"];
@@ -157,7 +158,7 @@ function ScreenLoader({ T }) {
         </div>
       ))}
       <div className="sa-pagein" style={{ textAlign: "center", marginTop: 22, ...later(4) }}>
-        <span className="sa-pulse" style={{ color: T.a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontFamily: "Georgia, serif", fontSize: T.a11y ? 15 : 14, letterSpacing: 3 }}>SA</span>
+        <span className="sa-pulse" style={{ color: T.a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), fontFamily: "Georgia, serif", fontSize: bigText() ? 15 : 14, letterSpacing: 3 }}>SA</span>
       </div>
     </div>
   );
@@ -260,8 +261,8 @@ function WelcomeIntro({ T, a11y, isAdmin, canHire, onClose }) {
           <div className="sa-pop" style={{ width: 58, height: 58, borderRadius: 29, display: "flex", alignItems: "center", justifyContent: "center",
               background: pcolor("rgba(200,169,110,0.12)"), border: `1px solid ${gold}55`, animationDelay: "0.08s" }}>{card.icon(gold)}</div>
         </div>
-        <div style={{ color: T.lessHeadTitle?.color || "#F0E8D8", fontFamily: ACCENT_SERIF, fontSize: a11y ? 21 : 19, fontWeight: "bold", textAlign: "center", marginBottom: 10 }}>{card.title}</div>
-        <div style={{ color: T.modSub?.color || "#C8B898", fontSize: a11y ? 15 : 13.5, lineHeight: 1.7, textAlign: "center", marginBottom: 18 }}>{card.text}</div>
+        <div style={{ color: T.lessHeadTitle?.color || "#F0E8D8", fontFamily: ACCENT_SERIF, fontSize: bigText() ? 21 : 19, fontWeight: "bold", textAlign: "center", marginBottom: 10 }}>{card.title}</div>
+        <div style={{ color: T.modSub?.color || "#C8B898", fontSize: bigText() ? 15 : 13.5, lineHeight: 1.7, textAlign: "center", marginBottom: 18 }}>{card.text}</div>
         <div style={{ display: "flex", justifyContent: "center", gap: 7, marginBottom: 18 }}>
           {cards.map((_, i) => (
             <span key={i} style={{ width: i === idx ? 20 : 7, height: 7, borderRadius: 4,
@@ -357,7 +358,7 @@ function AiFab({ a11y, onClick, screen }) {
 }
 import { injectStyles } from "./ui/css";
 import { MM, Mm, ROLE_SVG, UI_SVG, POS_SVG, MOD_SVG, MARKER_RE, GAME_SVG } from "./ui/icons";
-import { S, A, ACCENT_SERIF } from "./ui/styles";
+import { S, A, ACCENT_SERIF, themeOf } from "./ui/styles";
 import { NewPageBanner } from "./ui/guestbook-lite";
 import { weeklyDialogueIdFrom, weeklyLessonId } from "./data/reviews";
 import { Confetti, TimerBar, SayAloud } from "./ui/widgets";
@@ -588,6 +589,9 @@ function ServiceAcademy() {
   // v59 (Доп. 372): «Тема как в системе» — светлая тема телефона/Telegram включает «Для чтения» (lib/theme.js)
   const [themeAuto, setThemeAutoState] = useState(() => themeAutoOn());
   const [a11y, setA11yState] = useState(() => { try { return themeAutoOn() ? systemLight() : localStorage.getItem("sa_a11y") === "1"; } catch (e) { return false; } });
+  // v237 (Доп. 563): размер текста — своё состояние, не тема: «Крупный» — размеры прежнего «Для чтения» в любой теме
+  const [big, setBig] = useState(() => bigText());
+  useEffect(() => { applyTextClass(); const on = () => setBig(bigText()); window.addEventListener(TEXT_EVENT, on); return () => window.removeEventListener(TEXT_EVENT, on); }, []);
   const setA11y = useCallback((v) => { setA11yState(v); setThemeAuto(false); setThemeAutoState(false); }, []);   // выбор руками снимает автоматику
   const setAutoTheme = useCallback((on) => { setThemeAuto(on); setThemeAutoState(on); if (on) setA11yState(systemLight()); }, []);
   useEffect(() => { if (!themeAuto) return undefined; return watchSystemTheme((light) => setA11yState(light)); }, [themeAuto]);
@@ -2745,7 +2749,8 @@ function ServiceAcademy() {
   ).map(p => ({ ...p, avg: Math.round(p.sum / p.total) })).sort((a, b) => b.avg - a.avg), [scores]);
 
   // v50 (Доп. 363): телефон лёжа — шапки экранов ниже: сверху нет строки состояния, а высоты экрана мало
-  const T0 = a11y ? A : S;
+  // v237 (Доп. 563): тема (a11y) и размер текста (big) — отдельно; «как было» — те же S и A
+  const T0 = themeOf(a11y, big);
   const T = useMemo(() => (vp.short ? { ...T0, modHead: { ...T0.modHead, padding: "14px 18px 12px" },
     lessHead: { ...T0.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T0.homeHead, padding: "14px 18px 8px" } } : T0), [T0, vp.short]);
 
@@ -3477,6 +3482,17 @@ function ServiceAcademy() {
                 {GAME_SVG.search(a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"), 13)}
               </button>
             ) : null}
+            {/* v237 (Доп. 563): кисть «Внешний вид» — рядом с поиском, «Для чтения» на месте (владелец: «Кисточка рядом»). Там же,
+                где поиск: в тесте, на экзамене и у кандидата её нет (уход с экрана посреди проверки), строка не меняет высоту;
+                на самом «Внешнем виде» не нужна */}
+            {profile && !["search", "exam", "certificate", "candidate", "appearance"].includes(screen) && !(screen === "lesson" && activeLesson && activeLesson.type === "quiz") ? (
+              <button className="sa-btn sa-hit" data-top-brush data-lens="disc" aria-label="Внешний вид: цвет, тема, размер текста, вид" onClick={() => { vibrate("light"); navigate("appearance"); }}
+                style={{ width: 28, height: 26, marginRight: 10, borderRadius: 11, border: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0,
+                  background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
+                  boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 1px 0 rgba(255,255,255,0.8)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 1px 0 rgba(255,255,255,0.16)") }}>
+                {UI_SVG.brush(a11y ? pcolor("#6B4E1A") : pcolor("#D2A85A"), 16)}
+              </button>
+            ) : null}
             <button style={{ ...T.a11yBtn,
               // Капелька-канон (рецепт AI-кнопки): золото вместо светофора
               background: a11y ? pcolor("rgba(139,106,48,0.12)") : pcolor("rgba(200,169,110,0.10)"),
@@ -3484,7 +3500,7 @@ function ServiceAcademy() {
               boxShadow: a11y
                 ? pcss("inset 0 0 0 1px rgba(139,106,48,0.5), inset 0 0 14px rgba(255,255,255,0.4), inset 0 1px 0 rgba(255,255,255,0.8)")
                 : pcss("inset 0 0 0 1px rgba(214,178,102,0.40), inset 0 0 14px rgba(255,230,170,0.10), inset 0 1px 0 rgba(255,255,255,0.16)") }}
-              onClick={() => setA11y(!a11y)} aria-label={a11y ? "Тёмная тема" : "Для чтения: светлая тема и крупный текст"}>
+              onClick={() => setA11y(!a11y)} aria-label={a11y ? "Тёмная тема" : "Для чтения: светлая тема"}>
               <span style={{ display:"inline-flex", alignItems:"center", gap:5 }}>{a11y ? UI_SVG.moon("currentColor", 12) : UI_SVG.eye("currentColor", 12)}<span className="sa-topbar-lbl">{a11y ? "Тёмная" : "Для чтения"}</span></span>
             </button>
           </div>
@@ -3590,7 +3606,7 @@ function ServiceAcademy() {
           </div>, document.body) : null}
         {/* v114 (Доп. 427): вкладки «Смена», «Команда», «Я» — без общего въезда экрана: их карточки въезжают сами, все разом
             (раньше экран въезжал целиком, а карточки ещё и по очереди — «как будто подгружается», владелец, 30.10) */}
-        <div key={screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d"))} className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>
+        <div key={screen + (screen === "candidate" ? "" : (a11y ? "|r" : "|d") + (big ? "+" : ""))} className={HUB_TABS.includes(screen) ? undefined : "sa-pagein"}>
         {screen === "login" && <Suspense fallback={<ScreenLoader T={S} />}><CodeLoginScreen T={S} onSuccess={handleLogin} /></Suspense>}
         {/* ── Книга отзывов ── */}
         {screen === "guestbook" && <Suspense fallback={<ScreenLoader T={T} />}><GuestBookScreen T={T} a11y={a11y} profile={profile} role={role} completed={completed} quizDone={quizDone} examResults={examResults} practiceStars={practiceStars} focusId={bookFocus} onBack={() => { setBookFocus(null); goBack(); }} onWeekly={() => navigate("weeklyGuest")} /></Suspense>}
@@ -3669,7 +3685,7 @@ function ServiceAcademy() {
         {/* v167 (Доп. 492): редактор справочника — только владелец (сервер проверяет то же: этап 53) */}
         {screen === "refEditor" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><RefEditorScreen T={T} a11y={a11y} profile={profile} startId={refEdit} onBack={() => goBack("reference")} /></Suspense>}
         {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} onAppearance={() => navigate("appearance")} /></Suspense>}
-        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} onBack={() => goBack("profile")} /></Suspense>}
+        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} onA11y={setA11y} onBig={setTextSize} onBack={() => goBack("profile")} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {
@@ -3959,7 +3975,7 @@ function ServiceAcademy() {
               : pairInfo && pairInfo.invites && pairInfo.invites.length ? "Тебя зовут в пару. Ответь" : "Общая серия с напарником или наставником",
             badge: pairInfo && pairInfo.invites && pairInfo.invites.length ? String(pairInfo.invites.length) : null, onClick:() => { vibrate("light"); setPairOpen(true); } },
           CERTIFICATES_ENABLED && { key:"cert", group:"Итоги и документы", icon:"cert", label:"Сертификаты", sub:"Пройденные роли с печатью", onClick:() => navigate("certificates") },
-          { key:"acc", group:"Помощь и настройки", icon:"profile", label:"Аккаунт и настройки", sub:"Цвет и вид, «Для чтения», карта обучения, выход", onClick:() => navigate("profile") },
+          { key:"acc", group:"Помощь и настройки", icon:"profile", label:"Аккаунт и настройки", sub:"Цвет, текст и вид, «Для чтения», карта обучения, выход", onClick:() => navigate("profile") },
           { key:"roles", group:"Мой путь", icon:"roles", label:"Мои роли", sub:"Сменить трек или открыть новый", onClick:() => navigate("roleSelect") },
           { ...offlineHelp, group:"Помощь и настройки" },
         ]} groupOrder={["Мой путь", "Итоги и документы", "Вместе", "Помощь и настройки"]} compactGroups={true} fold hubId="me" /* v110: группы кнопками */ /></div>}
@@ -4075,7 +4091,7 @@ function ServiceAcademy() {
                 : "inset 0 1px 0 rgba(255,255,255,0.10), 0 10px 30px rgba(0,0,0,0.5)" }}>
             <span className="sa-pulse" style={{ display: "flex", flexShrink: 0 }}>{UI_SVG.target(a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"), 18)}</span>
             <div onClick={() => closeMistakeHint(true)} {...onActivate(() => closeMistakeHint(true))}
-              style={{ flex: 1, cursor: "pointer", color: T.modSub?.color || "#C8B898", fontSize: a11y ? 14 : 12.5, lineHeight: 1.5 }}>
+              style={{ flex: 1, cursor: "pointer", color: T.modSub?.color || "#C8B898", fontSize: bigText() ? 14 : 12.5, lineHeight: 1.5 }}>
               Появились вопросы на повторение. Загляни в «Работу над ошибками»
             </div>
             <button className="sa-btn" onClick={() => closeMistakeHint(false)}

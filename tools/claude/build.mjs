@@ -28,7 +28,7 @@ await esbuild.build({
         if (!src.includes(anchor)) throw new Error("preview-nav: якорь не найден");
         // v190: и где сейчас приложение, история «назад», шаг назад так же, как кнопка «Назад» Telegram
         src = src.replace(anchor, '  if (typeof window !== "undefined") { window.__saNav = navigate; window.__saScreen = () => screenRef.current; window.__saStack = () => navRef.current.slice();'
-          + ' window.__saBack = () => { if (!clickScreenBack()) goBack(); }; }\n' + anchor);
+          + ' window.__saBack = () => { if (!clickScreenBack()) goBack(); }; window.__saTextSize = setTextSize; }\n' + anchor);
         return { contents: src, loader: "jsx" };
       });
     },

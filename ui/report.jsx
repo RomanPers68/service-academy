@@ -137,7 +137,7 @@ html.sa-light .rp-flags.ok .t{color:#28603D}
 html.sa-light .rp-bar,html.sa-light .rp-day .col{background:rgba(120,90,30,.12)}
 html.sa-light .rp-weak,html.sa-light .rp-li{border-color:rgba(150,112,40,.2)}
 html.sa-light .rp-master{color:#7A5D2A}
-html.sa-light .rp-ms span{background:rgba(255,252,244,.6);border-color:rgba(150,112,40,.3);color:#2A1F0E;font-size:13px}
+html.sa-light .rp-ms span{background:rgba(255,252,244,.6);border-color:rgba(150,112,40,.3);color:#2A1F0E}html.sa-big .rp-ms span{font-size:13px}
 html.sa-light .rp-ms span em{color:#6B5B40}
 html.sa-light .rp-ms .t1 i{background:#A0663A}html.sa-light .rp-ms .t2 i{background:#8E96A3}html.sa-light .rp-ms .t3 i{background:#B8892E;box-shadow:none}
 html.sa-light .rp-ms .t3{border-color:rgba(150,112,40,.6)}

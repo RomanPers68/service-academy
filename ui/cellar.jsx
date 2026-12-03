@@ -4,6 +4,7 @@
 // золото раунда мастера, зачёт на опыт, что ещё не пройдено. Сверху — «Освежить всё
 // выдохшееся» (одним заходом, 2–3 темы) и «Проверка по треку» для тех, кто пришёл с опытом.
 // Прогресс здесь не меняется — только показывает и ведёт к нужному действию.
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, goldText, labelStyle } from "./tokens";
@@ -65,7 +66,7 @@ export function CellarScreen({ T, a11y, modules = [], completed = {}, quizDone =
   const list = filter === "fade" ? fading : filter === "gold" ? rows.filter((r) => r.done && r.canGold).sort((a, b) => (b.gold ? 1 : 0) - (a.gold ? 1 : 0)) : rows;
   const card = { background: a11y ? "rgba(250,242,222,0.55)" : pcolor("rgba(226,186,116,0.06)"), border: `1px solid ${GOLD}44`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 };
   // v40: светлая тема «Для чтения» — подписи от 13 px (тёмная — как была)
-  const small = (px) => (a11y ? Math.max(13, px) : px);
+  const small = (px) => (bigText() ? Math.max(13, px) : px);   // v237: от размера текста, не от темы
   const btn = (primary) => ({ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, padding: primary ? "11px 16px" : "8px 12px", borderRadius: 999, cursor: "pointer",
     border: primary ? 0 : `1px solid ${GOLD}88`, background: primary ? pcss("linear-gradient(180deg,#E4C88C,#C8A96E)") : "transparent",
     color: primary ? "#1A1008" : (a11y ? pcolor("#5A4119") : pcolor("#D9B87C")), font: "700 " + (primary ? 14.5 : small(12.5)) + "px/1.2 Georgia, serif", whiteSpace: "nowrap" });

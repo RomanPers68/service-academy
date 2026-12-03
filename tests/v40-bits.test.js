@@ -5,6 +5,7 @@
 // кнопка ассистента [[go:mastery]] и «путь мастера» в контексте ассистента.
 // Без новых свойств экраны — как были. Вид в браузере (обе темы, 390 px) — в отчёте v40-bits.
 import { describe, it, expect } from "vitest";
+import { asRead } from "./_legacy-read.js";   // v237: «Для чтения» как было — светлая тема с крупным текстом
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
@@ -189,7 +190,7 @@ describe("v40: баннер «✦ МАСТЕР РОЛИ»", () => {
   it("светлая тема: метка 14 px, подписи 13 px; тёмная — 13,5 и 12,5 (v73: метка курсивом, крупнее капса)", async () => {
     const { MastersBanner } = await import("../ui/home-hubs");
     const sizes = (html) => [...new Set([...html.matchAll(/font-size:([\d.]+)px/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-    expect(sizes(R(h(MastersBanner, { a11y: true, rows: ROWS })))).toEqual([13, 14, 15]);
+    expect(sizes(asRead(true, () => R(h(MastersBanner, { a11y: true, rows: ROWS }))))).toEqual([13, 14, 15]);
     expect(sizes(R(h(MastersBanner, { a11y: false, rows: ROWS })))).toEqual([12.5, 13.5, 15]);
   });
   it("ICON.mastery: медаль (лента, круг, звезда) — в списке хаба вместо запасной книги", async () => {

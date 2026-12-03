@@ -5,6 +5,7 @@
 //   зала нет — карточка с одной этой кнопкой.
 // v213 (Доп. 539): QueueCard — «Очередь к столам» (этап 69): официанты по порядку, ты — золотом, на перерыве — бледнее;
 //   официанту — «Ты в очереди: 2 из 4». Хостес нажимает — лист «Позвать».
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
@@ -50,7 +51,7 @@ export function ShiftRoleCard({ a11y, card, onSeat, onBrief, onCall = null }) {
   const c = C(a11y), P = PART(a11y);
   const call = (e) => { if (e && e.stopPropagation) e.stopPropagation(); vibrate("light"); if (onCall) onCall(); };
   const shell = { ...frostOf(a11y), borderRadius: 18, padding: "13px 16px", marginTop: 10, marginBottom: 4 };
-  const tag = { ...labelStyle(a11y ? 14.5 : 13.5), color: c.gold };
+  const tag = { ...labelStyle(bigText() ? 14.5 : 13.5), color: c.gold };
   // v212: «Позвать к столу» — кнопкой; в карточке зала нажатие на неё не открывает «Рассадку»
   const callBtn = onCall ? (
     <button type="button" data-role-call="" onClick={call} onKeyDown={(e) => e.stopPropagation()}
@@ -140,7 +141,7 @@ export function QueueCard({ a11y, q, meId, onOpen = null }) {
     if (!(q && q.edit && open)) return null;
     return (
       <div className="sa-card sa-pagein" data-queue-card="none" data-lens-card="" style={shell} onClick={open} {...onActivate(open)} aria-label="Очередь к столам не составлена. Составить">
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ ...labelStyle(a11y ? 14.5 : 13.5), color: c.gold, flex: 1 }}>Очередь к столам</div><Chevron color={c.gold} /></div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ ...labelStyle(bigText() ? 14.5 : 13.5), color: c.gold, flex: 1 }}>Очередь к столам</div><Chevron color={c.gold} /></div>
         <div style={{ fontFamily: "Georgia, serif", fontSize: 16, color: c.text, marginTop: 4 }}>Ещё не составлена</div>
         <div style={{ fontSize: 13, color: c.sub, marginTop: 4, lineHeight: 1.45 }}>Отмечай официантов по приходу: кто пришёл первым, тот первый.</div>
       </div>);
@@ -148,7 +149,7 @@ export function QueueCard({ a11y, q, meId, onOpen = null }) {
   return (
     <div className="sa-card sa-pagein" data-queue-card="" data-lens-card="" style={shell} {...(open ? { onClick: open, ...onActivate(open) } : {})}
       aria-label={"Очередь к столам: " + live.map((x, i) => (i + 1) + ". " + x.name + (x.away ? ", на перерыве" : "")).join("; ")}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ ...labelStyle(a11y ? 14.5 : 13.5), color: c.gold, flex: 1 }}>Очередь к столам</div>{open ? <Chevron color={c.gold} /> : null}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ ...labelStyle(bigText() ? 14.5 : 13.5), color: c.gold, flex: 1 }}>Очередь к столам</div>{open ? <Chevron color={c.gold} /> : null}</div>
       {pos ? <div data-queue-me="" style={{ fontFamily: "Georgia, serif", fontSize: 16, color: c.text, marginTop: 4 }}>
         {mine && mine.away ? "Ты на перерыве: очередь тебя пропускает" : "Ты в очереди: " + pos + " из " + live.length}</div> : null}
       <div aria-hidden="true" style={{ display: "flex", flexWrap: "wrap", gap: "6px 8px", marginTop: 8 }}>

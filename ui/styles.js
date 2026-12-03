@@ -193,3 +193,28 @@ export const A = {
   simOpt:   { ...S.simOpt, background:"rgba(250,242,222,0.55)", boxShadow:pcss("inset 0 0 18px rgba(255,255,255,0.45), 0 3px 12px rgba(120,90,30,0.10), 0 1px 0 rgba(255,248,230,0.68) inset"), border:pcss("1px solid rgba(175,140,65,0.18)"), borderTop:"1px solid rgba(255,240,200,0.62)", color:INK, fontSize:16,  },
   simFb:    { ...S.simFb, color:INK, background:"rgba(232,218,188,0.68)", backdropFilter:"blur(14px)", WebkitBackdropFilter:"blur(14px)", border:pcss("1px solid rgba(170,135,62,0.18)"), borderTop:pcss("1px solid rgba(255,238,195,0.60)"), fontSize:16, boxShadow:pcss("0 2px 10px rgba(120,90,30,0.08)") },
 };
+
+// v237 (Доп. 563): тема и размер текста — отдельно. S — тёмная тема с обычным текстом, A — светлая с крупным (как было
+// «Для чтения»). Смешанные — тёмная с крупным, светлая с обычным — собираются из двух: цвета, фоны, рамки и тени —
+// от темы, шрифты и отступы — от размера. Сочетания «как было» — те же объекты S и A, слово в слово.
+const SIZE_PROPS = ["fontSize", "lineHeight", "letterSpacing", "fontWeight", "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
+  "margin", "marginTop", "marginBottom", "marginLeft", "marginRight", "gap", "width", "height", "minHeight", "maxHeight", "minWidth", "maxWidth"];
+const MIXED = new Map();
+export function themeOf(light, big) {
+  light = !!light; big = !!big;
+  if (light === big) return light ? A : S;
+  const key = light ? "light-normal" : "dark-big";
+  if (MIXED.has(key)) return MIXED.get(key);
+  const base = light ? A : S, from = big ? A : S;
+  const out = { ...base };
+  for (const k of Object.keys(A)) {
+    const a = A[k];
+    if (!a || typeof a !== "object" || Array.isArray(a)) continue;
+    const src = from[k] || {}, mix = { ...(base[k] || {}) };
+    for (const p of SIZE_PROPS) { if (p in src) mix[p] = src[p]; else delete mix[p]; }
+    out[k] = mix;
+  }
+  MIXED.set(key, out);
+  return out;
+}
+

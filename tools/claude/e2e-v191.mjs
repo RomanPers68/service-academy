@@ -60,7 +60,7 @@ async function open({ who = "roman", light = false, width = 390, height = 844, n
   await page.evaluate(([w, n, f]) => { localStorage.clear(); localStorage.setItem("__demo_who", w); if (n) localStorage.setItem("__demo_no57", "1"); if (f) sessionStorage.setItem("__e2e_cn", f); }, [who, no57, cn]);
   await page.goto(URL0, { waitUntil: "load" });
   await ready(page, errs);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 const nav = async (page, s, ms = 1800) => { await page.evaluate((n) => window.__saNav && window.__saNav(n), s); await page.waitForTimeout(ms);

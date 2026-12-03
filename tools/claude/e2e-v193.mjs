@@ -66,7 +66,7 @@ async function open({ who = "anna", hour = 11, day = 0, light = false, width = 3
   await setClock(page, hour, day);
   await page.goto(URL0 + url, { waitUntil: "load" });
   await ready(page, errs);
-  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); }
+  if (light) { await page.getByText("Для чтения").first().click().catch(() => errs.push("нет «Для чтения»")); await page.waitForTimeout(1200); await page.evaluate(() => window.__saTextSize && window.__saTextSize(true)); /* v237: прежнее «Для чтения» — и крупный текст */ }
   return { ctx, page, errs };
 }
 async function reopen(page, errs, { who = null, hour = null, day = 0, url = "" } = {}) {

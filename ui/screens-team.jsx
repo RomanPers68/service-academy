@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { bigText, setTextSize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import React from "react";
@@ -893,6 +894,7 @@ function MentorPinBlock({ T, gold }) {
 // звук — только в шапке урока «у стола», а вибрацию выключить было нельзя. Шапка и урок — как были.
 function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = null }) {
   const [snd, setSnd] = React.useState(sfxOn);
+  const big = bigText();   // v237: размер текста меняется сразу — App перерисовывает экран
   const [hap, setHap] = React.useState(hapticsOn);
   const gold = a11y ? pcolor("#7A5D2A") : GOLD;
   const line = a11y ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
@@ -913,8 +915,10 @@ function AccountSettings({ T, a11y, onA11y, themeAuto = false, onThemeAuto = nul
   );
   return (
     <div data-settings="" data-lens-card="" style={{ ...T.modCard, display:"block", padding:"4px 14px", marginBottom:12 }}>
-      <div style={{ ...labelStyle(a11y ? 14 : 13), color: gold, padding:"8px 2px 0" }}>Настройки</div>
-      {row("theme", "Для чтения", "светлый фон и текст крупнее, удобно читать днём", !!a11y, () => { vibrate("light"); if (onA11y) onA11y(!a11y); }, true)}
+      <div style={{ ...labelStyle(bigText() ? 14 : 13), color: gold, padding:"8px 2px 0" }}>Настройки</div>
+      {row("theme", "Для чтения", "светлый фон, удобно читать днём", !!a11y, () => { vibrate("light"); if (onA11y) onA11y(!a11y); }, true)}
+      {/* v237 (Доп. 563): крупный текст — отдельно от темы: размеры прежнего «Для чтения» в любой теме */}
+      {row("big", "Крупный текст", "буквы крупнее в тёмной и в светлой теме", big, () => { vibrate("light"); setTextSize(!big); })}
       {/* v59 (Доп. 372): тема по системе — светлая у телефона или Telegram включает «Для чтения» сама */}
       {onThemeAuto ? row("auto", "Тема как в системе", "светлая тема телефона или Telegram включит «Для чтения», тёмная — выключит", !!themeAuto, () => { vibrate("light"); onThemeAuto(!themeAuto); }) : null}
       {row("sound", "Звуки", "тихий звон за верный ответ, колокольчик за печать и значок", snd, () => { const v = !snd; setSfx(v); setSnd(v); if (v) sfx("ok"); })}
@@ -979,7 +983,7 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, on
             </div>
             <div style={{ flex:1, minWidth:0, paddingLeft:6 }}>
               <div style={T.modTitle}>Внешний вид</div>
-              <div style={{ ...T.modSub, whiteSpace:"normal" }}>Цвет приложения и вид: «Линза» или «Классика»</div>
+              <div style={{ ...T.modSub, whiteSpace:"normal" }}>Тема, размер текста, цвет приложения и вид</div>
             </div>
             <div style={T.modArrow}>›</div>
           </div>

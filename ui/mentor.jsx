@@ -11,6 +11,7 @@
 // и подтверждает, когда своими глазами увидел навык в зале (или «ещё рано» с запиской).
 // Подтверждённое в зале попадает в допуск так же, как по PIN. PIN и «по фамилии» — как раньше.
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -246,7 +247,7 @@ export function MentorScreen({ T, a11y, profile, role, roleObj, onBack, onInbox,
         {allDone && <div style={{ marginTop: 10, color: green, fontWeight: "bold", fontSize: 14, display: "flex", alignItems: "center", gap: 7 }}><Sign n="gradcap" s={18} />Допущен(а) к самостоятельной работе</div>}
       </div>
 
-      <div style={{ ...T.secTitle, ...labelStyle(a11y ? 15 : 13) }}>Навыки</div>
+      <div style={{ ...T.secTitle, ...labelStyle(bigText() ? 15 : 13) }}>Навыки</div>
       <div style={{ padding: "0 14px 24px" }}>
         {!skills.length && <div style={{ color: T.modSub.color, fontSize: 12.5, padding: "6px 4px" }}>Для этой роли навыки допуска пока не заданы (data/skills.js).</div>}
         {skills.map((s, i) => {

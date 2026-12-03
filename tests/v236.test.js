@@ -204,16 +204,16 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
   });
   it("вход — карточка в «Аккаунте»; экран в App; после перезапуска — снова «Внешний вид»; меню пишет «Цвет и вид»", () => {
     const team = rd("ui/screens-team.jsx");
-    expect(team).toContain('export { AppearanceScreen } from "./appearance";');
+    expect(team).toMatch(/export \{ AppearanceScreen(, QuickLook)? \} from "\.\/appearance";/);
     expect(team).toContain("onTrainingCard, onAppearance = null, a11y = false");
     expect(team).toContain('data-account-appearance=""');
-    expect(team).toContain("Цвет приложения и вид: «Линза» или «Классика»");
+    expect(team).toContain("Тема, размер текста, цвет приложения и вид");   // v237: и тема с размером текста
     const app = rd("App.jsx");
     expect(app).toContain('const AppearanceScreen = lazyOf(loadTeamScreens, "AppearanceScreen");');
     expect(app).toContain('onAppearance={() => navigate("appearance")}');
-    expect(app).toContain('<AppearanceScreen T={T} a11y={a11y} look={look} onBack={() => goBack("profile")} />');
+    expect(app).toMatch(/<AppearanceScreen T=\{T\} a11y=\{a11y\} look=\{look\} [^>]*onBack=\{\(\) => goBack\("profile"\)\} \/>/);   // v237: и тема с размером текста
     expect(app).toContain('if (sessionStorage.getItem("sa_reopen") === "appearance") { sessionStorage.removeItem("sa_reopen"); screenRef.current = "appearance"; setScreen("appearance"); }');
-    expect(app).toContain('sub:"Цвет и вид, «Для чтения», карта обучения, выход"');
+    expect(app).toContain('sub:"Цвет, текст и вид, «Для чтения», карта обучения, выход"');   // v237
   });
 });
 

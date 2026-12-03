@@ -55,6 +55,7 @@
 // iPhone (и Telegram на нём) включает видео со звуком только прямо из касания. Поэтому из обложки плеер встаёт на экран
 // в самом обработчике касания (flushSync), и play() зовётся там же. «Назад» Telegram и Escape закрывают видео, а не урок:
 // у кнопки закрытия data-sa-back (lib/utils.js, clickScreenBack ищет её в слоях поверх приложения первой).
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal, flushSync } from "react-dom";
@@ -259,7 +260,7 @@ export function IntroVideoCover({ lessonId, a11y = false, autoOpen = false, uk =
         </span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: SERIF, fontSize: 11.5, letterSpacing: 1.4, textTransform: "uppercase", color: GOLD, opacity: 0.92 }}>Видео-знакомство</div>
-          <div style={{ fontFamily: SERIF, fontSize: a11y ? 18.5 : 17.5, fontWeight: "bold", lineHeight: 1.2, color: CREAM, marginTop: 2, textShadow: "0 1px 6px rgba(0,0,0,0.55)" }}>С чего начинается роль</div>
+          <div style={{ fontFamily: SERIF, fontSize: bigText() ? 18.5 : 17.5, fontWeight: "bold", lineHeight: 1.2, color: CREAM, marginTop: 2, textShadow: "0 1px 6px rgba(0,0,0,0.55)" }}>С чего начинается роль</div>
         </div>
         {/* v177: цифры Piazzolla; середина цифр у неё на 1 px ниже середины строки — поэтому сверху 2 px, снизу 4 */}
         <span data-intro-dur="" style={{ flexShrink: 0, alignSelf: "flex-end", ...DIGITS, fontSize: 13, lineHeight: "18px", color: CREAM, padding: "2px 9px 4px", borderRadius: 999,

@@ -3,6 +3,7 @@
 // Вынесено из ui/screens.jsx БЕЗ изменения кода (barrel-разбиение);
 // публичный API остался в ui/screens.jsx — App.jsx не менялся.
 
+import { bigText } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { prgb, pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { inkOf } from "../lib/tracks";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
@@ -386,7 +387,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               </div>
               <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, flexShrink:0 }}>
                 {/* v73 (Доп. 386): заведение — курсивом обычными буквами (был моноширинный капс); у пожелания — без ✦ */}
-                <div style={{ ...labelStyle(a11y ? 14 : 13), color: T.modSub.color, whiteSpace:"nowrap" }}>{profile.restaurant}</div>
+                <div style={{ ...labelStyle(bigText() ? 14 : 13), color: T.modSub.color, whiteSpace:"nowrap" }}>{profile.restaurant}</div>
                 {wish && !wishLow ? <div data-shift-wish="" style={{ fontSize:11, color: T.modSub.color, fontFamily:"Georgia, serif", fontStyle:"italic", whiteSpace:"nowrap" }}>хорошей смены</div> : null}
               </div>
             </div>
@@ -557,7 +558,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               cursor: go ? "pointer" : "default", WebkitTapHighlightColor:"transparent" }}
               data-pulse-go={go ? "" : undefined} onClick={go || undefined} {...onActivate(go)}
               aria-label={`Пульс недели: ${wk.length} ${word}, в игре ${ppl}${lead ? ", лидер " + lead.full : ""}${go ? ". Открыть рейтинг" : ""}`}>
-              <span style={{ ...labelStyle(a11y ? 13.5 : 12.5), color: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E") }}>Пульс недели</span>
+              <span style={{ ...labelStyle(bigText() ? 13.5 : 12.5), color: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E") }}>Пульс недели</span>
               {" "}· {wk.length} {word} · {ppl} чел в игре
               {/* кружок — обычная строчная вставка по середине строки (поля вверх и вниз отрицательные: строка не растёт),
                   имя — обычный текст на общей базовой линии: так одинаково в Chrome и в Safari на iPhone. Кружок не
@@ -608,7 +609,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                     <div style={{ position:"absolute", top:-6, right:10, zIndex:2, minWidth:18, height:18, borderRadius:9, padding:"0 5px",
                       display:"flex", alignItems:"center", justifyContent:"center",
                       background:pcss("linear-gradient(135deg, #E8C983 0%, #C8A96E 55%, #7A5D2A 100%)"),
-                      color:"#1A1008", fontSize: a11y ? 11 : 10.5, fontWeight:"bold", fontFamily:"Georgia, serif", lineHeight:1,
+                      color:"#1A1008", fontSize: bigText() ? 11 : 10.5, fontWeight:"bold", fontFamily:"Georgia, serif", lineHeight:1,
                       border: a11y ? "1.5px solid #F5EFE2" : "1.5px solid #1A1008",
                       boxShadow:pcss("0 2px 8px rgba(0,0,0,0.35), 0 0 10px rgba(200,169,110,0.45)") }}>{unread}</div>
                   )}
@@ -619,10 +620,10 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                       {/* узкая плитка (светлая тема, крупнее метки): счёт страниц и печати переносятся строкой ниже */}
                       <div style={{ display:"flex", flexWrap:"wrap", alignItems:"baseline", columnGap:5, minWidth:0, paddingRight:12 }}>
                         <span style={{ color: T.modTitle.color, fontSize:13.5, lineHeight:1.25, fontWeight:"bold", fontFamily:"Georgia, serif", whiteSpace:"nowrap" }}>Книга отзывов</span>
-                        <span style={{ fontFamily:"monospace", color: T.modSub.color, fontSize: a11y ? 11 : 10.5, whiteSpace:"nowrap" }}>{bs.pages}/{bs.total}</span>
+                        <span style={{ fontFamily:"monospace", color: T.modSub.color, fontSize: bigText() ? 11 : 10.5, whiteSpace:"nowrap" }}>{bs.pages}/{bs.total}</span>
                       </div>
                       <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", columnGap:6, rowGap:3, marginTop:3, minWidth:0 }}>
-                        <span style={{ ...labelStyle(a11y ? 13.5 : 12.5), color: T.modSub.color, whiteSpace:"nowrap" }}>{bs.rank.label}</span>
+                        <span style={{ ...labelStyle(bigText() ? 13.5 : 12.5), color: T.modSub.color, whiteSpace:"nowrap" }}>{bs.rank.label}</span>
                         <span style={{ display:"flex", gap:2, alignItems:"center", minWidth:0 }}>
                           {Array.from({ length: bs.sealTotal || 5 }, (_, i) => i < bs.seals ? <WaxSealMini key={i} rot={[-8,6,-4,9,-6,4][i % 6]} />
                             : i === bs.seals && nextSeal ? <NextSealSlot key={i} a11y={a11y} pct={nextSeal.pct} ready={nextSeal.ready} />

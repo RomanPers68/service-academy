@@ -984,7 +984,7 @@ export function AccountScreen({ profile, T, onBack, onLogout, onTrainingCard, on
             </div>
             <div style={{ flex:1, minWidth:0, paddingLeft:6 }}>
               <div style={T.modTitle}>Внешний вид</div>
-              <div style={{ ...T.modSub, whiteSpace:"normal" }}>Тема, размер текста, цвет приложения и вид</div>
+              <div style={{ ...T.modSub, whiteSpace:"normal" }}>Тема, текст, шрифт, цвет и вид</div>{/* v248: и шрифт, в одну строку */}
             </div>
             <div style={T.modArrow}>›</div>
           </div>

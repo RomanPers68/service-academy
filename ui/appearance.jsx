@@ -25,6 +25,14 @@
 // и свои стили — через неё. «Применить» — lib/look-apply.js (то же, что у кисти).
 // v246 (Доп. 572): фон светлой темы (сливки, белый, лён, серый) — в строке «Фон», когда тема светлая; карточка «Картинка
 // под стеклом» — море, зал, закат, сад или своё фото (lib/wallpaper.js), сразу и плавно. Примерка и значки — с ними.
+// v248 (Доп. 574): в «Тема и текст» — «Шрифт» (с засечками, без засечек: lib/typeface.js) и «Контраст» (обычный, высокий:
+// lib/contrast.js), сразу и плавно. Кнопки шрифта написаны каждая своим шрифтом. Примерка показывает шрифт и контраст
+// черновика (свои имена шрифтов «SA Sans» и «SA Serif», фильтр контраста — поверх того, что стоит сейчас). Готовых стилей
+// пятнадцать: «Терраса», «Модерн», «Сканди»; название стиля на плитке — его шрифтом, значок — с его контрастом.
+// v248, владелец: «Не получается миксовать стили… редактор интерфейса должен бы гибким… Без ограничений😉». Готовый
+// стиль — основа: он остаётся отмеченным, а правки поверх (вид, фон, цвет…) видны под ним словами и значком-карандашом;
+// отметка не перескакивает на другой стиль. Тап по отмеченному с правками — вернуть его как есть (примерка). Свой стиль
+// с правками — «Обновить». Карточка «Вид» — сразу под цветом: цвет и материал выбирают вместе.
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
 import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
@@ -32,8 +40,9 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { PALETTES, paletteNow, toneOf, swatchOf, SAMPLE, pcolor, pcss, makeCustom, CUSTOM_ID, CHROMA_MIN, CHROMA_MAX, paletteOf } from "../lib/palette.js";
 import { LOOKS, setHomeLook, lensOn, corners, density, setCorners, setDensity, SHAPE_EVENT } from "../lib/home-look";
-import { STYLES, DEFAULTS, draftDiff, describeDraft, needsRestart, styleOf, matchStyle } from "../lib/appearance.js";
-import { myStyles, writeMyStyles, addMyStyle, renameMyStyle, removeMyStyle, restoreMyStyle, myStyleOf, autoName, MY_EVENT, MY_MAX, NAME_MAX } from "../lib/my-styles.js";   // v244
+import { STYLES, DEFAULTS, FIELDS, draftDiff, describeDraft, needsRestart, matchStyle, styleBase, setStyleBase, BASE_EVENT, styleByKey, pickedStyle,
+  baseChanges, describeChanges } from "../lib/appearance.js";   // v248: основа и правки поверх
+import { myStyles, writeMyStyles, addMyStyle, renameMyStyle, removeMyStyle, restoreMyStyle, updateMyStyle, autoName, MY_EVENT, MY_MAX, NAME_MAX } from "../lib/my-styles.js";   // v244
 import { applyLook, REOPEN_KEY } from "../lib/look-apply.js";   // v244: «Применить» — одно место с кистью
 import { isSamsung, prefersDark } from "../lib/samsung.js";   // v246: Samsung Internet перекрашивает в тёмной теме телефона
 import { SamsungHint } from "./samsung-hint";
@@ -44,6 +53,8 @@ import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH } from "../lib/backdrop.js";
 import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
+import { FONTS, FONT_NAMES, fontNow, setFont, FONT_EVENT, familyOf, ensurePreviewFaces } from "../lib/typeface.js";   // v248 (Доп. 574): шрифт
+import { CONTRASTS, CONTRAST_NAMES, contrastNow, setContrast, CONTRAST_EVENT, hcFilter } from "../lib/contrast.js";   // v248: контраст
 import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
@@ -78,6 +89,8 @@ html.sa-lens .sa-ap-range::-moz-range-thumb{box-shadow:0 0 0 3.5px var(--lk-ring
 [data-size-thumb]{box-shadow:0 2px 7px rgba(0,0,0,0.45);outline:none}
 html.sa-lens [data-size-thumb]{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px 0 rgba(255,255,255,0.55),inset 0 0 10px rgba(255,255,255,0.25),0 2px 7px rgba(0,0,0,0.45)}
 [data-size-thumb]:focus-visible{box-shadow:0 0 0 3px rgba(255,248,232,0.85),0 2px 7px rgba(0,0,0,0.45)}
+/* v248: на узком телефоне (до ~345 px) подпись строки встаёт над переключателем — пояснение под ним без отступа */
+@media (max-width:345px){.sa-ap-note{margin-left:0!important}}
 html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(232,201,131,0.24),rgba(200,169,110,0.11) 62%)!important;
   box-shadow:inset 0 0 0 1px rgba(232,201,131,0.68),inset 0 0 14px var(--lk-glow),inset 0 1.5px 0 var(--lk-hl),0 3px 10px rgba(0,0,0,0.25)!important}
@@ -88,7 +101,7 @@ html.sa-lens.sa-light [data-appear-tile][data-on="1"]{background:radial-gradient
 
 /** Переключатель из двух-трёх вариантов (тема, размер текста). В «Линзе» — капсула с кольцом, выбранный — стеклянная
  *  плашка с ободком (как «График / Настройки»); в «Классике» — залит цветом приложения. */
-function Seg({ light, label, opts, value, onPick, sub }) {
+function Seg({ light, label, opts, value, onPick, sub, fonts = null }) {
   const gold = light ? GOLD_INK : GOLD;
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   return (
@@ -96,12 +109,15 @@ function Seg({ light, label, opts, value, onPick, sub }) {
       background: light ? pcolor("rgba(139,106,48,0.08)") : "rgba(255,255,255,0.05)", boxShadow: "inset 0 0 0 1px " + line }}>
       {opts.map(([v, lab]) => { const on = v === value; return (
         <button key={v} type="button" role="radio" aria-checked={on} data-ql={label + ":" + v} data-lens-btn={on ? "tab" : undefined} onClick={() => { if (!on && onPick) { vibrate("light"); onPick(v); } }}
-          style={{ flex: 1, minWidth: 0, padding: "7px 4px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: "Georgia, serif", fontSize: tsize(13, 14), whiteSpace: "nowrap",
+          style={{ flex: 1, minWidth: 0, padding: "7px 4px", borderRadius: 999, border: "none", cursor: "pointer", fontFamily: (fonts && fonts[v]) || "Georgia, serif", fontSize: tsize(13, 14), whiteSpace: "nowrap",
             color: on ? (light ? "#FFF8E8" : "#1A1008") : sub, fontWeight: on ? "bold" : "normal",
             background: on ? (light ? gold : pcss("linear-gradient(180deg,#E4C88C,#C8A96E)")) : "transparent", transition: "background .2s, color .2s" }}>{lab}</button>); })}
     </div>);
 }
 const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["auto", "Авто"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]];
+// v248 (Доп. 574): шрифт — кнопки каждая своим шрифтом; контраст
+const FONT_OPTS = FONTS.map((v) => [v, FONT_NAMES[v]]), FONT_FAMS = { serif: familyOf("serif"), sans: familyOf("sans") };
+const CONTRAST_OPTS = CONTRASTS.map((v) => [v, CONTRAST_NAMES[v]]);
 const BG_OPTS = BACKDROPS.map((v) => [v, BG_NAMES[v]]);   // v240: Тёплый, Графит, Чёрный
 const LBG_OPTS = LIGHT_BGS.map((v) => [v, LBG_NAMES[v]]);   // v246: Сливки, Белый, Лён, Серый
 // v246: фон примерки и значков — картинка, иначе образец фона темы (у сливок — как было)
@@ -225,8 +241,9 @@ const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6
 const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
 const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal" }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
+  const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
@@ -265,19 +282,21 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   return (
     <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={TEXT_LEVELS[level]} data-fit-look={look} data-fit-bg={light ? undefined : bg}
       data-fit-lbg={light && lbg !== "cream" ? lbg : undefined} data-fit-wall={wallOn(wall, photo) ? wall : undefined} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
+      data-fit-font={font} data-fit-contrast={hc}
       style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
+        filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px",   // v248: контраст черновика поверх того, что сейчас
         background: fitBg(light, bg, lbg, wall, photo, 0.5),
         boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14), 0 6px 16px rgba(60,45,20,0.16)" : "inset 0 0 0 1px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-        <span style={{ fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 2, color: logo }}>SA</span>
+        <span style={{ fontFamily: fam, fontSize: 11, letterSpacing: 2, color: logo }}>SA</span>
         <span style={{ flex: 1 }} />
         {disc(22, GAME_SVG.search(acc, 10))}
         {disc(22, UI_SVG.brush(acc, 12))}
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: 10.5, color: acc, whiteSpace: "nowrap", ...glass(false) }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 999, fontFamily: fam, fontSize: 10.5, color: acc, whiteSpace: "nowrap", ...glass(false) }}>
           {light ? UI_SVG.moon(acc, 9) : UI_SVG.eye(acc, 9)}{light ? "Тёмная" : "Для чтения"}
         </span>
       </div>
-      <div style={{ fontFamily: "Georgia, serif", fontSize: f(15, 17), color: ink, marginTop: 9 }}>Доброе утро, <span style={{ color: acc }}>Анна</span></div>
+      <div style={{ fontFamily: fam, fontSize: f(15, 17), color: ink, marginTop: 9 }}>Доброе утро, <span style={{ color: acc }}>Анна</span></div>
       {/* v241 (Доп. 567): блоки главной — в своём порядке, скрытые не показываются */}
       {(blocks ? blocks.order : ["now", "tools"]).map((id) => {
         const hid = (x) => !!blocks && blocks.hidden.includes(x);
@@ -285,35 +304,35 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
           <div key="day" data-fit-block="day" style={{ display: "flex", gap: 6, marginTop: gap }}>
             {[["3", "дня"], ["0/2", "цель"], ["1/7", "старт"]].map(([n, w]) => (
               <span key={w} style={{ flex: 1, display: "inline-flex", alignItems: "baseline", justifyContent: "center", gap: 4, padding: "4px 6px", borderRadius: 10, ...glass(false) }}>
-                <span style={{ fontFamily: "Georgia, serif", fontSize: f(12, 13.5), color: acc, fontWeight: "bold" }}>{n}</span>
-                <span style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: f(10.5, 12), color: sub }}>{w}</span>
+                <span style={{ fontFamily: fam, fontSize: f(12, 13.5), color: acc, fontWeight: "bold" }}>{n}</span>
+                <span style={{ fontFamily: fam, fontStyle: "italic", fontSize: f(10.5, 12), color: sub }}>{w}</span>
               </span>))}
           </div>);
         if (id === "tiles") return hid("schedule") && hid("book") ? null : (
           <div key="tiles" data-fit-block="tiles" style={{ display: "flex", gap: 6, marginTop: gap }}>
-            {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
-            {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: "Georgia, serif", fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
+            {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: fam, fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
+            {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: fam, fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
           </div>);
         if (id === "now") return hid("now") ? null : (
       <div key="now" data-fit-block="now" style={{ marginTop: gap, borderRadius: R(14), padding: dense ? "6px 9px" : "9px 10px", display: "flex", alignItems: "center", gap: 10,
         ...(cardLook ? cardLook : lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
           : { background: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.035)", boxShadow: `inset 0 0 0 1px ${light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.08)"}` }) }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: f(10.5, 12), color: acc }}>До смены 1 ч</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: f(13.5, 15.5), color: ink, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Разминка перед сменой</div>
-          <div style={{ fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: sub, marginTop: 2 }}>3 ситуации · 2 мин</div>
+          <div style={{ fontFamily: fam, fontStyle: "italic", fontSize: f(10.5, 12), color: acc }}>До смены 1 ч</div>
+          <div style={{ fontFamily: fam, fontSize: f(13.5, 15.5), color: ink, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Разминка перед сменой</div>
+          <div style={{ fontFamily: fam, fontSize: f(10.5, 12), color: sub, marginTop: 2 }}>3 ситуации · 2 мин</div>
           <div style={{ height: 3, borderRadius: 2, marginTop: 7, background: light ? rgba(fill, 0.16) : "rgba(255,255,255,0.08)", overflow: "hidden" }}>
             <div style={{ width: "62%", height: "100%", borderRadius: 2, background: fill }} />
           </div>
         </div>
         <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, flexShrink: 0 }}>
           {disc(f(32, 36), ic(I_TIMER, acc, f(15, 17)))}
-          <span style={{ fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: acc, fontWeight: "bold" }}>Начать</span>
+          <span style={{ fontFamily: fam, fontSize: f(10.5, 12), color: acc, fontWeight: "bold" }}>Начать</span>
         </span>
       </div>);
         return (
       <div key="tools" data-fit-block="tools" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: "Georgia, serif", fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: fam, fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
           {disc(20, ic(I_BOOK, acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}Справочник
         </span>
         {disc(26, ic(I_FORK, acc, 13))}
@@ -321,7 +340,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
         {disc(26, ic(I_LIST, acc, 13))}
         <span style={{ flex: 1 }} />
         <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
-          fontFamily: "Georgia, serif", fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
+          fontFamily: fam, fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
       </div>);
       })}
     </div>
@@ -330,7 +349,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
 
 /** Значок стиля: маленькая главная — фон темы, строки текста (крупнее у крупного), полоса и кружок в цвете и материале
  *  стиля (v244: и виды v243), у строгих углов — углы строже. «Авто» — как тема сейчас (autoLight). */
-function StyleThumb({ st, autoLight = false, h = 46, photo = null }) {
+function StyleThumb({ st, autoLight = false, h = 46, photo = null, hcNow = "normal" }) {
   const light = st.theme === "light" || (st.theme === "auto" && autoLight), base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(st.palette, base.accent), fill = toneOf(st.palette, base.fill), rim = toneOf(st.palette, base.rim);
   const big = st.text === "big" || st.text === "huge", bgs = BG_SWATCH[st.bg] || BG_SWATCH.warm, strict = st.corners === "strict";
@@ -348,7 +367,8 @@ function StyleThumb({ st, autoLight = false, h = 46, photo = null }) {
     : { boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.7)}` };
   const k = h / 46;
   return (
-    <span aria-hidden="true" data-thumb-look={lk} style={{ display: "block", position: "relative", height: h, borderRadius: strict ? 4 : 10, overflow: "hidden",
+    <span aria-hidden="true" data-thumb-look={lk} data-thumb-hc={st.contrast === "high" ? "1" : undefined} style={{ display: "block", position: "relative", height: h, borderRadius: strict ? 4 : 10, overflow: "hidden",
+      filter: st.contrast ? hcFilter(st.contrast, hcNow) : undefined,   // v248: контраст стиля — как будет
       background: fitBg(light, st.bg, st.lbg || "cream", st.wall || "none", photo, 0.25),
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
       <span style={{ position: "absolute", left: 8 * k, top: 9 * k, width: st.text === "huge" ? "58%" : big ? "50%" : "42%", height: (st.text === "huge" ? 7.5 : big ? 6 : 4.5) * k, borderRadius: 3, background: inkA(0.78) }} />
@@ -372,10 +392,20 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // v243: углы и плотность (v244: и в примерке — поля как остальные)
   const [shape, setShapeSt] = React.useState(() => ({ c: corners(), d: density() }));
   React.useEffect(() => { const on = () => setShapeSt({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
-  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall };   // v246: и lbg, wall
+  // v248 (Доп. 574): шрифт и контраст — свои модули ставят их сами; экран слушает их события
+  const [tc, setTc] = React.useState(() => ({ f: fontNow(), c: contrastNow() }));
+  React.useEffect(() => { const on = () => setTc({ f: fontNow(), c: contrastNow() }); window.addEventListener(FONT_EVENT, on); window.addEventListener(CONTRAST_EVENT, on);
+    return () => { window.removeEventListener(FONT_EVENT, on); window.removeEventListener(CONTRAST_EVENT, on); }; }, []);
+  React.useLayoutEffect(() => { ensurePreviewFaces(); }, []);   // шрифты примерки и кнопок «Шрифт»
+  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall,
+    font: tc.f, contrast: tc.c };   // v246: и lbg, wall; v248: шрифт и контраст
   const [draft, setDraft] = React.useState(null);
   // v244: свои стили — список, ввод имени нового, правка (переименовать, удалить), удалённый с «Вернуть»
   const [myList, setMyList] = React.useState(() => myStyles());
+  // v248: основа — последний выбранный стиль (lib/appearance.js): отмечен и с правками поверх
+  const [baseKey, setBaseKey] = React.useState(() => styleBase());
+  React.useEffect(() => { const on = () => setBaseKey(styleBase()); window.addEventListener(BASE_EVENT, on); return () => window.removeEventListener(BASE_EVENT, on); }, []);
+  const commitBase = (k) => setBaseKey(setStyleBase(k));
   React.useEffect(() => { const on = () => setMyList(myStyles()); window.addEventListener(MY_EVENT, on); return () => window.removeEventListener(MY_EVENT, on); }, []);
   const [naming, setNaming] = React.useState(null);
   const [editing, setEditing] = React.useState(false);
@@ -397,6 +427,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const [mine, setMine] = React.useState(() => (now.id === CUSTOM_ID ? { hue: now.hue, chroma: now.chroma } : { hue: now.hue != null ? now.hue : 200, chroma: now.hue != null ? now.chroma : 0.8 }));
   const diff = draftDiff(current, draft);
   const pending = diff.length > 0;
+  // v248: стиль выбран, а всё, чем он отличался, уже поменяли «сразу» (вид, фон…): он и есть основа, примерка пуста
+  React.useEffect(() => { if (draft && draft.base && !pending) { commitBase(draft.base); setDraft(null); } }, [draft, pending]);
   const view = { ...current };
   for (const k of diff) view[k] = draft[k];
   const vLight = view.theme === "auto" ? light : view.theme === "light";
@@ -406,6 +438,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const line = light ? pcolor("rgba(139,106,48,0.18)") : "rgba(255,255,255,0.08)";
   const card = { ...T.modCard, display: "block", padding: "12px 14px 14px", marginBottom: 12 };
   const head = (t) => <div style={{ ...labelStyle(tsize(13, 14)), color: gold }}>{t}</div>;
+  // v248 (Доп. 574): подписи строк «Тема и текст» — под самую длинную («Контраст»: без засечек при очень крупном ~77 px)
+  const LW = tsize(72, 76);
   const note = (t) => <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 4, lineHeight: 1.5 }}>{t}</div>;
   const optBase = { display: "flex", flexDirection: "column", alignItems: "center", gap: 7, padding: "11px 4px 9px", borderRadius: 14, cursor: "pointer",
     background: "transparent", fontFamily: "Georgia, serif", WebkitTapHighlightColor: "transparent", minWidth: 0 };
@@ -416,7 +450,10 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
 
   // черновик: поле, которое поменяли «сразу», из него уходит (иначе плашка звала бы вернуть только что выбранное)
   const drop = (k) => setDraft((d) => { if (!d || d[k] == null) return d; const n = { ...d }; delete n[k]; return n; });
-  const put = (fields, label = null) => setDraft((d) => ({ ...(d || {}), ...fields, label }));
+  // v248: правка поверх выбранного стиля в примерке — стиль остаётся основой (имя и base не теряются)
+  const put = (fields) => setDraft((d) => ({ ...(d || {}), ...fields, label: d && d.label ? d.label : null, base: d && d.base ? d.base : undefined }));
+  // v248: стиль ставит в примерку только свои поля (тема, цвет, вид, фон; у некоторых — текст, шрифт, контраст)
+  const fromStyle = (st, base) => { const d = { label: st.name, base }; for (const k of FIELDS) if (st[k] != null) d[k] = st[k]; return d; };
   const pickTheme = (v) => smoothly(() => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); }, '[data-ql-seg="Тема"]');   // v242: плавно
   const pickText = (v) => { if (onBig) onBig(level == null ? v !== "normal" : v); drop("text"); };   // v240: имя размера
   const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');   // v242: плавно
@@ -451,11 +488,14 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // v243: углы и плотность — сразу и плавно
   const pickCorners = (v) => smoothly(() => { setCorners(v); drop("corners"); }, '[data-ql-seg="Углы"]');
   const pickDensity = (v) => smoothly(() => { setDensity(v); drop("density"); }, '[data-ql-seg="Плотность"]');
+  // v248: шрифт и контраст — сразу и плавно
+  const pickFont = (v) => smoothly(() => { setFont(v); drop("font"); }, '[data-ql-seg="Шрифт"]');
+  const pickContrast = (v) => smoothly(() => { setContrast(v); drop("contrast"); }, '[data-ql-seg="Контраст"]');
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
-  const pickStyle = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, ...(st.bg ? { bg: st.bg } : null), label: st.name }); };   // v240: и фон (у светлых его нет)
+  const pickStyle = (st) => { vibrate("light"); setDraft(fromStyle(st, st.id)); };   // v240: и фон (у светлых его нет); v248: только поля стиля
   // v244: «Вернуть как было» — и углы с плотностью: всё через примерку (раньше углы и плотность возвращались сразу)
-  const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };
+  const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было", base: "brand" }); };   // v248: основа — «Фирменный»
   const cancel = () => { vibrate("light"); setDraft(null); };
   const setTheme = (t) => { if (t === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(t === "light"); };
   // v244: «Применить» — lib/look-apply.js (то же, что у кисти): цвет — перезапуск с возвратом сюда, остальное — плавно, разом
@@ -464,13 +504,18 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     vibrate("light");
     const to = {};
     for (const k of diff) to[k] = draft[k];
+    if (draft.base) commitBase(draft.base);   // v248: основа — до смены цвета (она перезапускает)
     applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });
   };
   // v244: свои стили
   const writeMy = (list) => setMyList(writeMyStyles(list));
-  const myOn = myStyleOf(myList, view);
-  const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate("success"); writeMy(l); } setNaming(null); };
-  const pickMy = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, bg: st.bg, corners: st.corners, density: st.density, lbg: st.lbg, wall: st.wall, label: st.name }); };
+  // v248: что отмечено — основа (готовый или свой), иначе полное совпадение; правки поверх — словами
+  const sel = pickedStyle(view, draft && draft.base ? draft.base : baseKey, myList);
+  const myOn = sel && sel.mine ? sel.style : null;
+  const selMod = !!sel && sel.changes.length > 0;
+  // сохранить как свой — он и станет основой (если не в примерке)
+  const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate("success"); writeMy(l); if (!pending) commitBase("my:" + l[l.length - 1].id); } setNaming(null); };
+  const pickMy = (st) => { vibrate("light"); setDraft(fromStyle(st, "my:" + st.id)); };   // v248: все поля своего стиля, основа — он
   const delMy = (st) => {
     vibrate("light");
     const at = myList.findIndex((x) => x.id === st.id);
@@ -481,13 +526,22 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   React.useEffect(() => { if (!myList.length && editing) setEditing(false); }, [myList.length, editing]);
 
 
-  const isStyle = styleOf(view);
   const atDefaults = matchStyle(current, DEFAULTS);
   const mineSpec = makeCustom(mine.hue, mine.chroma);
   const mineSwatch = swatchOf(mineSpec, light);
   const hueTrack = `linear-gradient(90deg, ${RAINBOW(light, mine.chroma).join(", ")})`;
   const chromaTrack = `linear-gradient(90deg, ${swatchOf(makeCustom(mine.hue, CHROMA_MIN), light)}, ${swatchOf(makeCustom(mine.hue, (CHROMA_MIN + CHROMA_MAX) / 2), light)}, ${swatchOf(makeCustom(mine.hue, CHROMA_MAX), light)})`;
   const what = describeDraft(current, draft);
+  // v248: в примерке стиль и правки поверх него — «Стиль «Ночь» с правками»
+  const barBase = draft && draft.base ? styleByKey(draft.base, myList) : null;
+  const barExtra = !!barBase && baseChanges(barBase, view).length > 0;
+  const barHead = draft && draft.label === "Как было" && !barExtra ? "Вернуть как было" : draft && draft.label ? "Стиль «" + draft.label + "»" + (barExtra ? " с правками" : "") : "Новое";
+  // v248: значок «с правками» на отмеченной плитке — карандаш в углу
+  const modBadge = (
+    <span aria-hidden="true" data-style-mod="" style={{ position: "absolute", top: 3, right: 3, width: 18, height: 18, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center",
+      background: light ? "#FFF8E8" : "#1F170C", boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.7) + ", 0 1px 3px rgba(0,0,0,0.3)" }}>
+      {ic(<path d="M5 19l1-4L15.5 5.5a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3L9 18l-4 1z" />, gold, 10, 2)}
+    </span>);
   const barBg = light ? "rgba(244,237,221,0.96)" : "rgba(22,17,10,0.95)";
 
   return (
@@ -508,7 +562,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </span>
           </div>
           <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}
-            lbg={view.lbg} wall={view.wall} photo={wallPhoto} />
+            lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} />
         </div>
 
         {/* ── v244: мои стили — над готовыми ── */}
@@ -523,12 +577,12 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               </button>) : null}
           </div>
           {note(myList.length ? "Твои сочетания под своим именем. Долгое нажатие на кисть наверху переключает их по кругу."
-            : "Сохрани свой вид под именем: тема, текст, цвет, вид, углы и плотность. Потом свои стили переключаются долгим нажатием на кисть наверху.")}
+            : "Сохрани свой вид под именем: тема, текст, шрифт, цвет, вид, углы и плотность. Потом свои стили переключаются долгим нажатием на кисть наверху.")}
           {editing ? (
             <div data-my-edit-list="" style={{ marginTop: 8 }}>
               {myList.map((st, i) => (
                 <div key={st.id} data-my-row={st.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none" }}>
-                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} /></span>
+                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /></span>
                   <input type="text" data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX} aria-label={"Название стиля «" + st.name + "»"} enterKeyHint="done"
                     onBlur={(e) => { if (e.target.value.trim() !== st.name) writeMy(renameMyStyle(myList, st.id, e.target.value)); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
                     style={field} />
@@ -541,15 +595,18 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
           ) : myList.length ? (
             <div role="radiogroup" aria-label="Мои стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
               {myList.map((st) => {
-                const on = !!myOn && myOn.id === st.id;
+                const on = !!myOn && myOn.id === st.id, mod = on && selMod;
                 const nowSt = matchStyle(current, st);
-                const choose = () => { if (on && !pending) return; if (nowSt) { vibrate("light"); setDraft(null); return; } pickMy(st); };
+                const choose = () => { if (on && !pending && !mod) return; if (nowSt) { vibrate("light"); setDraft(null); commitBase("my:" + st.id); return; } pickMy(st); };
                 return (
-                  <div key={st.id} data-my-style={st.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={st.name + (nowSt ? ", сейчас" : "")} data-appear-tile=""
+                  <div key={st.id} data-my-style={st.id} data-on={on ? "1" : undefined} data-mod={mod ? "1" : undefined} role="radio" aria-checked={on}
+                    aria-label={st.name + (on ? (mod ? ", сейчас, с твоими правками" : ", сейчас") : "")} data-appear-tile=""
                     tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                    style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                    <StyleThumb st={st} autoLight={light} photo={wallPhoto} />
-                    <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
+                    style={{ ...optBase, position: "relative", alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+                    <StyleThumb st={st} autoLight={light} photo={wallPhoto} hcNow={tc.c} />
+                    {mod ? modBadge : null}
+                    <span data-style-name={st.font || undefined} style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+                    fontFamily: st.font ? familyOf(st.font) : undefined }}>{st.name}</span>
                   </div>
                 );
               })}
@@ -576,8 +633,24 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                 </button>
               </div>
             </div>
-          ) : myOn ? (
+          ) : myOn && !(selMod && !pending) ? (
             <div data-my-saved="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>{pending ? "В примерке" : "Сейчас"} твой стиль «{myOn.name}».</div>
+          ) : myOn ? (
+            /* v248: свой стиль с правками поверх — обновить его ими или сохранить как новый */
+            <div data-my-changed="" style={{ marginTop: 10 }}>
+              <div style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), lineHeight: 1.45 }}>Сейчас <span style={{ color: T.modTitle.color }}>«{myOn.name}»</span> с твоими правками: {describeChanges(myOn, current)}.</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+                <button className="sa-btn" data-lens-btn="soft" data-my-update={myOn.id} aria-label={"Обновить стиль «" + myOn.name + "» этими правками"} onClick={() => { vibrate("success"); writeMy(updateMyStyle(myList, myOn.id, current)); }}
+                  style={{ flex: "1 1 140px", padding: "10px 12px", borderRadius: 14, border: "1px solid " + rgba(gold, 0.5), background: "transparent", color: T.modTitle.color, fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  Обновить стиль
+                </button>
+                {myList.length < MY_MAX ? (
+                  <button className="sa-btn" data-lens-btn="soft" data-my-save="" onClick={() => { vibrate("light"); setNaming(autoName(myList)); }}
+                    style={{ flex: "1 1 140px", padding: "10px 12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                    Сохранить как новый
+                  </button>) : null}
+              </div>
+            </div>
           ) : myList.length >= MY_MAX ? (
             <div data-my-full="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>Здесь до шести стилей. Чтобы сохранить новый, удали ненужный в «Изменить».</div>
           ) : (
@@ -592,22 +665,31 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         {/* ── готовые стили ── */}
         <div data-lens-card="" data-appear="styles" style={card}>
           {head("Готовые стили")}
-          {note("Тема, цвет и вид одним касанием. Сначала примерка, потом «Применить».")}
+          {note("Основа твоего вида: тема, цвет и вид одним касанием, сначала примерка, потом «Применить». Дальше меняй ниже что угодно: стиль останется отмеченным.")}
           <div role="radiogroup" aria-label="Готовые стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
             {STYLES.map((st) => {
-              const on = !!isStyle && isStyle.id === st.id;
+              const on = !!sel && !sel.mine && sel.key === st.id, mod = on && selMod;
               const nowSt = matchStyle(current, st);
-              const choose = () => { if (on && !pending) return; if (nowSt) { vibrate("light"); setDraft(null); return; } pickStyle(st); };
+              // v248: отмеченный без правок — ничего; с правками — вернуть его как есть (примерка); вид уже такой — он основа
+              const choose = () => { if (on && !pending && !mod) return; if (nowSt) { vibrate("light"); setDraft(null); commitBase(st.id); return; } pickStyle(st); };
               return (
-                <div key={st.id} data-style={st.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={st.name + (nowSt ? ", сейчас" : "")} data-appear-tile=""
+                <div key={st.id} data-style={st.id} data-on={on ? "1" : undefined} data-mod={mod ? "1" : undefined} role="radio" aria-checked={on}
+                  aria-label={st.name + (on ? (mod ? ", сейчас, с твоими правками" : ", сейчас") : "")} data-appear-tile=""
                   tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                  style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                  <StyleThumb st={st} />
-                  <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
+                  style={{ ...optBase, position: "relative", alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+                  <StyleThumb st={st} hcNow={tc.c} />
+                  {mod ? modBadge : null}
+                  <span data-style-name={st.font || undefined} style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+                    fontFamily: st.font ? familyOf(st.font) : undefined }}>{st.name}</span>
                 </div>
               );
             })}
           </div>
+          {/* v248: правки поверх готового стиля — словами */}
+          {sel && !sel.mine && selMod && !pending ? (
+            <div data-style-mods="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>
+              <span style={{ color: T.modTitle.color }}>«{sel.style.name}»</span> с твоими правками: {describeChanges(sel.style, current)}. Нажми на стиль ещё раз, чтобы вернуть его как есть.
+            </div>) : null}
         </div>
 
         {/* ── цвет приложения ── */}
@@ -661,37 +743,70 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
           ) : null}
         </div>
 
+        {/* ── вид: семь видов (v243), углы и плотность; v248 — сразу под цветом: цвет и материал выбирают вместе ── */}
+        <div data-lens-card="" data-appear="look" style={card}>
+          {head("Вид")}
+          {note("Материал кнопок и карточек. Меняется сразу, на всех экранах.")}
+          <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 12 }}>
+            {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
+              const on = v === look;
+              const pick = () => pickLook(v);
+              return (
+                <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
+                  tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
+                  style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
+                  <LookGlyph kind={v} gold={gold} light={light} />
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
+                    <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+          {/* v243: две строки к виду — углы и плотность, сразу */}
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
+            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Углы</span>
+            <Seg light={light} label="Углы" opts={CORNER_OPTS} value={shape.c} onPick={pickCorners} sub={T.modSub.color} />
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Плотность</span>
+            <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
+          </div>
+          <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха в карточках: на экран влезает больше." : "Карточкам свободно, как было."}</div>
+        </div>
+
         {/* ── тема и текст: сразу ── */}
         {onA11y || onBig ? (
           <div data-lens-card="" data-appear="text" style={card}>
             {head("Тема и текст")}
-            {note("Светлая тема и крупный текст в любом сочетании, меняются сразу.")}
+            {note("Тема, текст, шрифт и контраст в любом сочетании, меняются сразу.")}
             {onA11y ? (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Тема</span>
+                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Тема</span>
                 <Seg light={light} label="Тема" opts={onThemeAuto ? THEME_OPTS : THEME_OPTS.slice(0, 2)} value={current.theme} onPick={pickTheme} sub={T.modSub.color} />
               </div>) : null}
-            {onA11y && themeAuto ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
+            {onA11y && themeAuto ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
             {/* v240: фон тёмной темы — сразу; в светлой теме запоминается до тёмной */}
             {/* v246 (Доп. 572): в светлой теме — фон светлой (сливки, белый, лён, серый); у тёмной — свой */}
             {onBg ? (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
+                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
                 {light && onLbg ? <Seg light={light} label="Фон" opts={LBG_OPTS} value={lbg} onPick={pickLbg} sub={T.modSub.color} />
                   : <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />}
               </div>) : null}
-            {onBg && light && !onLbg ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
-            {onBg && onLbg ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>{light ? "У тёмной темы фон свой." : "У светлой темы фон свой."}</div> : null}
+            {onBg && light && !onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
+            {onBg && onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{light ? "У тёмной темы фон свой." : "У светлой темы фон свой."}</div> : null}
             {onBig && level == null ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-                <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
+                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
                 <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => smoothly(() => pickText(v), '[data-ql-seg="Размер текста"]')} sub={T.modSub.color} />
               </div>) : null}
             {/* v240: три размера — ползунок с образцом «Аа» */}
             {onBig && level != null ? (
               <div data-appear-size="" style={{ marginTop: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 26 }}>
-                  <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
+                  <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
                   <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[sizeNear]}</span>
                   <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: 16 + 3 * sizeAt, lineHeight: 1, color: T.modTitle.color, transition: sizeLive == null ? "font-size .2s" : "none",
                     height: 24, minWidth: 32, display: "inline-flex", alignItems: "center", justifyContent: "flex-end", flexShrink: 0 }}>Аа</span>
@@ -701,6 +816,17 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === sizeNear ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1, transition: "color .15s" }}>{n}</span>)}
                 </div>
               </div>) : null}
+            {/* v248 (Доп. 574): шрифт — кнопки своим шрифтом; контраст — для яркого света. Сразу и плавно */}
+            <div data-appear-font="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
+              <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Шрифт</span>
+              <Seg light={light} label="Шрифт" opts={FONT_OPTS} value={tc.f} onPick={pickFont} sub={T.modSub.color} fonts={FONT_FAMS} />
+            </div>
+            <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.f === "sans" ? "Без засечек: современно и строго." : "С засечками: классика, как в меню."}</div>
+            <div data-appear-contrast="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+              <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Контраст</span>
+              <Seg light={light} label="Контраст" opts={CONTRAST_OPTS} value={tc.c} onPick={pickContrast} sub={T.modSub.color} />
+            </div>
+            <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.c === "high" ? "Текст и линии чётче: для яркого света, террасы и улицы." : "Высокий: текст и линии чётче, для яркого света и террасы."}</div>
           </div>) : null}
 
         {/* ── v246: картинка под стеклом ── */}
@@ -745,54 +871,6 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             {photoErr ? <div role="status" data-wall-err="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, color: light ? "#9A3A2A" : "#E8A092" }}>{photoErr}</div> : null}
             <input ref={fileRef} type="file" accept="image/*" data-wall-file="" onChange={onFile} style={{ display: "none" }} />
           </div>) : null}
-
-        {/* ── v240: удобство — спокойный режим ── */}
-        {onCalm ? (
-          <div data-lens-card="" data-appear="calm" style={card}>
-            {head("Удобство")}
-            <div data-set="calm" role="switch" aria-checked={!!calm} aria-label="Спокойный режим" tabIndex={0}
-              onClick={() => { vibrate("light"); onCalm(!calm); }} onKeyDown={onActivate(() => { vibrate("light"); onCalm(!calm); }).onKeyDown}
-              style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Спокойный режим</div>
-                <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>Без огней, пульса и лишнего движения. Экраны меняются сразу, без плавных переходов.</div>
-              </div>
-              <Toggle on={!!calm} light={light} gold={gold} />
-            </div>
-          </div>) : null}
-
-        {/* ── вид: семь видов (v243), углы и плотность ── */}
-        <div data-lens-card="" data-appear="look" style={card}>
-          {head("Вид")}
-          {note("Материал кнопок и карточек. Меняется сразу, на всех экранах.")}
-          <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 12 }}>
-            {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
-              const on = v === look;
-              const pick = () => pickLook(v);
-              return (
-                <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
-                  tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
-                  style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
-                  <LookGlyph kind={v} gold={gold} light={light} />
-                  <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
-                    <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          {/* v243: две строки к виду — углы и плотность, сразу */}
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
-            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Углы</span>
-            <Seg light={light} label="Углы" opts={CORNER_OPTS} value={shape.c} onPick={pickCorners} sub={T.modSub.color} />
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
-            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Плотность</span>
-            <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
-          </div>
-          <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха в карточках: на экран влезает больше." : "Карточкам свободно, как было."}</div>
-        </div>
 
         {/* ── v241: главная под себя ── */}
         <div data-lens-card="" data-appear="home" style={card}>
@@ -839,6 +917,21 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </button>) : null}
         </div>
 
+        {/* ── v240: удобство — спокойный режим (v248: в конце) ── */}
+        {onCalm ? (
+          <div data-lens-card="" data-appear="calm" style={card}>
+            {head("Удобство")}
+            <div data-set="calm" role="switch" aria-checked={!!calm} aria-label="Спокойный режим" tabIndex={0}
+              onClick={() => { vibrate("light"); onCalm(!calm); }} onKeyDown={onActivate(() => { vibrate("light"); onCalm(!calm); }).onKeyDown}
+              style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Спокойный режим</div>
+                <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>Без огней, пульса и лишнего движения. Экраны меняются сразу, без плавных переходов.</div>
+              </div>
+              <Toggle on={!!calm} light={light} gold={gold} />
+            </div>
+          </div>) : null}
+
         {/* ── вернуть как было ── */}
         {!atDefaults ? (
           <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
@@ -860,7 +953,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
               {diff.includes("palette") ? <Swatch id={vPal} light={vLight} size={22} /> : null}
               <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, fontSize: tsize(13, 14) }}>
-                <b style={{ color: T.modTitle.color, fontWeight: "normal" }}>{draft && draft.label === "Как было" ? "Вернуть как было" : draft && draft.label ? "Стиль «" + draft.label + "»" : "Новое"}</b>
+                <b style={{ color: T.modTitle.color, fontWeight: "normal" }}>{barHead}</b>
                 {what ? ": " + what + "." : "."}{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}
               </div>
             </div>

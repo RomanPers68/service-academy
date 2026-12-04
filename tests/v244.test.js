@@ -26,7 +26,7 @@ const R = (el) => renderToString(el).replace(/<!-- -->/g, "");
 const clear = (o) => { for (const k of Object.keys(o)) delete o[k]; };
 const T = { screen: {}, lessHead: {}, backBtn2: {}, lessHeadTitle: {}, modCard: {}, modTitle: { color: "#EFE4C8" }, modSub: { color: "#9C8760" }, modArrow: {}, para: {} };
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const VIEW = { theme: "dark", text: "normal", palette: "gold", look: "frost", bg: "black", corners: "soft", density: "airy", lbg: "cream", wall: "none" };   // v246: и светлый фон с картинкой
+const VIEW = { theme: "dark", text: "normal", palette: "gold", look: "frost", bg: "black", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" };   // v246: и светлый фон с картинкой; v248: шрифт, контраст
 
 describe("v244 · версия и журнал", () => {
   it("сборка — последняя версия с тестом; Дополнение 570 со словами владельца, строки до 120", () => {
@@ -45,14 +45,14 @@ describe("v244 · версия и журнал", () => {
 
 describe("v244 · готовые стили и поля (lib/appearance.js)", () => {
   it("двенадцать стилей: «Полночь» — чёрный фон и «Матовое стекло»; «Бистро» и «Вывеска» — виды v243", () => {
-    expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно", "Полночь", "Бистро", "Вывеска"]);
-    expect(A.STYLES.find((s) => s.id === "midnight")).toEqual({ id: "midnight", name: "Полночь", theme: "dark", text: "normal", palette: "gold", look: "frost", bg: "black" });
+    expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно", "Полночь", "Бистро", "Вывеска", "Терраса", "Модерн", "Сканди"]);   // v248: и ещё три
+    expect(A.STYLES.find((s) => s.id === "midnight")).toEqual({ id: "midnight", name: "Полночь", theme: "dark", palette: "gold", look: "frost", bg: "black" });   // v248: текст стиль не трогает
     expect(A.STYLES.find((s) => s.id === "bistro")).toMatchObject({ theme: "light", look: "paper", palette: "copper" });
     expect(A.STYLES.find((s) => s.id === "sign")).toMatchObject({ theme: "dark", look: "neon", palette: "rose", bg: "black" });
     for (const s of A.STYLES) { expect(HL.LOOKS, s.id).toContain(s.look); expect(s.corners, s.id).toBeUndefined(); expect(s.density, s.id).toBeUndefined(); }
   });
   it("углы и плотность — поля: у готовых их нет (не трогают), у «как было» — есть; слова для плашки", () => {
-    expect(A.FIELDS).toEqual(["theme", "text", "palette", "look", "bg", "corners", "density", "lbg", "wall"]);   // v246
+    expect(A.FIELDS).toEqual(["theme", "text", "palette", "look", "bg", "corners", "density", "lbg", "wall", "font", "contrast"]);   // v246; v248: шрифт, контраст
     const cur = { ...A.DEFAULTS, corners: "strict", density: "dense" };
     expect(A.draftDiff(cur, A.STYLES[0])).toEqual([]);   // «Фирменный» углы не трогает
     expect(A.draftDiff(cur, A.DEFAULTS)).toEqual(["corners", "density"]);
@@ -82,13 +82,13 @@ describe("v244 · свои стили (lib/my-styles.js)", () => {
     expect(l[0].palette).toEqual({ id: "custom", name: "Свой", hue: 206, chroma: 0.73 });
     MY.writeMyStyles(l);
     // v246: и светлый фон с картинкой
-    expect(JSON.parse(store.sa_my_styles)).toEqual([{ id: "c1", name: "Бирюза", theme: "dark", text: "normal", palette: { hue: 206, chroma: 0.73 }, look: "frost", bg: "black", corners: "soft", density: "airy", lbg: "cream", wall: "none" }]);
+    expect(JSON.parse(store.sa_my_styles)).toEqual([{ id: "c1", name: "Бирюза", theme: "dark", text: "normal", palette: { hue: 206, chroma: 0.73 }, look: "frost", bg: "black", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" }]);   // v248: и шрифт с контрастом
     expect(MY.myStyles()[0].palette).toEqual(P.makeCustom(206, 0.73));
     MY.writeMyStyles([]);
     expect("sa_my_styles" in store).toBe(false);
     expect(MY.cleanStyle({ ...VIEW, id: "x", name: "y", palette: "custom" })).toBeNull();   // «custom» строкой — оттенок неизвестен
     expect(MY.myStyles(() => "[{\"id\":\"ok\",\"name\":\"А\",\"theme\":\"dark\",\"text\":\"big\",\"palette\":\"rose\",\"look\":\"now\"},{\"id\":\"ok\"},5,null]"))
-      .toEqual([{ id: "ok", name: "А", theme: "dark", text: "big", palette: "rose", look: "now", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none" }]);   // v246
+      .toEqual([{ id: "ok", name: "А", theme: "dark", text: "big", palette: "rose", look: "now", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" }]);   // v246; v248
     expect(MY.myStyles(() => "{bad")).toEqual([]);
   });
   it("переименовать (пустое — как было), удалить и вернуть на место", () => {
@@ -302,13 +302,13 @@ describe("v244 · «Внешний вид»: мои стили", () => {
   });
   it("код экрана: сохранить, правка (имя, удалить, «Вернуть»), примерка своего стиля; «Применить» — lib/look-apply.js", () => {
     const src = rd("ui/appearance.jsx");
-    expect(src).toContain("const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate(\"success\"); writeMy(l); } setNaming(null); };");
-    expect(src).toContain("setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, bg: st.bg, corners: st.corners, density: st.density, lbg: st.lbg, wall: st.wall, label: st.name });");   // v246
+    expect(src).toContain("const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate(\"success\"); writeMy(l); if (!pending) commitBase(\"my:\" + l[l.length - 1].id); } setNaming(null); };");   // v248: и он — основа
+    expect(src).toContain("const pickMy = (st) => { vibrate(\"light\"); setDraft(fromStyle(st, \"my:\" + st.id)); };");   // v246; v248: все поля своего стиля (fromStyle), основа — он
     expect(src).toContain('data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX}');
     expect(src).toContain("goneT.current = setTimeout(() => setGone(null), 6000);");
     expect(src).toContain("writeMy(restoreMyStyle(myList, gone.st, gone.at));");
     expect(src).toContain('<Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}');
-    expect(src).toContain("lbg={view.lbg} wall={view.wall} photo={wallPhoto} />");   // v246: и светлый фон с картинкой
+    expect(src).toContain("lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} />");   // v246: и светлый фон с картинкой; v248: шрифт, контраст
     expect(src).toContain("fontFamily: \"Georgia, serif\", fontSize: 16 };");   // iPhone не приближает при вводе
     expect(src).toContain('{pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}');
   });
@@ -322,7 +322,7 @@ describe("v244 · App: кисть, сверка, надпись", () => {
     expect(app).toContain('document.addEventListener("click", block, true);');
     expect(app).toContain("onPointerDown={brushDown} onPointerMove={brushMove} onPointerUp={brushUp} onPointerCancel={brushUp} onPointerLeave={brushUp} onContextMenu={(e) => e.preventDefault()}");
     expect(app).toContain('WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", touchAction: "manipulation",');
-    expect(app).toContain("const st = nextMyStyle(list, cur);");
+    expect(app).toContain("const st = nextMyStyle(list, cur, styleBase());");   // v248: после основы
     expect(app).toContain('if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }');
     expect(app).toContain('if (applyLook(cur, st, { setTheme: (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light")), toast: word }) !== "restart") setLookToast(word);');
   });

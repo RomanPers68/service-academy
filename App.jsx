@@ -6,7 +6,10 @@ import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
 import { pcolor, pcss, paletteNow, CUSTOM_ID } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import { myStyles, nextMyStyle } from "./lib/my-styles.js";   // v244 (Доп. 570): свои стили — по кругу долгим нажатием на кисть
+import { styleBase, setStyleBase } from "./lib/appearance.js";   // v248 (Доп. 574): основа — стиль, отмеченный во «Внешнем виде»
 import { applyLook, takeLookToast } from "./lib/look-apply.js";
+import { fontNow } from "./lib/typeface.js";          // v248 (Доп. 574): шрифт — ставится сам (класс и правило), App знает для круга стилей
+import { contrastNow, hcColor, CONTRAST_EVENT } from "./lib/contrast.js";      // v248: контраст — так же; цвета Telegram — с ним
 import { startLookSync, TOUCH_EVENT } from "./lib/look-sync.js";   // v244: вид — в профиле
 import { siHintDue } from "./lib/samsung.js";   // v246 (Доп. 572): Samsung Internet перекрашивает в тёмной теме телефона
 import { SamsungHint } from "./ui/samsung-hint";
@@ -623,6 +626,9 @@ function ServiceAcademy() {
   useEffect(() => { const on = () => { setBgMode(backdrop()); setLbgMode(lightBackdrop()); }; window.addEventListener(BG_EVENT, on); return () => window.removeEventListener(BG_EVENT, on); }, []);
   // v246: картинка под стеклом — выбор и своё фото (lib/wallpaper.js); по WALL_EVENT — сразу, без перезапуска
   const [wallSt, setWallSt] = useState(() => ({ v: wallNow(), p: wallPhoto() }));
+  // v248 (Доп. 574): высокий контраст — фильтр страницы; цвета Telegram (шапка, фон) он не трогает — их пересчитываем
+  const [hcMode, setHcMode] = useState(() => contrastNow());
+  useEffect(() => { const on = () => setHcMode(contrastNow()); window.addEventListener(CONTRAST_EVENT, on); return () => window.removeEventListener(CONTRAST_EVENT, on); }, []);
   useEffect(() => { const on = () => setWallSt({ v: wallNow(), p: wallPhoto() }); window.addEventListener(WALL_EVENT, on); return () => window.removeEventListener(WALL_EVENT, on); }, []);
   const wallVisible = wallOn(wallSt.v, wallSt.p);
   const [calm, setCalmState] = useState(() => calmOn());
@@ -780,11 +786,12 @@ function ServiceAcademy() {
         if (saToken()) tgBind(saToken()).catch(() => {});
       }
       tg.expand?.();
-      tg.setBackgroundColor?.(bg);
-      tg.setHeaderColor?.(bg);
-      tg.setBottomBarColor?.(bg);
+      const tbg = hcColor(bg, hcMode);   // v248: при высоком контрасте — как его покажет фильтр
+      tg.setBackgroundColor?.(tbg);
+      tg.setHeaderColor?.(tbg);
+      tg.setBottomBarColor?.(tbg);
     } catch (e) {}
-  }, [a11y, bgMode, lbgMode, wallSt, wallVisible]);
+  }, [a11y, bgMode, lbgMode, wallSt, wallVisible, hcMode]);
   const isAdmin = !!profile?.is_admin;
 
   // Гасим брендовый сплэш из index.html, когда приложение готово к показу
@@ -1725,8 +1732,10 @@ function ServiceAcademy() {
     if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }
     const p = paletteNow();
     // v246 (Доп. 572): и фон светлой темы с картинкой — иначе свой стиль с ними не узнаётся как «сейчас», и круг стоит
-    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v };
-    const st = nextMyStyle(list, cur);
+    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,
+      font: fontNow(), contrast: contrastNow() };   // v248 (Доп. 574): и шрифт с контрастом
+    const st = nextMyStyle(list, cur, styleBase());   // v248: после основы, даже если поверх есть правки
+    setStyleBase("my:" + st.id);                      // и он — новая основа (до смены цвета: она перезапускает)
     const word = "Стиль «" + st.name + "»";
     vibrate("medium");
     if (applyLook(cur, st, { setTheme: (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light")), toast: word }) !== "restart") setLookToast(word);

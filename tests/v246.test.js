@@ -265,10 +265,10 @@ describe("v246 · фон светлой темы (lib/backdrop.js)", () => {
 });
 
 describe("v246 · примерка, свои стили, «Применить», вид в профиле", () => {
-  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none" };
+  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" };   // v248: и шрифт с контрастом
   it("поля lbg и wall: «как было» — сливки и без картинки; плашка говорит, что поменяется; перезапуска нет", () => {
     expect(A.DEFAULTS).toMatchObject({ lbg: "cream", wall: "none" });
-    expect(A.FIELDS.slice(-2)).toEqual(["lbg", "wall"]);
+    expect(A.FIELDS.slice(-4, -2)).toEqual(["lbg", "wall"]);   // v248: за ними — шрифт и контраст
     expect(A.draftDiff(cur, { lbg: "linen", wall: "sea" })).toEqual(["lbg", "wall"]);
     expect(A.describeDraft(cur, { lbg: "linen" })).toBe("светлый фон «Лён»");
     expect(A.describeDraft(cur, { lbg: "white", wall: "hall" })).toBe("светлый фон «Белый», картинка «Зал»");
@@ -322,7 +322,7 @@ describe("v246 · примерка, свои стили, «Применить»,
   });
   it("сверка слышит картинку: WALL_EVENT в списке событий; события фона светлой — те же, что у тёмной", () => {
     const src = rd("lib/look-sync.js");
-    expect(src).toContain("const evs = [TEXT_EVENT, BG_EVENT, CALM_EVENT, LOOK_EVENT, SHAPE_EVENT, BLOCKS_EVENT, MY_EVENT, TOUCH_EVENT, WALL_EVENT];");
+    expect(src).toContain("const evs = [TEXT_EVENT, BG_EVENT, CALM_EVENT, LOOK_EVENT, SHAPE_EVENT, BLOCKS_EVENT, MY_EVENT, TOUCH_EVENT, WALL_EVENT, FONT_EVENT, CONTRAST_EVENT, BASE_EVENT];");   // v248: и шрифт с контрастом, основа стиля
   });
 });
 
@@ -445,7 +445,7 @@ describe("v246 · экран «Внешний вид»", () => {
     expect(src).toContain('if (onWallPhoto && onWallPhoto(p) === false) { setPhotoErr("Фото не поместилось в память телефона. Попробуй другое."); return; }');
     expect(src).toContain('catch (err) { setPhotoErr("Не получилось открыть это фото. Попробуй другое."); }');
     expect(src).toContain("const pickLbg = (v) => smoothly(() => { if (onLbg) onLbg(v); drop(\"lbg\"); }, '[data-ql-seg=\"Фон\"]');");
-    expect(src).toContain("const current = { theme: themeAuto ? \"auto\" : light ? \"light\" : \"dark\", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall };");
+    expect(src).toContain("const current = { theme: themeAuto ? \"auto\" : light ? \"light\" : \"dark\", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall,\n    font: tc.f, contrast: tc.c };");   // v248: и шрифт с контрастом
   });
 });
 
@@ -461,7 +461,7 @@ describe("v246 · App, заставка, демо", () => {
     expect(app).toContain("lbg={lbgMode} onLbg={setLightBackdrop} wall={wallSt.v} wallPhoto={wallSt.p} onWall={setWall} onWallPhoto={setWallPhoto}");
     // долгое нажатие на кисть: «сейчас» — и с фоном светлой и картинкой (проба поймала: свой стиль с картинкой
     // не узнавался, и круг стоял на нём)
-    expect(app).toContain('palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v };');
+    expect(app).toContain('palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,\n      font: fontNow(), contrast: contrastNow() };');   // v248: и шрифт с контрастом
   });
   it("заставка и шапка Telegram знают фон светлой темы — те же цвета, что lightSolidOf", () => {
     const html = rd("index.html");

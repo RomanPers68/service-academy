@@ -102,14 +102,14 @@ describe("v239 · свой цвет (lib/palette.js)", () => {
 });
 
 describe("v239 · готовые стили и черновик (lib/appearance.js)", () => {
-  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm" };   // v240: и фон
+  const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", font: "serif", contrast: "normal" };   // v240: и фон; v248: шрифт и контраст
   it("шесть стилей с характером; поля — только допустимые; «Фирменный» — то же, что «как было»", () => {
     expect(A.STYLES.map((s) => s.name).slice(0, 6)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра"]);   // v240: и ещё три
     expect(new Set(A.STYLES.map((s) => s.id)).size).toBe(A.STYLES.length);
     for (const s of A.STYLES) {
       expect(["dark", "light"]).toContain(s.theme);
-      expect(["normal", "big", "huge"]).toContain(s.text);
-      expect(["lens", "now", "frost", "paper", "neon"]).toContain(s.look);   // v244: «Полночь», «Бистро», «Вывеска» — виды v243
+      if (s.text != null) expect(["normal", "big", "huge"]).toContain(s.text);   // v248: размер текста — только у стилей про чтение
+      expect(["lens", "now", "frost", "paper", "neon", "line"]).toContain(s.look);   // v244: «Полночь», «Бистро», «Вывеска» — виды v243; v248: «Модерн» — «Контур»
       expect(P.paletteOf(s.palette), s.id).toBeTruthy();
     }
     expect(A.DEFAULTS).toMatchObject({ theme: "dark", text: "normal", palette: "gold", look: "lens" });
@@ -141,11 +141,11 @@ describe("v239 · готовые стили и черновик (lib/appearance.
 describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () => {
   beforeEach(() => { for (const k of Object.keys(store)) delete store[k]; P.paletteForTest("gold"); });
   const all = { T, a11y: false, look: "lens", big: false, themeAuto: false, onA11y: () => {}, onBig: () => {}, onThemeAuto: () => {}, onBack: () => {} };
-  it("сверху вниз: примерка, готовые стили, цвет, тема и текст, вид; в покое — без плашки и без «Вернуть как было»", async () => {
+  it("сверху вниз: примерка, готовые стили, цвет, вид, тема и текст (v248: вид — сразу под цветом); в покое — без плашки и без «Вернуть как было»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
     const at = (s) => html.indexOf(s);
-    const order = ['data-appear="preview"', 'data-appear="styles"', 'data-appear="color"', 'data-appear="text"', 'data-appear="look"'].map(at);
+    const order = ['data-appear="preview"', 'data-appear="styles"', 'data-appear="color"', 'data-appear="look"', 'data-appear="text"'].map(at);
     expect(order.every((x) => x > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).toContain("Примерка");
@@ -161,7 +161,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     for (const s of A.STYLES) expect(html, s.id).toContain('data-style="' + s.id + '"');
     expect(html).toMatch(/data-style="brand" data-on="1" role="radio" aria-checked="true" aria-label="Фирменный, сейчас"/);
     expect(html).toMatch(/data-style="sea" role="radio" aria-checked="false" aria-label="Море"/);
-    expect(html).toContain("Тема, цвет и вид одним касанием. Сначала примерка, потом «Применить».");
+    expect(html).toContain("Основа твоего вида: тема, цвет и вид одним касанием, сначала примерка, потом «Применить». Дальше меняй ниже что угодно: стиль останется отмеченным.");   // v248
   });
   it("цвет: шесть готовых и «Свой цвет»; ползунки — когда свой цвет в силе", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
@@ -198,7 +198,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("«Линза» на всём экране: переключатели — капсула с кольцом и стеклянная плашка выбранного, плитки — стекло", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
-    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v243: и «Углы», «Плотность»
+    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(6);   // v243: и «Углы», «Плотность»; v248: «Шрифт», «Контраст»
     expect(html).toContain('aria-checked="true" data-ql="Тема:dark" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:normal" data-lens-btn="tab"');
     expect(html).not.toMatch(/aria-checked="false" data-ql="[^"]*" data-lens-btn/);
@@ -215,7 +215,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain("Вернуть как было");
     const src = rd("ui/appearance.jsx");
     // v243 (Доп. 569): «Вернуть как было» — и углы с плотностью; v244 (Доп. 570): всё через примерку (углы и плотность — поля)
-    expect(src).toContain('const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было" }); };');
+    expect(src).toContain('const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было", base: "brand" }); };');   // v248: основа
     expect(src).toContain('{needsRestart(current, draft) ? " Приложение перезапустится, это пара секунд, всё сохранится." : ""}');
     // тема пишется до перезапуска (App сохраняет её после отрисовки — перезапуск бы опередил)
     // v244: «Применить» — lib/look-apply.js; там же тема пишется до перезапуска

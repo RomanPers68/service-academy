@@ -300,8 +300,8 @@ describe("v248 · стили, примерка, свои стили (lib/appeara
     expect(A.draftDiff({ ...CUR, font: "sans", contrast: "high" }, A.DEFAULTS)).toEqual(["font", "contrast"]);
   });
   it("пятнадцать стилей; стиль задаёт только своё: тему, цвет, вид (и фон у тёмных); текст, шрифт, контраст — у тех, кто про них", () => {
-    expect(A.STYLES).toHaveLength(15);
-    expect(A.STYLES.slice(-3).map((s) => s.name)).toEqual(["Терраса", "Модерн", "Сканди"]);
+    expect(A.STYLES).toHaveLength(18);   // v252: и «Галерея», «Камин», «Театр»
+    expect(A.STYLES.slice(12, 15).map((s) => s.name)).toEqual(["Терраса", "Модерн", "Сканди"]);
     for (const s of A.STYLES) {
       expect(s.theme && s.palette && s.look, s.id).toBeTruthy();
       expect(s.bg != null, s.id).toBe(s.theme === "dark");
@@ -420,7 +420,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("пятнадцать плиток стилей; у стилей со шрифтом название — их шрифтом; значок «Террасы» — с контрастом", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
-    expect((html.match(/data-style="/g) || []).length).toBe(15);
+    expect((html.match(/data-style="/g) || []).length).toBe(18);   // v252
     expect(html).toMatch(/data-style="modern"[\s\S]*?data-style-name="sans" style="[^"]*font-family:&quot;SA Sans&quot;[^"]*">Модерн</);
     expect((html.match(/data-style-name="/g) || []).length).toBe(2);   // «Модерн» и «Сканди»; у остальных — шрифт как сейчас
     const i = html.indexOf('data-style="terrace"'), j = html.indexOf('data-style="', i + 5);

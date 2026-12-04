@@ -10,7 +10,8 @@
 // а фон под карточками ровный — молочное стекло видно и без него.
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
-import { pcss } from "../lib/palette.js";
+import { pcss, pcolor } from "../lib/palette.js";
+import { MATERIALS, matCard, matDisc, matButton, velvetTones } from "../lib/materials.js";
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -116,6 +117,45 @@ html.sa-dense [data-set][role="switch"]{padding-top:9px!important;padding-bottom
 html.sa-dense [data-appear][data-lens-card]{padding-top:10px!important;padding-bottom:11px!important;margin-bottom:9px!important}
 `;
 
+// ── v252 (Доп. 578): Мрамор, Дерево, Бархат — материал целиком (lib/materials.js): карточки, кружки-линзы, главная
+// кнопка, плитки и капсула главной, меню темы с уроками, ступени треков. Бархат — в цвет акцента палитры.
+// Правила с классом sa-lk-… двойники фона (lib/backdrop.js) не трогают: на графите и чёрном материал тот же.
+const MAT_EXTRA = {
+  marble: { solid: ["#1B1B1E", "#F3F1EC"], light: ["rgba(255,255,255,0.06)", "rgba(255,255,255,0.6)"], shadow: ["0 6px 18px rgba(0,0,0,0.4)", "0 4px 12px rgba(60,50,40,0.12)"] },
+  wood: { solid: ["#3B2716", "#E2CBA6"], light: ["rgba(255,226,180,0.08)", "rgba(255,255,255,0.4)"], shadow: ["0 6px 18px rgba(0,0,0,0.42)", "0 4px 12px rgba(90,60,25,0.14)"] },
+  velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"] },
+};
+export function materialCss(kind, accDark = pcolor("#D6B266"), accLight = pcolor("#8B6A30")) {
+  const cd = matCard(kind, false, accDark), cl = matCard(kind, true, accLight), dd = matDisc(kind, false, accDark), dl = matDisc(kind, true, accLight);
+  const bd = matButton(kind, false, accDark), bl = matButton(kind, true, accLight), x = MAT_EXTRA[kind];
+  const vd = kind === "velvet" ? velvetTones(accDark, false) : null, vl = kind === "velvet" ? velvetTones(accLight, true) : null;
+  const solidD = x.solid ? x.solid[0] : vd.base, solidL = x.solid ? x.solid[1] : vl.base;
+  const liteD = x.light ? x.light[0] : vd.sheen2, liteL = x.light ? x.light[1] : "rgba(255,255,255,0.5)";
+  const edgeD = cd.edge === "transparent" ? dd.rim : cd.edge, edgeL = cl.edge === "transparent" ? dl.rim : cl.edge;
+  const h = "html.sa-lk-" + kind, hl = "html.sa-light.sa-lk-" + kind;
+  const tiles = (pre) => [".sa-dp", "[data-tile]", "[data-tools-capsule]"].map((t) => pre + " .sa-look-lens " + t).join(",");
+  const btnShadow = "inset 0 1px 0 rgba(255,255,255,0.35),inset 0 -1px 0 rgba(0,0,0,0.25),0 4px 12px rgba(0,0,0,0.35)";
+  return [
+    "html.sa-lens.sa-lk-" + kind + "," + h + " .sa-look{--lk-glass:" + dd.bg + ";--lk-rim:" + dd.rim + ";--lk-glow:transparent;--lk-hl:" + dd.hl + ";--lk-ring:" + dd.ring +
+      ";--lk-card:" + solidD + ";--lk-edge:" + edgeD + ";--lk-light:" + liteD + ";--lk-cglow:transparent;--lk-shadow:" + x.shadow[0] + "}",
+    "html.sa-lens.sa-light.sa-lk-" + kind + "," + hl + " .sa-look{--lk-glass:" + dl.bg + ";--lk-rim:" + dl.rim + ";--lk-glow:transparent;--lk-hl:" + dl.hl + ";--lk-ring:" + dl.ring +
+      ";--lk-card:" + solidL + ";--lk-edge:" + edgeL + ";--lk-light:" + liteL + ";--lk-cglow:transparent;--lk-shadow:" + x.shadow[1] + "}",
+    h + " " + CARD + "{background:" + cd.bg + "!important;border-color:" + cd.edge + "!important;box-shadow:" + cd.shadow + "!important}",
+    hl + " " + CARD + "{background:" + cl.bg + "!important;border-color:" + cl.edge + "!important;box-shadow:" + cl.shadow + "!important}",
+    h + ' [data-lens-btn="main"]{background:' + bd.bg + "!important;color:" + bd.ink + "!important;text-shadow:none!important;box-shadow:" + btnShadow + "!important}",
+    hl + ' [data-lens-btn="main"]{background:' + bl.bg + "!important;color:" + bl.ink + "!important;text-shadow:none!important;box-shadow:" + btnShadow + "!important}",
+    h + ' [data-lens-btn="main"]::after{border-color:' + dd.ring + "!important}",
+    tiles(h) + "{background:" + cd.bg + "!important}",
+    tiles(hl) + "{background:" + cl.bg + "!important}",
+    h + " .tbm-menu{background:" + cd.bg + "!important;border-color:" + edgeD + "!important}",
+    hl + " .tbm-menu{background:" + cl.bg + "!important;border-color:" + edgeL + "!important}",
+    h + " .sa-step{background:" + cd.bg + "}",
+    hl + " .sa-step{background:" + cl.bg + "}",
+    h + ":not(.sa-light) .tb," + h + ":not(.sa-light) .tbm," + h + ":not(.sa-light) .tbv{--glass:rgba(255,255,255,0.05);--glass-2:rgba(255,255,255,0.09)}",
+  ].join("\n");
+}
+export const MATERIALS_CSS = MATERIALS.map((k) => "/* ── " + k + " ── */\n" + materialCss(k, pcolor("#D6B266"), pcolor("#8B6A30"))).join("\n");
+
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {
   const out = { ...t };
@@ -131,6 +171,6 @@ export function denseT(t) {
 export function ensureSkinsCss() {
   try {
     if (typeof document === "undefined" || document.getElementById("sa-skins-css")) return;
-    const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS; document.head.appendChild(st);
+    const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS + "\n" + MATERIALS_CSS; document.head.appendChild(st);
   } catch (e) {}
 }

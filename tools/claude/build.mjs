@@ -35,7 +35,7 @@ await esbuild.build({
   }],
 });
 let html = readFileSync(SRC + "/index.html", "utf8");
-html = html.replace(/<script src="https:\/\/telegram\.org[^<]*<\/script>/, "")
+html = html.replace(/<script src="[^"]*telegram-web-app\.js"><\/script>/, "")   // v245: скрипт Telegram теперь /tg/… — убираем и его
            .replace(/<script type="module" src="[^"]*"><\/script>/, '<script type="module" src="/dist/index.js"></script>');
 if (!html.includes("/dist/index.js")) html = html.replace("</body>", '<script type="module" src="/dist/index.js"></script></body>');
 writeFileSync(OUT + "/index.html", html);

@@ -34,7 +34,10 @@
          первые запросы после показа уходят без рукопожатия (DNS, TCP, TLS). Адрес — из lib/supabase.js -->
     <link rel="preconnect" href="https://gvxhgdynjuaisswplroh.supabase.co" crossorigin>
     <link rel="dns-prefetch" href="https://gvxhgdynjuaisswplroh.supabase.co">
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- v245 (Доп. 571): скрипт Telegram — через свой сайт (vercel.json: /tg/… → telegram.org). telegram.org с осени 2026
+         режут у Ростелекома и МТС: скрипт в <head> ждал его, и без VPN приложение не открывалось. Сайт на Vercel
+         открывается, значит, и скрипт с него придёт. Без него (проверки, демо, браузер) — как вне Telegram -->
+    <script src="/tg/telegram-web-app.js"></script>
     <script>
       // Telegram-инициализация: развернуть мини-апп на весь экран и отдать
       // вертикальные свайпы контенту. Без expand() на Android жесты таскают

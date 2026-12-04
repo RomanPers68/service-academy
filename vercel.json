@@ -58,6 +58,15 @@
       ]
     },
     {
+      "source": "/tg/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -111,6 +120,10 @@
     {
       "source": "/storage/v1/object/public/:path*",
       "destination": "https://gvxhgdynjuaisswplroh.supabase.co/storage/v1/object/public/:path*"
+    },
+    {
+      "source": "/tg/telegram-web-app.js",
+      "destination": "https://telegram.org/js/telegram-web-app.js"
     }
   ]
 }

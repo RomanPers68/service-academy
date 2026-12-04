@@ -412,6 +412,13 @@ function StyleThumb({ st, autoLight = false, h = 46, photo = null, hcNow = "norm
   );
 }
 
+/** v250: края ленты стилей — затухают с той стороны, где есть ещё плитки (как капсула главной на узком телефоне, v249). */
+export function stripFade(edge) {
+  if (edge === "none") return {};
+  const m = "linear-gradient(to right, " + (edge === "start" ? "#000" : "transparent, #000 26px") + ", " + (edge === "end" ? "#000" : "#000 calc(100% - 26px), transparent") + ")";
+  return { WebkitMaskImage: m, maskImage: m };
+}
+
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
   level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack,
   toolsCtx = null, shiftOf = null, initialSheet = null }) {   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
@@ -470,12 +477,32 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   }, []);
   // v250: лента стилей сразу показывает отмеченный (если он дальше края)
   const stripRef = React.useRef(null);
-  React.useEffect(() => {
+  // Владелец (видео с телефона): «Стили не свайпаются в стороны🥺 и такое ощущение, что исчезла функция добавить свой
+  // стиль». Лента листается пальцем (класс sa-hscroll ниже), края затухают, когда дальше есть плитки, а если «+ Мой
+  // стиль» уехал за край, та же кнопка стоит в шапке карточки
+  const [stripEdge, setStripEdge] = React.useState("none");   // none — всё влезло; start, mid, end — где лента сейчас
+  const [plusOut, setPlusOut] = React.useState(false);
+  const syncStrip = React.useCallback(() => {
     const el = stripRef.current; if (!el) return;
-    const on = el.querySelector('[data-on="1"]'); if (!on) return;
-    const d = on.getBoundingClientRect().left - el.getBoundingClientRect().left;
-    if (d + on.offsetWidth > el.clientWidth - 8) el.scrollLeft += d - 48;
+    const max = el.scrollWidth - el.clientWidth, x = el.scrollLeft;
+    const edge = max <= 2 ? "none" : x <= 2 ? "start" : x >= max - 2 ? "end" : "mid";
+    setStripEdge((v) => (v === edge ? v : edge));
+    const plus = el.querySelector("[data-my-save]");
+    const out = !!plus && plus.getBoundingClientRect().right < el.getBoundingClientRect().left + 24;
+    setPlusOut((v) => (v === out ? v : out));
   }, []);
+  React.useEffect(() => {
+    const el = stripRef.current; if (!el) return undefined;
+    const on = el.querySelector('[data-on="1"]');
+    if (on) {
+      const d = on.getBoundingClientRect().left - el.getBoundingClientRect().left;
+      if (d + on.offsetWidth > el.clientWidth - 8) el.scrollLeft += d - 48;
+    }
+    syncStrip();
+    const t = setTimeout(syncStrip, 300);
+    window.addEventListener("resize", syncStrip);
+    return () => { clearTimeout(t); window.removeEventListener("resize", syncStrip); };
+  }, [syncStrip]);
   const toPreview = () => {
     vibrate("light");
     const el = previewRef.current; if (!el) return;
@@ -701,10 +728,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
       </div>);
   };
   const myFull = myList.length >= MY_MAX;
+  const plusGo = () => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); };
+  const plusLabel = myFull ? "Своих стилей шесть из шести: удали ненужный" : pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль";
   const plusTile = (
-    <div key="+" data-my-save="" role="button" tabIndex={0} aria-label={myFull ? "Своих стилей шесть из шести: удали ненужный" : pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}
-      onClick={() => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); }}
-      onKeyDown={onActivate(() => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); }).onKeyDown}
+    <div key="+" data-my-save="" role="button" tabIndex={0} aria-label={plusLabel}
+      onClick={plusGo} onKeyDown={onActivate(plusGo).onKeyDown}
       style={{ ...optBase, width: TW, flexShrink: 0, gap: 6, padding: 5, justifyContent: "flex-start", border: "1px dashed " + rgba(gold, myFull ? 0.3 : 0.6), scrollSnapAlign: "start" }}>
       <span style={{ width: TW - 12, height: Math.round((TW - 12) * 0.84), borderRadius: 12, display: "grid", placeItems: "center", background: rgba(gold, light ? 0.07 : 0.06) }}>
         <span style={{ width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center", boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.55), background: rgba(gold, 0.1) }}>
@@ -1119,14 +1147,20 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             {head("Стили")}
             <span style={{ ...T.modSub, fontStyle: "italic", fontSize: tsize(12, 13), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>нажми, чтобы примерить</span>
             <span style={{ flex: 1 }} />
+            {plusOut ? (
+              <button type="button" data-my-save-head="" aria-label={plusLabel} onClick={plusGo} className="sa-fadein"
+                style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0, whiteSpace: "nowrap" }}>
+                {myFull ? "6 из 6" : "+ Мой стиль"}
+              </button>) : null}
             {myList.length ? (
               <button type="button" data-my-edit="" onClick={openSheet("mine")}
                 style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0 }}>
                 Мои стили
               </button>) : null}
           </div>
-          <div ref={stripRef} data-style-strip="" className="sa-tilesrow" role="radiogroup" aria-label="Стили"
-            style={{ display: "flex", alignItems: "stretch", gap: 8, overflowX: "auto", overflowY: "hidden", margin: "10px -14px 0", padding: "4px 14px 6px", scrollSnapType: "x proximity", scrollPaddingLeft: 14 }}>
+          <div ref={stripRef} data-style-strip="" data-strip-edge={stripEdge} className="sa-tilesrow sa-hscroll" role="radiogroup" aria-label="Стили" onScroll={syncStrip}
+            style={{ display: "flex", alignItems: "stretch", gap: 8, overflowX: "auto", overflowY: "hidden", margin: "10px -14px 0", padding: "4px 14px 6px", scrollSnapType: "x proximity", scrollPaddingLeft: 14,
+              overscrollBehaviorX: "contain", WebkitOverflowScrolling: "touch", ...stripFade(stripEdge) }}>
             {plusTile}
             {myList.map((st) => styleTile({ st, mine: true }))}
             {myList.length ? <span aria-hidden="true" data-strip-sep="" style={{ width: 1, flexShrink: 0, alignSelf: "stretch", margin: "12px 2px", background: line }} /> : null}

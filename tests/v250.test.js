@@ -45,8 +45,8 @@ describe("v250 · версия и журнал", () => {
       "sa_reopen_sheet", "+ Мой стиль", "Проверки", "Вкладка в «Мой прогресс», не меняем тему на выбранную😉", "Ну и попапы с подсказками😉",
       "Кружок обводящий кисточку не ровно ее обводит😉", "Их тоже нужно сделать линзами😉", "bsurf", "bveil", "bglass", "sa-bsurf-css",
       "tools/claude/surface-wrap.mjs", "Матовое стекло"]) expect(part, w).toContain(w);
-    expect(part).not.toContain("ЗАПОЛНИТЬ");
     const end = part.indexOf("\n# Дополнение", 10), own = end > 0 ? part.slice(0, end) : part;
+    expect(own).not.toContain("ЗАПОЛНИТЬ");
     for (const line of own.split("\n")) expect(line.length, line).toBeLessThanOrEqual(120);
   });
 });
@@ -160,7 +160,7 @@ describe("v250 · экран «Внешний вид»", () => {
     expect(mine).toContain("zoom:");
     expect(mine).toContain("Доброе утро");
     expect((html.match(/data-appear-fit=""/g) || []).length).toBe(1);
-    expect(html).toContain('class="sa-tilesrow" role="radiogroup" aria-label="Стили"');
+    expect(html).toContain('class="sa-tilesrow sa-hscroll" role="radiogroup" aria-label="Стили"');   // v251: листается пальцем
     expect(src).toContain("const styleView = (st) => { const v = { ...current }; for (const k of FIELDS) if (st[k] != null) v[k] = st[k]; return v; };");
     expect(src).toContain("if (d + on.offsetWidth > el.clientWidth - 8) el.scrollLeft += d - 48;");   // отмеченный — в поле зрения
   });
@@ -170,7 +170,7 @@ describe("v250 · экран «Внешний вид»", () => {
     const html = R(h(AppearanceScreen, all));
     expect(html).toContain('aria-label="Своих стилей шесть из шести: удали ненужный"');
     expect(html).toContain(">6 из 6</span>");
-    expect(src).toContain('onClick={() => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); }}');
+    expect(src).toContain('const plusGo = () => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); };');   // v251: и кнопка в шапке
     const sheet = R(h(AppearanceScreen, { ...all, initialSheet: "mine" }));
     expect(sheet).toContain('role="dialog" aria-modal="true" aria-label="Мои стили"');
     expect(sheet).not.toContain("data-sheet-top");   // у «Моих стилей» мини-примерки нет

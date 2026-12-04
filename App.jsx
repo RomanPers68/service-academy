@@ -1,6 +1,6 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS } from "./lib/backdrop.js";
-import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
@@ -484,7 +484,7 @@ installCalmMatch(); applyCalmClass();
 try { if (!document.getElementById("sa-calm-css")) { const st = document.createElement("style"); st.id = "sa-calm-css"; st.textContent = CALM_CSS; document.head.appendChild(st); } } catch (e) {}
 // v242 (Доп. 568): графит и чёрный — и у слоёв на переменных CSS (чат, «Живой диалог», столы, их шторки); класс на
 // <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
-try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
+try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS + "\n" + WALL_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
 try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}   // v246: и фон светлой темы
 // v250 (Доп. 576): плотные тёплые фоны в правилах CSS — двойники под графит и чёрный (lib/backdrop.js); новые листы — по мере появления
 try { if (typeof window !== "undefined") { if (document.readyState === "complete") watchBsurfCss(); else window.addEventListener("load", () => { try { watchBsurfCss(); } catch (e) {} }); } } catch (e) {}
@@ -769,6 +769,9 @@ function ServiceAcademy() {
           document.body.prepend(sc);
         }
         sc.style.background = scene;
+        // v251: чат и «Живой диалог» — на той же картинке (lib/wallpaper.js WALL_CSS)
+        const rs = document.documentElement.style;
+        if (wallVisible && scene) rs.setProperty("--sa-scene", scene); else rs.removeProperty("--sa-scene");
       } catch (e) {}
       document.documentElement.style.background = bg;
       // v246: с картинкой под стеклом у body фона нет — иначе он закрывает сцену (у неё z-index −1, а фон body рисуется

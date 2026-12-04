@@ -70,7 +70,7 @@ describe("v242 · фон на всех слоях (lib/backdrop.js)", () => {
   });
   it("App: CSS и класс — сразу при запуске и вместе с фоном сцены; пояснения в уроках — в тон фона", () => {
     const app = rd("App.jsx");
-    expect(app).toContain('st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\\n" + LBACKDROP_CSS;');   // v246: и светлые фоны
+    expect(app).toContain('st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\\n" + LBACKDROP_CSS + "\\n" + WALL_CSS;');   // v246: и светлые фоны; v251: картинка в чате
     // v246 (Доп. 572): и фон светлой темы — классы sa-lbg-*
     expect(app).toContain('try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}');
     expect(app).toContain("applyBgClass(!a11y, bgMode, lbgMode);   // v242");

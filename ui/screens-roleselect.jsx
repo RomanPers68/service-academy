@@ -827,7 +827,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                   {/* overflow — страховка: если шрифт на телефоне крупнее, ряд
                       обрежется по краю, а не заедет под SOS. */}
                   <div ref={toolsRowRef} data-tools-row="" data-tools-ring={ring} data-tools-labels={labelsOn ? "on" : "off"}
-                    data-tools-slide={slide ? "on" : "off"} className={slide ? "sa-tilesrow" : undefined}
+                    data-tools-slide={slide ? "on" : "off"} className={slide ? "sa-tilesrow sa-hscroll" : undefined}
                     onScroll={slide ? (e) => { const el = e.currentTarget, edge = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 ? "end" : el.scrollLeft <= 2 ? "start" : "mid"; setToolsEdge((v) => (v === edge ? v : edge)); } : undefined}
                     style={{ flex:1, minWidth:0, display:"flex", alignItems:"center", gap:2,
                       overflowX: slide ? "auto" : "hidden", overflowY:"hidden",

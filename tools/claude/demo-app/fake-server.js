@@ -45,6 +45,11 @@ const hhmm = (mins) => { const v = ((Math.round(mins) % 1440) + 1440) % 1440; re
 const hex32 = () => Array.from({ length: 32 }, () => "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
 export const LEADS = ["manager", "senior", "owner", "admin", "service_manager", "head"];
 export const isLead = (p) => !!p && (!!p.is_admin || LEADS.includes(p.position));
+// v247 (Доп. 573): кухня — шеф и су-шеф (как supabase-stage84-kitchen.sql: _sa_kitchen, _sa_menu_lead): меню и стоп-лист,
+// «Как команда знает меню» и просьбы — как у руководителя; график, команда и прочее — нет
+export const KITCHEN = ["chef", "sous_chef"];
+export const isKitchen = (p) => !!p && KITCHEN.includes(String(p.position || "").toLowerCase());
+export const menuLead = (p) => isLead(p) || isKitchen(p);
 export const full = (p) => (p.name + " " + (p.surname || "")).trim();
 export const SPOS = { manager: ["менеджер", "менеджеры"], host: ["хостес", "хостес"], bar: ["бар", "бармены"], waiter: ["официант", "официанты"] };
 const POS_OF = { manager: "manager", senior: "manager", hostess: "host", bartender: "bar", senior_bartender: "bar", waiter: "waiter" };
@@ -604,10 +609,85 @@ export function makeServer(opts) {
   // supabase-stage59-menu-repeat.sql. opts.noStage59 — этапа нет: функций нет. opts.menuKnow — «Знаю?» команды при старте
   // ({ сотрудник: { data, warm, at } }). Напоминание за час до смены демо не шлёт: «что назвал бот» (sent) e2e кладёт сам.
   S.mk = S.mk || { know: clone(opts.menuKnow || {}), focus: [] };
+  // v247 (Доп. 573): этап 84 — проверки по меню (печать шефа) и дегустации; заготовки — один раз (в демо их кладёт вход шефа)
+  S.mc = S.mc || { checks: [], tastes: [], seq: 1 };
+  const mlead = (p) => isLead(p) || (!opts.noStage84 && isKitchen(p));   // без этапа 84 у кухни прав на меню нет
+  if (Array.isArray(opts.menuChecks) && opts.menuChecks.length && !S.mc.seeded) { S.mc.checks.push(...clone(opts.menuChecks).map((c) => ({ ...c, id: S.mc.seq++ }))); S.mc.seeded = true; }
+  const mcItems = (arr) => {
+    if (!Array.isArray(arr) || !arr.length || arr.length > 30) return null;
+    const out = [];
+    for (const x of arr) {
+      if (!x || typeof x !== "object" || !String(x.id == null ? "" : x.id).trim() || !Array.isArray(x.marks) || !x.marks.length || x.marks.length > 6) return null;
+      if (x.marks.some((m) => ![0, 1, 2].includes(m))) return null;
+      out.push({ id: String(x.id).trim().slice(0, 80), name: String(x.name || "").replace(/\s+/g, " ").trim().slice(0, 80), marks: x.marks.slice() });
+    }
+    return out;
+  };
+  const mcScore = (items) => { let sum = 0, n = 0; for (const it of items) for (const m of it.marks) { sum += m; n++; } return n ? Math.round((100 * sum) / (2 * n)) : 0; };
+  const mcSeal = (emp) => {
+    const s0 = S.mc.checks.filter((c) => c.emp === emp && c.kind === "check" && c.passed).sort((a, b) => b.at - a.at)[0];
+    if (!s0) return null;
+    const ok = [...new Set(S.mc.checks.filter((c) => c.emp === emp && c.passed && (c.kind === "novelty" || c.kind === "pass") && c.at > s0.at).flatMap((c) => c.items.map((it) => it.id)))];
+    return { at: s0.at, by: s0.by, pos: s0.byPos, score: s0.score, ok };
+  };
+  const mcLast = (emp) => { const c = S.mc.checks.filter((x) => x.emp === emp && x.kind !== "taste").sort((a, b) => b.at - a.at)[0];
+    return c ? { at: c.at, kind: c.kind, score: c.score, passed: c.passed, by: c.by, items: clone(c.items) } : null; };
+  const tasteOf = (t) => (c) => c.kind === "taste" && c.at >= t.c && c.items.some((it) => it.id === t.id);
+  const mcTastes = (rest, emp) => S.mc.tastes.filter((t) => t.rest === rest && t.day === TODAY).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.c - b.c))
+    .map((t) => ({ id: t.id, name: t.name, at: t.at, by: t.by, done: S.mc.checks.some((c) => c.emp === emp && tasteOf(t)(c)),
+      n: new Set(S.mc.checks.filter((c) => c.rest === rest && tasteOf(t)(c)).map((c) => c.emp)).size }));
+  function kitchen(fn, p, b) {
+    if (opts.noStage84) return { code: "PGRST202", message: "Could not find the function" };
+    if (!p) return { ok: false, error: "auth" };
+    if (fn === "menu_seal_me") return { ok: true, seal: mcSeal(p.id), last: mcLast(p.id) };
+    if (fn === "kitchen_people") {
+      if (!mlead(p)) return { ok: false, error: "forbidden" };
+      const rest = p.restaurant; if (!rest) return { ok: false, error: "no_restaurant" };
+      const people = PEOPLE.filter((e) => e.restaurant === rest && (e.status || "active") === "active" && !e.is_admin && !isKitchen(e) && !["owner", "admin"].includes(e.position) && e.id !== p.id)
+        .map((e) => ({ id: e.id, name: full(e), pos: String(e.position || "").toLowerCase(), title: null, seal: mcSeal(e.id), last: mcLast(e.id) }))
+        .sort((x, y) => x.name.localeCompare(y.name, "ru"));
+      const g = {};
+      for (const c of S.mc.checks) if (c.rest === rest && clock() - c.at < 30 * 864e5) for (const it of c.items) {
+        const x = g[it.id] || (g[it.id] = { id: it.id, name: it.name, asked: 0, miss: 0 }); x.asked++;
+        if (it.marks.reduce((a, m) => a + m, 0) * 4 < 3 * 2 * it.marks.length) x.miss++;
+      }
+      return { ok: true, restaurant: rest, can: isKitchen(p), people, misses: Object.values(g).sort((x, y) => y.miss - x.miss || y.asked - x.asked), tastes: mcTastes(rest, p.id) };
+    }
+    if (fn === "menu_check_save") {
+      const kind = b.p_kind; if (!["check", "novelty", "pass", "taste"].includes(kind)) return { ok: false, error: "kind" };
+      const items = mcItems(b.p_items); if (!items) return { ok: false, error: "bad_request" };
+      let e = p;
+      if (kind !== "taste") {
+        if (!isKitchen(p)) return { ok: false, error: "forbidden" };
+        e = PEOPLE.find((x) => x.id === b.p_emp && (x.status || "active") === "active");
+        if (!e) return { ok: false, error: "not_found" };
+        if (e.id === p.id) return { ok: false, error: "self" };
+        if (e.restaurant !== p.restaurant) return { ok: false, error: "forbidden" };
+        if (e.is_admin || isKitchen(e) || ["owner", "admin"].includes(e.position)) return { ok: false, error: "not_hall" };
+      }
+      const score = mcScore(items), passed = score >= 75;
+      const c = { id: S.mc.seq++, rest: e.restaurant || p.restaurant, emp: e.id, kind, items, score, passed, by: full(p), byPos: String(p.position || "").toLowerCase(), at: clock() };
+      S.mc.checks.push(c);
+      return { ok: true, id: c.id, kind, score, passed, seal: kind === "taste" ? null : mcSeal(e.id) };
+    }
+    if (fn === "menu_taste_set") {
+      if (!mlead(p)) return { ok: false, error: "forbidden" };
+      const rest = p.restaurant; if (!rest) return { ok: false, error: "no_restaurant" };
+      const id = String(b.p_dish == null ? "" : b.p_dish).trim().slice(0, 80); if (!id) return { ok: false, error: "bad_request" };
+      if (b.p_on !== false) {
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.p_time || ""))) return { ok: false, error: "time" };
+        if (S.mc.tastes.filter((t) => t.rest === rest && t.day === TODAY && t.id !== id).length >= 3) return { ok: false, error: "too_many", max: 3 };
+        const name = String(b.p_name || "").replace(/\s+/g, " ").trim().slice(0, 80), t = S.mc.tastes.find((x) => x.rest === rest && x.day === TODAY && x.id === id);
+        if (t) Object.assign(t, { name, at: b.p_time, by: full(p) }); else S.mc.tastes.push({ rest, day: TODAY, id, name, at: b.p_time, by: full(p), c: clock() });
+      } else S.mc.tastes = S.mc.tastes.filter((x) => !(x.rest === rest && x.day === TODAY && x.id === id));
+      return { ok: true, tastes: mcTastes(rest, p.id) };
+    }
+    return undefined;
+  }
   const mkDn = (iso) => { const [y, m, d] = String(iso).split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
   const mkFocus = (rest) => S.mk.focus.filter((f) => f.rest === rest && f.until >= TODAY).sort((a, b2) => (a.kind === b2.kind ? (a.at < b2.at ? -1 : 1) : a.kind === "warm" ? -1 : 1))
     .map((f) => ({ id: f.id, kind: f.kind, name: f.name, note: f.note, until: f.until, day: mkDn(f.from), by: f.by }));
-  const mkState = (p) => { const k = S.mk.know[p.id]; return { ok: true, restaurant: p.restaurant, today: TODAY, focus: mkFocus(p.restaurant), sent: k && k.sent && k.sent.day === TODAY ? clone(k.sent) : null }; };
+  const mkState = (p) => { const k = S.mk.know[p.id]; return { ok: true, restaurant: p.restaurant, today: TODAY, focus: mkFocus(p.restaurant), ...(opts.noStage84 ? {} : { tastes: mcTastes(p.restaurant, p.id) }), sent: k && k.sent && k.sent.day === TODAY ? clone(k.sent) : null }; };
   const mkInt = (v, hi) => (typeof v === "number" && isFinite(v) ? Math.max(0, Math.min(hi, Math.floor(v))) : null);
   function menuKnow(fn, p, b) {
     if (opts.noStage59) return { code: "PGRST202", message: "Could not find the function" };
@@ -636,7 +716,7 @@ export function makeServer(opts) {
     }
     if (fn === "menu_focus_get") return p.restaurant ? mkState(p) : { ok: true, restaurant: null, focus: [], sent: null };
     if (fn === "menu_focus_set") {
-      if (!isLead(p)) return { ok: false, error: "forbidden" };
+      if (!mlead(p)) return { ok: false, error: "forbidden" };   // v247: и кухня
       if (!["warm", "brief"].includes(b.p_kind)) return { ok: false, error: "kind" };
       const id = String(b.p_id || "").trim().slice(0, 80), rest = p.restaurant;
       if (!id) return { ok: false, error: "bad_request" };
@@ -649,7 +729,7 @@ export function makeServer(opts) {
       return mkState(p);
     }
     if (fn === "menu_know_team") {
-      if (!isLead(p)) return { ok: false, error: "forbidden", restaurant: p.restaurant };
+      if (!mlead(p)) return { ok: false, error: "forbidden", restaurant: p.restaurant };   // v247: и кухня
       const rest = String(b.p_restaurant || "").trim() || p.restaurant;
       if (rest !== p.restaurant && !(p.is_admin || p.position === "senior")) return { ok: false, error: "forbidden", restaurant: p.restaurant };
       const tn = mkDn(TODAY), cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0), dishes = {};
@@ -1449,6 +1529,7 @@ export function makeServer(opts) {
       return { ok: true, item: js(x), streak: streak() };
     }
     if (fn === "menu_progress_team") return { ok: true, rows: [] };
+    if (["kitchen_people", "menu_check_save", "menu_seal_me", "menu_taste_set"].includes(fn)) { const r = kitchen(fn, p, b); if (r !== undefined) return r; }   // v247: этап 84
     if (/^menu_(know|focus)_/.test(fn)) { const r = menuKnow(fn, p, b); if (r !== undefined) return r; }   // v193: этап 59
     // v132 (Доп. 445): этап 47 — «Сомелье» учится на том, что берут (как supabase-stage47-sommelier.sql: pg-check-stage47);
     // opts.noStage47 — сервер без этапа: функции нет (404), приложение пишет в журнал телефона
@@ -1471,7 +1552,7 @@ export function makeServer(opts) {
       return { ok: true, restaurant: rest, rows: clone(t ? t.rows : []), alias: clone(t ? t.alias : {}), tails: clone(t ? t.tails : []), updated_at: t ? TODAY + "T09:00:00Z" : null };
     }
     if (fn === "menu_set") {
-      if (!isLead(p)) return { ok: false, error: "forbidden" };
+      if (!mlead(p)) return { ok: false, error: "forbidden" };   // v247: и кухня
       let ds = b.p_dishes; try { if (typeof ds === "string") ds = JSON.parse(ds); } catch (e) { ds = null; }
       if (!Array.isArray(ds)) return { ok: false, error: "bad_request" };
       S.menu = ds; return { ok: true };
@@ -2132,7 +2213,7 @@ export function makeServer(opts) {
     }
     // v97: стоп из Меню — карточка в «Вся команда»; «Вернуть» отмечает все открытые карточки этого блюда
     if (fn === "chat_stop_note") {
-      if (!isLead(p)) return { ok: false, error: "forbidden" };
+      if (!mlead(p)) return { ok: false, error: "forbidden" };   // v247: и кухня
       const c = teamOf(p.restaurant); if (!c) return { ok: false, error: "not_found" };
       const id = String(b.p_dish || ""); if (!id) return { ok: false, error: "bad_request" };
       if (b.p_on) {
@@ -2206,7 +2287,7 @@ export function makeServer(opts) {
     }
     if (fn === "chat_stop_set") {
       const c = chatOf(b.p_chat); if (!c || !["team", "leads", "group"].includes(c.kind) || !visible(c, p)) return { ok: false, error: "not_found" };
-      if (!isLead(p)) return { ok: false, error: "forbidden" };
+      if (!mlead(p)) return { ok: false, error: "forbidden" };   // v247: и кухня (этап 84)
       const ms = clock();
       let m = null;
       if (!b.p_on) { m = msgOf(b.p_msg); if (!m || m.chat !== c.id || m.del || m.kind !== "card" || m.card.t !== "stop") return { ok: false, error: "not_found" }; if (m.card.st === "off") return { ok: true, msg: smart(m, p) }; }

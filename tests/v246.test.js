@@ -384,7 +384,8 @@ describe("v246 · Samsung Internet в тёмной теме телефона (li
     const app = rd("App.jsx");
     expect(app).toContain('import { siHintDue } from "./lib/samsung.js";');
     expect(app).toContain("const [siHint, setSiHint] = useState(() => siHintDue());");
-    expect(app).toContain("{siHint && profile ? <SamsungHint a11y={a11y} onClose={() => setSiHint(false)} /> : null}<RoleSelect");
+    // v247 (Доп. 573): между подсказкой и RoleSelect — карточка дегустации
+    expect(app).toContain("{siHint && profile ? <SamsungHint a11y={a11y} onClose={() => setSiHint(false)} /> : null}{tasteN && profile ?");
     const ap = rd("ui/appearance.jsx");
     expect(ap).toContain("const [siHere, setSiHere] = React.useState(() => isSamsung() && prefersDark());");
     expect(ap).toContain("{siHere ? <SamsungHint a11y={light} onClose={() => setSiHere(false)} /> : null}");

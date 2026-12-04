@@ -219,7 +219,7 @@ describe("v193 · для сервера и руководителя", () => {
     const f = MR.readFocus("_a", "Порт");
     expect(f.focus).toEqual([{ id: "5", kind: "warm", name: "Тартар", note: "", until: "2026-12-01", day: 20781, by: "Мария" }]);
     expect(f.sent).toEqual({ day: "2026-11-24", ids: ["a", "b", "c"], names: ["А", "Б"] });
-    expect(MR.readFocus("_a", "Марико")).toEqual({ r: "Марико", at: 0, focus: [], sent: null });
+    expect(MR.readFocus("_a", "Марико")).toEqual({ r: "Марико", at: 0, focus: [], sent: null, tastes: [], tday: "" });   // v247: и дегустации дня
     expect(MR.saveFocus("_a", "Порт", { ok: false })).toBe(null);
   });
   it("слабые блюда: «не уверены» — выше, «знают» — ниже; блюд не из меню нет", () => {
@@ -357,7 +357,7 @@ describe("v193 · сервер в демо (как этап 59)", () => {
     const srv = mk();
     const dn = MR.isoDay("2026-11-24");
     const r = srv.rpc("menu_know_set", { p_token: "ta", p_data: { a: [1, dn + 1, dn], b: [0, dn, dn], x: "bad", y: [9, 999999, -1] }, p_warm: { r: "week", n: 9, next: [{ id: "a", name: " A  a ", why: "?" }, { id: "" }] } });
-    expect(r).toEqual({ ok: true, restaurant: "Океан", today: "2026-11-24", focus: [], sent: null });
+    expect(r).toEqual({ ok: true, restaurant: "Океан", today: "2026-11-24", focus: [], sent: null, tastes: [] });   // v247 (Доп. 573): и дегустации
     expect(srv.S.mk.know.a.data).toEqual({ a: [1, dn + 1, dn], b: [0, dn, dn], y: [4, 100000, 0] });
     expect(srv.S.mk.know.a.warm).toMatchObject({ r: "week", n: 3, next: [{ id: "a", name: "A a", why: "due" }] });
     expect(srv.rpc("menu_know_set", { p_token: "нет" })).toEqual({ ok: false, error: "auth" });

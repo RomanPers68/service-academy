@@ -151,7 +151,8 @@ describe("v80: сервер", () => {
   const tts = rd("supabase/functions/radio-tts/index.ts");
   it("voice-upload: вход и права как у фото, корзина menu-voice, до 3 МБ, m4a / wav / mp3", () => {
     expect(fn).toContain("/rest/v1/rpc/whoami");
-    expect(fn).toContain('const allowed = !!emp.is_admin || ["manager", "senior"].includes(String(emp.position || ""));');
+    // v247 (Доп. 573): и кухня — шеф и су-шеф правят меню, значит и голос к блюду
+    expect(fn).toContain('const allowed = !!emp.is_admin || ["manager", "senior", "chef", "sous_chef"].includes(String(emp.position || ""));');
     expect(fn).toContain('const BUCKET = "menu-voice";');
     expect(fn).toContain("const MAX_BYTES = 3 * 1024 * 1024;");
     expect(fn).toContain('const KINDS = ["chef", "som"];');

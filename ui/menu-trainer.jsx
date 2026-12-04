@@ -20,6 +20,8 @@ import { wineRecords } from "../lib/wine";                     // v123: вход
 import { trainable as trainableWines } from "../lib/wine-train";
 import { MenuPrint } from "./menu-print";
 import { TeamMenuKnow } from "./menu-team-know";   // v193 (Доп. 518): «Как команда знает меню»
+import { MenuCheck } from "./menu-check";   // v247 (Доп. 573): проверка по меню — шеф и су-шеф спрашивают зал
+import { canEditMenu, isKitchen } from "../lib/kitchen.js";   // v247: меню правит и кухня
 import { isBarcard, modeOfDay, dailyCount, dailyStreak, allergenLabel } from "../lib/deck-extras";
 import { nutritionOf, nutritionLine, dishNutrition } from "../lib/nutrition";
 import { pickNutrition, loadNutrition } from "../lib/nutrition-sync";   // v211: ведомость КБЖУ заведения — с сервера
@@ -108,7 +110,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
   const gold = accent || (a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E"));
   // Роль берётся из профиля: редактор меню доступен только руководству,
   // и подсказка про публикацию сотруднику не нужна.
-  const mBoss = !!profile?.is_admin || ["manager", "senior"].includes(profile?.position);
+  const mBoss = canEditMenu(profile);   // v247 (Доп. 573): подсказки «с редактором» — и кухне
   const [mHint, mHintDone] = useHintOnce(hintKey("menu", mBoss));
   const [mStep, setMStep] = React.useState(0);
   const mSteps = hintsFor(hintKey("menu", mBoss));
@@ -116,7 +118,10 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
   const greenInk = a11y ? "#2A6B45" : green;   // v150 (Доп. 474): зелёные числа на светлом — темнее (GREEN_DARK; было ≈1,8 контраста)
   const red = "#E07878";
   const textColor = a11y ? "#2e211a" : "#F5EFE2";
-  const canEdit = ["manager", "senior"].includes(profile?.position) || profile?.is_admin;
+  // v247 (Доп. 573): меню и стоп-лист правит и кухня — шеф, су-шеф (на сервере: этап 84, _sa_menu_lead)
+  const canEdit = canEditMenu(profile);
+  const kitchen = isKitchen(profile);
+  const [checkDish, setCheckDish] = React.useState(null);   // v247: «Спросить» по блюду из колоды
 
   // v198 (Доп. 523): вкладки — видимые заведения из списка владельца и своё (даже скрытое: меню своего ресторана нужно);
   // добавили заведение — вкладка появляется сразу. Одно заведение — сразу его меню.
@@ -196,6 +201,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
     if (!startMode || modeStartedRef.current === startMode) return; modeStartedRef.current = startMode;
     if (startMode === "allergens") setMode("sprint"); else if (startMode === "reverse-menu" || startMode === "know-menu") { setFocusNew(false); setMode("cards"); }
     else if (["60sec", "voices", "say", "quiz"].includes(startMode)) setMode(startMode);   // v148 (Доп. 472): совет в уроке открывает тренажёр сразу
+    else if ((startMode === "know" || startMode === "check") && canEdit) setMode(startMode);   // v247 (Доп. 573): с главной кухни
     else if (startMode === "cards" || startMode === "print" || (startMode === "edit" && canEdit)) { setFocusNew(false); setMode(startMode); }   // v149 (Доп. 473): «Пищевая ценность», «Меню для печати», редактор
   }, [startMode]);
   React.useEffect(() => {
@@ -251,10 +257,14 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
   if (mode === "print") return <MenuPrint T={T} a11y={a11y} dishes={dishes} restaurant={restaurant} onBack={() => setMode(null)} />;   // Доп. 261
   if (mode === "sprint") return <AllergenSprint T={T} a11y={a11y} gold={gold} green={green} red={red} dishes={dishes} restaurant={restaurant} uk={uk} Head={Head} DishPhoto={DishPhoto} glass={glass} onExit={() => setMode(null)} />;
   if (mode === "cards") return <MenuDeck T={T} a11y={a11y} gold={gold} green={green} red={red} dishes={focusNew ? newDishes : dishes} restaurant={restaurant} Head={Head} startId={deckStart} uk={uk} onOpenCocktail={onOpenCocktail} onShareChat={onShareChat} initialMode={startMode === "reverse-menu" ? "reverse" : startMode === "know-menu" ? "quiz" : undefined}   /* Доп. 282: только если пришли с карточки режима дня */
-    DishPhoto={DishPhoto} DishBack={DishBack} glass={glass} onLearned={focusNew && !learned ? markLearned : null} />; // Доп. 161: механика Колоды бармена
+    DishPhoto={DishPhoto} DishBack={DishBack} glass={glass} onLearned={focusNew && !learned ? markLearned : null}
+    onAsk={kitchen ? (d) => { setCheckDish(d.id); setMode("check"); } : null} />; // Доп. 161: механика Колоды бармена; v247: «Спросить» у кухни
   if (mode === "quiz") return <MenuQuiz T={T} gold={gold} green={green} red={red} dishes={dishes} Head={Head} restaurant={restaurant} />;
   if (mode === "60sec") return <Describe60 T={T} gold={gold} green={green} dishes={dishes} Head={Head} restaurant={restaurant} a11y={a11y} />;
   if (mode === "team") return <TeamProgress T={T} gold={gold} green={green} Head={Head} restaurant={restaurant} />;
+  // v247: проверка по меню; из колоды («Спросить») — сразу по блюду, назад — к тому же блюду в колоде
+  if (mode === "check") return <MenuCheck T={T} a11y={a11y} gold={gold} green={green} red={red} Head={Head} dishes={dishes} startDish={checkDish}
+    onExit={() => { if (checkDish != null) { setDeckStart(checkDish); setCheckDish(null); setMode("cards"); } else setMode(null); }} />;
   if (mode === "know") return <TeamMenuKnow T={T} a11y={a11y} gold={gold} green={green} Head={Head} restaurant={restaurant} dishes={dishes} own={restaurant === profile?.restaurant} admin={!!profile?.is_admin} />;   // v193
   if (mode === "say") return <PronounceScreen T={T} a11y={a11y} gold={gold} dishes={dishes} Head={Head} glass={glass} />;   // v80
   if (mode === "voices") return <VoicesList T={T} a11y={a11y} gold={gold} dishes={dishes} Head={Head} glass={glass} />;      // v80
@@ -307,7 +317,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
       <div style={{ padding: "8px 18px 0", color: T.modSub.color, fontSize: 12.5, lineHeight: 1.5 }}>
         {/* v224 (Доп. 550): служебная строка (сколько блюд, откуда, номер сборки, пищевая ценность) — только тем, кто правит
             меню. Официанту она ни о чём не говорит: владелец увидел её на снимке экрана сотрудника. */}
-        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v246</span></span> : null}
+        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v247</span></span> : null}
         {/* Доп. 274: видно, у каких блюд ИМЕННО ВАШЕГО меню нет пищевой ценности */}
         {canEdit && dishes.length > 0 && (() => {
           const miss = dishes.filter(d => !dishNutrition(d));
@@ -436,6 +446,18 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
             <div style={{ flex: 1 }}>
               <div style={T.modTitle}>Как команда знает меню</div>
               <div style={{ ...T.modSub, whiteSpace: "normal" }}>Слабые блюда: в разминку команде или в фокус смены</div>
+            </div>
+            <div style={T.modArrow}>›</div>
+          </div>
+        )}
+        {/* v247 (Доп. 573): проверка по меню — кухня спрашивает зал; руководитель видит печати шефа */}
+        {canEdit && dishes.length > 0 && (
+          <div className="sa-card" data-lens-card="" data-menu-check-open="" style={{ ...T.modCard, margin: "0 0 10px" }}
+            onClick={() => { setCheckDish(null); setMode("check"); }} {...onActivate(() => { setCheckDish(null); setMode("check"); })}>
+            <div style={iconBox}>{UI_SVG.eye(gold, 19)}</div>
+            <div style={{ flex: 1 }}>
+              <div style={T.modTitle}>{kitchen ? "Проверить зал по меню" : "Печать шефа"}</div>
+              <div style={{ ...T.modSub, whiteSpace: "normal" }}>{kitchen ? "Вопросы вслух и отметки, сдал по меню: печать шефа" : "Кто сдал меню шефу и когда"}</div>
             </div>
             <div style={T.modArrow}>›</div>
           </div>

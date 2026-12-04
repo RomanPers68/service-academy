@@ -100,6 +100,10 @@ const SearchScreen = lazy(() => retryImport(() => import("./ui/search")).then(m 
 const AboutScreen = lazy(() => retryImport(() => import("./ui/concept")).then(m => ({ default: m.AboutScreen })));   // v139 (Доп. 454)
 const PitchScreen = lazy(() => retryImport(() => import("./ui/concept-pitch")).then(m => ({ default: m.PitchScreen })));   // v192 (Доп. 517): рассказ гостю за 30 секунд
 const MenuTrainerScreen = lazy(() => retryImport(() => import("./ui/menu-trainer")).then(m => ({ default: m.MenuTrainerScreen })));
+// v247 (Доп. 573): кухня — главная шефа, дегустация у зала, печать шефа во «Я» (грузятся, только когда нужны)
+const KitchenHero = lazy(() => retryImport(() => import("./ui/kitchen-home")).then(m => ({ default: m.KitchenHero })));
+const TasteCard = lazy(() => retryImport(() => import("./ui/taste-card")).then(m => ({ default: m.TasteCard })));
+const SealCard = lazy(() => retryImport(() => import("./ui/seal-card")).then(m => ({ default: m.SealCard })));
 const CocktailsScreen = lazy(() => retryImport(() => import("./ui/cocktails")).then(m => ({ default: m.CocktailsScreen })));
 const GuestBookScreen = lazy(() => retryImport(() => import("./ui/guestbook")).then(m => ({ default: m.GuestBookScreen })));
 const MentorScreen = lazy(() => retryImport(() => import("./ui/mentor")).then(m => ({ default: m.MentorScreen })));
@@ -407,7 +411,7 @@ import { lateWindow } from "./lib/late";   // v99: «Опаздываю» — з
 // v193 (Доп. 518): меню в ежедневном повторе — блюда в разминке, одно в перерыв, «Спросили о блюде», «Вопрос дня» из меню,
 // свой ритм; меню заведения — отдельным куском (lib/menu-pack.js), «Знаю?» и ритм — на сервер (этап 59)
 import { MENU_SR_EVENT, readSr, markDish, missDish, readRhythm, saveRhythm, readWarmLog, saveWarmLog, noteWarm, isDishDay, readAsked, addAsked, askedToday,
-  readFocus, personalQueue, warmPlan, sentPlan, knowData, warmData, warmWhat, rememberQdayMenu, qdayMenuOf, applyQdayMenu } from "./lib/menu-repeat";
+  readFocus, personalQueue, warmPlan, sentPlan, knowData, warmData, warmWhat, rememberQdayMenu, qdayMenuOf, applyQdayMenu, isoOf, localDay } from "./lib/menu-repeat";
 import { pushMenuKnow, scheduleMenuKnow, fetchMenuFocus } from "./lib/menu-know-sync";
 import { pickNutrition, loadNutrition } from "./lib/nutrition-sync";   // v211: ведомость КБЖУ — с сервера (этап 67)
 import { BreakDish, AskedSheet } from "./ui/dish-moments";
@@ -1343,6 +1347,8 @@ function ServiceAcademy() {
   }, []);
   const menuDishes = useMemo(() => (menuPack && menuRest ? menuPack.menuNow(menuRest) : []), [menuPack, menuRest, menuTick, screen]);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuSr = useMemo(() => readSr(menuRest), [menuRest, menuTick]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // v247 (Доп. 573): дегустации сегодня (этап 84: menu_focus_get → tastes) — карточка на главной у зала
+  const tasteN = useMemo(() => { const f = readFocus(ukP, menuRest); return f.tday === isoOf(localDay(Date.now())) ? f.tastes.length : 0; }, [ukP, menuRest, menuTick, todayKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuRhythm = useMemo(() => readRhythm(ukP), [ukP, menuTick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuAsked = useMemo(() => readAsked(ukP, menuRest), [ukP, menuRest, menuTick]);   // eslint-disable-line react-hooks/exhaustive-deps
   const menuFocus = useMemo(() => readFocus(ukP, menuRest), [ukP, menuRest, menuTick]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -1620,6 +1626,10 @@ function ServiceAcademy() {
   React.useEffect(() => { setTgRemind(readRemindFlag(ukP)); }, [ukP]);
   // ── Доп. 303: подтверждение в зале — сколько запросов ждут старшего (этап 22) ──
   const isLead = !!profile && (!!profile.is_admin || ["manager", "senior"].includes(profile.position));
+  // v247 (Доп. 573): кухня — шеф и су-шеф (lib/kitchen.js isKitchen): вместо уроков главная «Кухня», в «Смене» — без графика
+  // и рассадки (это не их), меню и стоп-лист правят, проверяют зал по меню
+  const kitchenP = !!profile && ["chef", "sous_chef"].includes(String(profile.position || "").toLowerCase());
+  const openKitchen = (m) => () => { setMenuStart(null); setMenuMode(m); navigate("menuTrainer"); };
   // v101 (Доп. 414): вид главной (lib/home-look.js): «Линза» (по умолчанию) или «как сейчас», в демо — переключатель.
   // v102 (Доп. 415): «Линза» и на остальных экранах — класс sa-lens на <html>, стили ui/home-look.jsx
   const [look, setLook] = useState(() => homeLook());
@@ -3904,7 +3914,16 @@ function ServiceAcademy() {
           onViewPlayer={(p) => { setSelectedPlayer(p); navigate("playerDetail"); }}
         /></Suspense></div>}
         {screen === "daily" && <Suspense fallback={<ScreenLoader T={T} />}><DailyScreen a11y={a11y} mistakeTopics={mistakeBank.filter(mm => !mm.due || mm.due <= Date.now()).map(mm => mm.lessonTitle).filter(Boolean)} T={T} profile={profile} completed={completed} quizDone={quizDone} role={role} modules={programModules} onBack={() => goBack("roleSelect")} onReferenceLesson={(id) => { setRefStart(id); navigate("reference"); }} onLesson={(lesson, mod) => { setActiveModule(mod); openLesson(lesson); }} /></Suspense>}
-        {screen === "roleSelect" && <div className={vp.wide ? "sa-tabpad sa-tabpad-w" : "sa-tabpad"}>{siHint && profile ? <SamsungHint a11y={a11y} onClose={() => setSiHint(false)} /> : null}<RoleSelect learnOnly wide={vp.wide} wideCols={homeCols} wideColW={homeCols ? colW : 0} short={vp.short} hintsReady={!welcome} customByRole={customByRole} dayMode={(() => { const md = modeOfDay(new Date(), role); return { ...md, count: dailyCount(profile ? `_${profile.name}_${profile.surname || ""}` : ""), streak: dailyStreak(profile ? `_${profile.name}_${profile.surname || ""}` : ""), go: () => { if (md.go === "menu") { setMenuMode(md.key); setMenuStart(null); navigate("menuTrainer"); } else if (md.go === "cocktails") { setCkStart(null); navigate("cocktails"); } else { setLabStart(null); navigate("barLab"); } } }; })()} onCocktails={() => { setRefStart(null); setCkStart(null); navigate("cocktails"); }} scores={scores} onSchedule={() => navigate("schedule")} onSelect={selectRole} T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} onLeaderboard={() => navigate("leaderboard")} onProfile={() => navigate("profile")} onStats={() => navigate("stats")} onDaily={() => navigate("daily")} onGlossary={() => navigate("glossary")} role={role} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} onReference={() => { setRefStart(null); navigate("reference"); }} onContentEditor={() => navigate("contentEditor")} onCertificates={CERTIFICATES_ENABLED ? () => navigate("certificates") : undefined} onMenuTrainer={() => navigate("menuTrainer")} onBarCard={() => { setBarBack(null); setBarNote(""); setWineStart(null); setBarTab(null); setBarSom(false); setBarOpenN((n) => n + 1); navigate("wines"); }} onMentor={() => navigate("mentor")} onSOS={() => navigate("sos")} onAssistant={() => navigate("assistant")} onCandidate={(profile?.is_admin || ["manager","senior"].includes(profile?.position)) ? () => navigate("candidate") : null} onGuestBook={() => { setBookFocus(null); navigate("guestbook"); }} completed={completed} quizDone={quizDone} examResults={examResults} mistakeBank={mistakeBank} onContinueLesson={(l, m) => { setActiveModule(m); openLesson(l); }} onMistakes={() => navigate("mistakes")}
+        {/* v247 (Доп. 573): у шефа и су-шефа главная — «Кухня»: стоп-лист, дегустация, где зал путается, печать шефа; разделы — пунктами */}
+        {screen === "roleSelect" && kitchenP && <div className="sa-tabpad"><HubScreen T={T} a11y={a11y} title="Кухня" subtitle={profile.restaurant || "Service Academy"} hubId="kitchen"
+          hero={<Suspense fallback={null}><KitchenHero T={T} a11y={a11y} profile={profile} onCheck={openKitchen("check")} onEditor={openKitchen("edit")} /></Suspense>}
+          items={[
+            { key:"kcheck", group:"Кухня", icon:"test", label:"Проверить зал по меню", sub:"Вопросы вслух и отметки, сдал по меню: печать шефа", onClick: openKitchen("check") },
+            { key:"kedit", group:"Кухня", icon:"edit", label:"Меню и стоп-лист", sub:"Блюда, фото, аллергены, голос шефа", onClick: openKitchen("edit") },
+            { key:"kmenu", group:"Кухня", icon:"cloche", label:"Меню глазами зала", sub:"Колода блюд, «Спросить по блюду» в карточке", onClick: () => { setMenuStart(null); setMenuMode("cards"); navigate("menuTrainer"); } },
+            { key:"kknow", group:"Кухня", icon:"stats", label:"Как команда знает меню", sub:"Слабые блюда, «В разминку команде»", onClick: openKitchen("know") },
+          ]} /></div>}
+        {screen === "roleSelect" && !kitchenP && <div className={vp.wide ? "sa-tabpad sa-tabpad-w" : "sa-tabpad"}>{siHint && profile ? <SamsungHint a11y={a11y} onClose={() => setSiHint(false)} /> : null}{tasteN && profile ? <Suspense fallback={null}><TasteCard a11y={a11y} uk={ukP} restaurant={menuRest} /></Suspense> : null}<RoleSelect learnOnly wide={vp.wide} wideCols={homeCols} wideColW={homeCols ? colW : 0} short={vp.short} hintsReady={!welcome} customByRole={customByRole} dayMode={(() => { const md = modeOfDay(new Date(), role); return { ...md, count: dailyCount(profile ? `_${profile.name}_${profile.surname || ""}` : ""), streak: dailyStreak(profile ? `_${profile.name}_${profile.surname || ""}` : ""), go: () => { if (md.go === "menu") { setMenuMode(md.key); setMenuStart(null); navigate("menuTrainer"); } else if (md.go === "cocktails") { setCkStart(null); navigate("cocktails"); } else { setLabStart(null); navigate("barLab"); } } }; })()} onCocktails={() => { setRefStart(null); setCkStart(null); navigate("cocktails"); }} scores={scores} onSchedule={() => navigate("schedule")} onSelect={selectRole} T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} onLeaderboard={() => navigate("leaderboard")} onProfile={() => navigate("profile")} onStats={() => navigate("stats")} onDaily={() => navigate("daily")} onGlossary={() => navigate("glossary")} role={role} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} onReference={() => { setRefStart(null); navigate("reference"); }} onContentEditor={() => navigate("contentEditor")} onCertificates={CERTIFICATES_ENABLED ? () => navigate("certificates") : undefined} onMenuTrainer={() => navigate("menuTrainer")} onBarCard={() => { setBarBack(null); setBarNote(""); setWineStart(null); setBarTab(null); setBarSom(false); setBarOpenN((n) => n + 1); navigate("wines"); }} onMentor={() => navigate("mentor")} onSOS={() => navigate("sos")} onAssistant={() => navigate("assistant")} onCandidate={(profile?.is_admin || ["manager","senior"].includes(profile?.position)) ? () => navigate("candidate") : null} onGuestBook={() => { setBookFocus(null); navigate("guestbook"); }} completed={completed} quizDone={quizDone} examResults={examResults} mistakeBank={mistakeBank} onContinueLesson={(l, m) => { setActiveModule(m); openLesson(l); }} onMistakes={() => navigate("mistakes")}
           dayStrip={profile ? <DayChips a11y={a11y} streak={streakLive} steps={todaySteps} goal={goal} onGoal={setGoal} today={todayKey}
             firstDay={firstDay} who={ukP}
             /* v41 (Доп. 354): «Путь мастера» — чипом рядом со свечой и стаканом, а не карточкой под треком */
@@ -3969,16 +3988,16 @@ function ServiceAcademy() {
         {/* ═══ Доп. 133: вкладки-хабы. Ничего нового — только адресация существующих экранов ═══ */}
         {screen === "shift" && profile && <div className="sa-tabpad"><HubScreen T={T} a11y={a11y} title="Смена" /* v78 (Доп. 391): без слогана под названием */
           hintKey={hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position))}
-          hintSteps={hintsFor(hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position)))} hero={<><ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")}
+          hintSteps={hintsFor(hintKey("shift", !!profile?.is_admin || ["manager","senior"].includes(profile?.position)))} hero={<>{kitchenP ? null : <ShiftHero a11y={a11y} shift={shiftToday} mates={shiftCrew} onOpen={() => navigate("schedule")}
             /* v232 (Доп. 558): частые дела смены — кнопками в карточке: график, пожелания, обмен, опоздание */
             quick={[{ key: "sch", label: "График", onClick: () => navigate("schedule") },
               { key: "wish", label: "Пожелания", onClick: () => { setSchedWish(true); navigate("schedule"); } },
               { key: "swap", label: "Отдать смену", onClick: () => { setSchedToday(true); navigate("schedule"); } },
-              lateOn && shiftToday && !shiftToday.off ? { key: "late", label: "Опаздываю", onClick: openLate } : null]} />
+              lateOn && shiftToday && !shiftToday.off ? { key: "late", label: "Опаздываю", onClick: openLate } : null]} />}
             {/* v110 (Доп. 423): новичку (этап 41) — «Первая неделя» карточкой с прогрессом под сменой (была группа с одним пунктом) */}
             {nbOn && nbInfo.newbie ? <NewbieHero a11y={a11y} done={nbDoneCount(nbInfo)} total={nbTotalCount(nbInfo)} onOpen={() => navigate("newbie")}
               line={nbInfo.first && nbDayDiff(nbInfo.day, nbInfo.first.day) >= 0 ? nbFirstLine(nbInfo) : "План по дням и темы с собеседования"} /> : null}
-            <ShiftRoleCard a11y={a11y} card={shiftRole} onSeat={() => navigate("seat")} onBrief={() => navigate("brief")} onCall={callHost ? () => openCall(null) : null} />
+            {kitchenP ? null : <ShiftRoleCard a11y={a11y} card={shiftRole} onSeat={() => navigate("seat")} onBrief={() => navigate("brief")} onCall={callHost ? () => openCall(null) : null} />}
             {/* v213 (Доп. 539): очередь официантов к столам; хостес нажимает — «Позвать» */}
             {queueInfo && queueWho && (queueLive(queueInfo).length || (queueInfo.edit && callHost)) ? <QueueCard a11y={a11y} q={queueInfo} meId={profile.id} onOpen={callHost ? () => openCall({ queue: true }) : null} /> : null}
             {/* v141 (Доп. 459): «Распорядок смены» — открытие, брифинг с гоу-листом, закрытие, итог; в выходной не показываем */}
@@ -3990,27 +4009,27 @@ function ServiceAcademy() {
               onLesson={(id) => { lcMineSeen(); if (chatOpenItemRef.current) chatOpenItemRef.current({ kind: "lesson", id }); }}
               onOpen={() => { lcMineSeen(); openLiveCheck(true); }} /></Suspense> : null}
             {/* v30 (Доп. 314): квест смены и твоя часть */}
-            <Suspense fallback={null}><QuestCard a11y={a11y} tasks={questTasks} todayRec={activity[todayKey] || {}} tick={questTick} lead={isLead} shift={shiftText} off={!!(shiftToday && shiftToday.off)}
+            {kitchenP ? null : <Suspense fallback={null}><QuestCard a11y={a11y} tasks={questTasks} todayRec={activity[todayKey] || {}} tick={questTick} lead={isLead} shift={shiftText} off={!!(shiftToday && shiftToday.off)}
               data={briefStatus === "ok" ? (brief && brief.quest) || { ok: false } : briefStatus === "pending" ? null : undefined} onReload={() => refreshDay(true)}
-              onTask={onQuestTask} onComplete={onQuestComplete} /></Suspense></>} items={[
+              onTask={onQuestTask} onComplete={onQuestComplete} /></Suspense>}</>} items={[
           // v71: группами — «На смене» (дело) и «Потренироваться» (две минуты на практику)
           // v107 (Доп. 420): новичку (этап 41) — «Первая неделя»; v110 — карточкой с прогрессом выше (NewbieHero), а не пунктом
           isLead && { key:"morning", group:"На смене", icon:"morning", label:"Утро руководителя", sub:"Сводка дня и каждое утро в Telegram", onClick:() => navigate("morning") },   // v106 (Доп. 419)
-          lateOn && { key:"late", group:"На смене", icon:"late", label:"Опаздываю", sub:"Предупредить руководителя и команду", onClick: openLate },   // v99 (Доп. 412)
+          !kitchenP && lateOn && { key:"late", group:"На смене", icon:"late", label:"Опаздываю", sub:"Предупредить руководителя и команду", onClick: openLate },   // v99 (Доп. 412)
           isLead && { key:"brief", group:"На смене", icon:"brief", label:"Брифинг смены", sub: teamBrief ? "Сегодня отправлен" + (teamBrief.author && !teamBrief.mine ? ": " + teamBrief.author : "") + ". Можно поправить" : "Пять минут перед сменой: график и фокус", onClick:() => navigate("brief") },   // v82
-          seatOn && { key:"seat", group:"На смене", icon:"seat", label:"Рассадка", sub: myTablesSub(myTables) || "Схема зала: кто где сидит, брони и уборка", onClick:() => navigate("seat") },   // v85; v86: «Твои столы»
+          !kitchenP && seatOn && { key:"seat", group:"На смене", icon:"seat", label:"Рассадка", sub: myTablesSub(myTables) || "Схема зала: кто где сидит, брони и уборка", onClick:() => navigate("seat") },   // v85; v86: «Твои столы»
           chatOn && profile.restaurant && { key:"chat", group:"На смене", icon:"chat", label:"Чат смены", sub: "Команда, старшие и личные сообщения",
             badge: chatUnread ? chatBadge(chatUnread) : null, onClick:() => openChat(null) },   // v90 (Доп. 403): после брифинга и рассадки
-          { key:"sch", group:"На смене", icon:"schedule", label:"График", sub:"Смены, обмены, публикации", onClick:() => navigate("schedule") },
-          { key:"cl", group:"На смене", icon:"checklist", label:"Чек-листы", sub:"Открытие, предсменка, закрытие", onClick:() => navigate("checklist") },
+          !kitchenP && { key:"sch", group:"На смене", icon:"schedule", label:"График", sub:"Смены, обмены, публикации", onClick:() => navigate("schedule") },
+          !kitchenP && { key:"cl", group:"На смене", icon:"checklist", label:"Чек-листы", sub:"Открытие, предсменка, закрытие", onClick:() => navigate("checklist") },
           { key:"remind", group:"На смене", icon:"bell", label:"Напоминания", sub: remindSub({ push: pushHere, tg: tgRemind }), onClick:() => setRemindOpen(true) },   // v137 (Доп. 450): Telegram и телефон
-          profile.restaurant && { key:"cal", group:"На смене", icon:"calendar", label:"Смены в календаре телефона", sub:"Подписка: смены обновляются сами", onClick:() => setCalOpen(true) },   // v99
-          { key:"daily", group:"Потренироваться", icon:"daily", label:"Задание дня", sub:"Короткая практика на сегодня", onClick:() => navigate("daily") },
-          casesOn && { key:"cases", group:"Потренироваться", icon:"cases", label:"Случаи из нашего зала", sub: casesSub(caseCounts, isLead),   // v83
+          !kitchenP && profile.restaurant && { key:"cal", group:"На смене", icon:"calendar", label:"Смены в календаре телефона", sub:"Подписка: смены обновляются сами", onClick:() => setCalOpen(true) },   // v99
+          !kitchenP && { key:"daily", group:"Потренироваться", icon:"daily", label:"Задание дня", sub:"Короткая практика на сегодня", onClick:() => navigate("daily") },
+          !kitchenP && casesOn && { key:"cases", group:"Потренироваться", icon:"cases", label:"Случаи из нашего зала", sub: casesSub(caseCounts, isLead),   // v83
             badge: caseCounts && isLead && caseCounts.inbox ? String(caseCounts.inbox) : caseCounts && (caseCounts.fresh || caseCounts.mine_new) ? "новое" : null, onClick:() => navigate("cases") },
-          { key:"lg", group:"Потренироваться", icon:"guestai", label:"Живой гость", sub: guestSub(role, profile?.position), onClick: openGuest, badge: isNewFam("guest") ? "новое" : null },   // v30: Доп. 312; v40: «новое», пока не пробовал; v42: подпись — по роли
-          { key:"wg", group:"Потренироваться", icon:"guest", label:"Гость недели", sub:"Живой диалог с гостем", onClick:() => navigate("weeklyGuest"), badge: isNewFam("dialogue") ? "новое" : null },
-          { key:"rd", group:"Потренироваться", icon:"radio", label:"Радио в дорогу", sub:"Три коротких выпуска из твоих уроков", onClick: openRadio, badge: isNewFam("radio") ? "новое" : null },   // Доп. 319
+          !kitchenP && { key:"lg", group:"Потренироваться", icon:"guestai", label:"Живой гость", sub: guestSub(role, profile?.position), onClick: openGuest, badge: isNewFam("guest") ? "новое" : null },   // v30: Доп. 312; v40: «новое», пока не пробовал; v42: подпись — по роли
+          !kitchenP && { key:"wg", group:"Потренироваться", icon:"guest", label:"Гость недели", sub:"Живой диалог с гостем", onClick:() => navigate("weeklyGuest"), badge: isNewFam("dialogue") ? "новое" : null },
+          !kitchenP && { key:"rd", group:"Потренироваться", icon:"radio", label:"Радио в дорогу", sub:"Три коротких выпуска из твоих уроков", onClick: openRadio, badge: isNewFam("radio") ? "новое" : null },   // Доп. 319
           // без этапа 41 — по треку «Новичок», как раньше (новичку по серверу — первым пунктом, выше)
           !nbOn && role === "seasonal" && { key:"ob", group:"Первая неделя", icon:"onboarding", label:"Первая неделя", sub:"Твой план адаптации по дням", onClick:() => navigate("newbie") },
         ]} compactGroups={true} fold hubId="shift" /* v110 (Доп. 423): группы кнопками, внутри строками */ /></div>}
@@ -4060,6 +4079,8 @@ function ServiceAcademy() {
             onOpen={() => navigate("stats")} who={ukP} />
             {/* v157 (Доп. 481): полка значков и неделя — под кольцом прогресса; тап — «Путь мастера» */}
             {/* v234 (Доп. 560): who — чей прирост доигрывать после урока (lib/seen-replay.js) */}
+            {/* v247 (Доп. 573): печать шефа — у зала, над полкой значков; нет этапа 84 или проверок ещё не было — карточки нет */}
+            {!kitchenP && profile.restaurant ? <Suspense fallback={null}><SealCard a11y={a11y} restaurant={profile.restaurant} onMenu={() => { setMenuStart(null); setMenuMode(null); navigate("menuTrainer"); }} /></Suspense> : null}
             {mShown ? <MeShelf a11y={a11y} state={mShown} streak={streakLive} onOpen={() => navigate("mastery")} who={ukP} /> : null}</>} items={[
           // v40: «Путь мастера» — значки и главная награда; «новое», пока не открывали
           // v71: группами; итоги и настройки — строками в одной карточке
@@ -4249,7 +4270,7 @@ function ServiceAcademy() {
           const activeId = ({ roleSelect:"roleSelect", home:"roleSelect", module:"roleSelect", glossary:"roleSelect", daily:"shift", shift:"shift",
                          leaderboard:"teamHub", team:"teamHub", playerDetail:"teamHub", teamHub:"teamHub", stats:"me", me:"me" })[screen] || screen;
           const tabs = [
-            { id:"roleSelect", icon:"home",  label:"Учусь" },
+            { id:"roleSelect", icon:"home",  label: kitchenP ? "Кухня" : "Учусь" },   // v247: у кухни — «Кухня»
             { id:"shift",      icon:"daily", label:"Смена" },
             { id:"teamHub",    icon:"team",  label:"Команда" },
             { id:"me",         icon:"stats", label:"Я" },

@@ -14,6 +14,7 @@ import { useHintOnce, HintBubble } from "./widgets";
 import { hintsFor } from "../data/hints";
 import { pluralGen } from "../lib/ru-num";   // v165 (Доп. 490): слово при числе
 import { useViewport, useColumn } from "./viewport";   // v54 (Доп. 367): телефон лёжа — сцена слева, полки справа
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 // ── Дополнение 208: «Сборка руками» — тренажёр, от которого не оторваться ─────
 // Станция внизу: стекло · лёд · ингредиенты · инструмент · гарниш. Тап — действие,
@@ -537,7 +538,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
         )}
         {/* шаги — точки, заполняются по мере сборки */}
         {/* Доп. 233: сцена прилипает к верху — полки прокручиваются под ней, анимация всегда в кадре */}
-        <div data-labscene="" style={{ position: "sticky", top: 0, zIndex: 6, margin: "0 -16px", padding: "6px 16px 10px", background: a11y ? "linear-gradient(180deg, rgba(250,242,222,0.98) 85%, rgba(250,242,222,0))" : "linear-gradient(180deg, rgba(24,19,9,0.98) 85%, rgba(24,19,9,0))" }}>
+        <div data-labscene="" style={{ position: "sticky", top: 0, zIndex: 6, margin: "0 -16px", padding: "6px 16px 10px", background: a11y ? "linear-gradient(180deg, rgba(250,242,222,0.98) 85%, rgba(250,242,222,0))" : bsurf("linear-gradient(180deg, rgba(24,19,9,0.98) 85%, rgba(24,19,9,0))") }}>
         {/* Доп. 225: цепочка шагов — значки в порядке сборки; по памяти — только счёт, без подсказки видов */}
         <div style={{ display: "flex", alignItems: "center", gap: 2, marginBottom: 10, flexWrap: "wrap" }}>
           {sc.steps.map((s, i) => { const isDone = done.includes(i); const cur = !finished && expected && expected.i === i; const dim = a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.28)");
@@ -574,7 +575,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
             {fx?.kind === "stir" && <div key={fx.key} style={{ position: "absolute", left: "50%", top: 14, width: 4, height: 74, marginLeft: -2, borderRadius: 3, background: gold, transformOrigin: "50% 85%", animation: "saLabStir .9s linear", opacity: 0.8 }} />}
             {fx?.kind === "spill" && [0, 1, 2, 3, 4].map(i => <div key={fx.key + i} style={{ position: "absolute", left: 30, top: 70, width: 8, height: 8, borderRadius: 3, background: fx.color || pcolor("#D6B266"), "--dx": `${-30 - i * 12}px`, "--dy": `${20 + (i % 3) * 14}px`, animation: `saLabSplash .8s ${i * 40}ms ease-out forwards` }} />)}
             {fx?.kind === "win" && [0, 1, 2, 3, 4, 5, 6, 7].map(i => <div key={fx.key + i} style={{ position: "absolute", left: 60, top: 60, width: 6, height: 6, borderRadius: 3, background: gold, "--dx": `${Math.round(Math.cos(i / 8 * Math.PI * 2) * 58)}px`, "--dy": `${Math.round(Math.sin(i / 8 * Math.PI * 2) * 58)}px`, animation: `saLabSpark .9s ${i * 30}ms ease-out forwards` }} />)}
-            {finished && finished.clean && mode === "memory" && <div style={{ position: "absolute", right: -6, bottom: -4, width: 54, height: 54, borderRadius: 28, border: `3px solid ${gold}`, color: gold, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 1, textAlign: "center", lineHeight: 1.1, background: a11y ? "rgba(250,242,222,0.9)" : "rgba(28,22,12,0.9)", animation: "saLabStamp .7s cubic-bezier(.2,1.2,.3,1) forwards", boxShadow: "0 4px 14px rgba(0,0,0,0.4)" }}>ПЕ<br/>ЧАТЬ</div>}
+            {finished && finished.clean && mode === "memory" && <div style={{ position: "absolute", right: -6, bottom: -4, width: 54, height: 54, borderRadius: 28, border: `3px solid ${gold}`, color: gold, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 1, textAlign: "center", lineHeight: 1.1, background: a11y ? "rgba(250,242,222,0.9)" : bsurf("rgba(28,22,12,0.9)"), animation: "saLabStamp .7s cubic-bezier(.2,1.2,.3,1) forwards", boxShadow: "0 4px 14px rgba(0,0,0,0.4)" }}>ПЕ<br/>ЧАТЬ</div>}
           </div>
           <div style={{ flex: 1, minWidth: 0, width: narrow ? "100%" : undefined }}>
             {finished ? (
@@ -585,7 +586,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
                 {!rush && <button className="sa-btn" data-lens-btn="main" onClick={onExit} style={{ ...T.doneBtn, background: gold, marginTop: 10, padding: "10px 14px", fontSize: 14 }}>Готово ›</button>}
               </div>
             ) : msg ? (
-              <div className="sa-fadein" style={{ padding: narrowW ? "6px 12px 8px" : "10px 12px 12px", borderRadius: 6, background: "linear-gradient(180deg,#2E211A,#1A160F)", border: narrowW ? "3px solid #5a3a1e" : "4px solid #5a3a1e", boxShadow: "inset 0 0 24px rgba(0,0,0,.5)" }}>
+              <div className="sa-fadein" style={{ padding: narrowW ? "6px 12px 8px" : "10px 12px 12px", borderRadius: 6, background: bsurf("linear-gradient(180deg,#2E211A,#1A160F)"), border: narrowW ? "3px solid #5a3a1e" : "4px solid #5a3a1e", boxShadow: "inset 0 0 24px rgba(0,0,0,.5)" }}>
                 <div style={{ fontSize: 10.5, letterSpacing: 2, color: "rgba(255,180,170,.7)", fontFamily: '"Chalkboard SE", "Marker Felt", cursive' }}>{mode === "memory" ? "вылил" : "не то"}</div>
                 <div style={{ fontFamily: '"Chalkboard SE", "Marker Felt", "Bradley Hand", cursive', fontSize: narrowW ? 14 : 15, color: "rgba(255,200,190,.95)", lineHeight: 1.35, marginTop: 2 }}>{msg.text}</div>
                 <div style={{ fontSize: 11, color: "rgba(255,255,255,.45)", marginTop: 6, fontFamily: '"Chalkboard SE", "Marker Felt", cursive' }}>{mode === "hint" ? "продолжай, нужное подсвечено" : "заново, с пустого бокала"}</div>
@@ -624,7 +625,7 @@ function Play({ c, mode, T, a11y, gold, frost, Head, rush, onPenalty, onExit, on
           const shelf = (nodes) => (
             <div style={{ position: "relative", borderRadius: 14, background: a11y ? "linear-gradient(180deg, rgba(255,250,235,0.55), rgba(240,228,200,0.35))" : pcss("linear-gradient(180deg, rgba(255,248,230,0.02), rgba(255,236,190,0.06) 70%, rgba(214,178,102,0.10))"), boxShadow: a11y ? "none" : pcss("inset 0 -14px 20px -14px rgba(214,178,102,0.55)") }}>
               <div className="sa-hscroll" style={rowStyle}>{nodes}</div>
-              <div style={{ height: 5, borderRadius: "0 0 14px 14px", background: a11y ? pcss("linear-gradient(180deg,#B08A4E,#7A5D2A)") : "linear-gradient(180deg,#6B4A22,#3A2C10)", boxShadow: pcss("0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,160,.35)") }} />
+              <div style={{ height: 5, borderRadius: "0 0 14px 14px", background: a11y ? pcss("linear-gradient(180deg,#B08A4E,#7A5D2A)") : bsurf("linear-gradient(180deg,#6B4A22,#3A2C10)"), boxShadow: pcss("0 3px 6px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,220,160,.35)") }} />
             </div>);
           const doneLine = (text, more = true) => <div className="sa-fadein" style={{ padding: "10px 14px", borderRadius: 14, border: `1px solid ${gold}33`, color: sub, fontSize: 12.5 }}>✓ {text}{more && !finished ? <span style={{ display: "block", marginTop: 4, fontSize: 11, color: gold, opacity: 0.85 }}>{mode === "hint" ? "полка переключится сама" : "дальше на вкладках выше"}</span> : null}</div>;
           const content = tab === "glass"

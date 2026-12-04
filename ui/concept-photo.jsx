@@ -7,6 +7,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { rpc, saToken } from "../lib/supabase";
 import { useSoftImg, PhotoWait } from "./lesson-photo";   // v165 (Доп. 490): фото проявляется, как обложки разделов
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const PH = new Map();   // "id|1" (целиком) или "id|0" (превью) → data: URL или обещание
 
@@ -69,7 +70,7 @@ export function PhotoViewer({ id, cap = "", onClose }) {
   }, [onClose]);
   const body = (
     <div role="dialog" aria-modal="true" aria-label={cap || "Фото"} data-cn-viewer={id} onClick={onClose}
-      style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(8,6,3,0.94)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+      style={{ position: "fixed", inset: 0, zIndex: 400, background: bsurf("rgba(8,6,3,0.94)"), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
         padding: "calc(16px + var(--sa-st, env(safe-area-inset-top, 0px))) 14px calc(16px + var(--sa-sb, env(safe-area-inset-bottom, 0px)))" }}>
       {src ? <img src={src} alt={cap || ""} style={{ maxWidth: "100%", maxHeight: "78vh", objectFit: "contain", borderRadius: 10 }} /> : <div style={{ color: "#E8D7B4" }}>Фото…</div>}
       {cap ? <div style={{ color: "#E8D7B4", fontFamily: "Georgia, serif", fontSize: 15, lineHeight: 1.45, marginTop: 12, textAlign: "center", maxWidth: 560 }}>{cap}</div> : null}

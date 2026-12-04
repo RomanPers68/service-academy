@@ -9,6 +9,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { topInsetPx } from "../lib/tg-screen";
 import { vibrate } from "../lib/utils";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 export const scrollRoot = () => (typeof document !== "undefined" ? document.getElementById("root") || document.scrollingElement : null);
 /** Наверх экрана (прокрутка приложения — #root). */
@@ -69,7 +70,7 @@ export function BarPin({ box, a11y, gold, tabs = null, chips, onSearch, line = n
   const rowRef = React.useRef(null);
   React.useLayoutEffect(() => { showActiveChip(rowRef.current); }, [box ? box.width : 0, active]);   // eslint-disable-line react-hooks/exhaustive-deps
   if (!box || typeof document === "undefined") return null;
-  const bg = { background: a11y ? "rgba(242,233,212,0.95)" : "rgba(23,18,9,0.94)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)",
+  const bg = { background: a11y ? "rgba(242,233,212,0.95)" : bsurf("rgba(23,18,9,0.94)"), WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)",
     borderBottom: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.3)") : pcolor("rgba(214,178,102,0.25)")}` };
   const iconBtn = { width: 34, height: 34, flexShrink: 0, borderRadius: 17, border: `1px solid ${gold}66`, background: "transparent", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", padding: 0 };
   return createPortal(

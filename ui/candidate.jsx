@@ -26,6 +26,7 @@ import { LiquidSegment, useHintOnce, HintBubble } from "./widgets";
 import { aiCatOf, DECISIONS, hrStatus, REAL_N } from "../lib/hr-quality";   // v66 (Доп. 379): когда снимаем «бету»
 import { useLens, viewRpc } from "../lib/org";   // v199 (Доп. 524): сеть ведёт собеседования любого заведения
 import { VenueLens } from "./venue-lens";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 // v66: «Проверка AI HR» — отдельный кусок (эталоны ≈25 КБ), грузится, только когда её открыли
 const retryImport = (loader, tries = 3, delay = 600) => loader().catch(err => { if (tries <= 1) throw err; return new Promise(r => setTimeout(r, delay)).then(() => retryImport(loader, tries - 1, delay * 2)); });
 const HrEval = React.lazy(() => retryImport(() => import("./hr-eval")).then(m => ({ default: m.HrEval })));
@@ -501,7 +502,7 @@ export function CandidateScreen({ T, a11y, onBack, customLessons, profile }) {
   const inputStyle = {
     width:"100%", padding:"13px 14px", borderRadius: RADIUS.sm, fontSize:14,
     fontFamily:"Georgia, serif",
-    background: a11y ? "rgba(255,255,255,0.7)" : "rgba(20,14,6,0.5)",
+    background: a11y ? "rgba(255,255,255,0.7)" : bsurf("rgba(20,14,6,0.5)"),
     color: a11y ? "#3A2E1C" : "#F0E8D8",
     border: a11y ? pcss("1px solid rgba(160,120,60,0.45)") : pcss("1px solid rgba(200,160,80,0.35)"),
     outline:"none", boxSizing:"border-box",

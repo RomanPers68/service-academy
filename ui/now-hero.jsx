@@ -10,6 +10,7 @@
 // приглашение к следующему шагу трека (mode: "track"). Нижние строки — «Дальше» (следующий урок), «Разминка» и
 // «Шаг дня» (в обычный день); вся карточка и корешок — одно нажатие.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { bveil } from "../lib/backdrop.js";   // v250 (Доп. 576): вуаль на фото — под графит и чёрный
 import React from "react";
 import { onActivate, vibrate } from "../lib/utils";
 import { UI_SVG } from "./icons";
@@ -199,11 +200,11 @@ export function NowInvitation({ refEl, ctx, a11y, rows = [], foot = null, on, on
             <span aria-hidden="true" data-now-cover={cov.own ? "own" : "lesson"} style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: C.w, pointerEvents: "none",
               WebkitMaskImage: C.fade, maskImage: C.fade }}>
               <CoverPhoto src={covSrc} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 50%", display: "block" }} />
-              {covSrc ? <span data-now-tone="" className={covLate.current ? "sa-fadein" : undefined} style={{ position: "absolute", inset: 0, background: C.tone, animationDuration: covLate.current ? ".5s" : undefined }} /> : null}
+              {covSrc ? <span data-now-tone="" className={covLate.current ? "sa-fadein" : undefined} style={{ position: "absolute", inset: 0, background: bveil(C.tone), animationDuration: covLate.current ? ".5s" : undefined }} /> : null}
             </span>
             {/* под линзой и словом — затемнение (в «Для чтения» — бумажная вуаль): кнопка читается на любом фото */}
             {covSrc ? <span aria-hidden="true" data-now-scrim="" className={covLate.current ? "sa-fadein" : undefined} style={{ position: "absolute", top: 0, bottom: 0, right: 0, width: STUB + 26, pointerEvents: "none",
-              animationDuration: covLate.current ? ".5s" : undefined, background: C.scrim,
+              animationDuration: covLate.current ? ".5s" : undefined, background: bveil(C.scrim),
               WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 34%)", maskImage: "linear-gradient(90deg, transparent 0%, #000 34%)" }} /> : null}
           </>) : null}
           <span aria-hidden="true" style={{ position: "absolute", inset: 5, borderRadius: 12, border: "1px solid " + P.frame, pointerEvents: "none" }} />

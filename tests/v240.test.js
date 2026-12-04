@@ -190,25 +190,27 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     const props = { T, a11y: false, look: "lens", big: true, themeAuto: false, onA11y: () => {}, onBig: () => {}, onThemeAuto: () => {},
       level: 2, bg: "graphite", calm: true, onBg: () => {}, onCalm: () => {}, onBack: () => {} };
     const html = R(h(AppearanceScreen, props));
-    for (const v of ["warm", "graphite", "black"]) expect(html, v).toContain('data-ql="Фон:' + v + '"');
-    expect(html).toContain('role="radio" aria-checked="true" data-ql="Фон:graphite" data-lens-btn="tab"');
+    const fontSh = R(h(AppearanceScreen, { ...props, initialSheet: "font" }));   // v250 (Доп. 576): фон — в шторке «Шрифт и фон»
+    for (const v of ["warm", "graphite", "black"]) expect(fontSh, v).toContain('data-ql="Фон:' + v + '"');
+    expect(fontSh).toContain('role="radio" aria-checked="true" data-ql="Фон:graphite" data-lens-btn="tab"');
+    expect(html).toContain("С засечками, фон графит");   // строка списка: что стоит
     // v242 (Доп. 568): ползунок — свой, тянется пальцем (SizeSlider): ручка role="slider" на третьей отметке
     expect(html).toContain('data-size-slider="" data-level="2"');
     expect(html).toContain('role="slider" tabindex="0" aria-label="Размер текста" aria-valuemin="0" aria-valuemax="2" aria-valuenow="2" aria-valuetext="Очень крупный"');
     expect(html).toContain('data-appear-aa=""');
-    for (const w of ["Обычный", "Крупный", "Очень крупный", "Удобство", "Спокойный режим", "Без огней, пульса и лишнего движения."]) expect(html, w).toContain(w);
+    for (const w of ["Обычный", "Крупный", "Очень крупный", "Спокойный режим", "без огней и лишнего движения"]) expect(html, w).toContain(w);   // v250: переключатель — в списке
     expect(html).toContain('data-set="calm" role="switch" aria-checked="true" aria-label="Спокойный режим"');
     expect(html).toContain('data-lens-switch="on"');
     expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="huge" data-fit-look="lens" data-fit-bg="graphite"/);
     expect((html.match(/data-style="/g) || []).length).toBe(15);   // v244: «Полночь», «Бистро», «Вывеска»; v248: «Терраса», «Модерн», «Сканди»
     // светлая тема: фон запоминается до тёмной
-    const lt = R(h(AppearanceScreen, { ...props, a11y: true }));
+    const lt = R(h(AppearanceScreen, { ...props, a11y: true, initialSheet: "font" }));
     expect(lt).toContain("Фон виден в тёмной теме.");
     // без новых обработчиков — как в v239 (два размера кнопками, без фона и удобства)
-    const old = R(h(AppearanceScreen, { ...props, level: null, onBg: null, onCalm: null }));
+    const old = R(h(AppearanceScreen, { ...props, level: null, onBg: null, onCalm: null, initialSheet: "font" }));
     expect(old).not.toContain("data-size-slider");
     expect(old).not.toContain('data-ql="Фон:');
-    expect(old).not.toContain("Удобство");
+    expect(old).not.toContain("Спокойный режим");
     expect(old).toContain('data-ql="Размер текста:big"');
   });
   it("стиль ставит в примерку и фон (у тёмных); «Вернуть как было» — тоже с фоном", () => {

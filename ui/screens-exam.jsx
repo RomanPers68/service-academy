@@ -30,6 +30,7 @@ import { StreakCard, MoodCheckCard, TeamMoodCard, moodPalette } from "./mood-car
 import { BROWN, BROWN_GOLD, CREAM, GOLD, GOLD_SOFT, GREEN, GREEN_DARK, INK, MUTED_2, RED, RED_DARK } from "./tokens";
 import { WaxSeal } from "./now-hero";   // v162 (Доп. 487): сургучная печать на сертификате
 import { certView, certImage, certShareText } from "../lib/cert-image";   // v162: слова сертификата и он же картинкой
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const EXAM_PASS = 0.8;   // порог сдачи — 80%
 const EXAM_COUNT = 10;   // вопросов в одной попытке (или меньше, если их мало)
@@ -257,7 +258,7 @@ export function CertificateScreen({ T, a11y, profile, roleObj, result, onExit, s
   const wide = { width:"100%", maxWidth:380, boxSizing:"border-box" };
   const pvEl = pv ? (
     <div role="dialog" aria-modal="true" aria-label="Сертификат картинкой" data-cert-preview=""
-      style={{ position:"fixed", inset:0, zIndex:1002, background:"#0D0905", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12, boxSizing:"border-box", overflowY:"auto",
+      style={{ position:"fixed", inset:0, zIndex:1002, background:bsurf("#0D0905"), display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12, boxSizing:"border-box", overflowY:"auto",
         padding:"max(18px, var(--sa-st, env(safe-area-inset-top, 0px))) 18px calc(18px + env(safe-area-inset-bottom, 0px))" }}>
       <img src={pv.url} alt={"Сертификат: экзамен на роль " + (v.role ? "«" + v.role + "» " : "") + v.done}
         style={{ maxWidth:"100%", maxHeight:"62vh", borderRadius:10, boxShadow:"0 18px 50px rgba(0,0,0,.55)", WebkitTouchCallout:"default", userSelect:"auto", WebkitUserSelect:"auto" }} />

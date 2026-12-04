@@ -37,6 +37,10 @@ html.sa-lk-frost [data-lens-btn="main"]{background:rgba(255,250,240,0.1)!importa
 html.sa-light.sa-lk-frost [data-lens-btn="main"]{background:rgba(255,255,255,0.7)!important;color:#5C4419!important;
   box-shadow:inset 0 0 0 1px rgba(139,106,48,0.3),0 3px 10px rgba(120,85,25,0.12)!important}
 html.sa-lk-frost [data-lens-btn="main"]::after{border-color:rgba(255,250,240,0.16)!important}
+/* v250 (Доп. 576): меню темы с уроками на главной (.tbm-menu) и карточки столов — то же молочное стекло. Владелец: «Ну и
+   уроки тоже остаются в золоте😉» (золото оставалось в --glass у .tb, .tbm, .tbv, ui/table-css.js) */
+html.sa-lk-frost:not(.sa-light) .tb,html.sa-lk-frost:not(.sa-light) .tbm,html.sa-lk-frost:not(.sa-light) .tbv{--glass:rgba(255,255,255,0.045);--glass-2:rgba(255,255,255,0.085)}
+html.sa-lk-frost:not(.sa-light) .sa-step{background:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.012)),rgba(255,255,255,0.06)}
 
 /* ── Бумага: как карта меню — матовая, без свечения; у карточек тонкая вторая рамка внутри, у кружков — двойное кольцо ── */
 html.sa-lens.sa-lk-paper,html.sa-lk-paper .sa-look{--lk-glass:rgba(226,186,116,0.05);--lk-rim:rgba(214,178,102,0.42);--lk-glow:transparent;
@@ -78,6 +82,8 @@ html.sa-lens.sa-light.sa-lk-neon,html.sa-light.sa-lk-neon .sa-look{--lk-glass:rg
   --lk-light:transparent;--lk-cglow:rgba(214,170,80,0.06);--lk-shadow:0 0 12px rgba(214,170,80,0.16)}
 html.sa-lk-neon [data-lens]::after,html.sa-lk-neon [data-lens-btn="main"]::after{box-shadow:0 0 7px rgba(244,206,120,0.55)}
 html.sa-light.sa-lk-neon [data-lens]::after,html.sa-light.sa-lk-neon [data-lens-btn="main"]::after{box-shadow:0 0 6px rgba(214,170,80,0.45)}
+html.sa-lk-neon:not(.sa-light) .tb,html.sa-lk-neon:not(.sa-light) .tbm,html.sa-lk-neon:not(.sa-light) .tbv{--glass:rgba(0,0,0,0.3);--glass-2:rgba(0,0,0,0.38)}
+html.sa-lk-neon:not(.sa-light) .sa-step{background:rgba(0,0,0,0.34)}
 html.sa-lk-neon ${CARD}{background-color:rgba(0,0,0,0.34)!important;background-image:none!important;border-color:rgba(244,206,120,0.62)!important;
   box-shadow:0 0 10px rgba(244,206,120,0.24),inset 0 0 12px rgba(244,206,120,0.07)!important}
 html.sa-light.sa-lk-neon ${CARD}{background-color:rgba(255,255,255,0.55)!important;border-color:rgba(160,110,30,0.62)!important;
@@ -91,6 +97,8 @@ html.sa-light.sa-lk-neon [data-lens-btn="main"]{background:rgba(255,255,255,0.6)
 html.sa-lens.sa-lk-line,html.sa-lk-line .sa-look{--lk-glass:transparent;--lk-rim:rgba(214,178,102,0.58);--lk-glow:transparent;--lk-hl:transparent;
   --lk-ring:transparent;--lk-card:transparent;--lk-edge:rgba(214,178,102,0.32);--lk-light:transparent;--lk-cglow:transparent;--lk-shadow:0 0 0 transparent}
 html.sa-lens.sa-light.sa-lk-line,html.sa-light.sa-lk-line .sa-look{--lk-rim:rgba(139,106,48,0.6);--lk-edge:rgba(139,106,48,0.32)}
+html.sa-lk-line:not(.sa-light) .tb,html.sa-lk-line:not(.sa-light) .tbm,html.sa-lk-line:not(.sa-light) .tbv{--glass:transparent;--glass-2:transparent}
+html.sa-lk-line:not(.sa-light) .sa-step{background:transparent}
 html.sa-lk-line ${CARD}{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:rgba(214,178,102,0.36)!important}
 html.sa-light.sa-lk-line ${CARD}{border-color:rgba(139,106,48,0.36)!important}
 html.sa-lk-line [data-lens-btn="main"],html.sa-light.sa-lk-line [data-lens-btn="main"]{background:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim)!important}

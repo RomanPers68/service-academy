@@ -8,6 +8,7 @@ import React from "react";
 import { createPortal } from "react-dom";
 import { vibrate, onActivate } from "../lib/utils";
 import { SEARCH_ATTRS } from "../lib/search-field";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const btn = (main) => ({ flex: main ? "1 1 auto" : "0 0 auto", padding: main ? "9px 16px" : "9px 12px", borderRadius: 999, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: 14, fontWeight: "bold",
   border: main ? "0" : "1px solid var(--edge-gold)", color: main ? "var(--on-gold)" : "var(--gold-ink)", background: main ? "linear-gradient(180deg,var(--gold-hi),var(--gold))" : "transparent" });
@@ -83,10 +84,10 @@ export function AskedSheet({ a11y, dishes = [], picked = [], female = false, onP
   const have = new Set((picked || []).map(String));
   const pick = (d) => { if (have.has(String(d.id))) return; vibrate("success"); if (onPick) onPick(String(d.id), String(d.name)); };
   return createPortal(
-    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end" }}>
+    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)"), display: "flex", alignItems: "flex-end" }}>
       <div role="dialog" aria-modal="true" aria-label="О каком блюде спросили" data-asked-sheet="" onClick={(e) => e.stopPropagation()}
         style={{ width: "100%", maxWidth: 560, maxHeight: "86vh", display: "flex", flexDirection: "column", boxSizing: "border-box", margin: "0 auto", padding: "18px 16px calc(14px + env(safe-area-inset-bottom,0px))",
-          borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : "#1E170C", backgroundImage: "var(--sheet-bg,none)", borderTop: "1px solid var(--sheet-edge, var(--edge-gold))", fontFamily: "Georgia, serif" }}>
+          borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"), backgroundImage: "var(--sheet-bg,none)", borderTop: "1px solid var(--sheet-edge, var(--edge-gold))", fontFamily: "Georgia, serif" }}>
         <h3 style={{ margin: "0 2px 4px", fontFamily: "'Piazzolla', Georgia, serif", fontSize: 20, color: "var(--text)" }}>О каком блюде спросили?</h3>
         <p style={{ margin: "0 2px 10px", fontSize: 13.5, lineHeight: 1.5, color: "var(--sub)" }}>
           Гость спросил, а ты не знал{female ? "а" : ""} ответа? Отметь блюдо: завтра оно первым придёт в разминку, а в «Знаю?» уже ждёт повтора.</p>

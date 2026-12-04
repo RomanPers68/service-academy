@@ -28,6 +28,7 @@ import { COCKTAILS } from "../data/cocktails";
 import { CocktailArt } from "./cocktail-art";
 import { UI_SVG } from "./icons";
 import { ACCENT_SERIF } from "./styles";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 // v152 (Доп. 476): ассистент с выходом в интернет. Владелец (13.11): «Мы можем дать моему ассистенту выход в интернет, что бы
 // он мог просмотреть или найти инфу которую он к примеру не знает?» — «Да, давай сделаем😉. И то есть, к примеру ассистент
@@ -421,7 +422,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
   // в светлой теме слишком прозрачно и «тонет» в переписке
   const panel = {
     borderRadius: RADIUS.lg,
-    background: a11y ? "rgba(250,242,222,0.86)" : "rgba(28,20,8,0.90)",
+    background: a11y ? "rgba(250,242,222,0.86)" : bsurf("rgba(28,20,8,0.90)"),
     backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
     border: a11y ? pcss("1px solid rgba(139,106,48,0.38)") : "1px solid rgba(255,255,255,0.16)",
     boxShadow: a11y
@@ -579,7 +580,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
         // (правка 159; в правке 157 свой фон чата убрали, а сплошной не поставили).
         background: (() => { try { const sc = document.getElementById("sa-scene"); if (sc && sc.style.background) return sc.style.background; } catch (e) {}
           return a11y ? "radial-gradient(130% 80% at 50% -5%, rgba(255,251,240,0.9) 0%, rgba(255,251,240,0) 55%), #E8DEC8"
-                      : pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)"); })() }}>
+                      : pcss(bsurf("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #171208 0%, #1C1509 50%, #14110A 100%)")); })() }}>
       {/* ── Шапка ── */}
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
@@ -827,7 +828,7 @@ export function AssistantScreen({ T, a11y, onBack, profile, onNavigate, learner,
             ask={askVoice} onState={setTalkState} onClose={() => setTalk(false)} />
         ) : (
         <div data-lens-field="" style={{ display: "flex", alignItems: "flex-end", gap: 8, padding: "6px 6px 6px 16px", borderRadius: 28,
-            background: a11y ? "rgba(255,252,244,0.55)" : "rgba(28,21,9,0.55)",
+            background: a11y ? "rgba(255,252,244,0.55)" : bsurf("rgba(28,21,9,0.55)"),
             backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
             border: a11y ? pcss("1px solid rgba(139,106,48,0.38)") : pcss("1px solid rgba(200,160,80,0.30)"),
             boxShadow: `inset 0 1px 0 ${a11y ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.10)"}, 0 6px 22px rgba(0,0,0,${a11y ? 0.10 : 0.38})` }}>

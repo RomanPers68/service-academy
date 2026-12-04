@@ -10,7 +10,7 @@
 // Всё, что менеджер поправил руками, закрепляется и генератором не трогается.
 
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { surf, lsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
+import { surf, lsurf, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useHintOnce, HintBubble } from "./widgets";
@@ -4045,7 +4045,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                   margin:"0 12px calc(20px + env(safe-area-inset-bottom, 0px))", borderRadius:18, padding:16,
                   background: a11y
                     ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))"
-                    : "linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))",
+                    : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
                   border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`,
                   borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
                   boxShadow: a11y
@@ -4121,7 +4121,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                       border:`1px solid ${isLead ? GOLD : (a11y ? pcolor("rgba(150,112,40,0.42)") : pcolor("rgba(145,108,40,0.42)"))}`, boxShadow: isLead ? pcss("0 0 0 3px rgba(214,178,102,0.16)") : "inset 0 1px 0 rgba(255,255,255,0.12)" }}>
                       {initialsOf(x.name)}<FaceImg who={{ full: x.name }} /></div>
                     {c2 ? <span style={{ position:"absolute", right:-3, bottom:-2, width:15, height:15, borderRadius:5, display:"grid", placeItems:"center", fontFamily:mono, fontSize:8.5,
-                      color: a11y ? c2.fgL : c2.fg, background: a11y ? c2.bgL : "#2A1F0E", border:`1px solid ${a11y ? c2.bdL : c2.bd}` }}>{xs.k}</span> : null}
+                      color: a11y ? c2.fgL : c2.fg, background: a11y ? c2.bgL : bsurf("#2A1F0E"), border:`1px solid ${a11y ? c2.bdL : c2.bd}` }}>{xs.k}</span> : null}
                   </div>
                   <div style={{ fontSize:11, color:P.text, lineHeight:1.2, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{x.name.split(" ")[1] || x.name}</div>
                   <div style={{ fontSize: tsize(9, 10), color: on ? P.acc : P.sub }}>{isLead ? "старший" : posName(x.pos).toLowerCase()}</div>
@@ -4133,7 +4133,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
               <div onClick={() => setDaySheet(0)} style={{ position:"fixed", inset:0, zIndex:60, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
                 <div data-day-sheet={d} onClick={e => e.stopPropagation()} className="sa-fadein" style={{ width:"calc(100% - 20px)", maxWidth:440, boxSizing:"border-box",
                   margin:"0 10px calc(14px + env(safe-area-inset-bottom, 0px))", borderRadius:20, padding:"8px 16px 16px", maxHeight:"84vh", overflowY:"auto",
-                  background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : "linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))",
+                  background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
                   border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`, borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
                   boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.6), 0 -6px 26px rgba(90,66,20,0.16)") : "inset 0 0 22px rgba(255,248,230,0.055), inset 0 1px 0 rgba(255,255,255,0.10), 0 -6px 26px rgba(0,0,0,0.5)" }}>
                   <div style={{ width:38, height:4, borderRadius:2, background: a11y ? pcolor("rgba(120,90,30,0.25)") : "rgba(255,255,255,0.18)", margin:"0 auto 12px" }} />
@@ -4578,7 +4578,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // что у листа смены. Окошко с полем ввода — сверху: клавиатура его не закрывает.
   const sheetBox = { width:"calc(100% - 24px)", maxWidth:440, margin:"0 12px calc(20px + env(safe-area-inset-bottom, 0px))", boxSizing:"border-box",
     borderRadius:18, padding:16, maxHeight:"86vh", overflowY:"auto",
-    background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : "linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))",
+    background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
     border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`,
     borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
     boxShadow: a11y
@@ -4599,7 +4599,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
     if (role === "head") return {
       background: a11y
         ? pcss("linear-gradient(180deg,rgba(214,178,102,0.34),rgba(214,178,102,0.15)), linear-gradient(180deg,#FFFAEB,#F0E8D4)")
-        : pcss("linear-gradient(180deg,rgba(212,168,90,0.26),rgba(212,168,90,0.10)), #191309"),
+        : pcss(bsurf("linear-gradient(180deg,rgba(212,168,90,0.26),rgba(212,168,90,0.10)), #191309")),
       borderRadius: "9px 9px 0 0",
       boxShadow: `${sides}, inset 0 1px 0 ${a11y ? "rgba(255,255,255,0.85)" : "rgba(255,240,205,0.34)"}, ${glow}`,
     };
@@ -4895,7 +4895,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                   </span>
                 ); })}
               {todayD === d && nowH >= H0 && nowH < H1 ? <i data-day-now="" style={{ position:"absolute", left:`calc(${pc(nowH)}% - 1px)`, top:-2, bottom:0, width:2, borderRadius:1,
-                background: a11y ? pcolor("#5A3F12") : "#FFF6DC", boxShadow:`0 0 6px ${a11y ? pcolor("rgba(156,118,52,0.6)") : pcolor("rgba(255,236,190,0.8)")}` }} /> : null}
+                background: a11y ? pcolor(bsurf("#5A3F12")) : "#FFF6DC", boxShadow:`0 0 6px ${a11y ? pcolor("rgba(156,118,52,0.6)") : pcolor("rgba(255,236,190,0.8)")}` }} /> : null}
             </div>
             <div style={{ position:"relative", height:12, borderTop:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.3)") : pcolor("rgba(200,169,110,0.25)")}`, marginBottom:6 }}>
               {Array.from({ length: span + 1 }, (_, i) => H0 + i).filter(hh => (hh - H0) % 2 === 0).map(hh => (
@@ -5097,7 +5097,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
             borderRadius:18, padding:16, maxHeight:"78vh", overflowY:"auto",
             background: a11y
               ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))"
-              : "linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))",
+              : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
             border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`,
             borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
             boxShadow: a11y
@@ -5208,7 +5208,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         <div onClick={() => setFillAsk(null)} style={{ position:"fixed", inset:0, zIndex:60, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div data-fill-sheet="" onClick={e => e.stopPropagation()} className="sa-fadein" style={{ width:"calc(100% - 24px)", maxWidth:440, margin:"0 12px calc(20px + env(safe-area-inset-bottom, 0px))",
             borderRadius:18, padding:16, maxHeight:"76vh", overflowY:"auto",
-            background: a11y ? "rgba(250,242,222,0.98)" : "rgba(26,20,10,0.98)", border:`1px solid ${GOLD}55` }}>
+            background: a11y ? "rgba(250,242,222,0.98)" : bsurf("rgba(26,20,10,0.98)"), border:`1px solid ${GOLD}55` }}>
             <div style={{ ...labelStyle(11.5), color:P.acc }}>Кто может выйти · {DOWL[dow(d)]} · {d} {MONTHS_R[M]}</div>
             <div style={{ fontFamily:serif, fontSize:18, color:P.text, marginTop:2 }}>{posName(pos)} · {z.name} {z.from}:00–{z.to > 24 ? z.to - 24 : z.to}:00</div>
             <div style={{ fontSize:12.5, color:P.sub, marginTop:2, marginBottom:10 }}>нужно {needN}, в смене {haveN}</div>
@@ -5261,7 +5261,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         <div onClick={() => setReplAsk(null)} style={{ position:"fixed", inset:0, zIndex:60, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e => e.stopPropagation()} className="sa-fadein" style={{ width:"calc(100% - 24px)", maxWidth:440, margin:"0 12px calc(20px + env(safe-area-inset-bottom, 0px))",
             borderRadius:18, padding:16, maxHeight:"76vh", overflowY:"auto",
-            background: a11y ? "rgba(250,242,222,0.98)" : "rgba(26,20,10,0.98)", border:`1px solid ${GOLD}55` }}>
+            background: a11y ? "rgba(250,242,222,0.98)" : bsurf("rgba(26,20,10,0.98)"), border:`1px solid ${GOLD}55` }}>
             <div style={{ ...labelStyle(11.5), color:P.acc }}>Кто вместо · {d} {MONTHS_R[M]}</div>
             <div style={{ fontFamily:serif, fontSize:18, color:P.text, marginTop:2 }}>{who.name} · {sh.name} {sh.from}:00–{sh.to}:00</div>
             <div style={{ fontSize:12.5, color:P.sub, marginTop:2, marginBottom:10 }}>{posName(who.pos)}</div>
@@ -5625,25 +5625,25 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                           <span key={o.who.id} title={o.who.name + (lt ? ", опаздывает: к " + lt.eta : "")} style={dot({ marginLeft: oi ? -6 : 0, position:"relative",
                             background: lead
                               ? pcss("linear-gradient(180deg,rgba(214,178,102,0.26),rgba(214,178,102,0.10))")
-                              : (a11y ? "rgba(250,242,222,0.85)" : "#2A1F0E"),
+                              : (a11y ? "rgba(250,242,222,0.85)" : bsurf("#2A1F0E")),
                             border:`1px solid ${lead ? GOLD : (a11y ? pcolor("rgba(150,112,40,0.4)") : pcolor("rgba(145,108,40,0.5)"))}`,
                             boxShadow:"inset 0 1px 0 rgba(255,255,255,0.12)" })}>
                             {initialsOf(o.who.name)}<FaceImg who={{ full: o.who.name }} />
                             {lt ? <span data-today-late={o.who.id} aria-hidden="true" style={{ position:"absolute", top:-4, left:-4, width:15, height:15, borderRadius:"50%",
-                              display:"grid", placeItems:"center", background: a11y ? "#FFF6EE" : "#2A1F0E", border:`1px solid ${P.warn}` }}><IcoLate size={10} color={P.warn} /></span> : null}
+                              display:"grid", placeItems:"center", background: a11y ? "#FFF6EE" : bsurf("#2A1F0E"), border:`1px solid ${P.warn}` }}><IcoLate size={10} color={P.warn} /></span> : null}
                           </span>
                         );
                       })}
                       {list.length > 6 ? (
                         <span style={dot({ marginLeft:-6, fontFamily:mono, fontSize:10, color:P.sub,
-                          background: a11y ? "rgba(250,242,222,0.85)" : "#2A1F0E",
+                          background: a11y ? "rgba(250,242,222,0.85)" : bsurf("#2A1F0E"),
                           border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.4)") : pcolor("rgba(145,108,40,0.5)")}` })}>
                           +{list.length - 6}
                         </span>
                       ) : null}
                       {mine.map((t, mi) => (
                         <span key={"h" + mi} title={"не хватает: " + t} style={dot({ marginLeft: (list.length || mi) ? -6 : 0,
-                          fontSize:12.5, color:P.warn, background: a11y ? "rgba(255,245,245,0.9)" : "#1A1008",
+                          fontSize:12.5, color:P.warn, background: a11y ? "rgba(255,245,245,0.9)" : bsurf("#1A1008"),
                           border:`1px dashed ${P.warn}99` })}>+</span>
                       ))}
                     </div>
@@ -5746,11 +5746,11 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                         {initialsOf(c.who.name)}<FaceImg who={{ full: c.who.name }} />
                       </div>
                       {lateOf(c.who.id, today) ? <span data-today-late={c.who.id} aria-hidden="true" style={{ position:"absolute", left:-3, top:-2, width:17, height:17, borderRadius:"50%",
-                        display:"grid", placeItems:"center", background: a11y ? "#FFF6EE" : "#2A1F0E", border:`1px solid ${P.warn}` }}><IcoLate size={11} color={P.warn} /></span> : null}
+                        display:"grid", placeItems:"center", background: a11y ? "#FFF6EE" : bsurf("#2A1F0E"), border:`1px solid ${P.warn}` }}><IcoLate size={11} color={P.warn} /></span> : null}
                       {col ? (
                         <span style={{ position:"absolute", right:-3, bottom:-2, width:17, height:17, borderRadius:6,
                           display:"grid", placeItems:"center", fontFamily:mono, fontSize:9,
-                          color: a11y ? col.fgL : col.fg, background: a11y ? col.bgL : "#2A1F0E",
+                          color: a11y ? col.fgL : col.fg, background: a11y ? col.bgL : bsurf("#2A1F0E"),
                           border:`1px solid ${a11y ? col.bdL : col.bd}` }}>{c.k}</span>
                       ) : null}
                     </div>
@@ -6292,7 +6292,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       return (
         <div data-savebar="" className="sa-fadein" style={{ position:"sticky", bottom:"calc(12px + env(safe-area-inset-bottom, 0px))", zIndex:30, flexShrink:0,
           margin:"10px 12px 0", display:"flex", alignItems:"center", gap:10, padding:"10px 10px 10px 14px", borderRadius:16,
-          background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(246,236,214,0.99))" : "linear-gradient(180deg,rgba(44,34,17,0.98),rgba(26,20,10,0.99))",
+          background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(246,236,214,0.99))" : bsurf("linear-gradient(180deg,rgba(44,34,17,0.98),rgba(26,20,10,0.99))"),
           border:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.55)") : pcolor("rgba(214,178,102,0.55)")}`,
           boxShadow: a11y ? pcss("0 -4px 18px rgba(120,85,25,0.18), inset 0 1px 0 rgba(255,255,255,0.9)") : "0 -4px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)" }}>
           <i style={{ width:8, height:8, borderRadius:4, flexShrink:0, background:GOLD, boxShadow:`0 0 8px ${GOLD}` }} />

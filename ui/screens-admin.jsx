@@ -38,6 +38,7 @@ import { FaceImg } from "./staff-photo";   // v160 (Доп. 485): фото но�
 import { useLens } from "../lib/org";   // v199 (Доп. 524): сеть смотрит всю сеть или одно заведение
 import { inLens, lensErr } from "../lib/org-model";
 import { VenueLens } from "./venue-lens";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 export const _clYmd = (d) => { const z = new Date(d.getTime()-d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
 
@@ -146,7 +147,7 @@ export function ChecklistScreen({ T, a11y, profile, onBack, initialTab = "open" 
             <div style={{ color:C.muted, fontSize:12.5, marginBottom:12, lineHeight:1.5 }}>Правишь под своё заведение{profile?.restaurant?` · ${profile.restaurant}`:""}. Изменения применятся только к твоему ресторану.</div>
             {draft.map((it,i)=>(
               <div key={it.id} data-lens-card="" style={{ ...itemCard, padding:"8px 8px 8px 12px", display:"flex", alignItems:"center", gap:6 }}>
-                <input value={it.text} onChange={e=>dEdit(i,e.target.value)} placeholder="Текст пункта…" data-lens-field="" style={{ flex:1, minWidth:0, background:a11y?"rgba(255,250,238,0.7)":"rgba(30,24,14,0.6)", border:`1px solid ${C.border}`, borderRadius:9, padding:"9px 11px", color:C.text, fontSize:14, fontFamily:"-apple-system, sans-serif" }} />
+                <input value={it.text} onChange={e=>dEdit(i,e.target.value)} placeholder="Текст пункта…" data-lens-field="" style={{ flex:1, minWidth:0, background:a11y?"rgba(255,250,238,0.7)":bsurf("rgba(30,24,14,0.6)"), border:`1px solid ${C.border}`, borderRadius:9, padding:"9px 11px", color:C.text, fontSize:14, fontFamily:"-apple-system, sans-serif" }} />
                 <div style={{ display:"flex", flexDirection:"column" }}>
                   <button onClick={()=>dMove(i,-1)} style={{ ...iconBtn, opacity:i===0?0.3:1 }}>▲</button>
                   <button onClick={()=>dMove(i,1)} style={{ ...iconBtn, opacity:i===draft.length-1?0.3:1 }}>▼</button>
@@ -699,7 +700,7 @@ export function AnalyticsScreen({ T, a11y, profile, scores = [], onBack, onRepor
             <span style={{ width:48, height:48, borderRadius:"50%", flexShrink:0, display:"grid", placeItems:"center",
               background:pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"), boxShadow: a11y ? "none" : pcss("0 0 18px rgba(214,178,102,0.25)") }}>
               <span style={{ width:41, height:41, borderRadius:"50%", display:"grid", placeItems:"center",
-                background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)" }}>{Icon.key(TN.gold, 21)}</span>
+                background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : bsurf("radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)") }}>{Icon.key(TN.gold, 21)}</span>
             </span>
             <div style={{ minWidth:0 }}>
               <div style={{ ...labelStyle(13), color:TN.gold }}>Секретная ачивка</div>

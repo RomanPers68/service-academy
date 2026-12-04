@@ -47,6 +47,7 @@ import { weekThanks, weekStars } from "../lib/team-warm";   // v108 (Доп. 421
 import { useWide, useColumn } from "./viewport";   // v52 (Доп. 365): рейтинг шире, сотрудники — в две колонки
 import { FaceImg, CrownFace, RankFace, FaceZoomHint, useStaffPhotos } from "./staff-photo";
 import { staffPhotoOf } from "../lib/staff-photo";   // v160 (Доп. 485): фото в «Сотруднике недели» и «Моей статистике», по нажатию — крупно
+import { bsurf, bglass } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида
 // v230 (Доп. 556): значки золотом — по теме: #C8A96E в «Для чтения» на светлом бледный (контраст 1,8–1,9, обход тем)
 const goldOf = (T) => (T && T.a11y ? pcolor("#7A5D2A") : GOLD);
 
@@ -144,7 +145,7 @@ export function RoleCompleteScreen({ role, nextRole, T, onNext, onExam }) {
   const ach = achivements[role?.id] || achivements.seasonal;
 
   return (
-    <div style={{ ...T.screen, background:"#0A0806", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", overflowY:"auto" }} className="sa-screen">
+    <div style={{ ...T.screen, background:bsurf("#0A0806"), display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", overflowY:"auto" }} className="sa-screen">
       {showConfetti && <Confetti />}
 
       {/* Главная анимация — медаль */}
@@ -815,7 +816,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         })}
 
         {/* Мотивация */}
-        <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:pcolor("rgba(200,160,80,0.05)") }}>
+        <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:bglass(pcolor("rgba(200,160,80,0.05)")) }}>
           <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.bulb(goldOf(T), 24)}</div>
           <div style={{ color:T.modSub.color, fontSize:12.5, textAlign:"center", lineHeight:1.6 }}>
             Завтра здесь будут новые задания. Каждый урок отсюда идёт в цель дня
@@ -1062,7 +1063,7 @@ function PlayersManager({ players, scores, T, a11y, onResetPlayer, onUnlockQuiz,
       <input value={q} onChange={e => setQ(e.target.value)} placeholder="Найти сотрудника"
         style={{ width: "100%", boxSizing: "border-box", padding: "10px 13px", borderRadius: 13, marginBottom: 8, outline: "none",
           fontFamily: "Georgia, serif", fontSize: 13.5, color: T.modTitle.color,
-          background: a11y ? "rgba(255,252,245,0.8)" : "rgba(20,14,6,0.5)",
+          background: a11y ? "rgba(255,252,245,0.8)" : bsurf("rgba(20,14,6,0.5)"),
           border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.24)") : pcolor("rgba(200,169,110,0.22)")}` }} {...SEARCH_ATTRS} />
       <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
         {chip("all", "Все")}{chip("new", "Не начали")}{chip("sleep", "Уснули")}
@@ -1178,7 +1179,7 @@ function PlayerRow({ p, stat, T, a11y, peek, onResetPlayer, onUnlockQuiz, onView
         style={{ ...glass(C, a11y, { borderRadius: 18 }), position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 11,
           padding: "0 12px", cursor: "pointer", WebkitBackdropFilter: "blur(14px)", backdropFilter: "blur(14px)",
           background: a11y ? "linear-gradient(180deg, rgba(255,252,244,0.86), rgba(246,236,214,0.9))"
-                           : "linear-gradient(180deg, rgba(58,46,26,0.72), rgba(32,25,14,0.82))" }}>
+                           : bsurf("linear-gradient(180deg, rgba(58,46,26,0.72), rgba(32,25,14,0.82))") }}>
         <Avatar who={`${p.name} ${p.surname}`} rest={p.restaurant} size={38} tone={tone === "good" ? null : tone} a11y={a11y} zoom={false} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ color: C.text, fontFamily: "Georgia, serif", fontSize: 14.5, fontWeight: "bold", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name} {p.surname}</div>
@@ -1220,14 +1221,14 @@ function PlayerSheet({ p, stat, T, a11y, onClose, onResetPlayer, onUnlockQuiz, o
   return createPortal((
     <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 5000, display: "grid", placeItems: "center", padding: "var(--sa-st, 0px) 14px 0",
       // в светлой теме вуаль тёплая и мягкая: тёмная просвечивала сквозь карточку и делала её серой (правка 188)
-      background: shown ? (a11y ? "rgba(74,54,24,0.26)" : "rgba(10,8,4,0.5)") : "rgba(10,8,4,0)",
+      background: shown ? (a11y ? "rgba(74,54,24,0.26)" : bsurf("rgba(10,8,4,0.5)")) : "rgba(10,8,4,0)",
       WebkitBackdropFilter: shown ? "blur(7px)" : "blur(0px)", backdropFilter: shown ? "blur(7px)" : "blur(0px)",
       transition: "background .22s ease, backdrop-filter .22s ease" }}>
       <div onClick={(e) => e.stopPropagation()}
         style={{ ...glass(C, a11y, { borderRadius: 22 }), width: "100%", maxWidth: 360, padding: 6, overflow: "hidden",
           WebkitBackdropFilter: "blur(26px)", backdropFilter: "blur(26px)",
           background: a11y ? "linear-gradient(180deg, rgba(255,253,249,0.97), rgba(250,244,231,0.95))"
-                           : "linear-gradient(180deg, rgba(62,50,30,0.72), rgba(28,22,13,0.78))",
+                           : bsurf("linear-gradient(180deg, rgba(62,50,30,0.72), rgba(28,22,13,0.78))"),
           border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)")}`,
           boxShadow: a11y ? pcss("0 20px 48px rgba(86,58,18,0.30), inset 0 1px 0 rgba(255,255,255,0.96)")
                           : pcss("0 20px 48px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,236,190,0.14)"),
@@ -1436,8 +1437,8 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
 
 export const PS = {
   fieldBase: { width:"100%", padding:"14px 16px", borderRadius:14, color:"#EFE4C8", fontSize:14, fontFamily:"Georgia, serif", outline:"none", boxSizing:"border-box", transition:"all 0.25s ease" },
-  fieldNormal: { border:pcss("1px solid rgba(180,138,55,0.45)"), borderTop:pcss("1px solid rgba(210,165,65,0.38)"), background:"linear-gradient(155deg, rgba(55,40,16,0.65) 0%, rgba(38,26,10,0.55) 100%)", boxShadow:pcss("0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.14) inset") },
-  fieldFocus:  { border:pcss("1px solid rgba(200,160,80,0.6)"), borderTop:pcss("1px solid rgba(220,175,75,0.7)"), background:"linear-gradient(155deg, rgba(58,42,16,0.7) 0%, rgba(40,28,8,0.6) 100%)", boxShadow:pcss("0 0 0 3px rgba(200,160,80,0.1), 0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.15) inset") },
+  fieldNormal: { border:pcss("1px solid rgba(180,138,55,0.45)"), borderTop:pcss("1px solid rgba(210,165,65,0.38)"), background:bsurf("linear-gradient(155deg, rgba(55,40,16,0.65) 0%, rgba(38,26,10,0.55) 100%)"), boxShadow:pcss("0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.14) inset") },
+  fieldFocus:  { border:pcss("1px solid rgba(200,160,80,0.6)"), borderTop:pcss("1px solid rgba(220,175,75,0.7)"), background:bsurf("linear-gradient(155deg, rgba(58,42,16,0.7) 0%, rgba(40,28,8,0.6) 100%)"), boxShadow:pcss("0 0 0 3px rgba(200,160,80,0.1), 0 4px 14px rgba(0,0,0,0.3), 0 1px 0 rgba(200,160,60,0.15) inset") },
   lblEmpty:  { ...labelStyle(13), color:"#8A7055",             marginBottom:6, display:"block" },
   lblFilled: { ...labelStyle(13), color:pcolor("rgba(220,175,80,1.0)"), marginBottom:6, display:"block" },
 };
@@ -1481,7 +1482,7 @@ export function ProfileScreen({ onDone, T }) {
   const fRestaurant = { ...PS.fieldBase, ...(focusedField==="restaurant" ? PS.fieldFocus : PS.fieldNormal) };
 
   return (
-    <div style={{ ...T.screen, background:"linear-gradient(160deg, #1A1008 0%, #1A1008 50%, #1A1008 100%)" }} className="sa-screen">
+    <div style={{ ...T.screen, background:bsurf("linear-gradient(160deg, #1A1008 0%, #1A1008 50%, #1A1008 100%)") }} className="sa-screen">
 
       {/* Фоновые декоративные огни */}
       <div style={{ position:"absolute", top:-80, left:-60, width:280, height:280, borderRadius:"50%",
@@ -1572,7 +1573,7 @@ export function ProfileScreen({ onDone, T }) {
                   ].map(pos => (
                     <div key={pos.id} onClick={() => { setPosition(pos.id); setShowPositionSheet(false); }} {...onActivate(() => { setPosition(pos.id); setShowPositionSheet(false); })}
                       style={{ display:"flex", alignItems:"center", gap:12, padding:"13px 14px", borderRadius:12, cursor:"pointer",
-                        background: position === pos.id ? "linear-gradient(155deg, rgba(58,42,16,0.8), rgba(40,28,8,0.7))" : "linear-gradient(155deg, rgba(40,28,10,0.5), rgba(28,18,6,0.4))",
+                        background: position === pos.id ? bsurf("linear-gradient(155deg, rgba(58,42,16,0.8), rgba(40,28,8,0.7))") : bsurf("linear-gradient(155deg, rgba(40,28,10,0.5), rgba(28,18,6,0.4))"),
                         border: position === pos.id ? pcss("1px solid rgba(200,160,80,0.45)") : pcss("1px solid rgba(150,112,42,0.20)"),
                         borderTop: position === pos.id ? pcss("1px solid rgba(220,175,75,0.55)") : pcss("1px solid rgba(180,140,50,0.15)"),
                         boxShadow: position === pos.id ? pcss("0 4px 14px rgba(0,0,0,0.35), 0 1px 0 rgba(200,160,60,0.15) inset") : "0 2px 8px rgba(0,0,0,0.25)" }}>
@@ -1606,7 +1607,7 @@ export function ProfileScreen({ onDone, T }) {
             style={{
               width:"100%", padding:"16px", borderRadius:18,
               border: isValid ? pcss("1px solid rgba(200,160,80,0.3)") : "1px solid rgba(255,255,255,0.05)",
-              background: done ? "linear-gradient(155deg, rgba(60,140,80,0.5), rgba(40,100,60,0.4))" : isValid ? "linear-gradient(155deg, #3A2C10 0%, #2A1F0E 100%)" : "rgba(255,255,255,0.03)",
+              background: done ? "linear-gradient(155deg, rgba(60,140,80,0.5), rgba(40,100,60,0.4))" : isValid ? bsurf("linear-gradient(155deg, #3A2C10 0%, #2A1F0E 100%)") : "rgba(255,255,255,0.03)",
               color: done ? GREEN : isValid ? CREAM : "#3C3428",
               fontSize:14, fontWeight:"bold", cursor: isValid ? "pointer" : "default",
               fontFamily:"Georgia, serif", letterSpacing:0.3, transition:"all 0.3s ease",

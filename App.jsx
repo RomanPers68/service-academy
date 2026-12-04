@@ -1,5 +1,5 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS } from "./lib/backdrop.js";
+import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS } from "./lib/backdrop.js";
 import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
@@ -263,7 +263,7 @@ function WelcomeIntro({ T, a11y, isAdmin, canHire, onClose }) {
   };
   return (
     <div className="sa-fadein" style={{ position: "fixed", inset: 0, zIndex: 800, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, paddingTop: "max(20px, var(--sa-st, 0px))",
-        background: a11y ? "rgba(90,70,40,0.35)" : "rgba(10,7,3,0.72)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)",
+        background: a11y ? "rgba(90,70,40,0.35)" : bsurf("rgba(10,7,3,0.72)"), backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)",
         opacity: leaving ? 0 : 1, transition: "opacity .28s ease" }}
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={e => {
@@ -486,6 +486,8 @@ try { if (!document.getElementById("sa-calm-css")) { const st = document.createE
 // <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
 try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
 try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}   // v246: и фон светлой темы
+// v250 (Доп. 576): плотные тёплые фоны в правилах CSS — двойники под графит и чёрный (lib/backdrop.js); новые листы — по мере появления
+try { if (typeof window !== "undefined") { if (document.readyState === "complete") watchBsurfCss(); else window.addEventListener("load", () => { try { watchBsurfCss(); } catch (e) {} }); } } catch (e) {}
 // v242: смена темы, фона, размера и вида — плавно (lib/smooth.js, View Transitions): длительность и ход проявления
 try { if (!document.getElementById("sa-smooth-css")) { const st = document.createElement("style"); st.id = "sa-smooth-css"; st.textContent = SMOOTH_CSS; document.head.appendChild(st); } } catch (e) {}
 
@@ -511,6 +513,8 @@ const goLinkOk = (v) => typeof v === "string" && (v === "about" || ["pair", "lea
 
 function ServiceAcademy() {
   const [screen, setScreen] = useState("roleSelect");
+  // v250 (Доп. 576): новый экран принёс свои стили (в том числе внутри страницы) — двойники под графит и чёрный
+  React.useEffect(() => { const t = setTimeout(bsurfCssScan, 150); return () => clearTimeout(t); }, [screen]);
   // Дополнение 134: история навигации — стек вместо одного шага.
   // prevScreen — вершина стека (старый код читает его как раньше), setPrevScreen — push,
   // navigate(to) — push текущего + переход, goBack() — pop. Вкладки сбрасывают стек.
@@ -2917,18 +2921,25 @@ function ServiceAcademy() {
     try { document.getAnimations().forEach((a) => { const t = a.effect && a.effect.target;
       if (t && el.contains(t) && isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }); } catch (e) {}
   }, [pageKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  setSurfDark(!a11y);   // v250 (Доп. 576): bsurf на экранах знает тему уже в этой отрисовке (lib/backdrop.js)
+  setSurfSkin(look);   // v250: и вид — стекло карточек у «Матового стекла», «Неона», «Контура» (bglass)
   const T = useMemo(() => {
     const T1 = shape.d === "dense" ? denseT(T0) : T0;   // v243: компактно — меньше воздуха в карточках и шапках
     let t = vp.short ? { ...T1, modHead: { ...T1.modHead, padding: "14px 18px 12px" },
       lessHead: { ...T1.lessHead, padding: "12px 18px 10px" }, homeHead: { ...T1.homeHead, padding: "14px 18px 8px" } } : T1;
     if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках (были тёплыми на чёрном)
+      // v250: и все плотные тёплые фоны стилей (полоса прогресса, цитата…) — под графит и чёрный
+      t = Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v && typeof v === "object" && typeof v.background === "string" ? { ...v, background: bsurf(v.background, bgMode, true) } : v]));
       const nb = surf("note", null, bgMode);
       t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note: { ...t.note, background: nb }, explain: { ...t.explain, background: nb }, simFb: { ...t.simFb, background: nb } };
+    }
+    if (!a11y && SKIN_GLASS[look]) {   // v250: золотое стекло карточек — стеклом вида (как у карточек data-lens-card)
+      for (const k of ["modCard", "lessCard", "roleCard"]) if (t[k]) t = { ...t, [k]: { ...t[k], background: bglass(t[k].background, look, true) } };
     }
     if (a11y && lbgMode !== "cream") t = { ...t, app: { ...t.app, background: lightSceneOf(lbgMode) } };   // v246: фон светлой темы
     if (wallVisible) t = { ...t, app: { ...t.app, background: "transparent" } };   // v246: картинка — в сцене под корнем
     return t;
-  }, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d]);
+  }, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d, look]);
 
   // Тяжёлые данные (СПГ-модули, живые диалоги) догружаются после первой
   // отрисовки — старт приложения их не ждёт. Тик состояния перерисовывает
@@ -4200,7 +4211,7 @@ function ServiceAcademy() {
         {lessonLockMsg && (
           <div onClick={() => setLessonLockMsg(null)} style={{ position: "fixed", inset: 0, zIndex: 90, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "rgba(0,0,0,0.45)" }}>
             <div onClick={e => e.stopPropagation()} style={{ maxWidth: 340, borderRadius: 20, padding: "22px 20px", textAlign: "center",
-              background: a11y ? "rgba(250,242,222,0.96)" : "rgba(28,20,8,0.96)",
+              background: a11y ? "rgba(250,242,222,0.96)" : bsurf("rgba(28,20,8,0.96)"),
               border: a11y ? pcss("1px solid rgba(139,106,48,0.4)") : "1px solid rgba(255,255,255,0.16)",
               boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,250,235,0.6), 0 12px 40px rgba(70,50,15,0.3)") : "inset 0 0 26px rgba(255,248,230,0.08), 0 12px 40px rgba(0,0,0,0.55)" }}>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 10, color: a11y ? pcolor("#7A5D2A") : pcolor("#C8A96E") }}><Sign n="lock" s={30} /></div>
@@ -4277,7 +4288,7 @@ function ServiceAcademy() {
               maxWidth: 420, margin: "0 auto", display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 16,
               opacity: hintLeaving ? 0 : 1, transform: hintLeaving ? "translateY(14px)" : undefined,
               transition: "opacity .24s ease, transform .24s ease",
-              background: a11y ? "rgba(250,246,236,0.94)" : "rgba(30,22,10,0.94)",
+              background: a11y ? "rgba(250,246,236,0.94)" : bsurf("rgba(30,22,10,0.94)"),
               backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)",
               border: a11y ? pcss("1px solid rgba(139,106,48,0.45)") : pcss("1px solid rgba(200,160,80,0.42)"),
               boxShadow: a11y
@@ -4300,7 +4311,7 @@ function ServiceAcademy() {
           <div role="status" aria-live="polite" data-look-toast="" className="sa-fadein" style={{ position: "fixed", left: "50%", top: "calc(var(--sa-st, env(safe-area-inset-top, 0px)) + 52px)", transform: "translateX(-50%)",
             zIndex: 90, maxWidth: "calc(100vw - 40px)", padding: "9px 16px", borderRadius: 999, pointerEvents: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
             fontFamily: "Georgia, serif", fontSize: tsize(14, 15), color: a11y ? "#2A1F0E" : "#EFE4C8",
-            background: a11y ? "rgba(255,251,240,0.97)" : "rgba(30,23,13,0.95)",
+            background: a11y ? "rgba(255,251,240,0.97)" : bsurf("rgba(30,23,13,0.95)"),
             boxShadow: a11y ? pcss("inset 0 0 0 1px rgba(139,106,48,0.35), 0 6px 18px rgba(120,85,25,0.18)") : pcss("inset 0 0 0 1px rgba(214,178,102,0.38), 0 8px 22px rgba(0,0,0,0.5)") }}>
             {lookToast}
           </div>) : null}
@@ -4313,7 +4324,7 @@ function ServiceAcademy() {
         {!online && (
           // v69 (Доп. 382): отступ под строку состояния — сверху (был снизу: под вырезом экрана текст прятался)
           <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:500, padding:"calc(6px + var(--sa-st, env(safe-area-inset-top, 0px))) 12px 6px", textAlign:"center", fontSize:12, letterSpacing:0.5,
-            background: a11y ? pcolor("rgba(139,106,48,0.92)") : "rgba(60,44,16,0.92)", color:"#EFE4C8", backdropFilter:"blur(6px)" }}>
+            background: a11y ? pcolor("rgba(139,106,48,0.92)") : bsurf("rgba(60,44,16,0.92)"), color:"#EFE4C8", backdropFilter:"blur(6px)" }}>
             Без сети. Работаем на сохранённом и синхронизируем, когда появится связь
           </div>
         )}
@@ -4424,7 +4435,7 @@ class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ minHeight: "calc(100vh - var(--sa-st, 0px))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center", background: "linear-gradient(160deg, #14100A 0%, #1C1509 50%, #14110A 100%)", fontFamily: "Georgia, serif" }}>
+        <div style={{ minHeight: "calc(100vh - var(--sa-st, 0px))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center", background: bsurf("linear-gradient(160deg, #14100A 0%, #1C1509 50%, #14110A 100%)"), fontFamily: "Georgia, serif" }}>
           <div style={{ marginBottom: 16, display: "flex", justifyContent: "center" }}>{ROLE_SVG.bar(pcolor("#C8A96E"), 44)}</div>
           <div style={{ color: CREAM, fontSize: 20, fontWeight: "bold", marginBottom: 10 }}>{this.state.updating ? "Приложение обновилось" : this.state.offline ? "Экран не докачался" : "Что-то пошло не так"}</div>
           <div style={{ color: "#7A654C", fontSize: 14, lineHeight: 1.7, maxWidth: 320, marginBottom: 24 }}>

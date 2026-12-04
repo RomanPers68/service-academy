@@ -91,7 +91,7 @@ describe("v243 · App", () => {
     expect(app).toContain('try { for (const v of SKINS) document.documentElement.classList.toggle("sa-lk-" + v, "sa-lk-" + v === sk); } catch (e) {}');
     expect(app).toContain('document.documentElement.classList.toggle(CORNER_CLASS, shape.c === "strict"); document.documentElement.classList.toggle(DENSE_CLASS, shape.d === "dense");');
     expect(app).toContain('const T1 = shape.d === "dense" ? denseT(T0) : T0;');
-    expect(app).toContain("}, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d]);");   // v246: светлый фон и картинка
+    expect(app).toContain("}, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d, look]);");   // v246: светлый фон и картинка; v250: вид (bglass)
     expect(rd("tools/claude/demo-app/boot.js")).toContain('keep.add("sa_corners"); keep.add("sa_density");');
     expect(rd("ui/screens-roleselect.jsx")).toContain("lens={lensOn(look)}");
   });
@@ -101,7 +101,7 @@ describe("v243 · «Внешний вид»: семь видов, «Углы», 
   beforeEach(() => { for (const k of Object.keys(store)) delete store[k]; });
   it("сетка видов с образцами; две строки; примерка — в выбранном виде", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { T, a11y: false, look: "neon", onBack: () => {} }));
+    const html = R(h(AppearanceScreen, { T, a11y: false, look: "neon", onBack: () => {}, initialSheet: "look" }));   // v250: в шторке «Вид»
     for (const v of HL.LOOKS) expect(html, v).toContain('data-look-opt="' + v + '"');
     expect(html).toContain('data-look-opt="neon" data-on="1" role="radio" aria-checked="true" aria-label="Неон"');
     for (const w of ["Матовое стекло", "Бумага", "Латунь", "Контур", "светящийся контур, как вывеска"]) expect(html, w).toContain(w);
@@ -114,9 +114,10 @@ describe("v243 · «Внешний вид»: семь видов, «Углы», 
   it("строгие углы и компактно: в примерке и в «Вернуть как было»", async () => {
     store.sa_corners = "strict"; store.sa_density = "dense";
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
+    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {}, initialSheet: "look" }));
     expect(html).toContain('aria-checked="true" data-ql="Углы:strict"');
-    expect(html).toContain("Меньше воздуха в карточках: на экран влезает больше.");
+    expect(html).toContain("Меньше воздуха: на экран влезает больше.");   // v250: короче
+    expect(html).toContain("Линза, строгие углы, компактно");   // v250: строка списка — что стоит
     expect(html).toMatch(/data-fit-block="now" style="margin-top:5px;border-radius:6px;padding:6px 9px/);
     expect(html).toContain("Вернуть как было");
   });

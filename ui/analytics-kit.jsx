@@ -5,6 +5,7 @@ import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цв�
 import React from "react";
 import { labelStyle } from "./tokens";
 import { FaceImg } from "./staff-photo";   // v160 (Доп. 485): фото сотрудника в медальоне
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 // Тона тяжести: хорошо / внимание / плохо — у каждого светлый вариант для контраста
 export const tones = (a11y) => ({
@@ -19,7 +20,7 @@ export const toneOfScore = (pct) => pct < 60 ? "bad" : pct < 75 ? "mid" : "good"
 // Стекло карточки: полупрозрачный градиент, свечение изнутри, блик по верхней кромке
 export const glass = (C, a11y, extra = {}) => ({
   background: a11y ? "linear-gradient(180deg, rgba(255,252,244,0.92), rgba(246,236,214,0.92))"
-                   : "linear-gradient(180deg, rgba(52,40,22,0.78), rgba(30,23,12,0.82))",
+                   : bsurf("linear-gradient(180deg, rgba(52,40,22,0.78), rgba(30,23,12,0.82))"),
   border: `1px solid ${a11y ? pcolor("rgba(107,78,20,0.22)") : pcolor("rgba(214,178,102,0.22)")}`,
   borderTop: `1px solid ${a11y ? "rgba(255,255,255,0.95)" : pcolor("rgba(255,236,190,0.30)")}`,
   boxShadow: a11y ? pcss("inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 18px rgba(90,60,20,0.12)")
@@ -42,7 +43,7 @@ export function Avatar({ who, size = 40, tone, a11y, rest = "", zoom = true }) {
     <span style={{ width: size, height: size, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: ring,
       boxShadow: a11y ? pcss("0 2px 6px rgba(107,78,20,0.18)") : pcss("0 0 14px rgba(214,178,102,0.16)") }}>
       <span style={{ position: "relative", width: size - 6, height: size - 6, borderRadius: "50%", display: "grid", placeItems: "center",
-        background: a11y ? "radial-gradient(circle at 35% 30%, #FFF9EC, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)",
+        background: a11y ? "radial-gradient(circle at 35% 30%, #FFF9EC, #EADBB8)" : bsurf("radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)"),
         color: a11y ? pcolor("#5A4214") : pcolor("#EBD49A"), fontFamily: "Georgia, serif", fontWeight: "bold", fontSize: size * 0.36, letterSpacing: 0.5 }}>
         {initials(who)}<FaceImg who={{ full: who, restaurant: rest }} zoom={zoom} />
       </span>

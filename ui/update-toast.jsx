@@ -5,6 +5,7 @@
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { vibrate } from "../lib/utils";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 export function UpdateToast({ a11y = false }) {
   const [on, setOn] = React.useState(() => { try { return !!window.__saUpdateReady; } catch (e) { return false; } });
@@ -21,7 +22,7 @@ export function UpdateToast({ a11y = false }) {
     <div role="status" data-update-toast="" data-lens-card="" data-lens-float="" className="sa-fadein" style={{ position: "fixed", left: 14, right: 14, zIndex: 360,
       bottom: "calc(max(env(safe-area-inset-bottom, 0px), 8px) + 84px)", display: "flex", alignItems: "center", gap: 10,
       padding: "10px 12px 10px 14px", borderRadius: 16,
-      background: a11y ? "rgba(255,252,244,0.92)" : "rgba(30,24,14,0.94)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
+      background: a11y ? "rgba(255,252,244,0.92)" : bsurf("rgba(30,24,14,0.94)"), backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
       border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.35)") : pcolor("rgba(214,178,102,0.35)")}`,
       boxShadow: a11y ? pcss("0 6px 20px rgba(120,90,30,0.14)") : "0 8px 26px rgba(0,0,0,0.5)" }}>
       <div style={{ flex: 1, minWidth: 0 }}>

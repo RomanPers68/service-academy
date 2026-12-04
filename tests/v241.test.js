@@ -90,13 +90,14 @@ describe("v241 · главная (ui/screens-roleselect.jsx)", () => {
 
 describe("v241 · «Внешний вид»: карточка «Главная» и примерка", () => {
   beforeEach(() => { for (const k of Object.keys(store)) delete store[k]; });
-  it("четыре строки со стрелками; переключатели — у скрываемых; у плиток — две кнопки; у инструментов — «всегда на месте»", async () => {
+  it("четыре строки с ручкой (v250: пальцем, было — стрелки); переключатели — у скрываемых; у плиток — две кнопки; у инструментов — «всегда на месте»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
+    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {}, initialSheet: "home" }));   // v250: в шторке «Главная»
     expect(html).toContain('data-appear="home"');
     for (const id of HB.ORDERABLE) expect(html, id).toContain('data-block-row="' + id + '"');
-    expect(html).toContain('data-block-move="day:up" aria-label="Выше: Полоска дня" disabled=""');
-    expect(html).toContain('data-block-move="tools:down" aria-label="Ниже: Инструменты и SOS" disabled=""');
+    expect(html).toContain('data-block-handle="day" role="button" aria-label="Переставить: Полоска дня, 1 из 4. Стрелки вверх и вниз"');
+    expect(html).toContain('data-block-handle="tools" role="button" aria-label="Переставить: Инструменты и SOS, 4 из 4. Стрелки вверх и вниз"');
+    expect(html).not.toContain("data-block-move");
     for (const id of ["day", "now"]) expect(html, id).toContain('aria-label="Показывать: ' + HB.BLOCK_NAMES[id] + '" tabindex="0" data-block-show="' + id + '"');
     expect(html).not.toContain('data-block-show="tools"');
     expect(html).not.toContain('data-block-show="tiles"');
@@ -106,8 +107,7 @@ describe("v241 · «Внешний вид»: карточка «Главная»
     expect(html).not.toContain("data-blocks-reset");
     // сдвинутая строка на миг подсвечивается; переключатель «показывать» — с размером (обёртка — flex, иначе он нулевой)
     const ap = rd("ui/appearance.jsx");
-    expect(ap).toContain("movedT.current = setTimeout(() => setMoved(null), 700); };");
-    expect(ap).toContain('data-moved={moved === id ? "" : undefined}');
+    expect(ap).toContain('const bdrag = useDragSort({ ids: blocks.order, onOrder: (o) => changeBlocks({ ...blocks, order: o }), mode: "list" });');   // v250
     expect(ap).toContain('style={{ display: "flex", cursor: "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent" }}>');
     // примерка — блоки по порядку
     expect(html.indexOf('data-fit-block="now"')).toBeLessThan(html.indexOf('data-fit-block="tools"'));
@@ -117,7 +117,7 @@ describe("v241 · «Внешний вид»: карточка «Главная»
   it("свой порядок и скрытые: примерка их показывает, есть «Порядок и блоки как были»", async () => {
     store.sa_home_blocks = JSON.stringify({ order: ["tools", "now", "day", "tiles"], hidden: ["day", "book"] });
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
+    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {}, initialSheet: "home" }));
     expect(html.indexOf('data-fit-block="tools"')).toBeLessThan(html.indexOf('data-fit-block="now"'));
     expect(html).not.toContain('data-fit-block="day"');
     expect(html).toContain("Мой график");
@@ -128,7 +128,7 @@ describe("v241 · «Внешний вид»: карточка «Главная»
     expect(html).not.toContain('data-block-row="tiles" data-off');
     // обе плитки спрятаны — строка плиток бледнее, в примерке плиток нет
     store.sa_home_blocks = JSON.stringify({ order: HB.ORDERABLE, hidden: ["schedule", "book"] });
-    const html2 = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
+    const html2 = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {}, initialSheet: "home" }));
     expect(html2).toContain('data-block-row="tiles" data-off="1"');
     expect(html2).not.toContain('data-fit-block="tiles"');
   });

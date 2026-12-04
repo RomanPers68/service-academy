@@ -14,6 +14,7 @@ import { labelStyle } from "./tokens";
 import { silentUrl } from "../lib/radio-voice";
 import { VOICE_KINDS, VOICE_MAX_SEC, canRecord, recordClip, uploadClip, clipTime, dishVoices,
   voiceRate, setVoiceRate, nextRate, rateLabel, heardSet, isHeard, markHeard } from "../lib/voice-note";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 // ── Один звук за раз: новый останавливает прежний ─────────────────────────────
 // url — ссылка или обещание ссылки (голос произношения сначала спрашивают у сервера). Во втором случае
@@ -101,7 +102,7 @@ export function VoicePill({ v, gold, text, sub, a11y, label, onPlayed, style, he
         color: text, cursor: "pointer", font: "inherit", textAlign: "left", WebkitTapHighlightColor: "transparent", ...style }}>
       <span style={{ width: 26, height: 26, borderRadius: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
         border: `1.5px solid ${gold}`, background: on ? gold : "transparent", transition: "background .2s" }}>
-        {st === "play" ? Ic.pause(a11y ? "#fff" : "#1A1008") : st === "load" ? <span className="sa-voice-dot" style={{ width: 6, height: 6, borderRadius: 3, background: a11y ? "#fff" : "#1A1008" }} /> : Ic.play(gold)}
+        {st === "play" ? Ic.pause(a11y ? "#fff" : "#1A1008") : st === "load" ? <span className="sa-voice-dot" style={{ width: 6, height: 6, borderRadius: 3, background: a11y ? "#fff" : bsurf("#1A1008") }} /> : Ic.play(gold)}
       </span>
       <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 12.5, fontFamily: "Georgia, serif" }}>{txt}</span>
       <span style={{ fontSize: 11, color: st === "err" ? "#D9776A" : sub, flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{st === "err" ? "не играет" : clipTime(v.sec)}</span>
@@ -300,7 +301,7 @@ export function VoicesList({ T, a11y, gold, dishes = [], Head, glass }) {
         <span data-voices-now="" aria-live="polite" style={{ position: "absolute", width: 1, height: 1, margin: -1, padding: 0, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap", border: 0 }}>
           {"Звучит: " + now.d.name + ". " + ((VOICE_KINDS[now.v.kind] || {}).label || "") + (now.v.name ? ", " + now.v.name : "") + ". " + (cur + 1) + " из " + queue.length}</span>
         <div data-voices-player={st} style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 40, fontFamily: "Georgia, serif",
-          padding: "0 14px calc(12px + env(safe-area-inset-bottom, 0px))", background: a11y ? "rgba(245,238,222,0.96)" : "rgba(21,17,11,0.96)", borderTop: `1px solid ${gold}44`,
+          padding: "0 14px calc(12px + env(safe-area-inset-bottom, 0px))", background: a11y ? "rgba(245,238,222,0.96)" : bsurf("rgba(21,17,11,0.96)"), borderTop: `1px solid ${gold}44`,
           boxShadow: "0 -8px 24px rgba(0,0,0,0.35)" }}>
           <div role="progressbar" aria-label="Сколько прослушано" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pos.d ? Math.round((pos.t / pos.d) * 100) : 0}
             style={{ height: 3, margin: "0 -14px 10px", background: `${gold}26` }}>

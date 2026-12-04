@@ -22,6 +22,7 @@ import { Confetti } from "./widgets";
 import { ROLES } from "../data/roles";
 import { labelStyle } from "./tokens";
 import { Sign } from "./signs";   // v75 (Доп. 388): значки вместо 🎓 ⏳ 📲
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const keyFor = (profile) => `sa_skills_${(profile?.name || "guest")}|${(profile?.surname || "")}`.toLowerCase();
 const load = (profile) => { try { return JSON.parse(localStorage.getItem(keyFor(profile)) || "{}"); } catch (e) { return {}; } };
@@ -281,7 +282,7 @@ export function MentorScreen({ T, a11y, profile, role, roleObj, onBack, onInbox,
 
       {modal && createPortal(
         <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 100, display: "flex", alignItems: "flex-end" }} onClick={closeModal}>
-          <div onClick={e => e.stopPropagation()} style={{ width: "100%", boxSizing: "border-box", maxHeight: "85vh", overflowY: "auto", background: a11y ? "rgba(250,246,236,0.96)" : "rgba(30,22,10,0.96)", borderTop: a11y ? "1px solid rgba(255,245,215,0.95)" : pcss("1px solid rgba(215,170,68,0.5)"), boxShadow: "0 -12px 44px rgba(0,0,0,0.45)", borderRadius: "22px 22px 0 0", padding: "22px 18px", paddingBottom: "max(30px, env(safe-area-inset-bottom))", color: textColor }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: "100%", boxSizing: "border-box", maxHeight: "85vh", overflowY: "auto", background: a11y ? "rgba(250,246,236,0.96)" : bsurf("rgba(30,22,10,0.96)"), borderTop: a11y ? "1px solid rgba(255,245,215,0.95)" : pcss("1px solid rgba(215,170,68,0.5)"), boxShadow: "0 -12px 44px rgba(0,0,0,0.45)", borderRadius: "22px 22px 0 0", padding: "22px 18px", paddingBottom: "max(30px, env(safe-area-inset-bottom))", color: textColor }}>
             <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 6 }}>Подтверждение навыка</div>
             <div style={{ fontSize: 18, fontWeight: "bold", marginBottom: 6, color: T.bold?.color }}>{modal.label}</div>
             {/* Доп. 303: старший подтвердит у себя в телефоне */}
@@ -346,7 +347,7 @@ export function MentorScreen({ T, a11y, profile, role, roleObj, onBack, onInbox,
         document.body
       )}
       {toast ? createPortal(
-        <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(96px + env(safe-area-inset-bottom,0px))", transform: "translateX(-50%)", zIndex: 1200, maxWidth: "86vw", padding: "10px 16px", borderRadius: 999, background: a11y ? "rgba(42,31,14,0.92)" : "rgba(250,240,215,0.95)", color: a11y ? "#F6EEDC" : "#1A1008", fontSize: 13, fontWeight: "bold", boxShadow: "0 8px 22px rgba(0,0,0,0.35)", textAlign: "center" }}>{toast}</div>,
+        <div role="status" style={{ position: "fixed", left: "50%", bottom: "calc(96px + env(safe-area-inset-bottom,0px))", transform: "translateX(-50%)", zIndex: 1200, maxWidth: "86vw", padding: "10px 16px", borderRadius: 999, background: a11y ? bsurf("rgba(42,31,14,0.92)") : "rgba(250,240,215,0.95)", color: a11y ? "#F6EEDC" : "#1A1008", fontSize: 13, fontWeight: "bold", boxShadow: "0 8px 22px rgba(0,0,0,0.35)", textAlign: "center" }}>{toast}</div>,
         document.body) : null}
     </div>
   );

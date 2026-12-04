@@ -12,6 +12,7 @@ import { readFocus, MENU_SR_EVENT, isoOf, localDay, plural } from "../lib/menu-r
 import { menuDishesFromStorage } from "../lib/menu-dishes.js";
 import { tasteState, tasteQuiz } from "../lib/kitchen.js";
 import { saveMenuCheck } from "../lib/kitchen-api.js";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const DONE_KEY = "sa_taste_done";   // { «день:блюдо»: «2/3» } — ответил на этом телефоне (сервер узнает и сам)
 const loadDone = () => { try { return JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { return {}; } };
@@ -66,7 +67,7 @@ export function TasteCard({ a11y, uk, restaurant }) {
     setQuiz({ ...quiz, fin: right });
   };
   const box = { margin: "10px 16px 4px", padding: "13px 14px 12px", borderRadius: 18, fontFamily: "Georgia, serif",
-    background: a11y ? "rgba(255,252,244,0.9)" : "rgba(30,24,14,0.86)", border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.32)") : pcolor("rgba(214,178,102,0.32)")) };
+    background: a11y ? "rgba(255,252,244,0.9)" : bsurf("rgba(30,24,14,0.86)"), border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.32)") : pcolor("rgba(214,178,102,0.32)")) };
   const btn = (main) => ({ border: "1px solid " + (main ? gold : line), borderRadius: 999, padding: "7px 16px", fontFamily: "Georgia, serif", fontSize: 14, cursor: "pointer",
     background: main ? (a11y ? pcolor("rgba(139,106,48,0.16)") : pcolor("rgba(200,169,110,0.18)")) : "transparent", color: text });
   if (quiz) {

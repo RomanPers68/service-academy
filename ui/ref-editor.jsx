@@ -13,7 +13,7 @@
 // «Гид по приложению» здесь не правится: он обновляется вместе со сборками. Ассистент под текстом главы — ui/ref-assist.jsx (v168).
 // «Главы из документа» в экране раздела — ui/ref-split.jsx (v169): большой документ раскладывается на несколько глав.
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { sheetDark, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -168,7 +168,7 @@ function InsertPhotoSheet({ a11y, profile, missing, onClose, onInsert }) {
       <div style={{ fontSize: 14, lineHeight: 1.5, color: c.sub, marginTop: 10 }}>Фото встанет в текст главы там, где стоит курсор. Его увидят все заведения.</div>
       {got ? (
         <div data-re-photo-got="" style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 14 }}>
-          <div style={{ width: 92, height: 62, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: a11y ? "#E9DEC4" : "#2A2114", boxShadow: "inset 0 0 0 1px " + c.edge }}>
+          <div style={{ width: 92, height: 62, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: a11y ? "#E9DEC4" : bsurf("#2A2114"), boxShadow: "inset 0 0 0 1px " + c.edge }}>
             {got.url ? <img src={got.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : null}
           </div>
           <div style={{ fontSize: 13.5, lineHeight: 1.4, color: c.sub }}>Фото загружено. Подпиши его, если нужно, и вставь в текст.</div>
@@ -176,7 +176,7 @@ function InsertPhotoSheet({ a11y, profile, missing, onClose, onInsert }) {
       ) : null}
       {got ? <input data-re-photo-cap="" data-lens-field="" value={cap} onChange={(e) => setCap(e.target.value.slice(0, 140))} placeholder="Подпись под фото, можно пусто"
         style={{ width: "100%", boxSizing: "border-box", marginTop: 12, borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
-          background: a11y ? "rgba(255,252,245,0.85)" : "rgba(20,14,6,0.55)", border: "1px solid " + c.edge, color: c.text }} /> : null}
+          background: a11y ? "rgba(255,252,245,0.85)" : bsurf("rgba(20,14,6,0.55)"), border: "1px solid " + c.edge, color: c.text }} /> : null}
       {msg ? <div data-re-photo-msg="" role="status" style={{ fontSize: 14, lineHeight: 1.45, color: missing ? c.text : a11y ? "#9A3B24" : "#F0A08A", marginTop: 10 }}>{msg}</div> : null}
       {busy ? <div data-re-photo-busy="" role="status" style={{ fontSize: 14, fontStyle: "italic", color: a11y ? pcolor("#7A5A1E") : pcolor("#E8C983"), marginTop: 10 }}>{busy}</div> : null}
       {!missing ? (
@@ -472,7 +472,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
 
   // ── общие стили (как в редакторе контента) ──
   const input = { width: "100%", boxSizing: "border-box", borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
-    background: dark ? "rgba(20,14,6,0.55)" : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
+    background: dark ? bsurf("rgba(20,14,6,0.55)") : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
     border: `1px solid ${dark ? brd : pcolor("rgba(139,106,48,0.26)")}`, color: txt, boxShadow: dark ? "none" : pcss("inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)") };
   const primary = { width: "100%", padding: "14px", borderRadius: 14, border: "none", cursor: "pointer", fontFamily: SERIF, fontSize: 15, fontWeight: "bold",
     color: "#1F160A", background: pcss("linear-gradient(135deg, #E2C487, #A67C3A)"), boxShadow: pcss("inset 0 1px 0 rgba(255,255,255,0.45), 0 6px 18px rgba(166,124,58,0.3)") };
@@ -686,7 +686,7 @@ export function RefEditorScreen({ T, a11y, profile, onBack, startId = null }) {
 
       {/* «Записать» закреплена внизу; пока печатаешь, уезжает, чтобы не закрывать поле */}
       <div data-re-bar="" className="sa-colbar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "8px 16px calc(10px + env(safe-area-inset-bottom, 0px))",
-        transform: typing ? "translateY(120%)" : "none", transition: "transform .25s ease", background: dark ? "rgba(21,17,11,0.94)" : "rgba(245,238,222,0.94)", borderTop: `1px solid ${gold}33`,
+        transform: typing ? "translateY(120%)" : "none", transition: "transform .25s ease", background: dark ? bsurf("rgba(21,17,11,0.94)") : "rgba(245,238,222,0.94)", borderTop: `1px solid ${gold}33`,
         WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)" }}>
         {status}
         <div style={{ display: "flex", gap: 10 }}>

@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { vibrate } from "../lib/utils";
 import { serverMissing } from "../lib/server-text";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const C = (a11y) => (a11y
   ? { text: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5D2A"), line: pcolor("rgba(150,112,40,0.30)"), bg: "rgba(250,242,222,0.62)", ok: "#2C6B48", bad: "#A33A2A" }
@@ -82,9 +83,9 @@ export function CalSheet({ a11y, admin = false, onClose }) {
   const ghostBtn = { display: "block", width: "100%", marginTop: 8, padding: 12, borderRadius: 999, cursor: "pointer", background: "transparent", border: `1px solid ${c.line}`, color: c.text, fontSize: 14, fontFamily: "Georgia, serif" };
   const today = ymdNow();
   return createPortal(
-    <div className="tbv" data-cal-sheet={st.phase} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end" }}>
+    <div className="tbv" data-cal-sheet={st.phase} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)"), display: "flex", alignItems: "flex-end" }}>
       <div role="dialog" aria-modal="true" aria-label="Смены в календаре телефона" onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : "#1E170C", backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
+        style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"), backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
           <span aria-hidden="true" style={{ color: c.gold, display: "inline-flex" }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="M9 15.5l2.2 2.2 4-4.4" /></svg></span>

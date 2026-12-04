@@ -54,6 +54,7 @@ import { tasteConfirmed } from "../lib/taste";
 import { bottleUrl } from "../lib/bottle-art";   // v136: нарисованная бутылка вместо пустой рамки
 import { readSomRules, withSomRules } from "../lib/sommelier";   // v136: «Советуем» — та же отметка, что «☆ Первым» в «Сомелье»
 import { storeOf } from "../lib/bar-storage";   // v142 (Доп. 461): «Хранение» по стандарту холдинга
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 export const canEditWines = (profile) => !!(profile && (profile.is_admin || ["manager", "senior"].includes(profile.position)));
@@ -333,7 +334,7 @@ export function WineListScreen({ T, a11y, profile, onBack, onEdit, startId, kind
           </div>
           {photoBig && w.img ? (
             <div data-wine-photo-full="" role="button" tabIndex={0} aria-label="Закрыть фото" onClick={() => setPhotoBig(false)} {...onActivate(() => setPhotoBig(false))}
-              style={{ position: "fixed", inset: 0, zIndex: 400, background: "rgba(10,7,3,0.86)", display: "flex", alignItems: "center", justifyContent: "center", padding: 18, cursor: "zoom-out" }}>
+              style={{ position: "fixed", inset: 0, zIndex: 400, background: bsurf("rgba(10,7,3,0.86)"), display: "flex", alignItems: "center", justifyContent: "center", padding: 18, cursor: "zoom-out" }}>
               <img src={w.img} alt={"Бутылка: " + K.title(w)} style={{ maxWidth: "100%", maxHeight: "86vh", borderRadius: 14, objectFit: "contain", boxShadow: "0 12px 40px rgba(0,0,0,0.6)" }} />
             </div>) : null}
           {checkMsg ? <div data-wine-check-msg="" style={{ fontSize: 13.5, lineHeight: 1.45, color: red, margin: "8px 2px 0" }}>{checkMsg}</div> : null}

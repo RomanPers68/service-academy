@@ -40,6 +40,7 @@ export { AppearanceScreen } from "./appearance";   // v236 (Доп. 562): «Вн
 import { useOrg, loadOrg, placeEmployee, createEmployee } from "../lib/org";
 import { venueNames, venuesWithMine, pickPositions, titleOf, titleIdOf, orgErr } from "../lib/org-model";
 import { OrgScreen, OrgSheet, ChipRow } from "./org";   // v99 (Доп. 412): вход через Telegram без кода
+import { bsurf, bglass } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида
 
 // v150 (Доп. 474): кружок сотрудника — линза, как у «Я» в шапке: стекло с золотым ободком, инициалы (у владельца — корона)
 // золотом. Был золотой круг с белыми буквами; владелец (13.11): «Может иконку сотрудника тоже линзой сделаем?» — «Да, пожалуйста»
@@ -291,7 +292,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
   const inputStyle = {
     width:"100%", padding:"13px 14px", borderRadius:12, fontSize:14,
     fontFamily:"Georgia, serif",
-    background: a11y ? "rgba(255,255,255,0.7)" : "rgba(20,14,6,0.5)",
+    background: a11y ? "rgba(255,255,255,0.7)" : bsurf("rgba(20,14,6,0.5)"),
     color: a11y ? "#3A2E1C" : CREAM,
     border: a11y ? pcss("1px solid rgba(160,120,60,0.45)") : pcss("1px solid rgba(200,160,80,0.35)"),
     outline:"none", boxSizing:"border-box"
@@ -643,7 +644,7 @@ export function TeamScreen({ T, profile, a11y, onCandidate }) {
               { n: summary.sleep, label:"спят 7д+", c:"#9A8C74" },
             ].map((s, i) => (
               <div key={i} data-lens-edge="" style={{ flex:1, minWidth:88, textAlign:"center", padding:"10px 6px", borderRadius:14,
-                background:pcolor("rgba(200,169,110,0.07)"), border:pcss("1px solid rgba(200,160,80,0.2)") }}>
+                background:bglass(pcolor("rgba(200,169,110,0.07)")), border:pcss("1px solid rgba(200,160,80,0.2)") }}>
                 <div style={{ color:s.c, fontSize:21, fontWeight:"bold", fontFamily:ACCENT_SERIF }}>{s.n}</div>
                 <div style={{ color:T.modSub.color, fontSize:11, marginTop:2 }}>{s.label}</div>
               </div>
@@ -789,7 +790,7 @@ export function CodeLoginScreen({ T, onSuccess }) {
 
   return (
     <div style={{ ...T.screen, justifyContent:"center", alignItems:"center", padding:"32px 24px",
-      background:"linear-gradient(160deg, #2A1F0E 0%, #1A1008 55%, #1A1008 100%)", minHeight:"calc(100vh - var(--sa-st, 0px))" }} className="sa-screen" data-lens-dark="">
+      background:bsurf("linear-gradient(160deg, #2A1F0E 0%, #1A1008 55%, #1A1008 100%)"), minHeight:"calc(100vh - var(--sa-st, 0px))" }} className="sa-screen" data-lens-dark="">
       {/* v162: экран входа тёмный в обеих темах — data-lens-dark держит на нём тёмную линзу и в виде «Для чтения» (ui/home-look.jsx) */}
       <img src={LOGO_SRC_DARK} alt="Service Academy" decoding="sync" style={{ width:180, marginBottom:8, filter:"brightness(0) saturate(100%) invert(95%) sepia(10%) saturate(400%) hue-rotate(340deg) brightness(98%)" }} />
       <div style={{ color:CREAM, fontSize:21, fontWeight:"bold", fontFamily:ACCENT_SERIF, marginBottom:8, textAlign:"center" }}>
@@ -821,7 +822,7 @@ export function CodeLoginScreen({ T, onSuccess }) {
         inputMode="text"
         style={{ width:"100%", maxWidth:280, padding:"16px 18px", borderRadius:14, textAlign:"center",
           fontSize:21, letterSpacing:4, fontFamily:"Georgia, serif", fontWeight:"bold",
-          background:"rgba(20,14,6,0.6)", color:CREAM, outline:"none",
+          background:bsurf("rgba(20,14,6,0.6)"), color:CREAM, outline:"none",
           border: error ? "1.5px solid #E07878" : pcss("1.5px solid rgba(200,160,80,0.45)"),
           boxShadow:"0 4px 18px rgba(0,0,0,0.35) inset" }}
       />

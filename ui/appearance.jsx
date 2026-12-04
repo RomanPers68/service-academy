@@ -53,15 +53,18 @@ import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle, toolColor } from "./tokens";   // v249: и цвет инструмента
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
-import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH } from "../lib/backdrop.js";
+import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH, bsurf } from "../lib/backdrop.js";
 import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { FONTS, FONT_NAMES, fontNow, setFont, FONT_EVENT, familyOf, ensurePreviewFaces } from "../lib/typeface.js";   // v248 (Доп. 574): шрифт
 import { CONTRASTS, CONTRAST_NAMES, contrastNow, setContrast, CONTRAST_EVENT, hcFilter } from "../lib/contrast.js";   // v248: контраст
-import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
-import { homeTools, setHomeTools, TOOLS_EVENT, availableTools, TOOL_NAMES, TOOL_SUBS, TOOLS_MAX, toggleTool, moveTool, isDefaultTools, obName, obSub } from "../lib/home-tools.js";   // v249
+import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
+import { homeTools, setHomeTools, TOOLS_EVENT, availableTools, TOOL_NAMES, TOOL_SUBS, TOOLS_MAX, toggleTool, isDefaultTools, obName, obSub } from "../lib/home-tools.js";   // v249
 import { toolIcon } from "./tool-icons";   // v249: значки инструментов — как на главной
 import { autoCfg, setAutoCfg, writeAutoLast, AUTO_EVENT, autoStatus, slotAt } from "../lib/auto-look.js";   // v249: стиль по расписанию
+import { AppearSheet, SHEET_KEY } from "./appear-sheet";   // v250 (Доп. 576): разделы — в шторке снизу
+import { useDragSort } from "./drag-sort";   // v250: инструменты и блоки главной — пальцем
+import { calmOn } from "../lib/motion.js";
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -97,6 +100,16 @@ html.sa-lens [data-size-thumb]{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px
 [data-size-thumb]:focus-visible{box-shadow:0 0 0 3px rgba(255,248,232,0.85),0 2px 7px rgba(0,0,0,0.45)}
 /* v248: на узком телефоне (до ~345 px) подпись строки встаёт над переключателем — пояснение под ним без отступа */
 @media (max-width:345px){.sa-ap-note{margin-left:0!important}}
+/* v250 (Доп. 576): шторка раздела выезжает снизу, затемнение проявляется; полоска примерки опускается сверху */
+@keyframes saApSheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes saApVeil{from{opacity:0}to{opacity:1}}
+@keyframes saApPeek{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.sa-ap-sheet{max-height:88vh;max-height:88dvh;animation:saApSheetUp .3s cubic-bezier(.2,.8,.2,1)}
+.sa-ap-veil{animation:saApVeil .22s ease}
+.sa-ap-peek{animation:saApPeek .24s cubic-bezier(.2,.8,.2,1)}
+[data-appear-row]:active{opacity:.7}
+[data-cap-tool]:focus-visible,[data-block-handle]:focus-visible,[data-appear-row]:focus-visible{outline:2px solid rgba(232,201,131,0.85);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.sa-ap-sheet,.sa-ap-veil,.sa-ap-peek{animation:none}}
 html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(232,201,131,0.24),rgba(200,169,110,0.11) 62%)!important;
   box-shadow:inset 0 0 0 1px rgba(232,201,131,0.68),inset 0 0 14px var(--lk-glow),inset 0 1.5px 0 var(--lk-hl),0 3px 10px rgba(0,0,0,0.25)!important}
@@ -230,7 +243,7 @@ function Swatch({ id, light, on, size = 30, rainbow = false }) {
       {/* блик стекла */}
       <span style={{ position: "absolute", inset: 0, borderRadius: "50%", pointerEvents: "none",
         background: `radial-gradient(ellipse 62% 38% at 40% 20%, ${rgba("#FFFFFF", light ? 0.7 : 0.42)} 0%, ${rgba("#FFFFFF", 0)} 72%)` }} />
-      {rainbow && !on ? <span style={{ position: "relative", width: size * 0.42, height: size * 0.42, borderRadius: "50%", background: light ? "#F4EDDD" : "#1E1810",
+      {rainbow && !on ? <span style={{ position: "relative", width: size * 0.42, height: size * 0.42, borderRadius: "50%", background: light ? "#F4EDDD" : bsurf("#1E1810"),
         boxShadow: `inset 0 1px 2px rgba(0,0,0,${light ? 0.18 : 0.5})` }} /> : null}
       {on ? <svg style={{ position: "relative" }} width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke={light ? "#FFFFFF" : "#1A1008"} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : null}
     </span>
@@ -244,7 +257,7 @@ const ic = (d, c, s = 14, w = 1.8) => <svg width={s} height={s} viewBox="0 0 24 
 const I_TIMER = <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10M10 3.5h4" /></>;
 
 function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal",
-  tools = null, seasonal = false }) {
+  tools = null, seasonal = false, mark = true, strip = false }) {   // v250: mark — метки data-fit-* (только у большой примерки); strip — полоска
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
   const tl = tools || ["sp", "menu", "bar", "cl"];   // v249: капсула — свой список; без него — как было
@@ -283,10 +296,22 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const disc = (size, icon, extra = null) => (
     <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
   const sos = light ? "#A33A2A" : "#E88C8C";
+  // v250 (Доп. 576): полоска примерки — когда большую пролистали: приветствие и капсула в одну строку, тем же стилем
+  if (strip) return (
+    <div data-fit-strip="" aria-hidden="true" style={{ borderRadius: R(16), overflow: "hidden", padding: "7px 8px 7px 12px", display: "flex", alignItems: "center", gap: 6,
+      filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px", background: fitBg(light, bg, lbg, wall, photo, 0.5),
+      boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.16), 0 8px 22px rgba(60,45,20,0.22)" : "inset 0 0 0 1px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.6)" }}>
+      <span style={{ fontFamily: fam, fontSize: 10.5, letterSpacing: 2, color: logo, flexShrink: 0 }}>SA</span>
+      <span style={{ fontFamily: fam, fontSize: f(13, 14.5), color: ink, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Доброе утро, <span style={{ color: acc }}>Анна</span></span>
+      {tl.slice(0, 3).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
+      <span style={{ width: 28, height: 28, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+        fontFamily: fam, fontSize: 10.5, fontWeight: "bold", color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
+    </div>);
+  const m = (v) => (mark ? v : undefined);
   return (
-    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={TEXT_LEVELS[level]} data-fit-look={look} data-fit-bg={light ? undefined : bg}
-      data-fit-lbg={light && lbg !== "cream" ? lbg : undefined} data-fit-wall={wallOn(wall, photo) ? wall : undefined} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
-      data-fit-font={font} data-fit-contrast={hc}
+    <div data-appear-fit={m("")} data-fit-theme={m(light ? "light" : "dark")} data-fit-text={m(TEXT_LEVELS[level])} data-fit-look={m(look)} data-fit-bg={m(light ? undefined : bg)}
+      data-fit-lbg={m(light && lbg !== "cream" ? lbg : undefined)} data-fit-wall={m(wallOn(wall, photo) ? wall : undefined)} data-fit-pending={m(pending ? "1" : undefined)} aria-hidden="true"
+      data-fit-font={m(font)} data-fit-contrast={m(hc)}
       style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
         filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px",   // v248: контраст черновика поверх того, что сейчас
         background: fitBg(light, bg, lbg, wall, photo, 0.5),
@@ -305,7 +330,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       {(blocks ? blocks.order : ["now", "tools"]).map((id) => {
         const hid = (x) => !!blocks && blocks.hidden.includes(x);
         if (id === "day") return hid("day") ? null : (
-          <div key="day" data-fit-block="day" style={{ display: "flex", gap: 6, marginTop: gap }}>
+          <div key="day" data-fit-block={m("day")} style={{ display: "flex", gap: 6, marginTop: gap }}>
             {[["3", "дня"], ["0/2", "цель"], ["1/7", "старт"]].map(([n, w]) => (
               <span key={w} style={{ flex: 1, display: "inline-flex", alignItems: "baseline", justifyContent: "center", gap: 4, padding: "4px 6px", borderRadius: 10, ...glass(false) }}>
                 <span style={{ fontFamily: fam, fontSize: f(12, 13.5), color: acc, fontWeight: "bold" }}>{n}</span>
@@ -313,12 +338,12 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
               </span>))}
           </div>);
         if (id === "tiles") return hid("schedule") && hid("book") ? null : (
-          <div key="tiles" data-fit-block="tiles" style={{ display: "flex", gap: 6, marginTop: gap }}>
+          <div key="tiles" data-fit-block={m("tiles")} style={{ display: "flex", gap: 6, marginTop: gap }}>
             {hid("schedule") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: fam, fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Мой график</span>}
             {hid("book") ? null : <span style={{ flex: 1, minWidth: 0, padding: dense ? "4px 8px" : "6px 8px", borderRadius: R(11), fontFamily: fam, fontSize: f(11, 12.5), color: ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", ...glass(false) }}>Книга отзывов</span>}
           </div>);
         if (id === "now") return hid("now") ? null : (
-      <div key="now" data-fit-block="now" style={{ marginTop: gap, borderRadius: R(14), padding: dense ? "6px 9px" : "9px 10px", display: "flex", alignItems: "center", gap: 10,
+      <div key="now" data-fit-block={m("now")} style={{ marginTop: gap, borderRadius: R(14), padding: dense ? "6px 9px" : "9px 10px", display: "flex", alignItems: "center", gap: 10,
         ...(cardLook ? cardLook : lens ? { background: rgba(acc, light ? 0.07 : 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.3)}, inset 0 1.5px 0 ${hl}, 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
           : { background: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.035)", boxShadow: `inset 0 0 0 1px ${light ? "rgba(60,45,20,0.12)" : "rgba(255,255,255,0.08)"}` }) }}>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -335,7 +360,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
         </span>
       </div>);
         return (
-      <div key="tools" data-fit-block="tools" data-fit-tools={tl.join(",")} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1, minWidth: 0 }}>
+      <div key="tools" data-fit-block={m("tools")} data-fit-tools={m(tl.join(","))} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1, minWidth: 0 }}>
         {/* v249: капсула из своего списка — первый с подписью, ещё три значками, остальные числом */}
         {tl[0] ? (
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5, minWidth: 0, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: fam, fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
@@ -343,7 +368,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
             <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{tl[0] === "ob" ? obName(seasonal) : TOOL_NAMES[tl[0]]}</span>
           </span>) : null}
         {tl.slice(1, 4).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
-        {tl.length > 4 ? <span data-fit-more="" style={{ fontFamily: fam, fontSize: f(10.5, 12), color: sub, flexShrink: 0 }}>+{tl.length - 4}</span> : null}
+        {tl.length > 4 ? <span data-fit-more={m("")} style={{ fontFamily: fam, fontSize: f(10.5, 12), color: sub, flexShrink: 0 }}>+{tl.length - 4}</span> : null}
         <span style={{ flex: 1 }} />
         <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           fontFamily: fam, fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
@@ -389,7 +414,7 @@ function StyleThumb({ st, autoLight = false, h = 46, photo = null, hcNow = "norm
 
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
   level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack,
-  toolsCtx = null, shiftOf = null }) {   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
+  toolsCtx = null, shiftOf = null, initialSheet = null }) {   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
   // shiftOf(date) — смена в этот день (lib/streak.js myShiftOn), для стиля по расписанию
   const light = !!a11y;
   const now = paletteNow();
@@ -416,8 +441,49 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const commitBase = (k) => setBaseKey(setStyleBase(k));
   React.useEffect(() => { const on = () => setMyList(myStyles()); window.addEventListener(MY_EVENT, on); return () => window.removeEventListener(MY_EVENT, on); }, []);
   const [naming, setNaming] = React.useState(null);
-  const [editing, setEditing] = React.useState(false);
   const [gone, setGone] = React.useState(null);
+  // v250 (Доп. 576): разделы — строками, настройки раздела — в шторке снизу; после перезапуска (цвет) — та же шторка
+  // ключ не стираем сразу: при запуске приложение может пересобрать экран, и второй раз шторка тоже должна открыться
+  const [sheet, setSheet] = React.useState(() => {
+    if (initialSheet) return initialSheet;
+    try { const v = sessionStorage.getItem(SHEET_KEY); if (v) return v; } catch (e) {}
+    return null;
+  });
+  const forgetSheet = () => { try { sessionStorage.removeItem(SHEET_KEY); } catch (e) {} };
+  React.useEffect(() => { const t = setTimeout(forgetSheet, 4000); return () => clearTimeout(t); }, []);
+  const sheetFrom = React.useRef(null);
+  const openSheet = (id) => (e) => { vibrate("light"); forgetSheet(); sheetFrom.current = e && e.currentTarget ? e.currentTarget : null; setNaming(null); setSheet(id); };
+  const closeSheet = () => { forgetSheet(); setSheet(null); const el = sheetFrom.current; sheetFrom.current = null; try { if (el) el.focus({ preventScroll: true }); } catch (e) {} };
+  // v250: большую примерку пролистали — сверху полоска с тем же видом; тап по ней — к примерке
+  const previewRef = React.useRef(null);
+  const [peek, setPeek] = React.useState(null);   // null — не нужна; число — где верх окна приложения
+  React.useEffect(() => {
+    const el = previewRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([en]) => {
+      const out = !en.isIntersecting || en.intersectionRatio < 0.2;
+      let top = 0; try { const r = document.getElementById("root"); top = r ? Math.max(0, r.getBoundingClientRect().top) : 0; } catch (e) {}
+      setPeek(out ? top : null);
+    }, { threshold: [0, 0.2, 0.6] });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  // v250: лента стилей сразу показывает отмеченный (если он дальше края)
+  const stripRef = React.useRef(null);
+  React.useEffect(() => {
+    const el = stripRef.current; if (!el) return;
+    const on = el.querySelector('[data-on="1"]'); if (!on) return;
+    const d = on.getBoundingClientRect().left - el.getBoundingClientRect().left;
+    if (d + on.offsetWidth > el.clientWidth - 8) el.scrollLeft += d - 48;
+  }, []);
+  const toPreview = () => {
+    vibrate("light");
+    const el = previewRef.current; if (!el) return;
+    let sc = el.parentElement;
+    while (sc && sc !== document.body) { const cs = getComputedStyle(sc); if (/(auto|scroll)/.test(cs.overflowY) && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentElement; }
+    let calm = false; try { calm = calmOn(); } catch (e) {}
+    try { if (sc && sc !== document.body) sc.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); else window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }); } catch (e) {}
+  };
   const goneT = React.useRef(0);
   const [siHere, setSiHere] = React.useState(() => isSamsung() && prefersDark());   // v246: здесь — всегда, пока так
   React.useEffect(() => () => clearTimeout(goneT.current), []);
@@ -436,16 +502,9 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const [, setAutoTick] = React.useState(0);
   React.useEffect(() => { if (!auto.on) return undefined; const t = setInterval(() => setAutoTick((v) => v + 1), 30000); return () => clearInterval(t); }, [auto.on]);
   const changeAuto = (patch) => { vibrate("light"); if (patch.on === false) writeAutoLast(null); setAuto(setAutoCfg({ ...auto, ...patch })); };
-  const [movedTool, setMovedTool] = React.useState(null);
-  const movedToolT = React.useRef(0);
-  React.useEffect(() => () => clearTimeout(movedToolT.current), []);
-  const moveToolRow = (id, dir) => { changeTools(moveTool(tools, id, dir)); setMovedTool(id); clearTimeout(movedToolT.current); movedToolT.current = setTimeout(() => setMovedTool(null), 700); };
-  // сдвинутая строка на миг подсвечивается: видно, куда она встала
-  const [moved, setMoved] = React.useState(null);
-  const movedT = React.useRef(0);
-  React.useEffect(() => () => clearTimeout(movedT.current), []);
-  const moveRow = (id, dir) => { changeBlocks({ ...blocks, order: moveBlock(blocks.order, id, dir) }); setMoved(id);
-    clearTimeout(movedT.current); movedT.current = setTimeout(() => setMoved(null), 700); };
+  // v250 (Доп. 576): стрелки «выше/ниже» у блоков и инструментов ушли — пальцем — капсула (кружки; тап — убрать) и блоки главной (строки за ручку)
+  const tdrag = useDragSort({ ids: tools, onOrder: (l) => changeTools(l), onTap: (id) => changeTools(toggleTool(tools, id)), mode: "slots" });
+  const bdrag = useDragSort({ ids: blocks.order, onOrder: (o) => changeBlocks({ ...blocks, order: o }), mode: "list" });
   // свой цвет: с чего начать ползунки — сохранённый свой, иначе оттенок текущей палитры (у золота — бирюза, чтобы сразу видно)
   const [mine, setMine] = React.useState(() => (now.id === CUSTOM_ID ? { hue: now.hue, chroma: now.chroma } : { hue: now.hue != null ? now.hue : 200, chroma: now.hue != null ? now.chroma : 0.8 }));
   const diff = draftDiff(current, draft);
@@ -528,6 +587,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     const to = {};
     for (const k of diff) to[k] = draft[k];
     if (draft.base) commitBase(draft.base);   // v248: основа — до смены цвета (она перезапускает)
+    try { if (sheet && needsRestart(current, draft)) sessionStorage.setItem(SHEET_KEY, sheet); } catch (e) {}   // v250: вернуться в ту же шторку
     applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });
   };
   // v244: свои стили
@@ -546,7 +606,6 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     clearTimeout(goneT.current); goneT.current = setTimeout(() => setGone(null), 6000);
   };
   const undoDel = () => { if (!gone) return; vibrate("light"); writeMy(restoreMyStyle(myList, gone.st, gone.at)); setGone(null); clearTimeout(goneT.current); };
-  React.useEffect(() => { if (!myList.length && editing) setEditing(false); }, [myList.length, editing]);
 
 
   const atDefaults = matchStyle(current, DEFAULTS);
@@ -562,13 +621,450 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // v248: значок «с правками» на отмеченной плитке — карандаш в углу
   const modBadge = (
     <span aria-hidden="true" data-style-mod="" style={{ position: "absolute", top: 3, right: 3, width: 18, height: 18, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center",
-      background: light ? "#FFF8E8" : "#1F170C", boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.7) + ", 0 1px 3px rgba(0,0,0,0.3)" }}>
+      background: light ? "#FFF8E8" : bsurf("#1F170C"), boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.7) + ", 0 1px 3px rgba(0,0,0,0.3)" }}>
       {ic(<path d="M5 19l1-4L15.5 5.5a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3L9 18l-4 1z" />, gold, 10, 2)}
     </span>);
   const barBg = light ? "rgba(244,237,221,0.96)" : "rgba(22,17,10,0.95)";
 
+  // ── v250 (Доп. 576): экран — коротко. Сверху примерка, под ней тема и текст, стили лентой, остальное строками
+  // «Цвет · Золото»; настройки раздела — в шторке снизу (ui/appear-sheet.jsx) с мини-примеркой. Пролистали примерку —
+  // сверху полоска с тем же видом. Инструменты и блоки главной переставляются пальцем (ui/drag-sort.js).
+  const fitProps = { light: vLight, level: Math.max(0, TEXT_LEVELS.indexOf(view.text)), look: view.look, pal: vPal, pending, bg: view.bg, blocks, shape: { c: view.corners, d: view.density },
+    lbg: view.lbg, wall: view.wall, photo: wallPhoto, font: view.font, hc: view.contrast, hcNow: tc.c, tools: toolsCtx ? tools : null, seasonal: !!tctx.seasonal };
+  // мини-примерка: та же главная, уменьшенная (zoom), сверху обрезана по высоте
+  const PEEK_W = 300;
+  const mini = (w, h, props, extra = null) => (
+    <span aria-hidden="true" data-fit-mini="" style={{ display: "block", width: w, height: h, borderRadius: 12, overflow: "hidden", flexShrink: 0, position: "relative", ...extra }}>
+      <span style={{ display: "block", width: PEEK_W, zoom: w / PEEK_W }}><Fitting {...props} mark={false} /></span>
+    </span>);
+  // как выглядел бы стиль: то, что сейчас, и поверх поля стиля (у готовых — только свои)
+  const styleView = (st) => { const v = { ...current }; for (const k of FIELDS) if (st[k] != null) v[k] = st[k]; return v; };
+  const styleFit = (st) => { const v = styleView(st); const lt = v.theme === "auto" ? light : v.theme === "light";
+    return { ...fitProps, light: lt, level: Math.max(0, TEXT_LEVELS.indexOf(v.text)), look: v.look, pal: v.palette, pending: false, bg: v.bg, shape: { c: v.corners, d: v.density },
+      lbg: v.lbg || "cream", wall: v.wall || "none", font: v.font || "serif", hc: v.contrast || "normal" }; };
+  const nameOfTool = (id) => (id === "ob" ? obName(tctx.seasonal) : TOOL_NAMES[id]);
+  const subOfTool = (id) => (id === "ob" ? obSub(tctx.seasonal) : TOOL_SUBS[id]);
+  const chev = ic(<path d="M9 6l6 6-6 6" />, T.modSub.color, 15, 2);
+  const lbl = (t) => <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>{t}</span>;
+
+  // ── значения строк: что стоит сейчас (с примеркой) ──
+  const palName = vCustom ? "Свой цвет" : (paletteOf(vPal) && paletteOf(vPal).name) || "Золото";
+  const lookVal = [LOOK_TEXT[view.look] ? LOOK_TEXT[view.look].name : LOOK_TEXT.lens.name, view.corners === "strict" ? "строгие углы" : null, view.density === "dense" ? "компактно" : null].filter(Boolean).join(", ");
+  const fontVal = [FONT_NAMES[view.font] || FONT_NAMES.serif, onBg ? "фон " + String(vLight ? LBG_NAMES[view.lbg] || LBG_NAMES.cream : BG_NAMES[view.bg] || BG_NAMES.warm).toLowerCase() : null,
+    view.contrast === "high" ? "высокий контраст" : null].filter(Boolean).join(", ");
+  const wallVal = view.wall !== "none" && !(view.wall === "own" && !hasPhoto) ? WALL_NAMES[view.wall] : "нет";
+  const homeVal = isDefaultBlocks(blocks) ? "как было" : [blocks.order.join() !== ORDERABLE.join() ? "свой порядок" : null,
+    blocks.hidden.length ? "скрыто: " + blocks.hidden.map((x) => BLOCK_NAMES[x].toLowerCase()).join(", ") : null].filter(Boolean).join(", ");
+  const toolsVal = tools.length ? tools.map(nameOfTool).join(", ") : "только SOS";
+  const autoStyleName = (k) => { const st = styleByKey(k, myList); return st ? "«" + st.name + "»" : "?"; };
+  const autoVal = auto.on ? (auto.mode === "shift" ? "на смене " : auto.from + "–" + auto.to + " ") + autoStyleName(auto.work) + ", потом " + autoStyleName(auto.rest) : "выключено";
+  const glyph = (d) => (
+    <span style={{ width: 32, height: 32, borderRadius: "50%", display: "grid", placeItems: "center", background: rgba(gold, light ? 0.1 : 0.09), boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.35) }}>{ic(d, gold, 16)}</span>);
+  const rows = [
+    ["color", "Цвет", palName, <Swatch id={vPal} light={light} size={24} />],
+    ["look", "Вид", lookVal, <span style={{ transform: "scale(0.8)", display: "inline-flex" }}><LookGlyph kind={view.look} gold={gold} light={light} /></span>],
+    ["font", onBg ? "Шрифт и фон" : "Шрифт и контраст", fontVal,
+      <span style={{ width: 32, height: 32, borderRadius: 10, display: "grid", placeItems: "center", fontFamily: familyOf(view.font), fontSize: 16, color: gold, background: plainBg(vLight, view.bg, view.lbg),
+        boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.35), filter: hcFilter(view.contrast, tc.c) }}>Аа</span>],
+    onWall ? ["wall", "Картинка", wallVal, <span style={{ width: 32, height: 32, borderRadius: 10, display: "block", background: fitBg(vLight, view.bg, view.lbg, view.wall, wallPhoto, 0.3), boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.35) }} />] : null,
+    ["home", "Главная", homeVal, glyph(<><rect x="4" y="4" width="16" height="4" rx="1.5" /><rect x="4" y="10" width="16" height="4" rx="1.5" /><rect x="4" y="16" width="10" height="4" rx="1.5" /></>)],
+    toolsCtx ? ["tools", "Инструменты", toolsVal, glyph(<><rect x="2.5" y="7.5" width="19" height="9" rx="4.5" /><circle cx="7.5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="16.5" cy="12" r="1.6" /></>)] : null,
+    ["auto", "По расписанию", autoVal, glyph(<><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></>)],
+  ].filter(Boolean);
+  const SHEET_TITLE = { color: "Цвет", look: "Вид", font: onBg ? "Шрифт и фон" : "Шрифт и контраст", wall: "Картинка под стеклом", home: "Главная", tools: "Инструменты", auto: "Стиль по расписанию", mine: "Мои стили" };
+  const SHEET_NOTE = {
+    color: "Кнопки, подписи и полосы. Медали, треки и вино остаются своими.",
+    look: "Материал кнопок и карточек на всех экранах.",
+    font: "Шрифт, фон темы и контраст для яркого света.",
+    wall: "Размытая картинка под карточками, как обои.",
+    home: "Тяни строку за ручку слева, чтобы поменять порядок.",
+    tools: "Тяни значок, чтобы переставить. Нажми, чтобы убрать.",
+    auto: "На смене один стиль, вне смены другой.",
+  };
+
+  // ── плитка стиля в ленте: живая мини-главная этого стиля ──
+  const TW = tsize(112, 124);
+  const styleTile = ({ st, mine: isMy }) => {
+    const on = isMy ? !!myOn && myOn.id === st.id : !!sel && !sel.mine && sel.key === st.id;
+    const mod = on && selMod;
+    const nowSt = matchStyle(current, st);
+    const key = isMy ? "my:" + st.id : st.id;
+    const choose = () => { if (on && !pending && !mod) return; if (nowSt) { vibrate("light"); setDraft(null); commitBase(key); return; } if (isMy) pickMy(st); else pickStyle(st); };
+    return (
+      <div key={key} {...(isMy ? { "data-my-style": st.id } : { "data-style": st.id })} data-on={on ? "1" : undefined} data-mod={mod ? "1" : undefined} role="radio" aria-checked={on}
+        aria-label={st.name + (on ? (mod ? ", сейчас, с твоими правками" : ", сейчас") : "")} data-appear-tile="" tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+        style={{ ...optBase, position: "relative", alignItems: "stretch", gap: 6, padding: 5, width: TW, flexShrink: 0, scrollSnapAlign: "start", ...tile(on, gold) }}>
+        {mini(TW - 12, Math.round((TW - 12) * 0.84), styleFit(st))}
+        {mod ? modBadge : null}
+        <span data-style-name={st.font || undefined} style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+          fontFamily: st.font ? familyOf(st.font) : undefined }}>{st.name}</span>
+      </div>);
+  };
+  const myFull = myList.length >= MY_MAX;
+  const plusTile = (
+    <div key="+" data-my-save="" role="button" tabIndex={0} aria-label={myFull ? "Своих стилей шесть из шести: удали ненужный" : pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}
+      onClick={() => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); }}
+      onKeyDown={onActivate(() => { if (myFull) { openSheet("mine")(null); return; } vibrate("light"); setNaming(autoName(myList)); }).onKeyDown}
+      style={{ ...optBase, width: TW, flexShrink: 0, gap: 6, padding: 5, justifyContent: "flex-start", border: "1px dashed " + rgba(gold, myFull ? 0.3 : 0.6), scrollSnapAlign: "start" }}>
+      <span style={{ width: TW - 12, height: Math.round((TW - 12) * 0.84), borderRadius: 12, display: "grid", placeItems: "center", background: rgba(gold, light ? 0.07 : 0.06) }}>
+        <span style={{ width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center", boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.55), background: rgba(gold, 0.1) }}>
+          {ic(<path d="M12 5v14M5 12h14" />, gold, 18, 2)}
+        </span>
+      </span>
+      <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: myFull ? T.modSub.color : T.modTitle.color, textAlign: "center", whiteSpace: "nowrap" }}>{myFull ? "6 из 6" : "Мой стиль"}</span>
+    </div>);
+
+  // ── разделы: то, что раньше было карточками, теперь — содержимое шторок ──
+  const secColor = () => (
+    <div data-appear="color">
+      <div role="radiogroup" aria-label="Цвет приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))", gap: 8, marginTop: 10 }}>
+        {PALETTES.map((p) => {
+          const on = !vCustom && paletteOf(vPal) && paletteOf(vPal).id === p.id;
+          const edge = toneOf(p.id, (light ? SAMPLE.light : SAMPLE.dark).fill);
+          const choose = () => { if (!on) pickPalette(p.id); };
+          return (
+            <div key={p.id} data-palette={p.id} data-on={on ? "1" : undefined} role="radio" aria-checked={!!on} aria-label={p.name + (now.id === p.id ? ", сейчас" : "")} data-appear-tile=""
+              tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+              style={{ ...optBase, ...tile(on, edge) }}>
+              <Swatch id={p.id} light={light} on={on} />
+              <span style={{ fontSize: tsize(12, 13), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
+            </div>
+          );
+        })}
+        {(() => {
+          const on = vCustom;
+          const choose = () => { if (!on) { vibrate("light"); pickMine(mine.hue, mine.chroma); } };
+          return (
+            <div data-palette={CUSTOM_ID} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={"Свой цвет" + (now.id === CUSTOM_ID ? ", сейчас" : "")} data-appear-tile=""
+              tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+              style={{ ...optBase, gridColumn: "span 2", flexDirection: "row", gap: 10, padding: "10px 12px", justifyContent: "flex-start", ...tile(on, mineSwatch) }}>
+              <Swatch id={mineSpec} light={light} on={on} rainbow={!on} />
+              <span style={{ minWidth: 0, textAlign: "left" }}>
+                <span style={{ display: "block", fontSize: tsize(13, 14), color: on ? T.modTitle.color : T.modSub.color }}>Свой цвет</span>
+                <span style={{ display: "block", fontSize: tsize(11.5, 12.5), color: T.modSub.color, marginTop: 1 }}>любой оттенок</span>
+              </span>
+            </div>
+          );
+        })()}
+      </div>
+      {vCustom ? (
+        <div data-appear-custom="" style={{ marginTop: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5) }}>
+            <span>Оттенок</span><span style={{ width: 14, height: 14, borderRadius: "50%", background: mineSwatch, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.2)" }} />
+          </div>
+          <input type="range" className="sa-ap-range" data-hue-slider="" min={0} max={359} step={1} value={mine.hue} aria-label="Оттенок"
+            onChange={(e) => pickMine(+e.target.value, mine.chroma)} style={{ "--trk": hueTrack, "--thumb": mineSwatch }} />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>
+            <span>Спокойный</span><span>Сочный</span>
+          </div>
+          <input type="range" className="sa-ap-range" data-chroma-slider="" min={Math.round(CHROMA_MIN * 100)} max={Math.round(CHROMA_MAX * 100)} step={1} value={Math.round(mine.chroma * 100)}
+            aria-label="Насыщенность: спокойный или сочный" onChange={(e) => pickMine(mine.hue, +e.target.value / 100)} style={{ "--trk": chromaTrack, "--thumb": mineSwatch }} />
+          <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginTop: 6, fontSize: tsize(12, 13) }}>Яркость как у золота: текст читается при любом цвете.</div>
+        </div>
+      ) : null}
+    </div>);
+
+  const secLook = () => (
+    <div data-appear="look">
+      <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 10 }}>
+        {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
+          const on = v === look;
+          const pick = () => pickLook(v);
+          return (
+            <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
+              tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
+              style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
+              <LookGlyph kind={v} gold={gold} light={light} />
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
+                <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {/* v243: две строки к виду — углы и плотность, сразу */}
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
+        <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Углы</span>
+        <Seg light={light} label="Углы" opts={CORNER_OPTS} value={shape.c} onPick={pickCorners} sub={T.modSub.color} />
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+        <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Плотность</span>
+        <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
+      </div>
+      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха: на экран влезает больше." : "Карточкам свободно, как было."}</div>
+    </div>);
+
+  const secFont = () => (
+    <div data-appear="font">
+      {/* v240: фон тёмной темы; v246: в светлой теме — фон светлой (сливки, белый, лён, серый) */}
+      {onBg ? (
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+          <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
+          {light && onLbg ? <Seg light={light} label="Фон" opts={LBG_OPTS} value={lbg} onPick={pickLbg} sub={T.modSub.color} />
+            : <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />}
+        </div>) : null}
+      {onBg && light && !onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
+      {onBg && onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{light ? "У тёмной темы фон свой." : "У светлой темы фон свой."}</div> : null}
+      {/* v248 (Доп. 574): шрифт — кнопки своим шрифтом; контраст — для яркого света. Сразу и плавно */}
+      <div data-appear-font="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
+        <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Шрифт</span>
+        <Seg light={light} label="Шрифт" opts={FONT_OPTS} value={tc.f} onPick={pickFont} sub={T.modSub.color} fonts={FONT_FAMS} />
+      </div>
+      <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.f === "sans" ? "Без засечек: современно и строго." : "С засечками: классика, как в меню."}</div>
+      <div data-appear-contrast="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
+        <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Контраст</span>
+        <Seg light={light} label="Контраст" opts={CONTRAST_OPTS} value={tc.c} onPick={pickContrast} sub={T.modSub.color} />
+      </div>
+      <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.c === "high" ? "Текст и линии чётче: для яркого света, террасы и улицы." : "Высокий: текст и линии чётче, для яркого света и террасы."}</div>
+    </div>);
+
+  const secWall = () => (
+    <div data-appear="wall">
+      <div role="radiogroup" aria-label="Картинка под стеклом" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 10 }}>
+        {WALLS.map((v) => {
+          const on = v === wall;
+          const empty = v === "own" && !hasPhoto;
+          const choose = () => pickWall(v);
+          return (
+            <div key={v} data-wall-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={WALL_NAMES[v] + (empty ? ", выбрать фото" : "")} data-appear-tile=""
+              tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+              style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+              <span aria-hidden="true" data-wall-thumb={v} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 54, borderRadius: 10, overflow: "hidden",
+                background: empty ? (light ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.04)") : fitBg(light, bg, lbg, v, wallPhoto, 0.3),
+                boxShadow: empty ? "inset 0 0 0 1.5px " + rgba(gold, 0.45) : light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
+                ...(empty ? { border: "1px dashed " + rgba(gold, 0.5), boxShadow: "none" } : null) }}>
+                {empty ? ic(<><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><circle cx="9" cy="10.5" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-7.5 7.5" /></>, gold, 20) : null}
+              </span>
+              <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{WALL_NAMES[v]}</span>
+            </div>);
+        })}
+      </div>
+      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + "." : "Без картинки: только фон темы."}</div>
+      {hasPhoto || (wall === "own" && !hasPhoto) ? (
+        <div data-wall-own="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
+          <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-pick="" onClick={() => { vibrate("light"); openPicker(); }}
+            style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + rgba(gold, 0.5), background: "transparent", color: T.modTitle.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+            {hasPhoto ? "Другое фото" : "Выбрать фото"}
+          </button>
+          {hasPhoto ? (
+            <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-remove="" onClick={removePhoto}
+              style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+              Убрать фото
+            </button>) : null}
+          <span style={{ ...T.modSub, fontSize: tsize(12, 13), lineHeight: 1.4, flex: "1 1 160px" }}>{wall === "own" && !hasPhoto ? "Фото на этом телефоне нет: выбери его здесь." : "Фото хранится только на этом телефоне."}</span>
+        </div>) : null}
+      {photoBusy ? <div role="status" data-wall-busy="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>Готовлю фото…</div> : null}
+      {photoErr ? <div role="status" data-wall-err="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, color: light ? "#9A3A2A" : "#E8A092" }}>{photoErr}</div> : null}
+    </div>);
+
+  // v250: блоки главной — пальцем за ручку слева (стрелками на клавиатуре); показывать — переключатель справа
+  const secHome = () => (
+    <div data-appear="home">
+      <div data-home-blocks="" style={{ marginTop: 4 }}>
+        {blocks.order.map((id, i) => {
+          const name = BLOCK_NAMES[id], it = bdrag.item(id, false), drag = bdrag.dragging === id;
+          const off = id === "tiles" ? blocks.hidden.includes("schedule") && blocks.hidden.includes("book") : blocks.hidden.includes(id);   // плитки — когда спрятаны обе
+          const chip = (x) => { const hidden = blocks.hidden.includes(x); return (
+            <button key={x} type="button" role="switch" aria-checked={!hidden} data-block-chip={x} data-lens-btn={hidden ? "soft" : "tab"} onClick={() => changeBlocks(toggleBlock(blocks, x))}
+              style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: tsize(12, 13),
+                border: "1px solid " + (hidden ? line : rgba(gold, 0.6)), background: hidden ? "transparent" : rgba(gold, 0.1), color: hidden ? T.modSub.color : T.modTitle.color }}>
+              {hidden ? null : ic(<path d="M5 12.5l4.5 4.5L19 7.5" />, gold, 12, 2.4)}{BLOCK_NAMES[x]}
+            </button>); };
+          return (
+            <div key={id} ref={it.ref} data-block-row={id} data-off={off ? "1" : undefined} data-dragging={it["data-dragging"]}
+              style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 6px 9px 0", borderTop: i && !drag ? "1px solid " + line : "1px solid transparent", borderRadius: drag ? 14 : 0,
+                background: drag ? (light ? "#FBF4E4" : bsurf("#2A2013")) : "transparent", boxShadow: drag ? "0 10px 26px rgba(0,0,0," + (light ? 0.18 : 0.5) + "), inset 0 0 0 1px " + rgba(gold, 0.45) : "none", ...it.style }}>
+              <span {...bdrag.handle(id)} data-block-handle={id} role="button" aria-label={"Переставить: " + name + ", " + (i + 1) + " из " + blocks.order.length + ". Стрелки вверх и вниз"}
+                style={{ ...bdrag.handle(id).style, width: 36, height: 44, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 12 }}>
+                {ic(<><path d="M6 8.5h12M6 12h12M6 15.5h12" /></>, drag ? gold : T.modSub.color, 18, 2)}
+              </span>
+              <div style={{ flex: 1, minWidth: 0, opacity: off ? 0.55 : 1 }}>
+                <div style={{ ...T.modTitle, whiteSpace: "normal" }}>{name}</div>
+                <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.4 }}>{id === "tools" ? "всегда на месте: в ней SOS" : BLOCK_SUBS[id]}</div>
+                {id === "tiles" ? <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 7 }}>{chip("schedule")}{chip("book")}</div> : null}
+              </div>
+              {HIDEABLE.includes(id) ? (
+                <span role="switch" aria-checked={!off} aria-label={"Показывать: " + name} tabIndex={0} data-block-show={id}
+                  onClick={() => changeBlocks(toggleBlock(blocks, id))} onKeyDown={onActivate(() => changeBlocks(toggleBlock(blocks, id))).onKeyDown} style={{ display: "flex", cursor: "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent" }}>
+                  <Toggle on={!off} light={light} gold={gold} />
+                </span>) : null}
+            </div>);
+        })}
+      </div>
+      {!isDefaultBlocks(blocks) ? (
+        <button type="button" data-blocks-reset="" onClick={() => changeBlocks({ order: ORDERABLE, hidden: [] })}
+          style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
+          Порядок и блоки как были
+        </button>) : null}
+    </div>);
+
+  // v250: инструменты — капсула как на главной: значки тянут пальцем, тап убирает; ниже — что можно добавить
+  const secTools = () => {
+    const avail = availableTools(tctx);
+    const rest = avail.filter((id) => !tools.includes(id));
+    const full = tools.length >= TOOLS_MAX;
+    // кружки капсулы: на узком телефоне (до 360 px) поменьше — пять и SOS встают в один ряд
+    let narrow = false; try { narrow = typeof window !== "undefined" && window.innerWidth < 360; } catch (e) {}
+    const D = narrow ? 34 : 40;
+    const sosC = light ? "#A33A2A" : "#E88C8C";
+    return (
+      <div data-appear="tools">
+        <div data-tools-edit="" style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, padding: 8, borderRadius: 26,
+          background: rgba(gold, light ? 0.07 : 0.06), boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.3) }}>
+          <div data-tools-cap="" role="list" aria-label="В капсуле" style={{ flex: 1, minWidth: 0, display: "flex", flexWrap: "wrap", gap: 7, minHeight: D }}>
+            {tools.map((id, i) => {
+              const it = tdrag.item(id);
+              return (
+                <span key={id} {...it} data-cap-tool={id} role="listitem" aria-label={nameOfTool(id) + ", " + (i + 1) + " из " + tools.length + ". Тяни, чтобы переставить, нажми, чтобы убрать"}
+                  style={{ position: "relative", width: D, height: D, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", cursor: "grab",
+                    background: toolColor(id, light) + (tdrag.dragging === id ? "55" : "2E"), boxShadow: tdrag.dragging === id ? "0 8px 18px rgba(0,0,0,0.35), inset 0 0 0 1.5px " + rgba(gold, 0.8) : "inset 0 0 0 1px " + rgba(gold, 0.25),
+                    ...it.style }}>
+                  {toolIcon(id, gold, narrow ? 18 : 20)}
+                  <span aria-hidden="true" data-cap-minus="" style={{ position: "absolute", top: -4, right: -4, width: 17, height: 17, borderRadius: "50%", display: "grid", placeItems: "center",
+                    background: light ? "#FFF8E8" : bsurf("#1F170C"), boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.6) + ", 0 1px 3px rgba(0,0,0,0.3)" }}>
+                    {ic(<path d="M7 12h10" />, gold, 11, 2.6)}
+                  </span>
+                </span>);
+            })}
+            {!tools.length ? <span style={{ ...T.modSub, alignSelf: "center", fontSize: tsize(12.5, 13.5), paddingLeft: 6 }}>Пусто: добавь ниже</span> : null}
+          </div>
+          <span data-cap-sos="" aria-label="SOS, всегда на месте" role="img" style={{ width: D, height: D, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", alignSelf: "flex-start",
+            fontFamily: "Georgia, serif", fontSize: 11, fontWeight: "bold", color: sosC, background: rgba(sosC, 0.1), boxShadow: "inset 0 0 0 1px " + rgba(sosC, 0.45) }}>SOS</span>
+        </div>
+        <div data-tools-names="" style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>
+          {tools.length ? tools.map(nameOfTool).join(" · ") : "В капсуле только SOS."}
+        </div>
+        {rest.length ? (<>
+          <div style={{ marginTop: 16, display: "flex", alignItems: "baseline", gap: 8 }}>
+            {lbl("Можно добавить")}
+            {full ? <span data-tools-full="" style={{ ...T.modSub, fontSize: tsize(12, 13), color: gold }}>мест нет: убери другой</span> : null}
+          </div>
+          <div data-tools-add="" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(98px, 1fr))", gap: 8, marginTop: 8 }}>
+            {rest.map((id) => {
+              const add = () => { if (full) { vibrate("error"); return; } changeTools(toggleTool(tools, id)); };
+              return (
+                <div key={id} data-tool-add={id} role="button" tabIndex={0} aria-label={"Добавить: " + nameOfTool(id) + ", " + subOfTool(id)} aria-disabled={full || undefined} data-appear-tile=""
+                  onClick={add} onKeyDown={onActivate(add).onKeyDown}
+                  style={{ ...optBase, position: "relative", gap: 6, padding: "12px 6px 10px", ...tile(false, gold), opacity: full ? 0.5 : 1, cursor: full ? "default" : "pointer" }}>
+                  <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", background: toolColor(id, light) + "24" }}>{toolIcon(id, gold, 18)}</span>
+                  <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: T.modTitle.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{nameOfTool(id)}</span>
+                  <span aria-hidden="true" data-add-plus="" style={{ position: "absolute", top: 5, right: 5, width: 18, height: 18, borderRadius: "50%", display: "grid", placeItems: "center", background: rgba(gold, 0.14) }}>
+                    {ic(<path d="M12 7v10M7 12h10" />, gold, 11, 2.4)}
+                  </span>
+                </div>);
+            })}
+          </div>
+        </>) : null}
+        <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 10, lineHeight: 1.45 }}>
+          {tools.length ? "В капсуле " + tools.length + " из " + TOOLS_MAX + "." : "Добавь до восьми инструментов."}{tctx.newbie ? " До первого урока на главной только самое нужное, как было." : ""}
+        </div>
+        {!isDefaultTools(tools, tctx) ? (
+          <button type="button" data-tools-reset="" onClick={() => changeTools(null)}
+            style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
+            Инструменты как были
+          </button>) : null}
+      </div>);
+  };
+
+  // v249: стиль по расписанию — в шторке
+  const secAuto = () => {
+    const opts = [...myList.map((st) => ["my:" + st.id, st.name]), ...STYLES.map((st) => [st.id, st.name])];
+    const nameOf = (k) => { const st = styleByKey(k, myList); return st ? st.name : null; };
+    const byShift = auto.mode === "shift";
+    const sl = auto.on ? slotAt(auto, new Date(), shiftOf) : null;
+    const pick = (slot, label) => {
+      const k = auto[slot], st = styleByKey(k, myList);
+      return (
+        <div data-auto-slot={slot} data-auto-now={sl && sl.slot === slot ? "1" : undefined} style={{ marginTop: 12 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+            <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>{label}</span>
+            {sl && sl.slot === slot ? <span style={{ ...T.modSub, fontSize: tsize(11.5, 12.5), color: gold }}>сейчас</span> : null}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+            <span style={{ width: 54, flexShrink: 0 }}>{st ? <StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /> : null}</span>
+            <select data-auto-pick={slot} value={st ? k : ""} aria-label={label + ": стиль"} onChange={(e) => { if (e.target.value) changeAuto({ [slot]: e.target.value }); }}
+              style={{ flex: 1, minWidth: 0, padding: "9px 10px", borderRadius: 12, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
+                color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16 }}>
+              {st ? null : <option value="">Стиль удалён: выбери другой</option>}
+              {myList.length ? <optgroup label="Мои стили">{opts.slice(0, myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup> : null}
+              <optgroup label="Готовые стили">{opts.slice(myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup>
+            </select>
+          </div>
+        </div>);
+    };
+    const timeIn = (field, label) => (
+      <input type="time" data-auto-time={field} value={auto[field]} aria-label={label} step={300}
+        onChange={(e) => { if (/^\d\d:\d\d$/.test(e.target.value) && e.target.value !== (field === "from" ? auto.to : auto.from)) changeAuto({ [field]: e.target.value }); }}
+        style={{ padding: "7px 8px", borderRadius: 10, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
+          color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16, colorScheme: light ? "light" : "dark" }} />);
+    return (
+      <div data-appear="auto">
+        <div data-set="auto" role="switch" aria-checked={auto.on} aria-label="Менять стиль по расписанию" tabIndex={0}
+          onClick={() => changeAuto({ on: !auto.on })} onKeyDown={onActivate(() => changeAuto({ on: !auto.on })).onKeyDown}
+          style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Менять стиль сам</div>
+            <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>Например, на смене «Для чтения», вечером «Ночь».</div>
+          </div>
+          <Toggle on={auto.on} light={light} gold={gold} />
+        </div>
+        {auto.on ? (<>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
+            <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Когда</span>
+            <Seg light={light} label="Когда" opts={[["shift", "По графику"], ["time", "По времени"]]} value={auto.mode} onPick={(v) => changeAuto({ mode: v })} sub={T.modSub.color} />
+          </div>
+          {byShift ? (
+            <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>
+              {sl && sl.by === "time-fallback" ? "Графика на этот месяц в телефоне нет, поэтому пока по времени: с " + auto.from + " до " + auto.to + "." : "«На смене» начинается за полчаса до смены и длится до её конца, по твоему графику."}
+            </div>) : (
+            <div data-auto-times="" style={{ marginTop: 12 }}>
+              <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Время</span>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6 }}>
+                <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>с</span>{timeIn("from", "С какого времени")}
+                <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>до</span>{timeIn("to", "До какого времени")}
+              </div>
+            </div>)}
+          {pick("work", byShift ? "На смене" : "С " + auto.from + " до " + auto.to)}
+          {pick("rest", byShift ? "Вне смены" : "Остальное время")}
+          <div role="status" data-auto-status="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 12, lineHeight: 1.45 }}>
+            {autoStatus(auto, new Date(), shiftOf, nameOf)} Поправишь вид руками, правка продержится до следующей смены стиля.
+          </div>
+        </>) : null}
+      </div>);
+  };
+
+  // v244: свои стили — переименовать и удалить (с «Вернуть»); v250 — в шторке «Мои стили»
+  const secMine = () => (
+    <div data-appear="mine">
+      {myList.length ? (
+        <div data-my-edit-list="" style={{ marginTop: 4 }}>
+          {myList.map((st, i) => (
+            <div key={st.id} data-my-row={st.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid " + line : "none" }}>
+              <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /></span>
+              <input type="text" data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX} aria-label={"Название стиля «" + st.name + "»"} enterKeyHint="done"
+                onBlur={(e) => { if (e.target.value.trim() !== st.name) writeMy(renameMyStyle(myList, st.id, e.target.value)); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                style={field} />
+              <button type="button" data-my-del={st.id} aria-label={"Удалить стиль «" + st.name + "»"} onClick={() => delMy(st)} data-lens="disc"
+                style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid " + line, background: "transparent", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+                {ic(<><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7" /><path d="M10.5 10.5v6M13.5 10.5v6" /></>, T.modSub.color, 15)}
+              </button>
+            </div>))}
+        </div>) : <div style={{ ...T.modSub, fontSize: tsize(13, 14), marginTop: 8, lineHeight: 1.45 }}>Своих стилей пока нет.</div>}
+      {gone ? (
+        <div role="status" data-my-gone="" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, ...T.modSub, fontSize: tsize(13, 14), lineHeight: 1.4 }}>
+          <span style={{ flex: 1, minWidth: 0 }}>Стиль «{gone.st.name}» удалён.</span>
+          <button type="button" data-my-undo="" onClick={undoDel} style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0 }}>Вернуть</button>
+        </div>) : null}
+      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 10, lineHeight: 1.45 }}>Долгое нажатие на кисть наверху переключает свои стили по кругу. Их до шести.</div>
+    </div>);
+
+  const SECTIONS = { color: secColor, look: secLook, font: secFont, wall: secWall, home: secHome, tools: secTools, auto: secAuto, mine: secMine };
+  const sheetOk = !!sheet && !!SECTIONS[sheet] && (sheet !== "tools" || !!toolsCtx) && (sheet !== "wall" || !!onWall);
+  const PW = tsize(124, 132);
+
   return (
-    <div style={{ ...T.screen, paddingBottom: pending ? 150 : undefined }} className="sa-screen" data-appearance="">
+    <div style={{ ...T.screen, paddingBottom: pending ? 150 : undefined }} className="sa-screen" data-appearance="" data-appear-v="250">
       <style>{CSS}</style>
       <div style={T.lessHead}>
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
@@ -577,71 +1073,67 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
       {siHere ? <SamsungHint a11y={light} onClose={() => setSiHere(false)} /> : null}
       <div style={{ flex: 1, padding: "16px 18px 24px" }}>
         {/* ── примерка ── */}
-        <div data-appear="preview" style={{ marginBottom: 14 }}>
+        <div ref={previewRef} data-appear="preview" style={{ marginBottom: 14 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 8, margin: "0 2px 8px" }}>
             {head("Примерка")}
             <span style={{ ...T.modSub, fontStyle: "italic", fontSize: tsize(12, 13), color: pending ? gold : T.modSub.color }}>
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}
-            lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} tools={toolsCtx ? tools : null} seasonal={!!tctx.seasonal} />
+          <Fitting {...fitProps} />
         </div>
 
-        {/* ── v244: мои стили — над готовыми ── */}
-        <div data-lens-card="" data-appear="mine" style={card}>
+        {/* ── 1. главное сверху: тема и размер текста ── */}
+        {onA11y || onBig ? (
+          <div data-lens-card="" data-appear="text" style={card}>
+            {onA11y ? (
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6 }}>
+                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Тема</span>
+                <Seg light={light} label="Тема" opts={onThemeAuto ? THEME_OPTS : THEME_OPTS.slice(0, 2)} value={current.theme} onPick={pickTheme} sub={T.modSub.color} />
+              </div>) : null}
+            {onA11y && themeAuto ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
+            {onBig && level == null ? (
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
+                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
+                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => smoothly(() => pickText(v), '[data-ql-seg="Размер текста"]')} sub={T.modSub.color} />
+              </div>) : null}
+            {/* v240: три размера — ползунок с образцом «Аа» */}
+            {onBig && level != null ? (
+              <div data-appear-size="" style={{ marginTop: onA11y ? 12 : 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 26 }}>
+                  <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
+                  <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[sizeNear]}</span>
+                  <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: 16 + 3 * sizeAt, lineHeight: 1, color: T.modTitle.color, transition: sizeLive == null ? "font-size .2s" : "none",
+                    height: 24, minWidth: 32, display: "inline-flex", alignItems: "center", justifyContent: "flex-end", flexShrink: 0 }}>Аа</span>
+                </div>
+                <SizeSlider level={lv} light={light} gold={gold} onPreview={setSizeLive} onPick={(v) => { if (v !== current.text) smoothly(() => pickText(v), "[data-size-slider]"); }} />
+                <div style={{ display: "flex", justifyContent: "space-between", ...T.modSub, fontSize: tsize(11.5, 12.5), marginTop: 2 }}>
+                  {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === sizeNear ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1, transition: "color .15s" }}>{n}</span>)}
+                </div>
+              </div>) : null}
+          </div>) : null}
+
+        {/* ── 2. стили лентой: свой — первой плиткой «+», дальше свои и готовые ── */}
+        <div data-lens-card="" data-appear="styles" style={{ ...card, paddingBottom: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 22 }}>
-            {head("Мои стили")}
+            {head("Стили")}
+            <span style={{ ...T.modSub, fontStyle: "italic", fontSize: tsize(12, 13), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>нажми, чтобы примерить</span>
             <span style={{ flex: 1 }} />
             {myList.length ? (
-              <button type="button" data-my-edit={editing ? "on" : ""} onClick={() => { vibrate("light"); setEditing(!editing); setNaming(null); }}
-                style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer" }}>
-                {editing ? "Готово" : "Изменить"}
+              <button type="button" data-my-edit="" onClick={openSheet("mine")}
+                style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0 }}>
+                Мои стили
               </button>) : null}
           </div>
-          {note(myList.length ? "Твои сочетания под своим именем. Долгое нажатие на кисть наверху переключает их по кругу."
-            : "Сохрани свой вид под именем: тема, текст, шрифт, цвет, вид, углы и плотность. Потом свои стили переключаются долгим нажатием на кисть наверху.")}
-          {editing ? (
-            <div data-my-edit-list="" style={{ marginTop: 8 }}>
-              {myList.map((st, i) => (
-                <div key={st.id} data-my-row={st.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none" }}>
-                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /></span>
-                  <input type="text" data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX} aria-label={"Название стиля «" + st.name + "»"} enterKeyHint="done"
-                    onBlur={(e) => { if (e.target.value.trim() !== st.name) writeMy(renameMyStyle(myList, st.id, e.target.value)); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-                    style={field} />
-                  <button type="button" data-my-del={st.id} aria-label={"Удалить стиль «" + st.name + "»"} onClick={() => delMy(st)} data-lens="disc"
-                    style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid " + line, background: "transparent", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
-                    {ic(<><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7" /><path d="M10.5 10.5v6M13.5 10.5v6" /></>, T.modSub.color, 15)}
-                  </button>
-                </div>))}
-            </div>
-          ) : myList.length ? (
-            <div role="radiogroup" aria-label="Мои стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
-              {myList.map((st) => {
-                const on = !!myOn && myOn.id === st.id, mod = on && selMod;
-                const nowSt = matchStyle(current, st);
-                const choose = () => { if (on && !pending && !mod) return; if (nowSt) { vibrate("light"); setDraft(null); commitBase("my:" + st.id); return; } pickMy(st); };
-                return (
-                  <div key={st.id} data-my-style={st.id} data-on={on ? "1" : undefined} data-mod={mod ? "1" : undefined} role="radio" aria-checked={on}
-                    aria-label={st.name + (on ? (mod ? ", сейчас, с твоими правками" : ", сейчас") : "")} data-appear-tile=""
-                    tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                    style={{ ...optBase, position: "relative", alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                    <StyleThumb st={st} autoLight={light} photo={wallPhoto} hcNow={tc.c} />
-                    {mod ? modBadge : null}
-                    <span data-style-name={st.font || undefined} style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                    fontFamily: st.font ? familyOf(st.font) : undefined }}>{st.name}</span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
-          {gone ? (
-            <div role="status" data-my-gone="" style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, ...T.modSub, fontSize: tsize(13, 14), lineHeight: 1.4 }}>
-              <span style={{ flex: 1, minWidth: 0 }}>Стиль «{gone.st.name}» удалён.</span>
-              <button type="button" data-my-undo="" onClick={undoDel} style={{ border: "none", background: "transparent", padding: "4px 2px", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13.5, 14.5), cursor: "pointer", flexShrink: 0 }}>Вернуть</button>
-            </div>) : null}
-          {editing ? null : naming != null ? (
-            <div data-my-naming="" style={{ marginTop: 12 }}>
+          <div ref={stripRef} data-style-strip="" className="sa-tilesrow" role="radiogroup" aria-label="Стили"
+            style={{ display: "flex", alignItems: "stretch", gap: 8, overflowX: "auto", overflowY: "hidden", margin: "10px -14px 0", padding: "4px 14px 6px", scrollSnapType: "x proximity", scrollPaddingLeft: 14 }}>
+            {plusTile}
+            {myList.map((st) => styleTile({ st, mine: true }))}
+            {myList.length ? <span aria-hidden="true" data-strip-sep="" style={{ width: 1, flexShrink: 0, alignSelf: "stretch", margin: "12px 2px", background: line }} /> : null}
+            {STYLES.map((st) => styleTile({ st, mine: false }))}
+          </div>
+          {naming != null ? (
+            <div data-my-naming="" style={{ marginTop: 10 }}>
               <input type="text" data-my-name="" value={naming} maxLength={NAME_MAX} autoFocus aria-label="Название нового стиля" enterKeyHint="done"
                 onFocus={(e) => { try { e.target.select(); } catch (_) {} }} onChange={(e) => setNaming(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") saveMine(); if (e.key === "Escape") setNaming(null); }} style={{ ...field, width: "100%" }} />
@@ -655,12 +1147,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   Сохранить
                 </button>
               </div>
+              <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>Свои стили потом переключаются долгим нажатием на кисть наверху.</div>
             </div>
-          ) : myOn && !(selMod && !pending) ? (
-            <div data-my-saved="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>{pending ? "В примерке" : "Сейчас"} твой стиль «{myOn.name}».</div>
-          ) : myOn ? (
+          ) : myOn && selMod && !pending ? (
             /* v248: свой стиль с правками поверх — обновить его ими или сохранить как новый */
-            <div data-my-changed="" style={{ marginTop: 10 }}>
+            <div data-my-changed="" style={{ marginTop: 8 }}>
               <div style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), lineHeight: 1.45 }}>Сейчас <span style={{ color: T.modTitle.color }}>«{myOn.name}»</span> с твоими правками: {describeChanges(myOn, current)}.</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
                 <button className="sa-btn" data-lens-btn="soft" data-my-update={myOn.id} aria-label={"Обновить стиль «" + myOn.name + "» этими правками"} onClick={() => { vibrate("success"); writeMy(updateMyStyle(myList, myOn.id, current)); }}
@@ -668,414 +1159,48 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   Обновить стиль
                 </button>
                 {myList.length < MY_MAX ? (
-                  <button className="sa-btn" data-lens-btn="soft" data-my-save="" onClick={() => { vibrate("light"); setNaming(autoName(myList)); }}
+                  <button className="sa-btn" data-lens-btn="soft" data-my-save-new="" onClick={() => { vibrate("light"); setNaming(autoName(myList)); }}
                     style={{ flex: "1 1 140px", padding: "10px 12px", borderRadius: 14, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: "pointer" }}>
                     Сохранить как новый
                   </button>) : null}
               </div>
             </div>
-          ) : myList.length >= MY_MAX ? (
-            <div data-my-full="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>Здесь до шести стилей. Чтобы сохранить новый, удали ненужный в «Изменить».</div>
-          ) : (
-            <button className="sa-btn" data-my-save="" data-lens-btn="soft" onClick={() => { vibrate("light"); setNaming(autoName(myList)); }}
-              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, width: "100%", marginTop: 12, padding: "11px 14px", borderRadius: 14, border: "1px solid " + rgba(gold, 0.5),
-                background: "transparent", color: T.modTitle.color, fontSize: tsize(14, 15), fontFamily: "Georgia, serif", cursor: "pointer" }}>
-              {ic(<path d="M12 5v14M5 12h14" />, gold, 15, 2)}{pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}
-            </button>
-          )}
-        </div>
-
-        {/* ── готовые стили ── */}
-        <div data-lens-card="" data-appear="styles" style={card}>
-          {head("Готовые стили")}
-          {note("Основа твоего вида: тема, цвет и вид одним касанием, сначала примерка, потом «Применить». Дальше меняй ниже что угодно: стиль останется отмеченным.")}
-          <div role="radiogroup" aria-label="Готовые стили" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
-            {STYLES.map((st) => {
-              const on = !!sel && !sel.mine && sel.key === st.id, mod = on && selMod;
-              const nowSt = matchStyle(current, st);
-              // v248: отмеченный без правок — ничего; с правками — вернуть его как есть (примерка); вид уже такой — он основа
-              const choose = () => { if (on && !pending && !mod) return; if (nowSt) { vibrate("light"); setDraft(null); commitBase(st.id); return; } pickStyle(st); };
-              return (
-                <div key={st.id} data-style={st.id} data-on={on ? "1" : undefined} data-mod={mod ? "1" : undefined} role="radio" aria-checked={on}
-                  aria-label={st.name + (on ? (mod ? ", сейчас, с твоими правками" : ", сейчас") : "")} data-appear-tile=""
-                  tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                  style={{ ...optBase, position: "relative", alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                  <StyleThumb st={st} hcNow={tc.c} />
-                  {mod ? modBadge : null}
-                  <span data-style-name={st.font || undefined} style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                    fontFamily: st.font ? familyOf(st.font) : undefined }}>{st.name}</span>
-                </div>
-              );
-            })}
-          </div>
-          {/* v248: правки поверх готового стиля — словами */}
-          {sel && !sel.mine && selMod && !pending ? (
-            <div data-style-mods="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 10, lineHeight: 1.45 }}>
+          ) : sel && !sel.mine && selMod && !pending ? (
+            /* v248: правки поверх готового стиля — словами */
+            <div data-style-mods="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, lineHeight: 1.45 }}>
               <span style={{ color: T.modTitle.color }}>«{sel.style.name}»</span> с твоими правками: {describeChanges(sel.style, current)}. Нажми на стиль ещё раз, чтобы вернуть его как есть.
-            </div>) : null}
-        </div>
-
-        {/* ── v249: стиль по расписанию ── */}
-        {(() => {
-          const opts = [...myList.map((st) => ["my:" + st.id, st.name]), ...STYLES.map((st) => [st.id, st.name])];
-          const nameOf = (k) => { const st = styleByKey(k, myList); return st ? st.name : null; };
-          const byShift = auto.mode === "shift";
-          const sl = auto.on ? slotAt(auto, new Date(), shiftOf) : null;
-          const pick = (slot, label) => {
-            const k = auto[slot], st = styleByKey(k, myList);
-            return (
-              <div data-auto-slot={slot} data-auto-now={sl && sl.slot === slot ? "1" : undefined} style={{ marginTop: 12 }}>
-                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                  <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>{label}</span>
-                  {sl && sl.slot === slot ? <span style={{ ...T.modSub, fontSize: tsize(11.5, 12.5), color: gold }}>сейчас</span> : null}
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
-                  <span style={{ width: 54, flexShrink: 0 }}>{st ? <StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /> : null}</span>
-                  <select data-auto-pick={slot} value={st ? k : ""} aria-label={label + ": стиль"} onChange={(e) => { if (e.target.value) changeAuto({ [slot]: e.target.value }); }}
-                    style={{ flex: 1, minWidth: 0, padding: "9px 10px", borderRadius: 12, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
-                      color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16 }}>
-                    {st ? null : <option value="">Стиль удалён: выбери другой</option>}
-                    {myList.length ? <optgroup label="Мои стили">{opts.slice(0, myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup> : null}
-                    <optgroup label="Готовые стили">{opts.slice(myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup>
-                  </select>
-                </div>
-              </div>);
-          };
-          const timeIn = (field, label) => (
-            <input type="time" data-auto-time={field} value={auto[field]} aria-label={label} step={300}
-              onChange={(e) => { if (/^\d\d:\d\d$/.test(e.target.value) && e.target.value !== (field === "from" ? auto.to : auto.from)) changeAuto({ [field]: e.target.value }); }}
-              style={{ padding: "7px 8px", borderRadius: 10, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
-                color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16, colorScheme: light ? "light" : "dark" }} />);
-          return (
-            <div data-lens-card="" data-appear="auto" style={card}>
-              {head("Стиль по расписанию")}
-              <div data-set="auto" role="switch" aria-checked={auto.on} aria-label="Менять стиль по расписанию" tabIndex={0}
-                onClick={() => changeAuto({ on: !auto.on })} onKeyDown={onActivate(() => changeAuto({ on: !auto.on })).onKeyDown}
-                style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Менять стиль сам</div>
-                  <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>На смене один стиль, вне смены другой. Например, на смене «Для чтения», вечером «Ночь».</div>
-                </div>
-                <Toggle on={auto.on} light={light} gold={gold} />
-              </div>
-              {auto.on ? (<>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
-                  <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Когда</span>
-                  <Seg light={light} label="Когда" opts={[["shift", "По графику"], ["time", "По времени"]]} value={auto.mode} onPick={(v) => changeAuto({ mode: v })} sub={T.modSub.color} />
-                </div>
-                {byShift ? (
-                  <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>
-                    {sl && sl.by === "time-fallback" ? "Графика на этот месяц в телефоне нет, поэтому пока по времени: с " + auto.from + " до " + auto.to + "." : "«На смене» начинается за полчаса до смены и длится до её конца, по твоему графику."}
-                  </div>) : (
-                  <div data-auto-times="" style={{ marginTop: 12 }}>
-                    <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Время</span>
-                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6 }}>
-                      <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>с</span>{timeIn("from", "С какого времени")}
-                      <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>до</span>{timeIn("to", "До какого времени")}
-                    </div>
-                  </div>)}
-                {pick("work", byShift ? "На смене" : "С " + auto.from + " до " + auto.to)}
-                {pick("rest", byShift ? "Вне смены" : "Остальное время")}
-                <div role="status" data-auto-status="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 12, lineHeight: 1.45 }}>
-                  {autoStatus(auto, new Date(), shiftOf, nameOf)} Поправишь вид руками, правка продержится до следующей смены стиля.
-                </div>
-              </>) : null}
-            </div>);
-        })()}
-
-        {/* ── цвет приложения ── */}
-        <div data-lens-card="" data-appear="color" style={card}>
-          {head("Цвет приложения")}
-          {note("Меняется цвет кнопок, подписей и полос. Медали, треки, вино и смены в графике остаются своими.")}
-          <div role="radiogroup" aria-label="Цвет приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(64px, 1fr))", gap: 8, marginTop: 12 }}>
-            {PALETTES.map((p) => {
-              const on = !vCustom && paletteOf(vPal) && paletteOf(vPal).id === p.id;
-              const edge = toneOf(p.id, (light ? SAMPLE.light : SAMPLE.dark).fill);
-              const choose = () => { if (!on) pickPalette(p.id); };
-              return (
-                <div key={p.id} data-palette={p.id} data-on={on ? "1" : undefined} role="radio" aria-checked={!!on} aria-label={p.name + (now.id === p.id ? ", сейчас" : "")} data-appear-tile=""
-                  tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                  style={{ ...optBase, ...tile(on, edge) }}>
-                  <Swatch id={p.id} light={light} on={on} />
-                  <span style={{ fontSize: tsize(12, 13), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.name}</span>
-                </div>
-              );
-            })}
-            {(() => {
-              const on = vCustom;
-              const choose = () => { if (!on) { vibrate("light"); pickMine(mine.hue, mine.chroma); } };
-              return (
-                <div data-palette={CUSTOM_ID} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={"Свой цвет" + (now.id === CUSTOM_ID ? ", сейчас" : "")} data-appear-tile=""
-                  tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                  style={{ ...optBase, gridColumn: "span 2", flexDirection: "row", gap: 10, padding: "10px 12px", justifyContent: "flex-start", ...tile(on, mineSwatch) }}>
-                  <Swatch id={mineSpec} light={light} on={on} rainbow={!on} />
-                  <span style={{ minWidth: 0, textAlign: "left" }}>
-                    <span style={{ display: "block", fontSize: tsize(13, 14), color: on ? T.modTitle.color : T.modSub.color }}>Свой цвет</span>
-                    <span style={{ display: "block", fontSize: tsize(11.5, 12.5), color: T.modSub.color, marginTop: 1 }}>любой оттенок</span>
-                  </span>
-                </div>
-              );
-            })()}
-          </div>
-          {vCustom ? (
-            <div data-appear-custom="" style={{ marginTop: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5) }}>
-                <span>Оттенок</span><span style={{ width: 14, height: 14, borderRadius: "50%", background: mineSwatch, boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.2)" }} />
-              </div>
-              <input type="range" className="sa-ap-range" data-hue-slider="" min={0} max={359} step={1} value={mine.hue} aria-label="Оттенок"
-                onChange={(e) => pickMine(+e.target.value, mine.chroma)} style={{ "--trk": hueTrack, "--thumb": mineSwatch }} />
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>
-                <span>Спокойный</span><span>Сочный</span>
-              </div>
-              <input type="range" className="sa-ap-range" data-chroma-slider="" min={Math.round(CHROMA_MIN * 100)} max={Math.round(CHROMA_MAX * 100)} step={1} value={Math.round(mine.chroma * 100)}
-                aria-label="Насыщенность: спокойный или сочный" onChange={(e) => pickMine(mine.hue, +e.target.value / 100)} style={{ "--trk": chromaTrack, "--thumb": mineSwatch }} />
-              <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.5, marginTop: 6, fontSize: tsize(12, 13) }}>Яркость остаётся как у золота, поэтому текст читается при любом цвете.</div>
             </div>
+          ) : myOn ? (
+            <div data-my-saved="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, lineHeight: 1.45 }}>{pending ? "В примерке" : "Сейчас"} твой стиль «{myOn.name}».</div>
           ) : null}
         </div>
 
-        {/* ── вид: семь видов (v243), углы и плотность; v248 — сразу под цветом: цвет и материал выбирают вместе ── */}
-        <div data-lens-card="" data-appear="look" style={card}>
-          {head("Вид")}
-          {note("Материал кнопок и карточек. Меняется сразу, на всех экранах.")}
-          <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 12 }}>
-            {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
-              const on = v === look;
-              const pick = () => pickLook(v);
-              return (
-                <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
-                  tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
-                  style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
-                  <LookGlyph kind={v} gold={gold} light={light} />
-                  <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
-                    <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          {/* v243: две строки к виду — углы и плотность, сразу */}
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
-            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Углы</span>
-            <Seg light={light} label="Углы" opts={CORNER_OPTS} value={shape.c} onPick={pickCorners} sub={T.modSub.color} />
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
-            <span style={{ width: 86, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Плотность</span>
-            <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
-          </div>
-          <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха в карточках: на экран влезает больше." : "Карточкам свободно, как было."}</div>
-        </div>
-
-        {/* ── тема и текст: сразу ── */}
-        {onA11y || onBig ? (
-          <div data-lens-card="" data-appear="text" style={card}>
-            {head("Тема и текст")}
-            {note("Тема, текст, шрифт и контраст в любом сочетании, меняются сразу.")}
-            {onA11y ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
-                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Тема</span>
-                <Seg light={light} label="Тема" opts={onThemeAuto ? THEME_OPTS : THEME_OPTS.slice(0, 2)} value={current.theme} onPick={pickTheme} sub={T.modSub.color} />
-              </div>) : null}
-            {onA11y && themeAuto ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
-            {/* v240: фон тёмной темы — сразу; в светлой теме запоминается до тёмной */}
-            {/* v246 (Доп. 572): в светлой теме — фон светлой (сливки, белый, лён, серый); у тёмной — свой */}
-            {onBg ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
-                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
-                {light && onLbg ? <Seg light={light} label="Фон" opts={LBG_OPTS} value={lbg} onPick={pickLbg} sub={T.modSub.color} />
-                  : <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />}
-              </div>) : null}
-            {onBg && light && !onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
-            {onBg && onLbg ? <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{light ? "У тёмной темы фон свой." : "У светлой темы фон свой."}</div> : null}
-            {onBig && level == null ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
-                <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
-                <Seg light={light} label="Размер текста" opts={TEXT_OPTS} value={big ? "big" : "normal"} onPick={(v) => smoothly(() => pickText(v), '[data-ql-seg="Размер текста"]')} sub={T.modSub.color} />
-              </div>) : null}
-            {/* v240: три размера — ползунок с образцом «Аа» */}
-            {onBig && level != null ? (
-              <div data-appear-size="" style={{ marginTop: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 26 }}>
-                  <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
-                  <span style={{ flex: 1, minWidth: 0, ...T.modSub, fontSize: tsize(12.5, 13.5), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TEXT_NAMES[sizeNear]}</span>
-                  <span aria-hidden="true" data-appear-aa="" style={{ fontFamily: "Georgia, serif", fontSize: 16 + 3 * sizeAt, lineHeight: 1, color: T.modTitle.color, transition: sizeLive == null ? "font-size .2s" : "none",
-                    height: 24, minWidth: 32, display: "inline-flex", alignItems: "center", justifyContent: "flex-end", flexShrink: 0 }}>Аа</span>
-                </div>
-                <SizeSlider level={lv} light={light} gold={gold} onPreview={setSizeLive} onPick={(v) => { if (v !== current.text) smoothly(() => pickText(v), "[data-size-slider]"); }} />
-                <div style={{ display: "flex", justifyContent: "space-between", ...T.modSub, fontSize: tsize(11.5, 12.5), marginTop: 2 }}>
-                  {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === sizeNear ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1, transition: "color .15s" }}>{n}</span>)}
-                </div>
-              </div>) : null}
-            {/* v248 (Доп. 574): шрифт — кнопки своим шрифтом; контраст — для яркого света. Сразу и плавно */}
-            <div data-appear-font="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 12 }}>
-              <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Шрифт</span>
-              <Seg light={light} label="Шрифт" opts={FONT_OPTS} value={tc.f} onPick={pickFont} sub={T.modSub.color} fonts={FONT_FAMS} />
-            </div>
-            <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.f === "sans" ? "Без засечек: современно и строго." : "С засечками: классика, как в меню."}</div>
-            <div data-appear-contrast="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
-              <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Контраст</span>
-              <Seg light={light} label="Контраст" opts={CONTRAST_OPTS} value={tc.c} onPick={pickContrast} sub={T.modSub.color} />
-            </div>
-            <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>{tc.c === "high" ? "Текст и линии чётче: для яркого света, террасы и улицы." : "Высокий: текст и линии чётче, для яркого света и террасы."}</div>
-          </div>) : null}
-
-        {/* ── v246: картинка под стеклом ── */}
-        {onWall ? (
-          <div data-lens-card="" data-appear="wall" style={card}>
-            {head("Картинка под стеклом")}
-            {note("Размытая картинка под карточками, как обои. Меняется сразу; у тёмной и светлой темы свои цвета.")}
-            <div role="radiogroup" aria-label="Картинка под стеклом" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
-              {WALLS.map((v) => {
-                const on = v === wall;
-                const empty = v === "own" && !hasPhoto;
-                const choose = () => pickWall(v);
-                return (
-                  <div key={v} data-wall-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={WALL_NAMES[v] + (empty ? ", выбрать фото" : "")} data-appear-tile=""
-                    tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
-                    style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                    <span aria-hidden="true" data-wall-thumb={v} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 54, borderRadius: 10, overflow: "hidden",
-                      background: empty ? (light ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.04)") : fitBg(light, bg, lbg, v, wallPhoto, 0.3),
-                      boxShadow: empty ? "inset 0 0 0 1.5px " + rgba(gold, 0.45) : light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
-                      ...(empty ? { border: "1px dashed " + rgba(gold, 0.5), boxShadow: "none" } : null) }}>
-                      {empty ? ic(<><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><circle cx="9" cy="10.5" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-7.5 7.5" /></>, gold, 20) : null}
-                    </span>
-                    <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{WALL_NAMES[v]}</span>
-                  </div>);
-              })}
-            </div>
-            <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + "." : "Без картинки: только фон темы."}</div>
-            {hasPhoto || (wall === "own" && !hasPhoto) ? (
-              <div data-wall-own="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
-                <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-pick="" onClick={() => { vibrate("light"); openPicker(); }}
-                  style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + rgba(gold, 0.5), background: "transparent", color: T.modTitle.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
-                  {hasPhoto ? "Другое фото" : "Выбрать фото"}
-                </button>
-                {hasPhoto ? (
-                  <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-remove="" onClick={removePhoto}
-                    style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
-                    Убрать фото
-                  </button>) : null}
-                <span style={{ ...T.modSub, fontSize: tsize(12, 13), lineHeight: 1.4, flex: "1 1 160px" }}>{wall === "own" && !hasPhoto ? "Фото на этом телефоне нет: выбери его здесь." : "Фото хранится только на этом телефоне."}</span>
-              </div>) : null}
-            {photoBusy ? <div role="status" data-wall-busy="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>Готовлю фото…</div> : null}
-            {photoErr ? <div role="status" data-wall-err="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, color: light ? "#9A3A2A" : "#E8A092" }}>{photoErr}</div> : null}
-            <input ref={fileRef} type="file" accept="image/*" data-wall-file="" onChange={onFile} style={{ display: "none" }} />
-          </div>) : null}
-
-        {/* ── v241: главная под себя ── */}
-        <div data-lens-card="" data-appear="home" style={card}>
-          {head("Главная")}
-          {note("Порядок блоков под приветствием и что показывать. Меняется сразу.")}
-          <div data-home-blocks="" style={{ marginTop: 8 }}>
-            {blocks.order.map((id, i) => {
-              const first = i === 0, last = i === blocks.order.length - 1, name = BLOCK_NAMES[id];
-              const off = id === "tiles" ? blocks.hidden.includes("schedule") && blocks.hidden.includes("book") : blocks.hidden.includes(id);   // плитки — когда спрятаны обе
-              const arrow = (dir, dis) => (
-                <button type="button" data-block-move={id + ":" + (dir < 0 ? "up" : "down")} aria-label={(dir < 0 ? "Выше: " : "Ниже: ") + name} disabled={dis} data-lens={dis ? undefined : "disc"}
-                  onClick={() => moveRow(id, dir)}
-                  style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid " + (dis ? "transparent" : line), background: "transparent", padding: 0, display: "inline-flex",
-                    alignItems: "center", justifyContent: "center", cursor: dis ? "default" : "pointer", opacity: dis ? 0.28 : 1 }}>
-                  {ic(dir < 0 ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />, gold, 14, 2)}
-                </button>);
-              const chip = (x) => { const hidden = blocks.hidden.includes(x); return (
-                <button key={x} type="button" role="switch" aria-checked={!hidden} data-block-chip={x} data-lens-btn={hidden ? "soft" : "tab"} onClick={() => changeBlocks(toggleBlock(blocks, x))}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "5px 10px", borderRadius: 999, cursor: "pointer", fontFamily: "Georgia, serif", fontSize: tsize(12, 13),
-                    border: "1px solid " + (hidden ? line : rgba(gold, 0.6)), background: hidden ? "transparent" : rgba(gold, 0.1), color: hidden ? T.modSub.color : T.modTitle.color }}>
-                  {hidden ? null : ic(<path d="M5 12.5l4.5 4.5L19 7.5" />, gold, 12, 2.4)}{BLOCK_NAMES[x]}
-                </button>); };
-              return (
-                <div key={id} data-block-row={id} data-off={off ? "1" : undefined} data-moved={moved === id ? "" : undefined} style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 0", borderTop: i ? "1px solid " + line : "none",
-                  borderRadius: 2, background: moved === id ? rgba(gold, 0.1) : "transparent", boxShadow: "0 0 0 6px " + (moved === id ? rgba(gold, 0.1) : "transparent"), transition: "background .6s, box-shadow .6s" }}>
-                  <span style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0 }}>{arrow(-1, first)}{arrow(1, last)}</span>
-                  <div style={{ flex: 1, minWidth: 0, opacity: off ? 0.55 : 1 }}>
-                    <div style={{ ...T.modTitle, whiteSpace: "normal" }}>{name}</div>
-                    <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.4 }}>{id === "tools" ? "всегда на месте: в ней SOS" : BLOCK_SUBS[id]}</div>
-                    {id === "tiles" ? <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 7 }}>{chip("schedule")}{chip("book")}</div> : null}
-                  </div>
-                  {HIDEABLE.includes(id) ? (
-                    <span role="switch" aria-checked={!off} aria-label={"Показывать: " + name} tabIndex={0} data-block-show={id}
-                      onClick={() => changeBlocks(toggleBlock(blocks, id))} onKeyDown={onActivate(() => changeBlocks(toggleBlock(blocks, id))).onKeyDown} style={{ display: "flex", cursor: "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent" }}>
-                      <Toggle on={!off} light={light} gold={gold} />
-                    </span>) : null}
-                </div>);
-            })}
-          </div>
-          {!isDefaultBlocks(blocks) ? (
-            <button type="button" data-blocks-reset="" onClick={() => changeBlocks({ order: ORDERABLE, hidden: [] })}
-              style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
-              Порядок и блоки как были
-            </button>) : null}
-        </div>
-
-        {/* ── v249: инструменты на главной — какие и в каком порядке; SOS всегда на месте ── */}
-        {toolsCtx ? (() => {
-          const avail = availableTools(tctx);
-          const rows = [...tools, ...avail.filter((id) => !tools.includes(id))];
-          const full = tools.length >= TOOLS_MAX;
-          const nameOf = (id) => (id === "ob" ? obName(tctx.seasonal) : TOOL_NAMES[id]);
-          const subOf = (id) => (id === "ob" ? obSub(tctx.seasonal) : TOOL_SUBS[id]);
-          return (
-            <div data-lens-card="" data-appear="tools" style={card}>
-              {head("Инструменты на главной")}
-              {note("Что держать под рукой в капсуле и в каком порядке. SOS всегда на месте, справа. До восьми инструментов.")}
-              <div data-tools-list="" style={{ marginTop: 8 }}>
-                {rows.map((id, i) => {
-                  const on = tools.includes(id), at = tools.indexOf(id), tint = toolColor(id, light);
-                  const arrow = (dir, dis) => (
-                    <button type="button" data-tool-move={id + ":" + (dir < 0 ? "up" : "down")} aria-label={(dir < 0 ? "Раньше: " : "Позже: ") + nameOf(id)} disabled={dis} data-lens={dis ? undefined : "disc"}
-                      onClick={() => moveToolRow(id, dir)}
-                      style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid " + (dis ? "transparent" : line), background: "transparent", padding: 0, display: "inline-flex",
-                        alignItems: "center", justifyContent: "center", cursor: dis ? "default" : "pointer", opacity: dis ? 0.28 : 1 }}>
-                      {ic(dir < 0 ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />, gold, 14, 2)}
-                    </button>);
-                  const block = !on && full;
-                  const flip = () => { if (!block) changeTools(toggleTool(tools, id)); };
-                  return (
-                    <div key={id} data-tool-row={id} data-off={on ? undefined : "1"} data-moved={movedTool === id ? "" : undefined}
-                      style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none", borderRadius: 2,
-                        background: movedTool === id ? rgba(gold, 0.1) : "transparent", boxShadow: "0 0 0 6px " + (movedTool === id ? rgba(gold, 0.1) : "transparent"), transition: "background .6s, box-shadow .6s" }}>
-                      <span style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0, visibility: on ? "visible" : "hidden" }}>{arrow(-1, !on || at === 0)}{arrow(1, !on || at === tools.length - 1)}</span>
-                      <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: tint + (on ? "2E" : "14"), opacity: on ? 1 : 0.6 }}>
-                        {toolIcon(id, light ? GOLD_INK : GOLD, 18)}
-                      </span>
-                      <div style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.6 }}>
-                        <div style={{ ...T.modTitle, whiteSpace: "normal" }}>{nameOf(id)}</div>
-                        <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.4 }}>{block ? "мест нет: убери другой" : subOf(id)}</div>
-                      </div>
-                      <span role="switch" aria-checked={on} aria-disabled={block || undefined} aria-label={"В капсуле: " + nameOf(id)} tabIndex={0} data-tool-show={id}
-                        onClick={flip} onKeyDown={onActivate(flip).onKeyDown}
-                        style={{ display: "flex", cursor: block ? "default" : "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent", opacity: block ? 0.45 : 1 }}>
-                        <Toggle on={on} light={light} gold={gold} />
-                      </span>
-                    </div>);
-                })}
-              </div>
-              <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>
-                {tools.length ? "В капсуле " + tools.length + " из " + TOOLS_MAX + "." : "В капсуле только SOS."}{tctx.newbie ? " До первого урока на главной только самое нужное, как было." : ""}
-              </div>
-              {!isDefaultTools(tools, tctx) ? (
-                <button type="button" data-tools-reset="" onClick={() => changeTools(null)}
-                  style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
-                  Инструменты как были
-                </button>) : null}
-            </div>);
-        })() : null}
-
-        {/* ── v240: удобство — спокойный режим (v248: в конце) ── */}
-        {onCalm ? (
-          <div data-lens-card="" data-appear="calm" style={card}>
-            {head("Удобство")}
+        {/* ── 3. остальное списком: что стоит сейчас; нажал — шторка ── */}
+        <div data-lens-card="" data-appear="list" style={{ ...card, padding: "2px 14px" }}>
+          {rows.map(([id, title, val, icon], i) => (
+            <div key={id} role="button" tabIndex={0} data-appear-row={id} aria-label={title + ": " + val} aria-haspopup="dialog"
+              onClick={openSheet(id)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(id)(e); } }}
+              style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: i ? "1px solid " + line : "none", cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+              <span aria-hidden="true" style={{ width: 34, height: 34, flexShrink: 0, display: "grid", placeItems: "center" }}>{icon}</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ ...T.modTitle, display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</span>
+                <span data-row-value="" style={{ ...T.modSub, display: "block", marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{val}</span>
+              </span>
+              {chev}
+            </div>))}
+          {/* v240: спокойный режим — переключатель прямо в списке */}
+          {onCalm ? (
             <div data-set="calm" role="switch" aria-checked={!!calm} aria-label="Спокойный режим" tabIndex={0}
               onClick={() => { vibrate("light"); onCalm(!calm); }} onKeyDown={onActivate(() => { vibrate("light"); onCalm(!calm); }).onKeyDown}
-              style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Спокойный режим</div>
-                <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>Без огней, пульса и лишнего движения. Экраны меняются сразу, без плавных переходов.</div>
-              </div>
+              style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: "1px solid " + line, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+              <span aria-hidden="true" style={{ width: 34, height: 34, flexShrink: 0, display: "grid", placeItems: "center" }}>{glyph(<path d="M3.5 12c2.2-3 4.4-3 6.6 0s4.4 3 6.6 0 2.4-2.4 3.8-1.5" />)}</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ ...T.modTitle, display: "block", whiteSpace: "normal" }}>Спокойный режим</span>
+                <span style={{ ...T.modSub, display: "block", marginTop: 2, whiteSpace: "normal", lineHeight: 1.4 }}>без огней и лишнего движения</span>
+              </span>
               <Toggle on={!!calm} light={light} gold={gold} />
-            </div>
-          </div>) : null}
+            </div>) : null}
+        </div>
 
         {/* ── вернуть как было ── */}
         {!atDefaults ? (
@@ -1087,11 +1212,34 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </button>
           </div>) : null}
       </div>
+      {/* своё фото под стеклом: выбор файла живёт на экране, а не в шторке (шторку можно закрыть, пока выбирают) */}
+      {onWall ? <input ref={fileRef} type="file" accept="image/*" data-wall-file="" onChange={onFile} style={{ display: "none" }} /> : null}
+
+      {/* ── v250: полоска примерки — большую пролистали ── */}
+      {peek != null && !sheetOk && typeof document !== "undefined" ? createPortal(
+        <div data-appear-peek="" className="sa-ap-peek" role="button" tabIndex={0} aria-label="Примерка: показать целиком" onClick={toPreview} onKeyDown={onActivate(toPreview).onKeyDown}
+          style={{ position: "fixed", top: peek + 8, left: 12, right: 12, maxWidth: 520, margin: "0 auto", zIndex: 55, cursor: "pointer" }}>
+          <Fitting {...fitProps} mark={false} strip />
+        </div>, document.body) : null}
+
+      {/* ── v250: шторка раздела ── */}
+      {sheetOk ? (
+        <AppearSheet key={sheet} id={sheet} title={SHEET_TITLE[sheet]} light={light} onClose={closeSheet} padBottom={pending ? 150 : 0}
+          top={sheet === "mine" ? null : (
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              {mini(PW, Math.round(PW * 0.9), fitProps, { boxShadow: light ? "0 6px 16px rgba(60,45,20,0.18)" : "0 6px 18px rgba(0,0,0,0.5)" })}
+              <span data-sheet-note="" style={{ ...T.modSub, flex: 1, minWidth: 0, whiteSpace: "normal", lineHeight: 1.45, fontSize: tsize(12.5, 13.5) }}>
+                {SHEET_NOTE[sheet]}{pending ? <span style={{ display: "block", marginTop: 6, color: gold, fontStyle: "italic" }}>Слева так будет, пока не применено.</span> : null}
+              </span>
+            </div>)}>
+          {SECTIONS[sheet]()}
+        </AppearSheet>) : null}
 
       {/* ── плашка «Применить»: что поменяется; перезапуск — только при смене цвета. В портале: у экрана при появлении
-          сдвиг (transform), и fixed внутри него держался бы низа экрана, а не окна — плашка уезжала вниз под список ── */}
+          сдвиг (transform), и fixed внутри него держался бы низа экрана, а не окна — плашка уезжала вниз под список.
+          v250: над шторкой (её z-index 70) ── */}
       {pending && typeof document !== "undefined" ? createPortal(
-        <div data-appear-apply="" className="sa-fast" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 60, padding: "12px 16px " + (12 + homeBarPx()) + "px",
+        <div data-appear-apply="" className="sa-fast" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 80, padding: "12px 16px " + (12 + homeBarPx()) + "px",
           background: barBg, backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderTop: "1px solid " + line,
           boxShadow: light ? pcss("0 -6px 18px rgba(120,85,25,0.12)") : "0 -8px 22px rgba(0,0,0,0.5)" }}>
           <div style={{ maxWidth: 520, margin: "0 auto" }}>

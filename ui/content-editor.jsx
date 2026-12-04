@@ -45,6 +45,7 @@ import { plural } from "../lib/ru-num";   // v165 (Доп. 490): слово пр
 import { topInsetPx } from "../lib/tg-screen";   // v69 (Доп. 382): верх экрана в полноэкранном Telegram — под его кнопками
 import { apiFetch } from "../lib/api-fetch";   // v207 (Доп. 533): AI-функции — через Supabase, Vercel — запасной
 import { DOC_ACCEPT, readDocFile, withDocText } from "../lib/file-kind";   // v230 (Доп. 556): урок из PDF или Word
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const DRAFT_KEY = "sa_cms_draft";
 // v230 (Доп. 556): материал для «Урок из текста» сервер режет до 30 000 знаков (api/lesson-assist.js, cut(text, 30000))
@@ -661,7 +662,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
   // Светлая тема (правка 160, «выглядит не очень»): поля — тёплое полупрозрачное стекло с
   // бликом по кромке, как у остальных светлых экранов, а не серо-белые плоские коробки.
   const input = { width: "100%", boxSizing: "border-box", borderRadius: 12, padding: "12px 14px", fontFamily: SERIF, fontSize: 14, outline: "none",
-    background: dark ? "rgba(20,14,6,0.55)" : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
+    background: dark ? bsurf("rgba(20,14,6,0.55)") : "linear-gradient(180deg, rgba(255,252,245,0.82), rgba(250,243,228,0.78))",
     border: `1px solid ${dark ? brd : pcolor("rgba(139,106,48,0.26)")}`, color: txt,
     boxShadow: dark ? "none" : pcss("inset 0 1px 0 rgba(255,255,255,0.95), inset 0 2px 6px rgba(120,90,30,0.05)") };
   const iconBtn = { background: "transparent", border: "none", cursor: "pointer", padding: 6, display: "flex", alignItems: "center", flexShrink: 0 };
@@ -801,7 +802,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
     ["dlg", "Диалог" + (draft.dialogue ? " " + draft.dialogue.steps.length : "")], ...(draft.role === "bar" || draft.build ? [["bld", "Сборка" + (draft.build ? " " + draft.build.steps.length : "")]] : []),
     ["q", "Тест" + (draft.questions.length ? " " + draft.questions.length : "")], ["prev", "Просмотр"]];
   // полоска разделов — одна разметка для неё самой и для её копии сверху (v54)
-  const navBg = { background: dark ? "rgba(23,18,9,0.94)" : "rgba(242,233,212,0.94)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${brd}` };
+  const navBg = { background: dark ? bsurf("rgba(23,18,9,0.94)") : "rgba(242,233,212,0.94)", WebkitBackdropFilter: "blur(10px)", backdropFilter: "blur(10px)", borderBottom: `1px solid ${brd}` };
   const navRow = navItems.map(([k, l]) => { const m = l.match(/^(\S+)(?: (\d+))?$/) || [l, l, ""]; return (
     <button key={k} onClick={() => jump(k)} style={{ ...aiBtn, flex: "1 1 0", minWidth: 0, padding: "5px 0", flexDirection: "column", gap: 0, justifyContent: "center", lineHeight: 1.15, borderRadius: 10 }}>
       <span data-navlabel="1" style={{ fontSize: 10.5, letterSpacing: -0.2, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m[1]}</span>
@@ -1420,7 +1421,7 @@ export function ContentEditorScreen({ T, a11y, onBack, onLiveQuestions = null })
         {/* «Сохранить» — закреплена внизу; пока печатаешь — уезжает, чтобы не закрывать поле (правка 162) */}
         <div className="sa-colbar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "8px 16px calc(10px + env(safe-area-inset-bottom, 0px))",
           transform: typingEd ? "translateY(120%)" : "none", transition: "transform .25s ease",
-          background: dark ? "rgba(21,17,11,0.94)" : "rgba(245,238,222,0.94)", borderTop: `1px solid ${gold}33`, WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)" }}>
+          background: dark ? bsurf("rgba(21,17,11,0.94)") : "rgba(245,238,222,0.94)", borderTop: `1px solid ${gold}33`, WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)" }}>
           {err && <div style={{ color: TN.bad, fontSize: 12.5, marginBottom: 6, textAlign: "center", lineHeight: 1.4 }}>{err}</div>}
           <div style={{ display: "flex", gap: 10 }}>
             <button onClick={cancel} data-lens-btn="soft" data-lens-ink="" style={{ ...ghost, width: "auto", flex: 1, padding: "12px" }}>Отменить</button>

@@ -49,6 +49,7 @@ import { traceUse } from "../lib/tip-avail";   // v149 (Доп. 473): след �
 import { stressText, hasStress } from "../lib/pronounce";
 import { descPrompt, descParse } from "../lib/dish-desc";   // v153 (Доп. 477): пять вариантов «вкусного описания»
 import { siteOf, oneSite, openOut, webPost } from "../lib/ai-web";   // v153: «Идеи из интернета» — ссылки; v155: запасной путь
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const CUSTOM_KEY = "sa_menu_custom";     // { [restaurant]: Dish[] }
 const HIDE_SAMPLES_KEY = "sa_menu_hide_samples"; // { [restaurant]: true|false } (нет ключа — авто: скрыты, если есть меню команды)
@@ -317,7 +318,7 @@ export function MenuTrainerScreen({ T, a11y, profile, onBack, startDishId, start
       <div style={{ padding: "8px 18px 0", color: T.modSub.color, fontSize: 12.5, lineHeight: 1.5 }}>
         {/* v224 (Доп. 550): служебная строка (сколько блюд, откуда, номер сборки, пищевая ценность) — только тем, кто правит
             меню. Официанту она ни о чём не говорит: владелец увидел её на снимке экрана сотрудника. */}
-        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v249</span></span> : null}
+        {canEdit ? <span data-menu-service="">Блюд в базе: <b style={{ color: gold }}>{dishes.length}</b>{shared.length > 0 ? <> · с сервера команды: <b style={{ color: greenInk }}>{shared.length}</b></> : null} · ты можешь редактировать меню <span style={{ opacity: 0.55, fontSize: 11 }}>· сборка v250</span></span> : null}
         {/* Доп. 274: видно, у каких блюд ИМЕННО ВАШЕГО меню нет пищевой ценности */}
         {canEdit && dishes.length > 0 && (() => {
           const miss = dishes.filter(d => !dishNutrition(d));
@@ -1392,7 +1393,7 @@ function MenuEditor({ startEditId, T, gold, red, green, textColor, a11y, Head, r
         {/* липкие кнопки — под рукой; пока печатаешь — уезжают вниз, чтобы не закрывать поле */}
         <div className="sa-colbar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, padding: "10px 16px calc(12px + env(safe-area-inset-bottom, 0px))", zIndex: 30,
           transform: typingMenu ? "translateY(120%)" : "none", transition: "transform .25s ease",
-          background: a11y ? "rgba(245,238,222,0.92)" : "rgba(21,17,11,0.92)", borderTop: `1px solid ${gold}33`, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>
+          background: a11y ? "rgba(245,238,222,0.92)" : bsurf("rgba(21,17,11,0.92)"), borderTop: `1px solid ${gold}33`, backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}>
           <div style={{ display: "flex", gap: 10 }}>
             <button className="sa-btn" data-lens-btn="soft" style={{ ...T.doneBtn, background: "transparent", border: `1px solid ${gold}66`, color: textColor, flex: 1 }} onClick={() => setForm(null)}>Отмена</button>
             <button className="sa-btn" data-lens-btn="soft" style={{ ...T.doneBtn, background: "transparent", border: `1px solid ${gold}88`, color: gold, flex: 1, opacity: canSave ? 1 : 0.5 }} disabled={!canSave} onClick={() => { setPreview2(true); vibrate("light"); }}>Как увидит официант</button>

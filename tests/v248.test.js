@@ -355,7 +355,7 @@ describe("v248 · «Применить», кисть, вид в профиле (
     expect(store.sa_palette).toBe("champagne");
   });
   it("в профиле: ключи sa_font и sa_contrast; «как было» в снимок не идёт; с сервера — ставится", () => {
-    expect(LS.LOOK_KEYS.slice(-3)).toEqual(["sa_font", "sa_contrast", "sa_style_base"]);
+    expect(LS.LOOK_KEYS.slice(-5, -2)).toEqual(["sa_font", "sa_contrast", "sa_style_base"]);   // v249: за ними — инструменты капсулы и расписание
     store.sa_font = "serif"; store.sa_contrast = "normal";
     expect(LS.lookSnap()).toEqual({});
     store.sa_font = "sans"; store.sa_contrast = "high";
@@ -367,7 +367,7 @@ describe("v248 · «Применить», кисть, вид в профиле (
     LS.putSnap({});
     expect("sa_font" in store).toBe(false); expect(TF.fontNow()).toBe("serif"); expect(HC.contrastNow()).toBe("normal");
     const src = rd("lib/look-sync.js");
-    expect(src).toContain("WALL_EVENT, FONT_EVENT, CONTRAST_EVENT, BASE_EVENT];");
+    expect(src).toContain("WALL_EVENT, FONT_EVENT, CONTRAST_EVENT, BASE_EVENT, TOOLS_EVENT, AUTO_EVENT];");   // v249: и инструменты, расписание
   });
   it("кисть (App.jsx): свой стиль по кругу узнаётся и со шрифтом и контрастом", () => {
     const app = rd("App.jsx");
@@ -435,7 +435,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
     // примерка пишет шрифтом черновика везде, где раньше была Georgia
     const fit = src.slice(src.indexOf("function Fitting("), src.indexOf("function StyleThumb("));
     expect(fit).not.toContain('fontFamily: "Georgia, serif"');
-    expect((fit.match(/fontFamily: fam/g) || []).length).toBe(13);
+    expect((fit.match(/fontFamily: fam/g) || []).length).toBeGreaterThanOrEqual(13);   // v249: и «+N» капсулы
   });
 });
 

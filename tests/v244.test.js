@@ -308,7 +308,7 @@ describe("v244 · «Внешний вид»: мои стили", () => {
     expect(src).toContain("goneT.current = setTimeout(() => setGone(null), 6000);");
     expect(src).toContain("writeMy(restoreMyStyle(myList, gone.st, gone.at));");
     expect(src).toContain('<Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}');
-    expect(src).toContain("lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} />");   // v246: и светлый фон с картинкой; v248: шрифт, контраст
+    expect(src).toContain("lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} tools={toolsCtx ? tools : null} seasonal={!!tctx.seasonal} />");   // v249: и капсула   // v246: и светлый фон с картинкой; v248: шрифт, контраст
     expect(src).toContain("fontFamily: \"Georgia, serif\", fontSize: 16 };");   // iPhone не приближает при вводе
     expect(src).toContain('{pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}');
   });
@@ -324,7 +324,8 @@ describe("v244 · App: кисть, сверка, надпись", () => {
     expect(app).toContain('WebkitTouchCallout: "none", WebkitUserSelect: "none", userSelect: "none", touchAction: "manipulation",');
     expect(app).toContain("const st = nextMyStyle(list, cur, styleBase());");   // v248: после основы
     expect(app).toContain('if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }');
-    expect(app).toContain('if (applyLook(cur, st, { setTheme: (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light")), toast: word }) !== "restart") setLookToast(word);');
+    expect(app).toContain('const setThemeOf = (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light"));');   // v249: одно место с расписанием
+    expect(app).toContain('if (applyLook(cur, st, { setTheme: setThemeOf, toast: word }) !== "restart") setLookToast(word);');
   });
   it("сверка — когда известен человек; тема говорит сверке сама; надпись — на пару секунд", () => {
     expect(app).toContain("return startLookSync({ who: profile.id, onTheme: (t) => { if (t.auto) setAutoTheme(true); else setA11y(t.light); } });");

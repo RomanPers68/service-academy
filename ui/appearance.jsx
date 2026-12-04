@@ -33,6 +33,9 @@
 // стиль — основа: он остаётся отмеченным, а правки поверх (вид, фон, цвет…) видны под ним словами и значком-карандашом;
 // отметка не перескакивает на другой стиль. Тап по отмеченному с правками — вернуть его как есть (примерка). Свой стиль
 // с правками — «Обновить». Карточка «Вид» — сразу под цветом: цвет и материал выбирают вместе.
+// v249 (Доп. 575): карточка «Инструменты на главной» — какие инструменты в капсуле и в каком порядке (lib/home-tools.js),
+// сразу; примерка рисует капсулу из этого списка. Карточка «Стиль по расписанию» (lib/auto-look.js) — под готовыми
+// стилями: на смене один стиль, вне смены другой, по графику или по времени; ставит App.jsx.
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
 import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
@@ -47,7 +50,7 @@ import { applyLook, REOPEN_KEY } from "../lib/look-apply.js";   // v244: «Пр�
 import { isSamsung, prefersDark } from "../lib/samsung.js";   // v246: Samsung Internet перекрашивает в тёмной теме телефона
 import { SamsungHint } from "./samsung-hint";
 import { vibrate, onActivate } from "../lib/utils";
-import { GOLD, GOLD_INK, labelStyle } from "./tokens";
+import { GOLD, GOLD_INK, labelStyle, toolColor } from "./tokens";   // v249: и цвет инструмента
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH } from "../lib/backdrop.js";
@@ -56,6 +59,9 @@ import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, 
 import { FONTS, FONT_NAMES, fontNow, setFont, FONT_EVENT, familyOf, ensurePreviewFaces } from "../lib/typeface.js";   // v248 (Доп. 574): шрифт
 import { CONTRASTS, CONTRAST_NAMES, contrastNow, setContrast, CONTRAST_EVENT, hcFilter } from "../lib/contrast.js";   // v248: контраст
 import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
+import { homeTools, setHomeTools, TOOLS_EVENT, availableTools, TOOL_NAMES, TOOL_SUBS, TOOLS_MAX, toggleTool, moveTool, isDefaultTools, obName, obSub } from "../lib/home-tools.js";   // v249
+import { toolIcon } from "./tool-icons";   // v249: значки инструментов — как на главной
+import { autoCfg, setAutoCfg, writeAutoLast, AUTO_EVENT, autoStatus, slotAt } from "../lib/auto-look.js";   // v249: стиль по расписанию
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -236,14 +242,12 @@ const RAINBOW = (light, chroma = 0.9) => Array.from({ length: 13 }, (_, i) => sw
 // ── примерка: мини-главная в выбранных теме, тексте, цвете и виде ───────────────────────────────────────────
 const ic = (d, c, s = 14, w = 1.8) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 const I_TIMER = <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10M10 3.5h4" /></>;
-const I_BOOK = <><path d="M5 19.5V5.5A2 2 0 0 1 7 3.5h12v14H7a2 2 0 0 0-2 2z" /><path d="M5 19.5A2 2 0 0 0 7 21.5h12" /></>;
-const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6.5 0 8.5V21" /></>;
-const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
-const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal" }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal",
+  tools = null, seasonal = false }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
+  const tl = tools || ["sp", "menu", "bar", "cl"];   // v249: капсула — свой список; без него — как было
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
@@ -331,13 +335,15 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
         </span>
       </div>);
         return (
-      <div key="tools" data-fit-block="tools" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: fam, fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
-          {disc(20, ic(I_BOOK, acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}Справочник
-        </span>
-        {disc(26, ic(I_FORK, acc, 13))}
-        {disc(26, ic(I_GLASS, acc, 13))}
-        {disc(26, ic(I_LIST, acc, 13))}
+      <div key="tools" data-fit-block="tools" data-fit-tools={tl.join(",")} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: gap + 1, minWidth: 0 }}>
+        {/* v249: капсула из своего списка — первый с подписью, ещё три значками, остальные числом */}
+        {tl[0] ? (
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, minWidth: 0, padding: "3px 9px 3px 3px", borderRadius: 999, fontFamily: fam, fontSize: f(10.5, 12), color: ink, whiteSpace: "nowrap", ...glass(false) }}>
+            {disc(20, toolIcon(tl[0], acc, 11), { boxShadow: "none", background: rgba(acc, 0.12) })}
+            <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>{tl[0] === "ob" ? obName(seasonal) : TOOL_NAMES[tl[0]]}</span>
+          </span>) : null}
+        {tl.slice(1, 4).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
+        {tl.length > 4 ? <span data-fit-more="" style={{ fontFamily: fam, fontSize: f(10.5, 12), color: sub, flexShrink: 0 }}>+{tl.length - 4}</span> : null}
         <span style={{ flex: 1 }} />
         <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           fontFamily: fam, fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
@@ -382,7 +388,9 @@ function StyleThumb({ st, autoLight = false, h = 46, photo = null, hcNow = "norm
 }
 
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
-  level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack }) {
+  level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack,
+  toolsCtx = null, shiftOf = null }) {   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
+  // shiftOf(date) — смена в этот день (lib/streak.js myShiftOn), для стиля по расписанию
   const light = !!a11y;
   const now = paletteNow();
   const curPal = now.id === CUSTOM_ID ? now : now.id;
@@ -417,6 +425,21 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const [blocks, setBlocks] = React.useState(() => homeBlocks());
   React.useEffect(() => { const on = () => setBlocks(homeBlocks()); window.addEventListener(BLOCKS_EVENT, on); return () => window.removeEventListener(BLOCKS_EVENT, on); }, []);
   const changeBlocks = (cfg) => { vibrate("light"); setBlocks(setHomeBlocks(cfg)); };
+  // v249: инструменты капсулы — сразу, без примерки и плашки
+  const tctx = toolsCtx || {};
+  const [tools, setTools] = React.useState(() => homeTools(tctx));
+  React.useEffect(() => { const on = () => setTools(homeTools(tctx)); window.addEventListener(TOOLS_EVENT, on); return () => window.removeEventListener(TOOLS_EVENT, on); }, [toolsCtx]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const changeTools = (list) => { vibrate("light"); setTools(setHomeTools(list, tctx)); };
+  // v249: стиль по расписанию — настройки (ставит App по событию); строка «сейчас» обновляется раз в полминуты
+  const [auto, setAuto] = React.useState(() => autoCfg());
+  React.useEffect(() => { const on = () => setAuto(autoCfg()); window.addEventListener(AUTO_EVENT, on); return () => window.removeEventListener(AUTO_EVENT, on); }, []);
+  const [, setAutoTick] = React.useState(0);
+  React.useEffect(() => { if (!auto.on) return undefined; const t = setInterval(() => setAutoTick((v) => v + 1), 30000); return () => clearInterval(t); }, [auto.on]);
+  const changeAuto = (patch) => { vibrate("light"); if (patch.on === false) writeAutoLast(null); setAuto(setAutoCfg({ ...auto, ...patch })); };
+  const [movedTool, setMovedTool] = React.useState(null);
+  const movedToolT = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(movedToolT.current), []);
+  const moveToolRow = (id, dir) => { changeTools(moveTool(tools, id, dir)); setMovedTool(id); clearTimeout(movedToolT.current); movedToolT.current = setTimeout(() => setMovedTool(null), 700); };
   // сдвинутая строка на миг подсвечивается: видно, куда она встала
   const [moved, setMoved] = React.useState(null);
   const movedT = React.useRef(0);
@@ -562,7 +585,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </span>
           </div>
           <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}
-            lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} />
+            lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} tools={toolsCtx ? tools : null} seasonal={!!tctx.seasonal} />
         </div>
 
         {/* ── v244: мои стили — над готовыми ── */}
@@ -691,6 +714,74 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               <span style={{ color: T.modTitle.color }}>«{sel.style.name}»</span> с твоими правками: {describeChanges(sel.style, current)}. Нажми на стиль ещё раз, чтобы вернуть его как есть.
             </div>) : null}
         </div>
+
+        {/* ── v249: стиль по расписанию ── */}
+        {(() => {
+          const opts = [...myList.map((st) => ["my:" + st.id, st.name]), ...STYLES.map((st) => [st.id, st.name])];
+          const nameOf = (k) => { const st = styleByKey(k, myList); return st ? st.name : null; };
+          const byShift = auto.mode === "shift";
+          const sl = auto.on ? slotAt(auto, new Date(), shiftOf) : null;
+          const pick = (slot, label) => {
+            const k = auto[slot], st = styleByKey(k, myList);
+            return (
+              <div data-auto-slot={slot} data-auto-now={sl && sl.slot === slot ? "1" : undefined} style={{ marginTop: 12 }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                  <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>{label}</span>
+                  {sl && sl.slot === slot ? <span style={{ ...T.modSub, fontSize: tsize(11.5, 12.5), color: gold }}>сейчас</span> : null}
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 6 }}>
+                  <span style={{ width: 54, flexShrink: 0 }}>{st ? <StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} hcNow={tc.c} /> : null}</span>
+                  <select data-auto-pick={slot} value={st ? k : ""} aria-label={label + ": стиль"} onChange={(e) => { if (e.target.value) changeAuto({ [slot]: e.target.value }); }}
+                    style={{ flex: 1, minWidth: 0, padding: "9px 10px", borderRadius: 12, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
+                      color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16 }}>
+                    {st ? null : <option value="">Стиль удалён: выбери другой</option>}
+                    {myList.length ? <optgroup label="Мои стили">{opts.slice(0, myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup> : null}
+                    <optgroup label="Готовые стили">{opts.slice(myList.length).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup>
+                  </select>
+                </div>
+              </div>);
+          };
+          const timeIn = (field, label) => (
+            <input type="time" data-auto-time={field} value={auto[field]} aria-label={label} step={300}
+              onChange={(e) => { if (/^\d\d:\d\d$/.test(e.target.value) && e.target.value !== (field === "from" ? auto.to : auto.from)) changeAuto({ [field]: e.target.value }); }}
+              style={{ padding: "7px 8px", borderRadius: 10, border: "1px solid " + rgba(gold, 0.45), background: light ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.05)",
+                color: T.modTitle.color, WebkitTextFillColor: T.modTitle.color, fontFamily: "Georgia, serif", fontSize: 16, colorScheme: light ? "light" : "dark" }} />);
+          return (
+            <div data-lens-card="" data-appear="auto" style={card}>
+              {head("Стиль по расписанию")}
+              <div data-set="auto" role="switch" aria-checked={auto.on} aria-label="Менять стиль по расписанию" tabIndex={0}
+                onClick={() => changeAuto({ on: !auto.on })} onKeyDown={onActivate(() => changeAuto({ on: !auto.on })).onKeyDown}
+                style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8, cursor: "pointer", WebkitTapHighlightColor: "transparent" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Менять стиль сам</div>
+                  <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.45 }}>На смене один стиль, вне смены другой. Например, на смене «Для чтения», вечером «Ночь».</div>
+                </div>
+                <Toggle on={auto.on} light={light} gold={gold} />
+              </div>
+              {auto.on ? (<>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
+                  <span style={{ width: LW, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Когда</span>
+                  <Seg light={light} label="Когда" opts={[["shift", "По графику"], ["time", "По времени"]]} value={auto.mode} onPick={(v) => changeAuto({ mode: v })} sub={T.modSub.color} />
+                </div>
+                {byShift ? (
+                  <div className="sa-ap-note" style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 " + (LW + 12) + "px", lineHeight: 1.45 }}>
+                    {sl && sl.by === "time-fallback" ? "Графика на этот месяц в телефоне нет, поэтому пока по времени: с " + auto.from + " до " + auto.to + "." : "«На смене» начинается за полчаса до смены и длится до её конца, по твоему графику."}
+                  </div>) : (
+                  <div data-auto-times="" style={{ marginTop: 12 }}>
+                    <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Время</span>
+                    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6 }}>
+                      <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>с</span>{timeIn("from", "С какого времени")}
+                      <span style={{ ...T.modSub, fontSize: tsize(13, 14) }}>до</span>{timeIn("to", "До какого времени")}
+                    </div>
+                  </div>)}
+                {pick("work", byShift ? "На смене" : "С " + auto.from + " до " + auto.to)}
+                {pick("rest", byShift ? "Вне смены" : "Остальное время")}
+                <div role="status" data-auto-status="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 12, lineHeight: 1.45 }}>
+                  {autoStatus(auto, new Date(), shiftOf, nameOf)} Поправишь вид руками, правка продержится до следующей смены стиля.
+                </div>
+              </>) : null}
+            </div>);
+        })()}
 
         {/* ── цвет приложения ── */}
         <div data-lens-card="" data-appear="color" style={card}>
@@ -916,6 +1007,60 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               Порядок и блоки как были
             </button>) : null}
         </div>
+
+        {/* ── v249: инструменты на главной — какие и в каком порядке; SOS всегда на месте ── */}
+        {toolsCtx ? (() => {
+          const avail = availableTools(tctx);
+          const rows = [...tools, ...avail.filter((id) => !tools.includes(id))];
+          const full = tools.length >= TOOLS_MAX;
+          const nameOf = (id) => (id === "ob" ? obName(tctx.seasonal) : TOOL_NAMES[id]);
+          const subOf = (id) => (id === "ob" ? obSub(tctx.seasonal) : TOOL_SUBS[id]);
+          return (
+            <div data-lens-card="" data-appear="tools" style={card}>
+              {head("Инструменты на главной")}
+              {note("Что держать под рукой в капсуле и в каком порядке. SOS всегда на месте, справа. До восьми инструментов.")}
+              <div data-tools-list="" style={{ marginTop: 8 }}>
+                {rows.map((id, i) => {
+                  const on = tools.includes(id), at = tools.indexOf(id), tint = toolColor(id, light);
+                  const arrow = (dir, dis) => (
+                    <button type="button" data-tool-move={id + ":" + (dir < 0 ? "up" : "down")} aria-label={(dir < 0 ? "Раньше: " : "Позже: ") + nameOf(id)} disabled={dis} data-lens={dis ? undefined : "disc"}
+                      onClick={() => moveToolRow(id, dir)}
+                      style={{ width: 28, height: 28, borderRadius: "50%", border: "1px solid " + (dis ? "transparent" : line), background: "transparent", padding: 0, display: "inline-flex",
+                        alignItems: "center", justifyContent: "center", cursor: dis ? "default" : "pointer", opacity: dis ? 0.28 : 1 }}>
+                      {ic(dir < 0 ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />, gold, 14, 2)}
+                    </button>);
+                  const block = !on && full;
+                  const flip = () => { if (!block) changeTools(toggleTool(tools, id)); };
+                  return (
+                    <div key={id} data-tool-row={id} data-off={on ? undefined : "1"} data-moved={movedTool === id ? "" : undefined}
+                      style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none", borderRadius: 2,
+                        background: movedTool === id ? rgba(gold, 0.1) : "transparent", boxShadow: "0 0 0 6px " + (movedTool === id ? rgba(gold, 0.1) : "transparent"), transition: "background .6s, box-shadow .6s" }}>
+                      <span style={{ display: "flex", flexDirection: "column", gap: 5, flexShrink: 0, visibility: on ? "visible" : "hidden" }}>{arrow(-1, !on || at === 0)}{arrow(1, !on || at === tools.length - 1)}</span>
+                      <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center", background: tint + (on ? "2E" : "14"), opacity: on ? 1 : 0.6 }}>
+                        {toolIcon(id, light ? GOLD_INK : GOLD, 18)}
+                      </span>
+                      <div style={{ flex: 1, minWidth: 0, opacity: on ? 1 : 0.6 }}>
+                        <div style={{ ...T.modTitle, whiteSpace: "normal" }}>{nameOf(id)}</div>
+                        <div style={{ ...T.modSub, whiteSpace: "normal", marginTop: 2, lineHeight: 1.4 }}>{block ? "мест нет: убери другой" : subOf(id)}</div>
+                      </div>
+                      <span role="switch" aria-checked={on} aria-disabled={block || undefined} aria-label={"В капсуле: " + nameOf(id)} tabIndex={0} data-tool-show={id}
+                        onClick={flip} onKeyDown={onActivate(flip).onKeyDown}
+                        style={{ display: "flex", cursor: block ? "default" : "pointer", flexShrink: 0, borderRadius: 14, WebkitTapHighlightColor: "transparent", opacity: block ? 0.45 : 1 }}>
+                        <Toggle on={on} light={light} gold={gold} />
+                      </span>
+                    </div>);
+                })}
+              </div>
+              <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>
+                {tools.length ? "В капсуле " + tools.length + " из " + TOOLS_MAX + "." : "В капсуле только SOS."}{tctx.newbie ? " До первого урока на главной только самое нужное, как было." : ""}
+              </div>
+              {!isDefaultTools(tools, tctx) ? (
+                <button type="button" data-tools-reset="" onClick={() => changeTools(null)}
+                  style={{ marginTop: 6, padding: "6px 2px", border: "none", background: "transparent", color: gold, fontFamily: "Georgia, serif", fontSize: tsize(13, 14), cursor: "pointer" }}>
+                  Инструменты как были
+                </button>) : null}
+            </div>);
+        })() : null}
 
         {/* ── v240: удобство — спокойный режим (v248: в конце) ── */}
         {onCalm ? (

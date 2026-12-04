@@ -721,6 +721,7 @@ function seed() {
   keep.add("__demo_chef"); keep.add("__demo_no84");   // v247 (Доп. 573): шеф в команде демо и «сервер без этапа 84» — тоже
   keep.add("sa_bg_light"); keep.add("sa_wall"); keep.add("sa_wall_photo");   // v246 (Доп. 572): фон светлой и картинка под стеклом — тоже
   keep.add("sa_font"); keep.add("sa_contrast"); keep.add("sa_style_base");   // v248 (Доп. 574): шрифт, контраст и основа стиля — тоже
+  keep.add("sa_home_tools"); keep.add("sa_auto_look"); keep.add("sa_auto_last");   // v249 (Доп. 575): капсула и стиль по расписанию — тоже
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки
   try { sessionStorage.removeItem("sa_tg_skip"); } catch (e) {}

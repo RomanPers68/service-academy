@@ -42,7 +42,9 @@ describe("v65: AI-интервью в ленте у руководителей",
   const rs = rd("ui/screens-roleselect.jsx");
   it("плитка «AI-интервью» открывает собеседование; в ленте — только у тех, кому App передаёт onCandidate", () => {
     expect(rs).toContain('if (onCandidate) tiles.push({ key:"hire", label:"AI-интервью", onClick:onCandidate, icon:(');
-    expect(rs).toContain('...(isStaff && onCandidate ? ["hire"] : [])');
+    // v249 (Доп. 575): состав капсулы — lib/home-tools.js; как было — AI-интервью последним у руководителя
+    expect(rd("lib/home-tools.js")).toContain('return ["sp", ...(seasonal && newbie ? ["ob"] : []), "menu", "bar", "gl", "cl", ...(staff ? ["hire"] : [])];');
+    expect(rs).toContain('const pick = homeTools({ staff: !!isStaff, seasonal: role === "seasonal", newbie, cert: !!onCertificates });');
     expect(rs).toContain('const ORDER = ["sp", "ob", "menu", "bar", "gl", "cl", "hire"];');   // v172 (Доп. 497): «Бар» — рядом с «Меню»
     const app = rd("App.jsx");
     expect(app).toContain('onCandidate={(profile?.is_admin || ["manager","senior"].includes(profile?.position)) ? () => navigate("candidate") : null}');

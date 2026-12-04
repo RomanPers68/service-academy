@@ -4,9 +4,10 @@ import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WAL
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
-import { pcolor, pcss, paletteNow, CUSTOM_ID } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { pcolor, pcss, paletteNow, CUSTOM_ID, samePalette } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js); v249: samePalette
 import { myStyles, nextMyStyle } from "./lib/my-styles.js";   // v244 (Доп. 570): свои стили — по кругу долгим нажатием на кисть
-import { styleBase, setStyleBase } from "./lib/appearance.js";   // v248 (Доп. 574): основа — стиль, отмеченный во «Внешнем виде»
+import { styleBase, setStyleBase, styleByKey, FIELDS } from "./lib/appearance.js";   // v248 (Доп. 574): основа — стиль, отмеченный во «Внешнем виде»
+import { autoCfg, autoLast, writeAutoLast, autoDecide, AUTO_EVENT } from "./lib/auto-look.js";   // v249 (Доп. 575): стиль по расписанию
 import { applyLook, takeLookToast } from "./lib/look-apply.js";
 import { fontNow } from "./lib/typeface.js";          // v248 (Доп. 574): шрифт — ставится сам (класс и правило), App знает для круга стилей
 import { contrastNow, hcColor, CONTRAST_EVENT } from "./lib/contrast.js";      // v248: контраст — так же; цвета Telegram — с ним
@@ -1727,19 +1728,58 @@ function ServiceAcademy() {
   // v244 (Доп. 570): долгое нажатие на кисть — свои стили по кругу (lib/my-styles.js), сразу и плавно; цвет — перезапуском,
   // надпись — после него. Своих стилей нет — открываем «Внешний вид»: там они сохраняются
   const brushHold = useRef({ t: 0, fired: false, x: 0, y: 0 });
+  // вид сейчас — все поля стиля (v249: одно место для кисти и расписания)
+  const curLook = () => {
+    const p = paletteNow();
+    // v246 (Доп. 572): и фон светлой темы с картинкой — иначе свой стиль с ними не узнаётся как «сейчас», и круг стоит
+    return { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,
+      font: fontNow(), contrast: contrastNow() };   // v248 (Доп. 574): и шрифт с контрастом
+  };
+  const setThemeOf = (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light"));
   const cycleMyStyle = () => {
     const list = myStyles();
     if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }
-    const p = paletteNow();
-    // v246 (Доп. 572): и фон светлой темы с картинкой — иначе свой стиль с ними не узнаётся как «сейчас», и круг стоит
-    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,
-      font: fontNow(), contrast: contrastNow() };   // v248 (Доп. 574): и шрифт с контрастом
+    const cur = curLook();
     const st = nextMyStyle(list, cur, styleBase());   // v248: после основы, даже если поверх есть правки
     setStyleBase("my:" + st.id);                      // и он — новая основа (до смены цвета: она перезапускает)
     const word = "Стиль «" + st.name + "»";
     vibrate("medium");
-    if (applyLook(cur, st, { setTheme: (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light")), toast: word }) !== "restart") setLookToast(word);
+    if (applyLook(cur, st, { setTheme: setThemeOf, toast: word }) !== "restart") setLookToast(word);
   };
+  // v249 (Доп. 575): стиль по расписанию (lib/auto-look.js) — при запуске, раз в полминуты, при возврате в приложение и
+  // сразу, когда расписание поменяли во «Внешнем виде». Только на стыке отрезков (правки руками до конца отрезка не
+  // трогаем). Цвет — перезапуск: посреди работы не меняем, он встанет при следующем запуске
+  const autoRun = useRef(null);
+  autoRun.current = (why) => {
+    if (!profile) return;
+    const cfg = autoCfg();
+    if (!cfg.on) return;
+    const list = myStyles();
+    const d = autoDecide(cfg, new Date(), (dt) => myShiftOn(profile, dt), autoLast(), { boot: why === "boot" });   // и на «user» — только если отрезок или его стиль другие
+    if (!d) return;
+    const st = styleByKey(d.key, list);
+    if (!st) return;
+    const cur = curLook(), to = {};
+    for (const k of FIELDS) if (st[k] != null) to[k] = st[k];
+    const palDiff = to.palette != null && !samePalette(cur.palette, to.palette);
+    const palOk = why !== "tick";
+    if (!palOk && palDiff) delete to.palette;
+    writeAutoLast({ inst: d.inst, key: d.key, pal: palOk || !palDiff });
+    setStyleBase(d.key);
+    const word = "По расписанию: «" + st.name + "»";
+    if (applyLook(cur, to, { setTheme: setThemeOf, toast: word, reopen: why === "user" ? "appearance" : null }) === "done" && why !== "user") setLookToast(word);
+  };
+  useEffect(() => {
+    if (!storageLoaded || !profile || !profile.id) return undefined;
+    const run = (why) => { try { autoRun.current(why); } catch (e) {} };
+    const t0 = setTimeout(() => run("boot"), 1500);
+    const iv = setInterval(() => run("tick"), 30000);
+    const onVis = () => { if (document.visibilityState === "visible") run("tick"); };
+    const onCfg = () => run("user");
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener(AUTO_EVENT, onCfg);
+    return () => { clearTimeout(t0); clearInterval(iv); document.removeEventListener("visibilitychange", onVis); window.removeEventListener(AUTO_EVENT, onCfg); };
+  }, [storageLoaded, profile && profile.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // палец отпускают уже после смены: щелчок не должен попасть в то, что оказалось под ним (открылся «Внешний вид» —
   // кисти там нет, и на её место встаёт поиск). Глушим щелчки до отпускания и ещё 0,4 с после
   const brushBlockClick = () => {
@@ -3825,7 +3865,10 @@ function ServiceAcademy() {
         {/* v167 (Доп. 492): редактор справочника — только владелец (сервер проверяет то же: этап 53) */}
         {screen === "refEditor" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><RefEditorScreen T={T} a11y={a11y} profile={profile} startId={refEdit} onBack={() => goBack("reference")} /></Suspense>}
         {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} onAppearance={() => navigate("appearance")} /></Suspense>}
-        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} lbg={lbgMode} onLbg={setLightBackdrop} wall={wallSt.v} wallPhoto={wallSt.p} onWall={setWall} onWallPhoto={setWallPhoto} onBack={() => goBack("profile")} /></Suspense>}
+        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} lbg={lbgMode} onLbg={setLightBackdrop} wall={wallSt.v} wallPhoto={wallSt.p} onWall={setWall} onWallPhoto={setWallPhoto} onBack={() => goBack("profile")}
+          shiftOf={profile ? (d) => myShiftOn(profile, d) : null}
+          toolsCtx={profile && !kitchenP ? { staff: !!profile.is_admin || ["manager", "senior"].includes(profile.position), seasonal: role === "seasonal",
+            newbie: !(profile.is_admin || ["manager", "senior"].includes(profile.position)) && !Object.keys(completed || {}).length && !Object.keys(quizDone || {}).length, cert: CERTIFICATES_ENABLED } : null} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {

@@ -80,7 +80,8 @@ describe("v172 · 1: значок «Бар» в ленте главной, ря�
     expect(row(await home({ profile: boss, onCandidate: noop }))).toEqual(["Справочник", "Меню", "Бар", "Глоссарий", "Чек-листы", "AI-интервью"]);
     expect(row(await home({ completed: { "cms-l-1": true } }))).toEqual(["Справочник", "Меню", "Бар", "Глоссарий", "Чек-листы"]);
     expect(RS).toContain('const ORDER = ["sp", "ob", "menu", "bar", "gl", "cl", "hire"];');
-    expect(RS).toContain('const learn = new Set(["sp", "sos", "menu", "bar", "cl", ...(role === "seasonal" && newbie ? ["ob"] : []), ...(isStaff && onCandidate ? ["hire"] : [])]);');
+    // v249 (Доп. 575): состав — lib/home-tools.js (как было — тот же набор и порядок), на главной — по нему
+    expect(rd("lib/home-tools.js")).toContain('return ["sp", ...(seasonal && newbie ? ["ob"] : []), "menu", "bar", "gl", "cl", ...(staff ? ["hire"] : [])];');
   });
   it("новичку до первого урока «Бар» не показан, как и «Меню»; без обработчика значка нет", async () => {
     const newbie = row(await home());
@@ -92,7 +93,8 @@ describe("v172 · 1: значок «Бар» в ленте главной, ря�
   it("значок — бокал, тот же, что был у карточки «Барная карта» в Справочнике; подпись «Бар»; цвет — медь трека «Бар»", async () => {
     expect(RS).toContain('if (onBarCard) tiles.push({ key:"bar", label:"Бар", onClick:onBarCard, icon:(');
     const glass = '<path d="M5 4h14l-7 8.5z"/><path d="M12 12.5V20"/><path d="M8 20h8"/><path d="M8.5 7h7"/>';
-    expect(RS).toContain(glass + "</svg>");
+    expect(rd("ui/tool-icons.jsx").replace(/ \/>/g, "/>")).toContain("  bar: <>" + glass + "</>,");   // v249: значки — ui/tool-icons.jsx
+    expect(RS).toContain('toolIcon("bar", Cc.gold)');
     expect(rd("ui/reference-illustrations.jsx").replace(/ \/>/g, "/>")).toContain('cocktail: (c, s = 26) => (<svg {...sv(c, s, 1.7)}>' + glass + "</svg>),");
     const html = await home({ profile: boss });
     const at = html.indexOf(' title="Бар"');

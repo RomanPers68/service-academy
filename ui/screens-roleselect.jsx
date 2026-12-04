@@ -41,6 +41,8 @@ import { NowInvitation } from "./now-hero";   // v68 (Доп. 381): главна
 import { PhotosAhead } from "./lesson-photo";   // v163 (Доп. 488): фото разделов готовятся заранее, пока человек на главной
 import { calmOn } from "../lib/motion.js";   // v240 (Доп. 566): спокойный режим
 import { homeBlocks, BLOCKS_EVENT, ORDERABLE, blockOrder, TAIL_ORDER } from "../lib/home-blocks.js";   // v241 (Доп. 567): главная под себя
+import { homeTools, TOOLS_EVENT } from "../lib/home-tools.js";   // v249 (Доп. 575): инструменты капсулы под себя
+import { toolIcon } from "./tool-icons";   // v249: значки инструментов — одно место с «Внешним видом»
 import { IntroWarm } from "./intro-video";   // v177 (Доп. 502): видео-знакомство первого урока — заранее
 import { introUk } from "../lib/intro-video";
 import { lookClass, lensOn } from "../lib/home-look";   // v101 (Доп. 414): вид главной с общим элементом
@@ -218,6 +220,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
   // телефоне (шрифт у всех свой); не помещается даже при кружках 28 px — показываем только значки, без подписей.
   const toolsRowRef = React.useRef(null);
   const [toolsFit, setToolsFit] = React.useState({ w: 0, l: 0 });
+  const [toolsEdge, setToolsEdge] = React.useState("start");   // v249: где ряд капсулы — в начале, посередине, в конце (тени по краям)
   React.useLayoutEffect(() => {
     const el = toolsRowRef.current; if (!el) return undefined;
     const upd = () => {
@@ -225,6 +228,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
       let l = 0;
       el.querySelectorAll("[data-tool-label]").forEach((x) => { l = Math.max(l, Math.ceil(x.scrollWidth || 0)); });
       setToolsFit((v) => (v.w === w && v.l === l ? v : { w, l }));
+      // v249: где ряд сейчас (для теней по краям) — и после смены набора, не только при прокрутке
+      const edge = el.scrollWidth <= el.clientWidth + 1 || el.scrollLeft <= 2 ? "start" : el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 ? "end" : "mid";
+      setToolsEdge((v) => (v === edge ? v : edge));
     };
     upd();
     let ro = null;
@@ -260,6 +266,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
   // v241 (Доп. 567): главная под себя — порядок блоков и скрытые (lib/home-blocks.js); меняется сразу
   const [hb, setHb] = React.useState(() => homeBlocks());
   React.useEffect(() => { const on = () => setHb(homeBlocks()); window.addEventListener(BLOCKS_EVENT, on); return () => window.removeEventListener(BLOCKS_EVENT, on); }, []);
+  // v249 (Доп. 575): состав капсулы — свой (lib/home-tools.js); сменили во «Внешнем виде» — главная перерисуется
+  const [, setToolsTick] = React.useState(0);
+  React.useEffect(() => { const on = () => setToolsTick((v) => v + 1); window.addEventListener(TOOLS_EVENT, on); return () => window.removeEventListener(TOOLS_EVENT, on); }, []);
   // свой порядок: шапка — колонкой с CSS order, блоки — в обёртках со своим местом; как было — без обёрток, слово в слово
   const custom = hb.order.join() !== ORDERABLE.join();
   const W = (id, node, ord = blockOrder(hb, id)) => (!custom || !node ? node : <div data-home-block={id} style={{ order: ord }}>{node}</div>);
@@ -670,41 +679,41 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
           // Справочник — первым и с золотой оправой: раньше прятался седьмым
           // за горизонтом скролла, а он для всей команды
           if (onReference) tiles.push({ key:"sp", label:"Справочник", accent:true, onClick:onReference, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"/></svg>
+            toolIcon("sp", Cc.gold)
           )});
           // v65: в ленте — «AI-интервью» (владелец: «AI собеседование»); экран — тот же «Собеседование»
           if (onCandidate) tiles.push({ key:"hire", label:"AI-интервью", onClick:onCandidate, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 3.5a4 4 0 0 1 0 7"/><path d="M19 8h4M21 6v4"/></svg>
+            toolIcon("hire", Cc.gold)
           )});
           if (onSOS) tiles.push({ key:"sos", label:"SOS", red:true, onClick:onSOS, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={sosR} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M12 8.5v4"/><path d="M12 15.6v.1"/></svg>
+            toolIcon("sos", sosR)
           )});
           if (onChecklist) tiles.push({ key:"cl", label:"Чек-листы", onClick:onChecklist, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v2H9z"/><path d="M8.5 12l2 2 3.5-3.5"/></svg>
+            toolIcon("cl", Cc.gold)
           )});
           if (onOnboarding && (role === "seasonal" || ["manager","senior"].includes(profile?.position) || profile?.is_admin)) tiles.push({ key:"ob", label: role === "seasonal" ? "Первая неделя" : "Новички", onClick:onOnboarding, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11v4c0 1.4 2.5 2.4 5 2.4s5-1 5-2.4v-4"/></svg>
+            toolIcon("ob", Cc.gold)
           )});
           if (onAnalytics && (["manager","senior"].includes(profile?.position) || profile?.is_admin)) tiles.push({ key:"an", label:"Аналитика", onClick:onAnalytics, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5v14h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>
+            toolIcon("an", Cc.gold)
           )});
           if (onMenuTrainer) tiles.push({ key:"menu", label:"Меню", onClick:onMenuTrainer, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3v7a2 2 0 0 0 2 2h0V3"/><path d="M11 3v18"/><path d="M7 12v9"/><path d="M17 3c-1.7 0-3 2.2-3 5s1.3 5 3 5v8"/></svg>
+            toolIcon("menu", Cc.gold)
           )});
           // v172 (Доп. 497), владелец (16.11): «Может бар из справочника рядом с меню вставим? Так как раз место для одного
           // есть». «Барная карта» (коктейли, вина, крепкое) открывается с главной одним касанием; значок тот же, что был
           // у её карточки в Справочнике. В Справочнике остался раздел «Бар: Основы».
           if (onBarCard) tiles.push({ key:"bar", label:"Бар", onClick:onBarCard, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 4h14l-7 8.5z"/><path d="M12 12.5V20"/><path d="M8 20h8"/><path d="M8.5 7h7"/></svg>
+            toolIcon("bar", Cc.gold)
           )});
           if (onMentor && role) tiles.push({ key:"skill", label:"Допуск", onClick:onMentor, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z"/><path d="M9.5 12l1.8 1.8 3.2-3.3"/></svg>
+            toolIcon("skill", Cc.gold)
           )});
           if (onCertificates) tiles.push({ key:"cert", label:"Сертификаты", onClick:onCertificates, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="5"/><path d="M9 12.8L8 22l4-2.2L16 22l-1-9.2"/></svg>
+            toolIcon("cert", Cc.gold)
           )});
           if (onContentEditor && (["manager","senior"].includes(profile?.position) || profile?.is_admin)) tiles.push({ key:"ce", label:"Редактор", onClick:onContentEditor, icon:(
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20l1-4L16.5 4.5a2.12 2.12 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg>
+            toolIcon("ce", Cc.gold)
           )});
           // Доп. 133: вкладка «Учусь» — только учебные жетоны; рабочие и командные
           // переехали на вкладки «Смена» и «Команда». Колода и Глоссарий — сюда.
@@ -721,11 +730,19 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             // руководства — как раз с уменьшением появилось место». Пятой — «Собеседование» (менеджер, старший,
             // владелец: onCandidate App передаёт только им); во вкладке «Команда» оно остаётся.
             // v172 (Доп. 497): шестым (у сотрудника пятым) — «Бар», сразу за «Меню»
-            const learn = new Set(["sp", "sos", "menu", "bar", "cl", ...(role === "seasonal" && newbie ? ["ob"] : []), ...(isStaff && onCandidate ? ["hire"] : [])]);
-            for (let i = tiles.length - 1; i >= 0; i--) if (!learn.has(tiles[i].key)) tiles.splice(i, 1);
+            // v249 (Доп. 575): состав и порядок — свои (lib/home-tools.js); нет своих — как было (defaultTools)
             if (onGlossary) tiles.push({ key:"gl", label:"Глоссарий", onClick:onGlossary, icon:(
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={Cc.gold} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h5"/></svg>
+              toolIcon("gl", Cc.gold)
             )});
+            if (onDaily) tiles.push({ key:"daily", label:"Задание дня", onClick:onDaily, icon: toolIcon("daily", Cc.gold) });
+            if (onMistakes) tiles.push({ key:"mistakes", label:"Ошибки", onClick:onMistakes, icon: toolIcon("mistakes", Cc.gold) });
+            if (onLeaderboard) tiles.push({ key:"board", label:"Рейтинг", onClick:onLeaderboard, icon: toolIcon("board", Cc.gold) });
+            // новичку до первого урока — как было: только SOS, «Первая неделя» и Справочник (ниже, visibleTiles)
+            const pick = homeTools({ staff: !!isStaff, seasonal: role === "seasonal", newbie, cert: !!onCertificates });
+            if (!newbie) {
+              for (let i = tiles.length - 1; i >= 0; i--) if (tiles[i].key !== "sos" && !pick.includes(tiles[i].key)) tiles.splice(i, 1);
+              for (const t of tiles) t.rank = t.key === "sos" ? -1 : pick.indexOf(t.key);
+            }
           }
           if (!tiles.length) return null;
           // ═══ Прогрессивное раскрытие: новичку без прогресса — только самое нужное.
@@ -764,8 +781,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
             {(() => {
               // Порядок — как назвал владелец: Справочник, Меню, Глоссарий, Чек-листы
               const ORDER = ["sp", "ob", "menu", "bar", "gl", "cl", "hire"];   // v65: «Собеседование» — последним, перед SOS; v172: «Бар» — рядом с «Меню»
+              // v249: на «Учусь» — свой порядок (rank из lib/home-tools.js); новичку — как было (ORDER)
               const tools = visibleTiles.filter(t => !t.red)
-                .sort((a, b) => (ORDER.indexOf(a.key) + 1 || 99) - (ORDER.indexOf(b.key) + 1 || 99));
+                .sort((a, b) => (newbie || a.rank == null || b.rank == null) ? (ORDER.indexOf(a.key) + 1 || 99) - (ORDER.indexOf(b.key) + 1 || 99) : a.rank - b.rank);
               // Четыре инструмента и раскрытая подпись должны помещаться рядом с SOS.
               // Замер в браузере: при кружках 40 px «Справочник» вылезал на 9 px
               // (390 px) и на 7 px (360 px). Кружки 38 / 34 px, отступы ужаты.
@@ -776,6 +794,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
               const n = tools.length, base = narrow ? 34 : 36;
               const { ring, labels: labelsOn } = dockFit(toolsFit.w, toolsFit.l, n, base);   // lib/dock-fit.js
               const ico = ring >= 32 ? 20 : 18;
+              // v249 (Доп. 575): своих инструментов до восьми. На узком экране (320 px) восемь не помещаются и при
+              // кружках 26 px: тогда ряд едет вбок пальцем, справа тень, пока не доехали до конца. Ничего не обрезано
+              const slide = !labelsOn && toolsFit.w > 0 && n * (ring + 4) + Math.max(0, n - 1) * 2 > toolsFit.w + 1;
               const sos = visibleTiles.find(t => t.red);
               // Свой цвет каждому инструменту: однородный серый ряд глаз
               // пропускает, а цветной узор замечает боковым зрением.
@@ -806,7 +827,11 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                   {/* overflow — страховка: если шрифт на телефоне крупнее, ряд
                       обрежется по краю, а не заедет под SOS. */}
                   <div ref={toolsRowRef} data-tools-row="" data-tools-ring={ring} data-tools-labels={labelsOn ? "on" : "off"}
-                    style={{ flex:1, minWidth:0, display:"flex", alignItems:"center", gap:2, overflow:"hidden" }}>
+                    data-tools-slide={slide ? "on" : "off"} className={slide ? "sa-tilesrow" : undefined}
+                    onScroll={slide ? (e) => { const el = e.currentTarget, edge = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 ? "end" : el.scrollLeft <= 2 ? "start" : "mid"; setToolsEdge((v) => (v === edge ? v : edge)); } : undefined}
+                    style={{ flex:1, minWidth:0, display:"flex", alignItems:"center", gap:2,
+                      overflowX: slide ? "auto" : "hidden", overflowY:"hidden",
+                      ...(slide ? (() => { const m = "linear-gradient(to right, " + (toolsEdge === "start" ? "#000" : "transparent, #000 22px") + ", " + (toolsEdge === "end" ? "#000" : "#000 calc(100% - 22px), transparent") + ")"; return { WebkitMaskImage: m, maskImage: m }; })() : null) }}>
                     {tools.map((t, i) => {
                       const c = tint(t.key);
                       const on = labelsOn && tools.length ? (toolSpot % tools.length) === i : false;

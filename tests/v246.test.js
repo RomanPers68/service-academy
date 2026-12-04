@@ -322,7 +322,7 @@ describe("v246 · примерка, свои стили, «Применить»,
   });
   it("сверка слышит картинку: WALL_EVENT в списке событий; события фона светлой — те же, что у тёмной", () => {
     const src = rd("lib/look-sync.js");
-    expect(src).toContain("const evs = [TEXT_EVENT, BG_EVENT, CALM_EVENT, LOOK_EVENT, SHAPE_EVENT, BLOCKS_EVENT, MY_EVENT, TOUCH_EVENT, WALL_EVENT, FONT_EVENT, CONTRAST_EVENT, BASE_EVENT];");   // v248: и шрифт с контрастом, основа стиля
+    expect(src).toContain("const evs = [TEXT_EVENT, BG_EVENT, CALM_EVENT, LOOK_EVENT, SHAPE_EVENT, BLOCKS_EVENT, MY_EVENT, TOUCH_EVENT, WALL_EVENT, FONT_EVENT, CONTRAST_EVENT, BASE_EVENT, TOOLS_EVENT, AUTO_EVENT];");   // v249: и инструменты, расписание   // v248: и шрифт с контрастом, основа стиля
   });
 });
 

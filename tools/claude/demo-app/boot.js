@@ -65,6 +65,10 @@ const RealDate = Date;
 })();
 
 const R0 = "Два моря, Океан";
+// v247 (Доп. 573): шеф Алексей — в демо, только когда выбрали «Алексей, шеф» (или уже заходили им): остальным людям демо
+// команда та же, что была (проверки e2e и кадры не меняются)
+const WANT_CHEF = (() => { const h = (() => { try { return String(location.hash || "").slice(1); } catch (e) { return ""; } })(); return (lsGet(K_WHO) || h) === "chef" || lsGet("__demo_chef") === "1"; })();
+const CHEF = { id: "e-aleksey", name: "Алексей", surname: "Громов", restaurant: R0, position: "chef", is_admin: false };
 const PEOPLE = [
   { id: "u-maria", name: "Мария", surname: "Ким", restaurant: R0, position: "manager", is_admin: false },
   { id: "e-olga", name: "Ольга", surname: "Ли", restaurant: R0, position: "hostess", is_admin: false },
@@ -76,10 +80,11 @@ const PEOPLE = [
   { id: "u-roman", name: "Роман", surname: "", restaurant: R0, position: "owner", is_admin: true },   // v99: владелец — экран «Сервер»
   { id: "e-ksenia", name: "Ксения", surname: "Миронова", restaurant: R0, position: "waiter", is_admin: false },   // v107: новичок, первая смена сегодня
   { id: "e-timur", name: "Тимур", surname: "Ахметов", restaurant: R0, position: "bartender", is_admin: false },   // v107: новичок, неделя в команде
+  ...(WANT_CHEF ? [CHEF] : []),   // v247
 ];
 const TOK = Object.fromEntries(PEOPLE.map((p) => ["demo-" + p.id, p.id]));
 const tokOf = (id) => "demo-" + id;
-const ME = { anna: "e-anna", maria: "u-maria", roman: "u-roman", ksenia: "e-ksenia" };
+const ME = { anna: "e-anna", maria: "u-maria", roman: "u-roman", ksenia: "e-ksenia", ...(WANT_CHEF ? { chef: "e-aleksey" } : {}) };
 const TG_ANNA = "700003";   // Telegram Анны: она подключала напоминания, поэтому приложение узнаёт её без кода
 const DEMO_INIT = "user=" + encodeURIComponent(JSON.stringify({ id: Number(TG_ANNA), first_name: "Анна" })) + "&auth_date=" + Math.floor(Date.now() / 1000) + "&hash=demo";
 const SSTAFF = [
@@ -444,7 +449,7 @@ MENU.filter((d) => d && d.id === "wn-demo-3").forEach((d) => Object.assign(d, { 
 // ── кто я: Анна, Мария или Роман; «Новый телефон» — Анна без входа, приложение открыто «в Telegram» ──
 // v146 (Доп. 467): в «песочнице» (страница Claude без своей памяти) localStorage — память страницы и после перезагрузки
 // пуст: кого выбрали в строке демо, помнит и адрес (#maria, #roman, #ksenia)
-const hashWho = (() => { try { const h = String(location.hash || "").slice(1); return /^(anna|maria|roman|ksenia)$/.test(h) ? h : null; } catch (e) { return null; } })();
+const hashWho = (() => { try { const h = String(location.hash || "").slice(1); return /^(anna|maria|roman|ksenia|chef)$/.test(h) ? h : null; } catch (e) { return null; } })();
 const whoKey = lsGet(K_WHO) || hashWho;
 const who = ME[whoKey] ? whoKey : "anna";
 const me = PEOPLE.find((p) => p.id === ME[who]);
@@ -559,8 +564,22 @@ const MENU_KNOW = {
 };
 // v231 (этап 81): следующий урок из копии данных приложения — у Дарьи (ни разу не занималась) первый урок трека
 const NEXT_SEED = { "e-darya": { id: "s0-1", t: "Первый день: нормально бояться", k: "lesson", m: 2, left: 6, first: true } };
+// v247 (Доп. 573): проверки шефа по меню — заготовки для входа «Алексей, шеф»: у Анны печать, Пётр не сдал, Вера ответила
+// с раздачи. Кладутся один раз (сервер демо помнит, что положил)
+const MC_SEED = WANT_CHEF ? (() => {
+  const nm = (id) => (MENU.find((d) => d && d.id === id) || {}).name || id, t0 = Date.now(), H = 3600e3, DD = 864e5;
+  const items = (list) => list.map(([id, marks]) => ({ id, name: nm(id), marks }));
+  const mk = (emp, kind, ago, list) => { const it = items(list); let sum = 0, n = 0; it.forEach((x) => x.marks.forEach((m) => { sum += m; n++; }));
+    const score = Math.round((100 * sum) / (2 * n)); return { rest: R0, emp, kind, items: it, score, passed: score >= 75, by: "Алексей Громов", byPos: "chef", at: t0 - ago }; };
+  return [
+    mk("e-anna", "check", 3 * DD, [["ok2601", [2, 2, 2]], ["ok2602", [2, 2, 1]], ["ok2603", [2, 2, 2]], ["ok2604", [2, 1, 2]], ["ok2605", [2, 2, 2]], ["ok2606", [2, 2, 2]], ["ok2608", [2, 2, 1]], ["ok2609", [2, 2, 2]]]),
+    mk("e-petr", "check", DD, [["ok2602", [1, 0, 1]], ["ok2603", [2, 1, 0]], ["ok2605", [2, 2, 1]], ["ok2607", [1, 1, 2]], ["ok2609", [0, 1, 1]], ["ok2610", [2, 2, 2]], ["ok2601", [2, 1, 1]], ["ok2604", [2, 2, 1]]]),
+    mk("e-vera", "pass", 5 * H, [["ok2602", [2, 2, 1]]]),
+  ];
+})() : null;
 const srv = makeServer({ today: TODAY, rest: R0, people: PEOPLE, tok: TOK, sstaff: SSTAFF, cfg: CFG, plan: planOf(), menu: MENU, state: saved, som: SOM_SEED, next: NEXT_SEED,
   menuKnow: MENU_KNOW, noStage59: lsGet("__demo_no59") === "1",   // v193: __demo_no59 = "1" — сервер без этапа 59
+  menuChecks: MC_SEED, noStage84: lsGet("__demo_no84") === "1",   // v247 (Доп. 573): этап 84; __demo_no84 = "1" — сервер без него
   noStage61: lsGet("__demo_no61") === "1",   // v198: __demo_no61 = "1" — сервер без этапа 61 (заведения и должности из кода)
   // v199 (Доп. 524): __demo_no62 = "1" — сервер без этапа 62 (у всех вся сеть, взгляда сети нет); __demo_net = "1" — в сети
   // второе заведение «Порт» с двумя сданными тестами (стены между заведениями и выбор заведения у владельца)
@@ -699,6 +718,7 @@ function seed() {
   keep.add("sa_corners"); keep.add("sa_density");   // v243 (Доп. 569): углы и плотность — тоже
   keep.add("sa_text");   // v237 (Доп. 563): размер текста — тоже настройка телефона
   keep.add("sa_my_styles"); keep.add("__demo_looks");   // v244 (Доп. 570): свои стили — тоже; «вид в профиле» в демо — флажок
+  keep.add("__demo_chef"); keep.add("__demo_no84");   // v247 (Доп. 573): шеф в команде демо и «сервер без этапа 84» — тоже
   keep.add("sa_bg_light"); keep.add("sa_wall"); keep.add("sa_wall_photo");   // v246 (Доп. 572): фон светлой и картинка под стеклом — тоже
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки
@@ -1392,6 +1412,7 @@ const TIPS = {
   anna: { t: "Анна Смирнова, официант", s: "Главная сотрудника: медальоны дня, приглашение, график и книга отзывов, инструменты, треки. В демо 11:00, смена с 12:00: на главной «Опаздываю?». Анна ведёт новичка: «Команда» → «Новички». Сегодня у Ильи день рождения и Вера год в команде: в «Вся команда» можно поздравить. Спасибо коллеге: нажми на имя в чате или «+» → «Спасибо коллеге»; свои — «Я» → «Спасибо от коллег»." },
   maria: { t: "Мария Ким, менеджер", s: "Главная менеджера: у инструментов ещё «AI-интервью». Скоро Дарья напишет, что опаздывает: «Принято» на карточке в чате или под уведомлением бота. Утром бот прислал «Утро руководителя»: «Смена» → «Утро руководителя». «Команда» → «Новички»: Ксения и Тимур. В «Рейтинге» «Сотрудник недели» считает и «спасибо» от коллег." },
   roman: { t: "Роман, владелец", s: "Главная владельца: «Пульс недели» и все инструменты. «Команда» → «Сервер»: этапы базы, бот, расписания. Утром бот прислал «Утро руководителя»." },
+  chef: { t: "Алексей Громов, шеф", s: "Главная кухни: стоп-лист, дегустация, где зал путается, печать шефа. «Проверить зал по меню» — вопросы вслух, отметки, итог. В «Меню» у блюда — «Спросить по блюду»." },   // v247
   ksenia: { t: "Ксения Миронова, новичок", s: "Вчера пришла в команду, сегодня первая смена. Вчера вечером бот прислал памятку. «Смена» → «Первая неделя»: наставник, план и темы с собеседования. В «Вся команда» с ней здороваются." },
   phone: { t: "Анна: новый телефон", s: "Приложение открыли в Telegram на новом телефоне. Кода нет, а оно узнаёт Анну само: она подключала напоминания." },
 };
@@ -1419,11 +1440,12 @@ function panel() {
   const v = document.createElement("div"); v.id = "demo-veil";
   v.innerHTML = '<div id="demo-box" role="dialog" aria-label="Демо"><h3>Кто ты в демо</h3><p>Заведение выдуманное, сервер живёт в этой странице. Время в демо идёт с 11:00. Коллеги отвечают сами, а то, что бот прислал бы в Telegram, появляется уведомлением сверху. «Вид» в строке вверху показывает главную «Линзой» или как было до неё.</p></div>';
   const box = v.querySelector("#demo-box");
-  for (const k of ["anna", "maria", "roman", "ksenia", "phone"]) {
+  for (const k of ["anna", "maria", "roman", "ksenia", "chef", "phone"]) {   // v247: и шеф
     const b = document.createElement("button"); b.type = "button"; b.className = "p"; b.setAttribute("aria-pressed", String(k === "phone" ? newPhone : k === who && !newPhone));
     b.innerHTML = "<b></b><span></span>"; b.querySelector("b").textContent = TIPS[k].t; b.querySelector("span").textContent = TIPS[k].s;
     b.addEventListener("click", () => {
       if (k === "phone") { lsSet(K_WHO, "anna"); lsSet(K_NEW, "1"); lsDel("__demo_me"); location.reload(); return; }
+      if (k === "chef") lsSet("__demo_chef", "1");   // v247: шеф остаётся в команде демо и после смены человека
       if (k !== who || newPhone || !lsGet("sa_session_token")) { lsSet(K_WHO, k); lsDel("__demo_me"); try { history.replaceState(null, "", "#" + k); } catch (e) { try { location.hash = k; } catch (e2) { /* */ } } location.reload(); } else v.remove();
     });
     box.appendChild(b);

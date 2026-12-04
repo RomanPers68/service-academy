@@ -8,7 +8,7 @@
 //   MOVE  — карточка Анны → «Заведение и должность» → «Алёнка», «Бариста»: в карточке «Алёнка · Бариста»;
 //   MENU  — меню у владельца: вкладки «Два моря, Океан», «Алёнка», «Порт»; скрыли «Алёнку» — вкладки нет;
 //   STAFF — Анна (официант): в меню только своё заведение, без вкладок; «Аккаунт» — «Официант»;
-//   NOSTAGE — без этапа 61: «нужен этап 61», в форме прежние пять заведений и шесть должностей, «+» нет; экран — подсказка.
+//   NOSTAGE — без этапа 61: «нужен этап 61», в форме прежние пять заведений и шесть должностей (v247: восемь), «+» нет; экран — подсказка.
 // Запуск: E2E_SITE=<демо> E2E_PORT=<порт> E2E_OUT=<папка снимков> node e2e-v198.mjs [разделы]
 import { createRequire } from "node:module";
 import http from "node:http";
@@ -80,7 +80,8 @@ await run("ORG", async () => {
   await click(page, "[data-org-open=position]", 600);
   await page.locator("[data-org-sheet=position] [data-org-name]").fill("Бариста");
   await click(page, "[data-org-sheet=position] [data-org-base=bartender]", 300);
-  ok("ORG: «+ Должность» — «работает как» шесть, подсказка у бармена", (await attrs(page, "[data-org-sheet=position] [data-org-base]", "data-org-base")).length === 6
+  // v247 (Доп. 573): «работает как» — восемь: и шеф, и су-шеф
+  ok("ORG: «+ Должность» — «работает как» восемь, подсказка у бармена", (await attrs(page, "[data-org-sheet=position] [data-org-base]", "data-org-base")).length === 8
     && (await texts(page, "[data-org-sheet=position] [data-org-hint]"))[0] === "Права сотрудника зала, курс «Бар», чат бара", await texts(page, "[data-org-hint]"));
   await shot(page, "owner-3-new-position");
   await click(page, "[data-org-sheet=position] [data-org-save]", 900);
@@ -112,7 +113,9 @@ await run("FORM", async () => {
     await attrs(page, "[data-team-venue]", "data-team-venue"));
   const posT = await texts(page, "[data-team-pos]");
   // v200: сервер демо с этапом 63 — ещё «Управляющий» (как менеджер, старше менеджера), его добавляет этап 63
-  ok("FORM: должности — шесть прежних, «Управляющий» и «Бариста»; «+ Должность»", posT.length === 8 && posT[6] === "Управляющий" && posT[7] === "Бариста"
+  // v247 (Доп. 573): после шести прежних — «Шеф» и «Су-шеф» (встроенные, этап 84)
+  ok("FORM: должности — шесть прежних, «Шеф», «Су-шеф», «Управляющий» и «Бариста»; «+ Должность»", posT.length === 10 && posT[6] === "Шеф" && posT[7] === "Су-шеф"
+    && posT[8] === "Управляющий" && posT[9] === "Бариста"
     && (await page.locator("[data-org-add=position]").count()) === 1, posT);
   await shot(page, "owner-4-form");
   await click(page, "[data-org-add=venue]", 500);
@@ -179,9 +182,9 @@ await run("NOSTAGE", async () => {
   ok("NOSTAGE: «Заведения и должности» — «нужен этап 61»", !!(await until(async () => (await texts(page, "[data-team-org]")).join("").includes("нужен этап 61"))), await texts(page, "[data-team-org]"));
   await click(page, "button:has-text('+ Добавить')", 900);
   // v230: с v210 (Доп. 536) вшитых заведений нет — без этапа 61 список пуст, сказано, что их добавляет владелец
-  ok("NOSTAGE: в форме — без вшитых заведений («Заведений в списке нет»), шесть должностей, «+» нет",
+  ok("NOSTAGE: в форме — без вшитых заведений («Заведений в списке нет»), восемь должностей (v247: и кухня), «+» нет",
     (await attrs(page, "[data-team-venue]", "data-team-venue")).length === 0 && /Заведений в списке нет/.test(await page.evaluate(() => document.body.innerText))
-    && (await page.locator("[data-team-pos]").count()) === 6 && !(await page.locator("[data-org-add]").count()), await attrs(page, "[data-team-venue]", "data-team-venue"));
+    && (await page.locator("[data-team-pos]").count()) === 8 && !(await page.locator("[data-org-add]").count()), await attrs(page, "[data-team-venue]", "data-team-venue"));
   await click(page, "[data-lens=back]", 700);
   await click(page, "[data-team-org]", 900);
   ok("NOSTAGE: экран — подсказка про этап, править нечем", (await page.locator("[data-org-nostage]").count()) === 1 && !(await page.locator("[data-org-open]").count()));

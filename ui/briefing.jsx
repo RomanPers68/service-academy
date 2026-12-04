@@ -101,7 +101,14 @@ function BlockBody({ k, b, c, big = false, reveal = true, onReveal, goSold = nul
         </div> : null}
       </div>))}</div>);
   if (k === "focus") return (
-    <div>{b.map((f, i) => f.kind === "dish" ? (
+    <div>{b.map((f, i) => f.kind === "taste" ? (
+      /* v247 (Доп. 573): дегустация сегодня — назначил шеф (этап 84); после неё каждому вопросы по блюду */
+      <div key={i} data-brief-taste={f.id} style={{ marginBottom: big ? 18 : 10 }}>
+        <div style={row}><span style={{ color: c.gold }}>{f.at}</span> Дегустация: «{f.q}»</div>
+        {f.right ? <div style={{ fontSize: small + 1, color: c.text, marginTop: 4 }}><span style={{ color: c.gold }}>Состав:</span> {f.right}</div> : null}
+        <div style={{ fontSize: small - 1, color: c.sub, marginTop: 3 }}>После неё: вопросы по блюду в приложении{f.note ? " · " + f.note : ""}</div>
+      </div>
+    ) : f.kind === "dish" ? (
       /* v193 (Доп. 518): блюдо «В фокус смены» из «Как команда знает меню» */
       <div key={i} data-brief-dish={f.id} style={{ marginBottom: big ? 18 : 10 }}>
         <div style={row}>Блюдо «{f.q}»</div>
@@ -215,6 +222,7 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
   const [goPrev, setGoPrev] = React.useState(null);
   const [goRes, setGoRes] = React.useState({});
   const [dishFocus, setDishFocus] = React.useState([]);   // v193 (Доп. 518): блюда «В фокус смены» (этап 59)
+  const [tastes, setTastes] = React.useState([]);   // v247 (Доп. 573): дегустации сегодня (этап 84)
   const lc = useBriefLc({ profile, sched: src.sched });   // v202 (Доп. 527): проверка на брифинге — только в «Провести»
   const todayYmd = React.useMemo(() => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); }, []);
   const restaurant = (profile && profile.restaurant) || "";
@@ -243,7 +251,8 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
     // v85: брони на сегодня с доски рассадки (этап 35)
     rpc("seat_board", { p_token: tok }).then((r) => put("seat")(r && r.ok ? r : false)).catch(() => put("seat")(false));
     // v193: просьбы руководителя из «Как команда знает меню»; нет этапа 59 — блюд в фокусе нет
-    rpc("menu_focus_get", { p_token: tok }).then((r) => { if (alive && r && r.ok && Array.isArray(r.focus)) setDishFocus(r.focus.filter((f) => f && f.kind === "brief")); }).catch(() => {});
+    rpc("menu_focus_get", { p_token: tok }).then((r) => { if (alive && r && r.ok && Array.isArray(r.focus)) setDishFocus(r.focus.filter((f) => f && f.kind === "brief"));
+      if (alive && r && r.ok && Array.isArray(r.tastes)) setTastes(r.tastes); }).catch(() => {});   // v247: и дегустации (этап 84)
     // уже отправленный сегодня: «Своё» и выключатели — как в нём, чтобы правка начиналась с отправленного
     rpc("brief_today", { p_token: tok }).then((r) => {
       if (!alive || !r || !r.ok || !r.brief || !r.brief.data) return;
@@ -284,8 +293,8 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
   }, [focus, goRes, loading]);
   const author = profile ? (profile.name + (profile.surname ? " " + profile.surname : "")).trim() : "";
   const base = React.useMemo(() => buildBrief({ menu: src.menu || [], hard: src.hard || [], programs: withConceptPrograms(programAll(), conceptFromStorage()), sched: src.sched, league: src.league,
-    caseTop: src.cases ? src.cases.top : null, guests: src.guests || null, seat: src.seat || null, restaurant, author, note, go, dishFocus }),
-    [src, restaurant, author, note, go, contentVer, dishFocus]);   // eslint-disable-line react-hooks/exhaustive-deps
+    caseTop: src.cases ? src.cases.top : null, guests: src.guests || null, seat: src.seat || null, restaurant, author, note, go, dishFocus, tastes }),
+    [src, restaurant, author, note, go, contentVer, dishFocus, tastes]);   // eslint-disable-line react-hooks/exhaustive-deps
   const brief = { ...base, on: { ...base.on, ...on, note: on.note !== undefined ? on.note : !!note.trim() } };
   const toggle = (k) => { vibrate("light"); setOn((o) => ({ ...o, [k]: !(o[k] !== undefined ? o[k] : brief.on[k]) })); };
   const count = BRIEF_ORDER.filter((k) => briefShown(brief, k)).length;

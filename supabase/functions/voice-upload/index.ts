@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
     }).then(r => r.json()).catch(() => null);
     const emp = who && who.ok ? who.employee : null;
     if (!emp) return json({ ok: false, error: "auth" }, 401);
-    const allowed = !!emp.is_admin || ["manager", "senior"].includes(String(emp.position || ""));
+    const allowed = !!emp.is_admin || ["manager", "senior", "chef", "sous_chef"].includes(String(emp.position || ""));   // v247: и кухня — шеф, су-шеф
     if (!allowed) return json({ ok: false, error: "forbidden" }, 403);
 
     const folder = slug(restaurant);

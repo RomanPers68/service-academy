@@ -51,11 +51,11 @@ describe("v198 · версия и журнал", () => {
 });
 
 describe("v198 · списки: запасной, с сервера, выбор", () => {
-  it("пока этапа 61 нет: заведений нет (v210 — встроенного списка больше нет), шесть должностей из data/", () => {
+  it("пока этапа 61 нет: заведений нет (v210 — встроенного списка больше нет), восемь должностей из data/ (v247 — шеф и су-шеф)", () => {
     const o = orgFallback();
     expect(o.stage).toBe(false);
     expect(venueNames(o)).toEqual([]);
-    expect(pickPositions(o).map((p) => p.id)).toEqual(["waiter", "hostess", "bartender", "senior_bartender", "manager", "senior"]);
+    expect(pickPositions(o).map((p) => p.id)).toEqual(["waiter", "hostess", "bartender", "senior_bartender", "manager", "senior", "chef", "sous_chef"]);
     expect(o.canEdit).toBe(false);
   });
   it("ответ сервера: в списке «Два моря, Океан», четыре скрыты; не тот ответ — null; мусор отброшен", () => {
@@ -66,7 +66,7 @@ describe("v198 · списки: запасной, с сервера, выбор"
     expect(o.venues.find((v) => v.name === "Порт").staff).toBe(2);
     expect(normOrg({ ok: false, error: "auth" })).toBe(null);
     expect(normOrg({ ok: true, venues: [] })).toBe(null);
-    const bad = normOrg({ ok: true, venues: [{ name: "  " }, { name: 5 }, { name: "Алёнка" }], positions: [{ id: "x", label: "Повар", base: "chef" }, { id: "p1", label: "Бариста", base: "bartender" }],
+    const bad = normOrg({ ok: true, venues: [{ name: "  " }, { name: 5 }, { name: "Алёнка" }], positions: [{ id: "x", label: "Повар", base: "cook" }, { id: "p1", label: "Бариста", base: "bartender" }],
       titles: { a: "p1", b: 7 }, me: { title: "" } });
     expect(bad.venues.map((v) => v.name)).toEqual(["Алёнка"]);
     expect(bad.positions.map((p) => p.id)).toEqual(["p1"]);
@@ -91,9 +91,10 @@ describe("v198 · списки: запасной, с сервера, выбор"
     expect(titleIdOf(o, { id: "e-3", position: "Manager" })).toBe("manager");
     expect(baseLabel(o, "senior")).toBe("Руководство");
   });
-  it("«работает как» — шесть встроенных, у каждой подсказка, что она даёт", () => {
-    expect(BASES).toEqual(["waiter", "hostess", "bartender", "senior_bartender", "manager", "senior"]);
-    for (const b of BASES) expect(BASE_HINT[b], b).toMatch(/курс «/);
+  it("«работает как» — восемь встроенных (v247 — и кухня), у каждой подсказка, что она даёт", () => {
+    expect(BASES).toEqual(["waiter", "hostess", "bartender", "senior_bartender", "manager", "senior", "chef", "sous_chef"]);
+    for (const b of BASES.filter((x) => !["chef", "sous_chef"].includes(x))) expect(BASE_HINT[b], b).toMatch(/курс «/);
+    for (const b of ["chef", "sous_chef"]) expect(BASE_HINT[b], b).toMatch(/^(Кухня: меню и стоп-лист|Как у шефа: меню и стоп-лист)/);
     expect(BASE_HINT.bartender).toBe("Права сотрудника зала, курс «Бар», чат бара");
   });
 });
@@ -124,7 +125,7 @@ describe("v198 · правила этапа 61 (для демо и провер�
     const r = positionOp(st, { label: "Бариста", base: "bartender" }, "pab12cd34");
     expect(r).toEqual({ ok: true, done: "added", id: "pab12cd34" });
     expect(positionOp(st, { label: "бариста", base: "waiter" })).toEqual({ ok: false, error: "exists", id: "pab12cd34" });
-    expect(positionOp(st, { label: "Сомелье", base: "chef" }).error).toBe("bad_base");
+    expect(positionOp(st, { label: "Сомелье", base: "cook" }).error).toBe("bad_base");   // v247: chef теперь есть, неверная — cook
     expect(positionOp(st, { label: "", base: "waiter" }).error).toBe("bad_request");
     expect(positionOp(st, { id: "waiter", base: "manager" }).error).toBe("builtin");
     expect(positionOp(st, { id: "senior", label: "Руководство" }).done).toBe("renamed");

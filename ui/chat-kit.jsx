@@ -70,6 +70,6 @@ export const RP = {
 export const ric = (r, s = 15) => (RP[r] ? svg(RP[r], s, s > 18 ? 1.8 : 2) : null);
 
 export const POSN = { waiter: "Официант", hostess: "Хостес", bartender: "Бармен", senior_bartender: "Старший бармен", manager: "Менеджер", senior: "Руководящий состав",
-  service_manager: "Сервис-менеджер", owner: "Владелец", admin: "Владелец", chef: "Повар" };
+  service_manager: "Сервис-менеджер", owner: "Владелец", admin: "Владелец", chef: "Шеф", sous_chef: "Су-шеф" };   // v247
 export const posName = (p) => POSN[p] || "";
 export const stop = (e) => e.stopPropagation();

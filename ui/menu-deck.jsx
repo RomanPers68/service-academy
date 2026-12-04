@@ -15,7 +15,7 @@ import { dishShareItem } from "../lib/share-items";   // v97: «Поделить
 import { CHAT_SHARE_IC } from "./share-chat";
 import { dishNutrition } from "../lib/nutrition";
 import { traceUse } from "../lib/tip-avail";
-import { srMark, writeSr } from "../lib/menu-repeat";   // v193 (Доп. 518): «Знаю?» — с днём отметки, App узнаёт о ней (повтор, сервер)   // v149 (Доп. 473): «Наоборот», «Гость спрашивает», «Пищевая ценность» — след для советов
+import { srMark, writeSr, isFood } from "../lib/menu-repeat";   // v193 (Доп. 518): «Знаю?» — с днём отметки, App узнаёт о ней (повтор, сервер)   // v149 (Доп. 473): «Наоборот», «Гость спрашивает», «Пищевая ценность» — след для советов
 
 // ── Дополнение 161: Колода меню — та же механика, что у Колоды бармена ────────
 // Свайп 1:1 с продолжением движения, тап — переворот, поиск и разделы за лупой,
@@ -26,7 +26,7 @@ import { srMark, writeSr } from "../lib/menu-repeat";   // v193 (Доп. 518): �
 const srKey = (restaurant) => "sa_menu_sr_" + (restaurant || "x");
 const loadSR = (restaurant) => { try { return JSON.parse(localStorage.getItem(srKey(restaurant)) || "{}"); } catch (e) { return {}; } };
 
-export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant, Head, DishPhoto, DishBack, glass, onLearned, startId, uk, onOpenCocktail, initialMode, onShareChat = null }) {
+export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant, Head, DishPhoto, DishBack, glass, onLearned, startId, uk, onOpenCocktail, initialMode, onShareChat = null, onAsk = null }) {
   const inGo = useGoToday(restaurant);   // v141 (Доп. 458): метка «гоу-лист» у позиций, которые смена советует сегодня
   const [reverse, setReverse] = React.useState(initialMode === "reverse"); // Доп. 210: «наоборот» — фото и состав без названия
   const [faqOpen, setFaqOpen] = React.useState(null);
@@ -222,6 +222,10 @@ export function MenuDeck({ T, a11y, gold = GOLD, green, red, dishes, restaurant,
                   <div style={{ ...labelStyle(13.5), color: gold, marginBottom: 4 }}>{d.cat || "Блюдо"}</div>
                   <div style={{ fontFamily: "Georgia, serif", fontSize: 18, color: text, marginBottom: 8 }}>{d.name}{d.stop ? <span style={{ color: red || "#B8352A", fontSize: 11, marginLeft: 8, letterSpacing: 1 }}>В СТОПЕ</span> : null}{!d.stop && inGo(d) ? <span data-go-badge="" style={{ color: gold, fontSize: 11, marginLeft: 8, letterSpacing: 1 }}>ГОУ-ЛИСТ</span> : null}</div>
                   {String(d.short || "").trim() && <div style={{ fontSize: 14, color: T.para?.color || text, lineHeight: 1.5, fontStyle: "italic", marginBottom: 8 }}>«{d.short.trim()}»</div>}
+                  {/* v247 (Доп. 573): кухне — «Спросить по блюду»: до трёх вопросов сотруднику прямо с раздачи (ui/menu-check.jsx);
+                      сразу под названием, чтобы не листать оборот */}
+                  {onAsk && isFood(d) ? <button type="button" className="sa-btn" data-lens-btn="soft" data-menu-ask={d.id} onClick={(e) => { e.stopPropagation(); vibrate("light"); onAsk(d); }}
+                    style={{ margin: "0 0 10px", padding: "8px 14px", borderRadius: 999, border: `1px solid ${gold}`, background: "transparent", color: text, fontFamily: "Georgia, serif", fontSize: 14, cursor: "pointer" }}>Спросить по блюду</button> : null}
                   <DishBack d={d} T={T} gold={gold} />
                   {/* Доп. 210: гость спрашивает — пузыри; мост к Колоде бармена по сочетанию */}
                   <div style={{ marginTop: 10 }}>

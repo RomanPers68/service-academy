@@ -167,10 +167,10 @@ describe("v59: личные ключи, обходы, словари", () => {
     expect(copies).toEqual([]);
   });
   it("должности и роли — из data/positions.js и data/roles.js; хостес больше нигде не «СПГ»", () => {
-    expect(POSITIONS.length).toBe(6);
+    expect(POSITIONS.length).toBe(8);   // v247 (Доп. 573): и кухня — шеф, су-шеф
     expect(POS_LABELS.senior).toBe("Руководящий состав");
     expect(POSITION_LABEL.owner).toBe("Владелец");
-    expect(positionLabel("chef")).toBe("Повар"); expect(positionLabel("x")).toBe("x"); expect(positionLabel(undefined)).toBe("");
+    expect(positionLabel("chef")).toBe("Шеф"); expect(positionLabel("sous_chef")).toBe("Су-шеф");   // v247: была «Повар» — теперь кухня expect(positionLabel("x")).toBe("x"); expect(positionLabel(undefined)).toBe("");
     expect(REPORT_POS).toBe(POSITION_LABEL);
     expect(ROLE_LABEL.spg).toBe("Хостес"); expect(roleLabel("bar")).toBe("Бар"); expect(ROLE_COLOR.seasonal).toBe("#7C9E87");
     expect(Object.keys(ROLE_LABEL).length).toBe(ROLES.length);

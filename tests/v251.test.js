@@ -43,8 +43,9 @@ describe("v251 · версия и журнал", () => {
     for (const w of ["Стили не свайпаются в стороны🥺 и такое ощущение, что исчезла функция добавить свой стиль", "Свой цвет я не могу свайпать. Только нажимать🤦‍♂️",
       "Когда ставлю фон. В чате ничего не меняется. Даже выбранный стиль кнопок не ставится", "WALL_CSS", "--sa-scene",
       "sa-hscroll", "sa-drag", "+ Мой стиль", "Проверки"]) expect(part, w).toContain(w);
-    expect(part).not.toContain("ЗАПОЛНИТЬ");
-    for (const line of part.split("\n")) expect(line.length, line).toBeLessThanOrEqual(120);
+    const end = part.indexOf("\n# Дополнение", 10), own = end > 0 ? part.slice(0, end) : part;   // v252: только своя запись
+    expect(own).not.toContain("ЗАПОЛНИТЬ");
+    for (const line of own.split("\n")) expect(line.length, line).toBeLessThanOrEqual(120);
   });
 });
 

@@ -185,7 +185,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain('data-appear-sheet="color"');
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(22);   // v239: 6 цветов + свой + готовые стили (v248: 15); v250: виды, углы и плотность — в своей шторке
+    expect((html.match(/role="radio"/g) || []).length).toBe(25);   // v239: 6 цветов + свой + готовые стили (v248: 15; v252: 18); v250: виды, углы и плотность — в своей шторке
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");
@@ -194,10 +194,10 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
   it("вид: «Линза» и «Классика», выбран текущий; меняется сразу", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const lens = R(h(AppearanceScreen, { T, a11y: true, look: "lens", onBack: () => {}, initialSheet: "look" }));   // v250: вид — в шторке «Вид»
-    expect(lens).toMatch(/data-look-opt="lens" data-on="1" role="radio" aria-checked="true" aria-label="Линза"/);
-    expect(lens).toMatch(/data-look-opt="now" role="radio" aria-checked="false" aria-label="Классика"/);
+    expect(lens).toMatch(/data-look-opt="lens" data-mat-tile="" data-on="1"[^>]*role="radio" aria-checked="true" aria-label="Линза"/);   // v252: живая карточка
+    expect(lens).toMatch(/data-look-opt="now" data-mat-tile=""[^>]*role="radio" aria-checked="false" aria-label="Классика"/);
     const now = R(h(AppearanceScreen, { T, a11y: false, look: "now", onBack: () => {}, initialSheet: "look" }));
-    expect(now).toMatch(/data-look-opt="now" data-on="1" role="radio" aria-checked="true"/);
+    expect(now).toMatch(/data-look-opt="now" data-mat-tile="" data-on="1"[^>]*role="radio" aria-checked="true"/);
     expect(now).toContain("Материал кнопок и карточек на всех экранах.");
     const src = rd("ui/appearance.jsx");
     // v244 (Доп. 570): «Применить» — lib/look-apply.js (то же, что у кисти): перезапуск с возвратом сюда

@@ -65,6 +65,7 @@ import { autoCfg, setAutoCfg, writeAutoLast, AUTO_EVENT, autoStatus, slotAt } fr
 import { AppearSheet, SHEET_KEY } from "./appear-sheet";   // v250 (Доп. 576): разделы — в шторке снизу
 import { useDragSort } from "./drag-sort";   // v250: инструменты и блоки главной — пальцем
 import { calmOn } from "../lib/motion.js";
+import { MATERIALS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -79,8 +80,12 @@ const LOOK_TEXT = {
   brass: { name: "Латунь", sub: "металл с отливом, гравировка" },
   neon: { name: "Неон", sub: "светящийся контур, как вывеска" },
   line: { name: "Контур", sub: "только тонкие линии и воздух" },
+  // v252 (Доп. 578): материалы — «Живые материалы»
+  marble: { name: "Мрамор", sub: "полированный камень с прожилками" },
+  wood: { name: "Дерево", sub: "тёплый орех, как барная стойка" },
+  velvet: { name: "Бархат", sub: "мягкий ворс в цвет акцента" },
 };
-const LOOK_ORDER = ["lens", "frost", "paper", "brass", "neon", "line", "now"];
+const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
@@ -110,6 +115,22 @@ html.sa-lens [data-size-thumb]{box-shadow:0 0 0 3.5px var(--lk-ring),inset 0 2px
 [data-appear-row]:active{opacity:.7}
 [data-cap-tool]:focus-visible,[data-block-handle]:focus-visible,[data-appear-row]:focus-visible{outline:2px solid rgba(232,201,131,0.85);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.sa-ap-sheet,.sa-ap-veil,.sa-ap-peek{animation:none}}
+/* v252 (Доп. 578): живые карточки материалов — блик проходит, свет плывёт, неон мерцает, линия бежит по контуру */
+.sa-mat{transition:transform .15s ease}
+.sa-mat:active{transform:scale(.98)}
+.sa-mat:focus-visible{outline:2px solid rgba(232,201,131,0.85)!important;outline-offset:2px!important}
+.sa-mat-fx{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0}
+.sa-mat-fx[data-fx="sweep"]{transform:translateX(-120%)}
+[data-mat-live] > .sa-mat-fx[data-fx="sweep"]{animation:saMatSweep var(--dur,7s) ease-in-out var(--d,0s) infinite}
+[data-mat-live] > .sa-mat-fx[data-fx="drift"]{animation:saMatDrift var(--dur,10s) ease-in-out var(--d,0s) infinite alternate}
+[data-mat-live] > .sa-mat-fx[data-fx="flicker"]{animation:saMatFlicker 6s linear var(--d,0s) infinite}
+[data-mat-live] > .sa-mat-fx[data-fx="trace"]{animation:saMatTrace 4.5s linear var(--d,0s) infinite}
+@keyframes saMatSweep{0%,58%{transform:translateX(-120%)}84%,100%{transform:translateX(120%)}}
+@keyframes saMatDrift{from{transform:translate(-14%,-10%)}to{transform:translate(24%,16%)}}
+@keyframes saMatFlicker{0%,68%,71%,74%,100%{opacity:1}69.5%{opacity:.25}72.5%{opacity:.45}}
+@keyframes saMatTrace{from{background-position:-60% 0}to{background-position:160% 0}}
+@media (prefers-reduced-motion:reduce){.sa-mat-fx{animation:none!important}}
+html.sa-corner-strict [data-mat-tile]{border-radius:6px!important}
 html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)!important}
 html.sa-lens [data-appear-tile][data-on="1"]{background:radial-gradient(120% 160% at 50% 0%,rgba(232,201,131,0.24),rgba(200,169,110,0.11) 62%)!important;
   box-shadow:inset 0 0 0 1px rgba(232,201,131,0.68),inset 0 0 14px var(--lk-glow),inset 0 1.5px 0 var(--lk-hl),0 3px 10px rgba(0,0,0,0.25)!important}
@@ -272,7 +293,10 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const hl = light ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.18)";
   // стекло «Линзы»: свет слева сверху, ободок и тонкое кольцо; «Классика» — плоский ободок
   const gapC = light ? "#EDE4D0" : bgs.b;   // цвет щели между двумя кольцами бумаги
-  const glass = (ring = true) => (look === "frost"
+  const mat = MATERIALS.includes(look) ? { card: matCard(look, light, acc), disc: matDisc(look, light, acc) } : null;   // v252
+  const glass = (ring = true) => (mat
+    ? { background: mat.disc.bg, boxShadow: `inset 0 0 0 1px ${mat.disc.rim}, inset 0 1.5px 0 ${mat.disc.hl}` + (ring ? `, 0 0 0 3px ${mat.disc.ring}` : "") }
+    : look === "frost"
     ? { background: light ? "rgba(255,255,255,0.72)" : "rgba(255,250,240,0.11)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.25) : "rgba(255,250,240,0.26)"}` + (ring ? `, 0 0 0 3px ${light ? rgba(acc, 0.1) : "rgba(255,250,240,0.1)"}` : "") }
     : look === "paper"
     ? { background: rgba(acc, 0.06), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.55)}` + (ring ? `, 0 0 0 2px ${gapC}, 0 0 0 3px ${rgba(acc, 0.45)}` : "") }
@@ -287,7 +311,8 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.5)}, inset 0 1.5px 0 ${hl}` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.15)}` : "") }
     : { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.62)}` });
   // карточка «Следующий шаг» в примерке — по виду
-  const cardLook = look === "frost" ? { background: light ? "rgba(255,255,255,0.55)" : "rgba(255,250,240,0.06)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.2) : "rgba(255,250,240,0.14)"}, 0 4px 12px rgba(0,0,0,${light ? 0.08 : 0.3})` }
+  const cardLook = mat ? { background: mat.card.bg, boxShadow: (mat.card.edge === "transparent" ? "" : `inset 0 0 0 1px ${mat.card.edge}, `) + mat.card.shadow }
+    : look === "frost" ? { background: light ? "rgba(255,255,255,0.55)" : "rgba(255,250,240,0.06)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.2) : "rgba(255,250,240,0.14)"}, 0 4px 12px rgba(0,0,0,${light ? 0.08 : 0.3})` }
     : look === "paper" ? { background: light ? "#FBF6EA" : rgba(acc, 0.05), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.4)}, inset 0 0 0 4px ${light ? "#FBF6EA" : bgs.a}, inset 0 0 0 5px ${rgba(rim, 0.28)}` }
     : look === "brass" ? { background: rgba(acc, 0.08), boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.5)}, inset 0 1.5px 0 rgba(255,244,214,0.4), 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
     : look === "neon" ? { background: light ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.22)", boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.6)}, 0 0 12px ${rgba(acc, 0.22)}` }
@@ -792,24 +817,15 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
       ) : null}
     </div>);
 
+  let calmNow = !!calm; try { calmNow = calmNow || calmOn(); } catch (e) {}   // v252: живые карточки материалов — неподвижны в спокойном режиме
   const secLook = () => (
     <div data-appear="look">
-      <div role="radiogroup" aria-label="Вид приложения" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 8, marginTop: 10 }}>
-        {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v) => {
-          const on = v === look;
-          const pick = () => pickLook(v);
-          return (
-            <div key={v} data-look-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name} data-appear-tile=""
-              tabIndex={0} onClick={pick} onKeyDown={onActivate(pick).onKeyDown}
-              style={{ ...optBase, flexDirection: "row", gap: 10, padding: "11px 10px", alignItems: "center", textAlign: "left", ...tile(on, gold) }}>
-              <LookGlyph kind={v} gold={gold} light={light} />
-              <span style={{ minWidth: 0 }}>
-                <span style={{ display: "block", fontSize: tsize(14, 15), color: on ? T.modTitle.color : T.modSub.color }}>{LOOK_TEXT[v].name}</span>
-                <span style={{ display: "block", fontSize: tsize(12, 13), color: T.modSub.color, marginTop: 2, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
-              </span>
-            </div>
-          );
-        })}
+      {/* v252 (Доп. 578): материалы живыми карточками — каждая сама из своего материала, со своим движением (блик,
+          отлив, свечение); выбираешь глазами. В спокойном режиме и при «уменьшить движение» — неподвижны */}
+      <div role="radiogroup" aria-label="Вид приложения" data-mat-grid="" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 9, marginTop: 10 }}>
+        {LOOK_ORDER.filter((v) => LOOKS.includes(v)).map((v, i) => (
+          <MatTile key={v} v={v} on={v === look} light={light} acc={gold} live={!calmNow} idx={i} onPick={() => pickLook(v)}
+            ink={T.modTitle.color} sub={T.modSub.color} />))}
       </div>
       {/* v243: две строки к виду — углы и плотность, сразу */}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 14 }}>
@@ -1300,6 +1316,66 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   );
 }
 
+/**
+ * v252 (Доп. 578): поверхность живой карточки вида — сама карточка из материала вида: { bg, edge, shadow, ink, sub, outline }.
+ * Мрамор, дерево, бархат — lib/materials.js; остальные — как их карточки на экранах (ui/look-skins.js), упрощённо.
+ */
+export function lookSurface(v, light, acc, ink, sub) {
+  if (MATERIALS.includes(v)) { const c = matCard(v, light, acc); return { bg: c.bg, edge: c.edge, shadow: c.shadow, ink: c.ink, sub: c.sub }; }
+  const deep = light ? pcss("0 4px 12px rgba(90,65,25,0.14)") : "0 6px 16px rgba(0,0,0,0.38)";
+  if (v === "lens") return { bg: `radial-gradient(120% 90% at 20% 0%, ${light ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.1)"}, transparent 60%), ${rgba(acc, light ? 0.12 : 0.1)}`,
+    edge: rgba(acc, 0.45), shadow: `inset 0 1.5px 0 ${light ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.14)"}, ${deep}`, ink, sub };
+  if (v === "frost") return { bg: light ? "linear-gradient(180deg,rgba(255,255,255,0.7),rgba(255,255,255,0.35))" : "linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.03))",
+    edge: light ? "rgba(255,255,255,0.9)" : "rgba(255,250,240,0.18)", shadow: deep, ink, sub };
+  if (v === "paper") return { bg: light ? "#FBF6EA" : rgba(acc, 0.07), edge: rgba(acc, 0.45), shadow: light ? pcss("0 1px 3px rgba(120,85,25,0.18)") : "0 1px 2px rgba(0,0,0,0.45)", ink, sub,
+    outline: `1px solid ${rgba(acc, 0.32)}` };
+  if (v === "brass") return { bg: `linear-gradient(160deg, ${rgba(acc, light ? 0.3 : 0.24)}, ${rgba(acc, 0.06)} 45%, ${rgba(acc, light ? 0.26 : 0.18)})`,
+    edge: rgba(acc, 0.62), shadow: `inset 0 2px 0 ${light ? "rgba(255,255,255,0.9)" : pcolor("rgba(255,236,190,0.22)")}, inset 0 -2px 0 rgba(0,0,0,${light ? 0.1 : 0.25}), ${deep}`, ink, sub };
+  if (v === "neon") return { bg: light ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.4)", edge: rgba(acc, 0.85),
+    shadow: `0 0 12px ${rgba(acc, 0.3)}, inset 0 0 12px ${rgba(acc, 0.08)}`, ink, sub };
+  if (v === "line") return { bg: "transparent", edge: rgba(acc, 0.45), shadow: "none", ink, sub };
+  return { bg: light ? "rgba(255,255,255,0.6)" : "rgba(255,255,255,0.04)", edge: light ? "rgba(60,45,20,0.14)" : "rgba(255,255,255,0.1)", shadow: "none", ink, sub };   // Классика
+}
+
+// движение карточки: блик (линза, латунь, мрамор), мягкий свет (стекло, бумага, дерево, бархат), мерцание (неон),
+// бегущая по контуру линия (контур); у «Классики» — без движения
+const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", neon: "flicker", line: "trace" };
+function fxStyle(v, light, acc) {
+  const k = FX[v];
+  if (k === "sweep") { const a = v === "brass" ? (light ? 0.75 : 0.36) : v === "marble" ? (light ? 0.6 : 0.14) : (light ? 0.7 : 0.18);
+    return { background: `linear-gradient(105deg, transparent 36%, rgba(255,255,255,${a}) 50%, transparent 64%)`, "--dur": v === "brass" ? "5.5s" : v === "marble" ? "8s" : "7s" }; }
+  if (k === "drift") { const c = v === "wood" ? "rgba(255,214,150," : v === "velvet" ? "rgba(255,236,206," : "rgba(255,250,240,";
+    const a = light ? 0.55 : v === "wood" ? 0.16 : v === "velvet" ? 0.14 : 0.1;
+    return { background: `radial-gradient(55% 75% at 25% 20%, ${c}${a}), transparent 70%)`, "--dur": v === "velvet" ? "8s" : "10s" }; }
+  if (k === "flicker") return { boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.95)}, inset 0 0 14px ${rgba(acc, 0.28)}, 0 0 10px ${rgba(acc, 0.4)}` };
+  if (k === "trace") return { background: `linear-gradient(90deg, transparent, ${rgba(acc, 0.95)}, transparent) no-repeat`, backgroundSize: "36% 1.5px", backgroundPosition: "-60% 0" };
+  return null;
+}
+
+/** Живая карточка вида (раздел «Вид»): сама из материала, со своим движением; выбранная — с кольцом и галочкой. */
+function MatTile({ v, on, light, acc, live, idx, onPick, ink, sub }) {
+  const sf = lookSurface(v, light, acc, ink, sub), fx = fxStyle(v, light, acc);
+  const ring = on ? `, 0 0 0 2px ${rgba(acc, 0.9)}` : "";
+  return (
+    <div data-look-opt={v} data-mat-tile="" data-on={on ? "1" : undefined} data-mat-live={live && fx ? "" : undefined} role="radio" aria-checked={on} aria-label={LOOK_TEXT[v].name}
+      tabIndex={0} onClick={() => { vibrate("light"); onPick(); }} onKeyDown={onActivate(onPick).onKeyDown} className="sa-mat"
+      style={{ position: "relative", overflow: "hidden", isolation: "isolate", borderRadius: 16, minHeight: 88, padding: "12px 12px 11px", boxSizing: "border-box", cursor: "pointer",
+        display: "flex", flexDirection: "column", gap: 8, textAlign: "left", background: sf.bg,
+        boxShadow: (sf.edge === "transparent" ? "" : `inset 0 0 0 1px ${sf.edge}, `) + sf.shadow + ring,
+        outline: sf.outline, outlineOffset: sf.outline ? -5 : undefined }}>
+      {fx ? <span className="sa-mat-fx" data-fx={FX[v]} aria-hidden="true" style={{ "--d": (idx * 0.9).toFixed(1) + "s", ...fx }} /> : null}
+      <span style={{ display: "flex", alignItems: "center", gap: 9, position: "relative" }}>
+        <LookGlyph kind={v} gold={acc} light={light} />
+        <span style={{ fontSize: tsize(14.5, 15.5), color: sf.ink, lineHeight: 1.2, minWidth: 0 }}>{LOOK_TEXT[v].name}</span>
+      </span>
+      <span style={{ position: "relative", fontSize: tsize(12, 13), color: sf.sub, lineHeight: 1.3 }}>{LOOK_TEXT[v].sub}</span>
+      {on ? <span data-mat-check="" aria-hidden="true" style={{ position: "absolute", top: 8, right: 8, width: 18, height: 18, borderRadius: "50%", background: rgba(acc, 0.95),
+        display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2L8 3" fill="none" stroke={light ? "#FFF8EC" : "#1A1206"} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </span> : null}
+    </div>);
+}
+
 /** Значок вида: «Линза» — стеклянный кружок с ободком и кольцом, «Классика» — плоский кружок с рамкой. */
 function LookGlyph({ kind, gold, light }) {
   const s = 30, base = { position: "relative", width: s, height: s, borderRadius: "50%", flexShrink: 0, boxSizing: "border-box" };
@@ -1320,5 +1396,8 @@ function LookGlyph({ kind, gold, light }) {
   if (kind === "neon") return <span aria-hidden="true" style={{ ...base, background: light ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.35)",
     boxShadow: `inset 0 0 0 1.5px ${rgba(gold, 0.95)}, inset 0 0 8px ${rgba(gold, 0.35)}, 0 0 10px ${rgba(gold, 0.55)}` }} />;
   if (kind === "line") return <span aria-hidden="true" style={{ ...base, border: "1px solid " + rgba(gold, 0.75) }} />;
+  // v252: мрамор, дерево, бархат — кружок из материала (lib/materials.js)
+  if (MATERIALS.includes(kind)) { const d = matDisc(kind, light, gold);
+    return <span aria-hidden="true" style={{ ...base, background: d.bg, boxShadow: `inset 0 0 0 1px ${d.rim}, inset 0 1.5px 0 ${d.hl}, 0 2px 5px rgba(0,0,0,${light ? 0.12 : 0.35})` }}>{ring(d.ring)}</span>; }
   return <span aria-hidden="true" style={{ width: s, height: s, borderRadius: "50%", flexShrink: 0, border: "1.5px solid " + rgba(gold, 0.7), boxSizing: "border-box" }} />;
 }

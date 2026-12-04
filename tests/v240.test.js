@@ -202,7 +202,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     expect(html).toContain('data-set="calm" role="switch" aria-checked="true" aria-label="Спокойный режим"');
     expect(html).toContain('data-lens-switch="on"');
     expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="huge" data-fit-look="lens" data-fit-bg="graphite"/);
-    expect((html.match(/data-style="/g) || []).length).toBe(15);   // v244: «Полночь», «Бистро», «Вывеска»; v248: «Терраса», «Модерн», «Сканди»
+    expect((html.match(/data-style="/g) || []).length).toBe(18);   // v244: «Полночь», «Бистро», «Вывеска»; v248: «Терраса», «Модерн», «Сканди»; v252: «Галерея», «Камин», «Театр»
     // светлая тема: фон запоминается до тёмной
     const lt = R(h(AppearanceScreen, { ...props, a11y: true, initialSheet: "font" }));
     expect(lt).toContain("Фон виден в тёмной теме.");

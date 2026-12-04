@@ -17,7 +17,8 @@ const { PALETTES, remapRgb } = await import(join(process.cwd(), ROOT, "lib/palet
 const PROBE = PALETTES.filter((p) => p.hue != null);
 
 // файлы целиком мимо: сам движок, бутылки, цвета треков; печать, PDF и картинки для отправки — в фирменном золоте
-const SKIP_FILES = new Set(["lib/palette.js", "lib/bottle-art.js", "lib/tracks.js"]);
+// v252: и материалы (lib/materials.js) — мрамор и дерево своих природных цветов, бархат считает тона от акцента сам
+const SKIP_FILES = new Set(["lib/palette.js", "lib/bottle-art.js", "lib/tracks.js", "lib/materials.js"]);
 const SKIP_RE = /(print|pdf|-image)\.(js|jsx)$/;
 const isColor = (r, g, b) => PROBE.some((p) => remapRgb(r, g, b, p));
 const RE = /#([0-9A-Fa-f]{6})(?:[0-9A-Fa-f]{2})?\b|rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*[\d.]+\s*)?\)/g;

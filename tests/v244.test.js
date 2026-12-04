@@ -45,7 +45,8 @@ describe("v244 · версия и журнал", () => {
 
 describe("v244 · готовые стили и поля (lib/appearance.js)", () => {
   it("двенадцать стилей: «Полночь» — чёрный фон и «Матовое стекло»; «Бистро» и «Вывеска» — виды v243", () => {
-    expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно", "Полночь", "Бистро", "Вывеска", "Терраса", "Модерн", "Сканди"]);   // v248: и ещё три
+    expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно", "Полночь", "Бистро", "Вывеска", "Терраса", "Модерн", "Сканди",
+      "Галерея", "Камин", "Театр"]);   // v252   // v248: и ещё три
     expect(A.STYLES.find((s) => s.id === "midnight")).toEqual({ id: "midnight", name: "Полночь", theme: "dark", palette: "gold", look: "frost", bg: "black" });   // v248: текст стиль не трогает
     expect(A.STYLES.find((s) => s.id === "bistro")).toMatchObject({ theme: "light", look: "paper", palette: "copper" });
     expect(A.STYLES.find((s) => s.id === "sign")).toMatchObject({ theme: "dark", look: "neon", palette: "rose", bg: "black" });

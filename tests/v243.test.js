@@ -37,7 +37,7 @@ describe("v243 · версия и журнал", () => {
 
 describe("v243 · виды (lib/home-look.js)", () => {
   it("семь видов: пять — поверх «Линзы» (класс sa-lens остаётся, сверху — sa-lk-<вид>); «Классика» — без линз", () => {
-    expect(HL.SKINS).toEqual(["frost", "paper", "brass", "neon", "line"]);
+    expect(HL.SKINS).toEqual(["frost", "paper", "brass", "neon", "line", "marble", "wood", "velvet"]);   // v252: и материалы
     expect(HL.LOOKS).toEqual(["now", "lens", ...HL.SKINS]);
     for (const v of HL.SKINS) { expect(HL.lensOn(v), v).toBe(true); expect(HL.skinClass(v)).toBe("sa-lk-" + v); expect(HL.lookClass(v)).toBe(" sa-look sa-look-lens"); }
     expect([HL.lensOn("lens"), HL.lensOn("now"), HL.skinClass("lens"), HL.skinClass("now")]).toEqual([true, false, null, null]);
@@ -103,7 +103,7 @@ describe("v243 · «Внешний вид»: семь видов, «Углы», 
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, { T, a11y: false, look: "neon", onBack: () => {}, initialSheet: "look" }));   // v250: в шторке «Вид»
     for (const v of HL.LOOKS) expect(html, v).toContain('data-look-opt="' + v + '"');
-    expect(html).toContain('data-look-opt="neon" data-on="1" role="radio" aria-checked="true" aria-label="Неон"');
+    expect(html).toMatch(/data-look-opt="neon" data-mat-tile="" data-on="1"[^>]*role="radio" aria-checked="true" aria-label="Неон"/);   // v252: живая карточка
     for (const w of ["Матовое стекло", "Бумага", "Латунь", "Контур", "светящийся контур, как вывеска"]) expect(html, w).toContain(w);
     expect(html).toContain('data-ql-seg="Углы"');
     expect(html).toContain('data-ql-seg="Плотность"');

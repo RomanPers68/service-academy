@@ -1,5 +1,5 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS } from "./lib/backdrop.js";
+import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS, bglassLight, SKIN_GLASS_LIGHT } from "./lib/backdrop.js";
 import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
@@ -2938,6 +2938,9 @@ function ServiceAcademy() {
     }
     if (!a11y && SKIN_GLASS[look]) {   // v250: золотое стекло карточек — стеклом вида (как у карточек data-lens-card)
       for (const k of ["modCard", "lessCard", "roleCard"]) if (t[k]) t = { ...t, [k]: { ...t[k], background: bglass(t[k].background, look, true) } };
+    }
+    if (a11y && SKIN_GLASS_LIGHT[look]) {   // v252: мрамор, дерево, бархат — и в светлой теме
+      for (const k of ["modCard", "lessCard", "roleCard"]) if (t[k]) t = { ...t, [k]: { ...t[k], background: bglassLight(t[k].background, look) } };
     }
     if (a11y && lbgMode !== "cream") t = { ...t, app: { ...t.app, background: lightSceneOf(lbgMode) } };   // v246: фон светлой темы
     if (wallVisible) t = { ...t, app: { ...t.app, background: "transparent" } };   // v246: картинка — в сцене под корнем

@@ -29,9 +29,11 @@ describe("v223 · правило на сайте (vercel.json)", () => {
     const v = JSON.parse(rd("vercel.json"));
     expect(v.rewrites[0]).toEqual({ source: "/sb/:path*", destination: SB + "/:path*" });
     // v225 (Доп. 551): и пути хранилища — сайт сам отдаёт фото по пути из базы (/storage/v1/object/public/…)
-    expect(v.rewrites).toEqual([{ source: "/sb/:path*", destination: SB + "/:path*" }, { source: "/storage/v1/object/public/:path*", destination: SB + "/storage/v1/object/public/:path*" }]);
+    // v245 (Доп. 571): и скрипт Telegram — /tg/telegram-web-app.js → telegram.org, сутки в кэше браузера
+    expect(v.rewrites).toEqual([{ source: "/sb/:path*", destination: SB + "/:path*" }, { source: "/storage/v1/object/public/:path*", destination: SB + "/storage/v1/object/public/:path*" },
+      { source: "/tg/telegram-web-app.js", destination: "https://telegram.org/js/telegram-web-app.js" }]);
     expect(v.headers.map((h) => h.source)).toEqual(["/.well-known/assetlinks.json", "/(.*)", "/sb/((?!storage/v1/object/public/).*)",
-      "/sb/storage/v1/object/public/(.*)", "/storage/v1/object/public/(.*)", "/assets/(.*)", "/menu/(.*)", "/reference/(.*)", "/video/(.*)", "/icons/(.*)"]);
+      "/sb/storage/v1/object/public/(.*)", "/storage/v1/object/public/(.*)", "/tg/(.*)", "/assets/(.*)", "/menu/(.*)", "/reference/(.*)", "/video/(.*)", "/icons/(.*)"]);
   });
   it("ответы базы на сайте не кэшируются; фото из хранилища — на сутки, как /menu", () => {
     const v = JSON.parse(rd("vercel.json"));

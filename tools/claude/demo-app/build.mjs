@@ -50,7 +50,7 @@ await esbuild.build({
   platform: "browser", target: "es2020", minify: true, sourcemap: false, logLevel: "warning", plugins: [demoPlugin],
 });
 let html = readFileSync(SRC + "/index.html", "utf8");
-html = html.replace(/<script src="https:\/\/telegram\.org[^<]*<\/script>/, "")
+html = html.replace(/<script src="[^"]*telegram-web-app\.js"><\/script>/, "")   // v245: скрипт Telegram теперь /tg/… — убираем и его
   .replace(/<link rel="(preconnect|dns-prefetch|manifest|apple-touch-icon)"[^>]*>\s*/g, "")
   .replace(/<title>[^<]*<\/title>/, "<title>Service Academy · демо</title>")
   .replace(/url\(\/assets\//g, "url(assets/")

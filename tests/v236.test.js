@@ -179,27 +179,30 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
   const T = { screen: {}, lessHead: {}, backBtn2: {}, lessHeadTitle: {}, modCard: {}, modTitle: { color: "#EFE4C8" }, modSub: { color: "#9C8760" }, modArrow: {}, para: {} };
   it("шесть цветов кружками, выбран текущий, образец; «Применить» — только когда выбран другой", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
+    // v250 (Доп. 576): цвет — в шторке раздела «Цвет» (строка списка; initialSheet — открыть её сразу)
+    const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {}, initialSheet: "color" }));
     expect(html).toContain("Внешний вид");
+    expect(html).toContain('data-appear-sheet="color"');
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(33);   // v239: 6 цветов + свой + готовые стили (v240: 9; v244: 12; v248: 15) + виды (v243: 7) + углы и плотность (v243: 2 + 2)
+    expect((html.match(/role="radio"/g) || []).length).toBe(22);   // v239: 6 цветов + свой + готовые стили (v248: 15); v250: виды, углы и плотность — в своей шторке
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");
-    expect(html).toContain("Медали, треки, вино и смены в графике остаются своими.");
+    expect(html).toContain("Медали, треки и вино остаются своими.");   // v250: короче, в шапке шторки
   });
   it("вид: «Линза» и «Классика», выбран текущий; меняется сразу", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const lens = R(h(AppearanceScreen, { T, a11y: true, look: "lens", onBack: () => {} }));
+    const lens = R(h(AppearanceScreen, { T, a11y: true, look: "lens", onBack: () => {}, initialSheet: "look" }));   // v250: вид — в шторке «Вид»
     expect(lens).toMatch(/data-look-opt="lens" data-on="1" role="radio" aria-checked="true" aria-label="Линза"/);
     expect(lens).toMatch(/data-look-opt="now" role="radio" aria-checked="false" aria-label="Классика"/);
-    const now = R(h(AppearanceScreen, { T, a11y: false, look: "now", onBack: () => {} }));
+    const now = R(h(AppearanceScreen, { T, a11y: false, look: "now", onBack: () => {}, initialSheet: "look" }));
     expect(now).toMatch(/data-look-opt="now" data-on="1" role="radio" aria-checked="true"/);
-    expect(now).toContain("Меняется сразу, на всех экранах.");
+    expect(now).toContain("Материал кнопок и карточек на всех экранах.");
     const src = rd("ui/appearance.jsx");
     // v244 (Доп. 570): «Применить» — lib/look-apply.js (то же, что у кисти): перезапуск с возвратом сюда
     expect(src).toContain('applyLook(current, to, { setTheme, also: () => setDraft(null), reopen: "appearance" });');
+    expect(src).toContain('try { if (sheet && needsRestart(current, draft)) sessionStorage.setItem(SHEET_KEY, sheet); } catch (e) {}');   // v250: и та же шторка
     const la = rd("lib/look-apply.js");
     expect(la).toContain("try { if (reopen) sessionStorage.setItem(REOPEN_KEY, reopen); if (toast) sessionStorage.setItem(LOOK_TOAST_KEY, toast); } catch (e) {}");
     expect(la).toContain("if (p && p.id === CUSTOM_ID) setPalette(CUSTOM_ID, { spec: p }); else setPalette(p ? p.id : null);");   // v239: и свой цвет

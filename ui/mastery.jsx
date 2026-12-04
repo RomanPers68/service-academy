@@ -16,6 +16,7 @@ import { vibrate } from "../lib/utils";
 import { useHintOnce, HintBubble } from "./widgets";
 import { hintsFor } from "../data/hints";
 import { masterImage, masterShareText, masterDate, MASTER_PARTS } from "../lib/master-image";
+import { bsurf, bglass } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида
 
 const SERIF = "'Piazzolla',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
@@ -63,7 +64,7 @@ const ShareIc = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none
 const card = (a11y, rich) => ({
   borderRadius: 18, padding: "14px 14px", marginBottom: 12, boxSizing: "border-box",
   background: rich ? (a11y ? pcss("linear-gradient(180deg,rgba(236,214,166,0.55),rgba(250,242,222,0.75))") : pcss("linear-gradient(180deg,rgba(214,178,102,0.17),rgba(214,178,102,0.05))"))
-    : a11y ? "rgba(250,242,222,0.62)" : pcolor("rgba(226,186,116,0.07)"),
+    : a11y ? "rgba(250,242,222,0.62)" : bglass(pcolor("rgba(226,186,116,0.07)")),   // v250: стекло вида; награда (rich) — золотая
   border: "1px solid " + (rich ? (a11y ? pcolor("rgba(150,112,40,0.42)") : pcolor("rgba(214,178,102,0.4)")) : a11y ? pcolor("rgba(139,106,48,0.30)") : "rgba(255,255,255,0.12)"),
   borderTop: "1px solid " + (rich ? (a11y ? pcolor("rgba(175,135,50,0.58)") : pcolor("rgba(226,190,120,0.46)")) : a11y ? pcolor("rgba(139,106,48,0.30)") : "rgba(255,255,255,0.16)"),
   boxShadow: a11y ? pcss("inset 0 0 22px rgba(255,255,255,0.55), inset 0 1px 0 rgba(255,255,255,0.9), 0 4px 14px rgba(120,85,25,0.12)")
@@ -441,10 +442,10 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
   const nextLine = fam.tier >= 3 || fam.next == null ? "Высшая ступень" : "До " + TIERS_OF[fam.tier + 1] + " ещё " + fam.left + " " + plural(fam.left, unit[0], unit[1], unit[2]);
   const T3 = ["Бронза", "Серебро", "Золото"];
   return (
-    <div className="ms-sheet-wrap" onClick={onClose} style={{ background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)" }}>
+    <div className="ms-sheet-wrap" onClick={onClose} style={{ background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)") }}>
       <div className="ms-sheet" role="dialog" aria-modal="true" aria-label={fam.title} data-ms-sheet={fam.id} onClick={(e) => e.stopPropagation()}
-        style={{ backgroundColor: a11y ? "#F6EEDC" : "#1E170C",
-          backgroundImage: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(247,239,222,0.99))" : "linear-gradient(180deg,rgba(46,35,18,0.98),rgba(28,21,10,0.98))",
+        style={{ backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"),
+          backgroundImage: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(247,239,222,0.99))" : bsurf("linear-gradient(180deg,rgba(46,35,18,0.98),rgba(28,21,10,0.98))"),
           border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.24)") : pcolor("rgba(214,178,102,0.2)")), borderTop: "1px solid " + (a11y ? "#fff" : pcolor("rgba(215,170,68,0.55)")), borderBottom: 0,
           boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 -10px 36px rgba(120,85,25,0.18)") : pcss("inset 0 1px 0 rgba(255,236,190,0.16), 0 -12px 44px rgba(0,0,0,0.45)"), fontFamily: BODY }}>
         <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, margin: "0 auto 10px", background: c.line }} />
@@ -558,10 +559,10 @@ function MasterCertificate({ a11y, profile, role, state, earned, shareUrl, onClo
     : { text: "#FFF6E2", sub: "rgba(243,233,210,0.8)", gold: pcolor("#E8C56A"), frame: pcolor("rgba(232,197,106,0.62)"), inner: pcolor("rgba(232,197,106,0.3)") };
   const el = (
     <div className="ms-cert-wrap" role="dialog" aria-modal="true" aria-label="Сертификат мастера" data-ms-cert=""
-      style={{ background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F3DEA8 0%,#EFE6D2 64%)") : "radial-gradient(120% 70% at 50% 0%,#3E2C12 0%,#120D06 70%)" }}>
+      style={{ background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F3DEA8 0%,#EFE6D2 64%)") : bsurf("radial-gradient(120% 70% at 50% 0%,#3E2C12 0%,#120D06 70%)") }}>
       <div className="ms-cert-col">
         <div style={{ borderRadius: 22, padding: 7, border: "1.5px solid " + ink.frame,
-          background: a11y ? "linear-gradient(160deg,#FCF6E6 0%,#F2E3C1 100%)" : "linear-gradient(160deg,#3B2B13 0%,#1F170B 55%,#170F07 100%)",
+          background: a11y ? "linear-gradient(160deg,#FCF6E6 0%,#F2E3C1 100%)" : bsurf("linear-gradient(160deg,#3B2B13 0%,#1F170B 55%,#170F07 100%)"),
           boxShadow: a11y ? pcss("0 16px 40px rgba(90,66,20,0.25), inset 0 1px 0 #fff") : pcss("0 18px 50px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,236,190,0.15)") }}>
           <div style={{ borderRadius: 16, border: "1px solid " + ink.inner, padding: "20px 14px 18px", textAlign: "center", fontFamily: BODY }}>
             {/* v73 (Доп. 386): знак, как на логотипе — прописные с засечками вразрядку (без ✦ по краям и без моноширинного) */}

@@ -98,7 +98,7 @@ describe("v242 · кружки палитры — линзы", () => {
   it("в тёмной и в светлой: у каждой палитры — линза, у выбранной — «on»; кольцо и блик", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     for (const a11y of [false, true]) {
-      const html = R(h(AppearanceScreen, { T, a11y, look: "lens", onBack: () => {} }));
+      const html = R(h(AppearanceScreen, { T, a11y, look: "lens", onBack: () => {}, initialSheet: "color" }));   // v250: в шторке «Цвет»
       expect((html.match(/data-swatch-lens="/g) || []).length, String(a11y)).toBeGreaterThanOrEqual(7);
       expect(html).toContain('data-swatch-lens="on"');
     }

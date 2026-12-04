@@ -19,7 +19,7 @@
 // v181 (Доп. 506): между соседними столами проход (рисунок стола чуть меньше клетки); по фото — второй проход: стулья
 // у каждого стола крупно.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
-import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { surf, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -334,7 +334,7 @@ export function TableSheet({ a11y, c = C(a11y), t, zoneName = "", row, staff, sh
   const min = isBusy(row) ? minutesSince(row.since, now) : 0;
   const seatsW = (ts) => { const n = ts.reduce((a, q) => a + (Number(q.seats) || 0), 0); return n + " " + pl(n, "место", "места", "мест"); };
   return portal(
-    <div className="sa-layer" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: "Georgia, serif" }}>
+    <div className="sa-layer" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)"), display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: "Georgia, serif" }}>
       <div data-table-sheet={t.id} role="dialog" aria-modal="true" aria-label={"Стол " + t.n} onClick={(e) => e.stopPropagation()}
         style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", padding: "16px 18px calc(18px + env(safe-area-inset-bottom, 0px))",
           borderRadius: "22px 22px 0 0", background: a11y ? "#F3EADA" : surf("sheet", "#1F170C"), borderTop: `1px solid ${c.line}`, boxShadow: "0 -10px 30px rgba(0,0,0,0.4)" }}>

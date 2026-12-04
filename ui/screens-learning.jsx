@@ -68,6 +68,7 @@ import { estMins, fmtMins } from "../lib/lesson-mins";   // v231 (Доп. 557)
 // модуль, грузится фоном. Пока не приехал (или без сети не загрузился) —
 // работает классический вид, ничего не ломается. v232 (Доп. 558): загрузчик — в ui/table-load.js (общий с App)
 import { loadTable, useTable, useTableModule, tableModNow } from "./table-load";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 export { loadTable, useTableModule };
 const TABLE_VIEW_KEY = "sa_table_view";   // "0" — классический вид практики
 const readTableView = () => { try { return localStorage.getItem(TABLE_VIEW_KEY) !== "0"; } catch (e) { return true; } };
@@ -983,7 +984,7 @@ export function HomeScreen({ role, modules = [], completed, quizDone = {}, progr
                 <span style={{ position:"absolute", bottom:-4, left:"50%", transform:"translateX(-50%)",
                   ...labelStyle(12.5), whiteSpace:"nowrap",
                   color:RC, padding:"1px 6px", borderRadius:999,
-                  background: a11y ? "#F7F0E0" : "#1A1409", border:`1px solid ${RC}66` }}>{kind}</span>
+                  background: a11y ? "#F7F0E0" : bsurf("#1A1409"), border:`1px solid ${RC}66` }}>{kind}</span>
               ) : null}
             </div>
             <div style={{ flex:1, minWidth:0 }}>
@@ -1145,7 +1146,7 @@ function TapAnchored({ x, y, T, children }) {
   const tail = {
     position: "absolute", width: 13, height: 13, left: pos.tailLeft, zIndex: 1,
     clipPath: "polygon(0 0, 100% 0, 0 100%)", // только остриё, без внутренней половины
-    background: a11y ? "rgba(255,252,244,0.85)" : "rgba(45,34,16,0.85)",
+    background: a11y ? "rgba(255,252,244,0.85)" : bsurf("rgba(45,34,16,0.85)"),
     border: `1px solid ${a11y ? pcolor("rgba(139,106,48,0.4)") : pcolor("rgba(200,169,110,0.35)")}`,
     borderRight: "none", borderBottom: "none",
     ...(pos.below
@@ -1432,8 +1433,8 @@ export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComple
         <div style={{ height:3, background: T.progBar?.background || "rgba(255,255,255,0.08)" }}><div style={{ height:3, width:`${cardMode ? Math.round(((cardIdx + 1) / cards.length) * 100) : scrollPct}%`, background:color, transition:"width 0.2s", borderRadius:3 }} /></div>
         {modeHint && (
           <div onClick={dismissModeHint} style={{ position: "absolute", top: 92, right: 10, zIndex: 30, maxWidth: 230, cursor: "pointer" }}>
-            <div style={{ position: "absolute", top: -5, right: 16, width: 10, height: 10, transform: "rotate(45deg)", background: "rgba(46,34,14,0.97)", borderLeft: `1px solid ${GOLD}66`, borderTop: `1px solid ${GOLD}66` }} />
-            <div style={{ background: "rgba(46,34,14,0.97)", border: `1px solid ${GOLD}66`, borderRadius: 12, padding: "9px 12px", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
+            <div style={{ position: "absolute", top: -5, right: 16, width: 10, height: 10, transform: "rotate(45deg)", background: bsurf("rgba(46,34,14,0.97)"), borderLeft: `1px solid ${GOLD}66`, borderTop: `1px solid ${GOLD}66` }} />
+            <div style={{ background: bsurf("rgba(46,34,14,0.97)"), border: `1px solid ${GOLD}66`, borderRadius: 12, padding: "9px 12px", boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
               <div style={{ color: GOLD, fontSize: 12.5, fontFamily: "Georgia, serif", lineHeight: 1.5 }}>Карточки ↔ лента</div>
               <div style={{ color: "#BDB09A", fontSize: 11, lineHeight: 1.5, marginTop: 2 }}>Эта кнопка меняет вид урока. Твой выбор запомнится.</div>
             </div>
@@ -1610,7 +1611,7 @@ export function LessonScreen({ lesson, color=pcolor("#C8A96E"), onBack, onComple
             style={{ position:"fixed", inset:0, background:"transparent", zIndex:999 }}>
             <TapAnchored x={termPopup.x} y={termPopup.y} T={T}>
             <div onClick={e => e.stopPropagation()}
-              style={{ background: T.termPopupBg || "rgba(20,14,6,0.45)", borderRadius:18, padding:"20px 20px 24px", width:"100%", boxSizing:"border-box",
+              style={{ background: T.termPopupBg || bsurf("rgba(20,14,6,0.45)"), borderRadius:18, padding:"20px 20px 24px", width:"100%", boxSizing:"border-box",
                 border:`1px solid ${color}55`, borderTop:`1px solid ${color}77`,
                 backdropFilter:"blur(6px)", WebkitBackdropFilter:"blur(6px)",
                 boxShadow:`inset 0 0 20px ${T.a11y ? "rgba(255,255,255,0.5)" : "rgba(255,248,230,0.07)"}, inset 0 1px 0 ${T.a11y ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.12)"}, 0 8px 32px rgba(0,0,0,0.4)` }}>

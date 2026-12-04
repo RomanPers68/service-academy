@@ -258,7 +258,7 @@ describe("v246 · фон светлой темы (lib/backdrop.js)", () => {
   it("слои со стилями в коде — светлая ветка через lsurf: график, брифинг, гоу-лист, «Сборка»", () => {
     for (const f of ["ui/schedule.jsx", "ui/briefing.jsx", "ui/golist.jsx", "ui/build.jsx"]) {
       const src = rd(f);
-      expect(src, f).toContain('import { surf, lsurf } from "../lib/backdrop.js";');
+      expect(src, f).toMatch(/import \{ surf, lsurf(, bsurf)? \} from "\.\.\/lib\/backdrop\.js";/);   // v250: и bsurf (плотные тёплые фоны)
       expect(src, f).toContain('lsurf("scene", ');
     }
   });
@@ -396,9 +396,10 @@ describe("v246 · экран «Внешний вид»", () => {
   const base = { T, look: "lens", bg: "warm", onA11y: () => {}, onBg: () => {}, onLbg: () => {}, onWall: () => {}, onWallPhoto: () => {}, onBack: () => {} };
   it("карточка «Картинка под стеклом»: шесть плиток со значками, выбранная отмечена, подпись выбранной", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { ...base, a11y: false, wall: "sea" }));
+    const html = R(h(AppearanceScreen, { ...base, a11y: false, wall: "sea", initialSheet: "wall" }));   // v250: в шторке «Картинка под стеклом»
     expect(html).toContain('data-appear="wall"');
     expect(html).toContain("Картинка под стеклом");
+    expect(R(h(AppearanceScreen, { ...base, a11y: false, wall: "sea" }))).toContain('data-appear-row="wall" aria-label="Картинка: Море"');   // строка списка
     expect(html).toContain('role="radiogroup" aria-label="Картинка под стеклом"');
     for (const v of W.WALLS) expect(html, v).toContain('data-wall-opt="' + v + '"');
     expect(html).toContain('data-wall-opt="sea" data-on="1"');
@@ -409,12 +410,12 @@ describe("v246 · экран «Внешний вид»", () => {
   });
   it("своё фото: нет на телефоне — «Выбрать фото» и пояснение; есть — «Другое фото», «Убрать фото», хранится только здесь", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const none = R(h(AppearanceScreen, { ...base, a11y: false, wall: "own", wallPhoto: null }));
+    const none = R(h(AppearanceScreen, { ...base, a11y: false, wall: "own", wallPhoto: null, initialSheet: "wall" }));
     expect(none).toContain('aria-label="Своё фото, выбрать фото"');
     expect(none).toContain("Выбрать фото");
     expect(none).toContain("Фото на этом телефоне нет: выбери его здесь.");
     expect(none).not.toContain("data-fit-wall");
-    const has = R(h(AppearanceScreen, { ...base, a11y: false, wall: "own", wallPhoto: PHOTO }));
+    const has = R(h(AppearanceScreen, { ...base, a11y: false, wall: "own", wallPhoto: PHOTO, initialSheet: "wall" }));
     expect(has).toContain('data-fit-wall="own"');
     expect(has).toContain("Другое фото");
     expect(has).toContain('data-wall-remove=""');
@@ -423,17 +424,17 @@ describe("v246 · экран «Внешний вид»", () => {
   });
   it("строка «Фон»: в светлой — сливки, белый, лён, серый; в тёмной — свои; у каждой темы свой фон", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const light = R(h(AppearanceScreen, { ...base, a11y: true, lbg: "linen" }));
+    const light = R(h(AppearanceScreen, { ...base, a11y: true, lbg: "linen", initialSheet: "font" }));   // v250: в шторке «Шрифт и фон»
     for (const w of ["Сливки", "Белый", "Лён", "Серый"]) expect(light, w).toContain(w);
     expect(light).toContain("У тёмной темы фон свой.");
     expect(light).toContain('data-fit-lbg="linen"');
     expect(light).not.toContain("Фон виден в тёмной теме.");
-    const dark = R(h(AppearanceScreen, { ...base, a11y: false }));
+    const dark = R(h(AppearanceScreen, { ...base, a11y: false, initialSheet: "font" }));
     expect(dark).toContain("Графит");
     expect(dark).toContain("У светлой темы фон свой.");
     expect(dark).not.toContain("Сливки");
     // без onLbg (старый вызов) — как было
-    const legacy = R(h(AppearanceScreen, { T, a11y: true, look: "lens", onA11y: () => {}, onBg: () => {}, onBack: () => {} }));
+    const legacy = R(h(AppearanceScreen, { T, a11y: true, look: "lens", onA11y: () => {}, onBg: () => {}, onBack: () => {}, initialSheet: "font" }));
     expect(legacy).toContain("Фон виден в тёмной теме.");
     expect(legacy).not.toContain('data-appear="wall"');
   });

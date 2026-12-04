@@ -42,6 +42,7 @@ import { ROLE_SVG } from "./icons";
 import { inkOf } from "../lib/tracks";
 import { vibrate } from "../lib/utils";
 import { GOLD, labelStyle } from "./tokens";
+import { bsurf, bglass } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида
 
 const ZAL = ["seasonal", "core", "manager", "service_manager"];   // ступени зала по порядку
 const GAP = 10;
@@ -271,7 +272,7 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
   const notchX = selIdx >= 0 ? centerOf(selIdx) : 0;
   const panel = ex ? (() => {
     const c = ex.open ? (a11y ? inkOf(ex.r.color, true) : ex.r.color) : "#8A8070";
-    const glass = a11y ? "rgba(246,238,220,0.72)" : pcolor("rgba(200,169,110,0.08)");
+    const glass = a11y ? "rgba(246,238,220,0.72)" : bglass(pcolor("rgba(200,169,110,0.08)"));   // v250: у «Матового стекла», «Неона», «Контура» — их стекло
     const notchPct = rowW ? Math.round((notchX / rowW) * 100) : 50;
     return (
       <div ref={panelRef} data-track-open={ex.r.id} style={{ position: "relative", overflow: "hidden", marginTop: MT }}>
@@ -315,12 +316,12 @@ export function TracksRow({ T, a11y, role, unlocked, progressOf, onSelect, onPic
       {nudgeOn ? (
         <button type="button" data-track-nudge="tag" className="sa-hintin" onClick={() => pick(role)} aria-label="Открыть твою роль"
           style={{ ...btn, position: "absolute", top: 0, left: nleft, width: NW, height: NH, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", border: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`,
+            background: a11y ? "rgba(246,238,220,0.98)" : bsurf("rgba(40,31,16,0.97)"), border: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`,
             boxShadow: a11y ? "0 6px 18px rgba(60,42,10,0.22), inset 0 1px 0 rgba(255,255,255,0.9)" : `0 8px 22px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 18px ${GOLD}22`,
             color: text, fontFamily: "Georgia, serif", fontSize: 13, whiteSpace: "nowrap", zIndex: 3 }}>
           <span>Твоя роль. <b style={{ color: gold, fontWeight: "bold" }}>Тапни</b></span>
           <span aria-hidden style={{ position: "absolute", left: Math.max(10, Math.min(ncx - nleft - 6, NW - 22)), bottom: -6, width: 12, height: 12, transform: "rotate(45deg)",
-            background: a11y ? "rgba(246,238,220,0.98)" : "rgba(40,31,16,0.97)", borderRight: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`, borderBottom: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}` }} />
+            background: a11y ? "rgba(246,238,220,0.98)" : bsurf("rgba(40,31,16,0.97)"), borderRight: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}`, borderBottom: `1px solid ${a11y ? pcolor("rgba(150,112,40,0.45)") : pcolor("rgba(214,178,102,0.45)")}` }} />
         </button>
       ) : null}
       <div data-tracks-nodes="" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>

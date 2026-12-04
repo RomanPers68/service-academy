@@ -24,6 +24,7 @@ import { conceptPhotoUrl, conceptPhotoCached } from "./concept-photo";
 import { useSoftImg } from "./lesson-photo";
 import { KindIcon } from "./concept-import";
 import { conceptPrintModel, acksPrintModel, deliverPdf } from "./concept-print";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 const TITLE = "'Piazzolla', Georgia, serif";
@@ -58,7 +59,7 @@ export function ConceptCover({ T, a11y, c, sec, where, hero, ack, chg, toc, fema
       {hero ? (
         <div style={{ position: "relative", height: 220, background: pcolor("rgba(214,178,102,0.08)") }}>
           <HeroImg id={hero.id} />
-          <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(10,7,3,0) 30%, rgba(10,7,3,0.78) 100%)" }} />
+          <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: bsurf("linear-gradient(180deg, rgba(10,7,3,0) 30%, rgba(10,7,3,0.78) 100%)") }} />
           <div style={{ position: "absolute", left: 16, right: 16, bottom: 14 }}>
             <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 13, color: "rgba(246,238,220,0.86)" }}>{where || sec.sub}</div>
             <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: 27, lineHeight: 1.15, color: ink, marginTop: 2, textShadow: "0 1px 12px rgba(0,0,0,0.45)" }}>{sec.title}</div>

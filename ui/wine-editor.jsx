@@ -57,6 +57,7 @@ import { SPIRIT_CATS, SERVE_MODES, SPIRIT_GLASSES, PORTIONS, TEMP_HINT_SP } from
 import { apiFetch } from "../lib/api-fetch";   // v207 (Доп. 533): AI-функции — через Supabase, Vercel — запасной
 import { DOC_ACCEPT, DOC_TEXT_MAX, fileKind, fileText } from "../lib/file-kind";   // v209 (Доп. 535): карта из Word
 import { docErr } from "../lib/docx-text";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 const BATCH = 15;   // названий за один запрос AI
@@ -545,7 +546,7 @@ export function WineEditor({ T, a11y, profile, onBack, startEditId, kind = "wine
             </div>) : null}
           {note}
         </div>
-        <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 16px calc(14px + env(safe-area-inset-bottom, 0px))", display: "flex", gap: 10, background: a11y ? "rgba(245,238,222,0.96)" : "rgba(21,17,11,0.94)", borderTop: `1px solid ${gold}33` }}>
+        <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 16px calc(14px + env(safe-area-inset-bottom, 0px))", display: "flex", gap: 10, background: a11y ? "rgba(245,238,222,0.96)" : bsurf("rgba(21,17,11,0.94)"), borderTop: `1px solid ${gold}33` }}>
           {/* v124: открыли из списка и в нём есть следующее — «Сохранить» и «Сохранить и дальше ›» (отмена — стрелкой «назад»
               в шапке); иначе — «Отмена» и «Сохранить» */}
           {nextRec ? <button type="button" className="sa-btn" data-lens-btn="soft" data-wine-save="" onClick={() => save(false)} disabled={busy || (pic && pic.state === "up")} style={{ ...softBtn, flex: 1, opacity: busy || (pic && pic.state === "up") ? 0.6 : 1 }}>Сохранить</button>
@@ -878,7 +879,7 @@ export function WineEditor({ T, a11y, profile, onBack, startEditId, kind = "wine
           {note}
         </div>
         {cur ? (
-          <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 16px calc(14px + env(safe-area-inset-bottom, 0px))", display: "flex", gap: 8, background: a11y ? "rgba(245,238,222,0.96)" : "rgba(21,17,11,0.94)", borderTop: `1px solid ${gold}33` }}>
+          <div style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "12px 16px calc(14px + env(safe-area-inset-bottom, 0px))", display: "flex", gap: 8, background: a11y ? "rgba(245,238,222,0.96)" : bsurf("rgba(21,17,11,0.94)"), borderTop: `1px solid ${gold}33` }}>
             <button type="button" className="sa-btn" data-lens-btn="soft" data-wine-review-skip="" disabled={busy} onClick={() => { next((r) => ({ skip: r.skip + 1 })); setMsg(""); vibrate("light"); }} style={{ ...softBtn, flex: 1, padding: "12px 6px", fontSize: 14 }}>Пропустить</button>
             <button type="button" className="sa-btn" data-lens-btn="soft" data-wine-review-fix="" disabled={busy} onClick={() => { setForm({ ...blank(), ...cur }); setSeq(null); setAiErr(""); setMsg(""); setSure(false); vibrate("light"); }} style={{ ...softBtn, flex: 1, padding: "12px 6px", fontSize: 14 }}>Исправить</button>
             <button type="button" className="sa-btn" data-lens-btn="main" data-wine-review-ok="" disabled={busy} onClick={ok} style={{ ...mainBtn, flex: 1.3, padding: "12px 6px", fontSize: 14, opacity: busy ? 0.6 : 1 }}>{busy ? "Сохраняю…" : "Верно"}</button>

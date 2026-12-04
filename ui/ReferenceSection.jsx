@@ -3,6 +3,7 @@
 // Использует реальные токены темы приложения (T = S | A), чтобы выглядеть родным.
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { pcolor } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
+import { bveil } from "../lib/backdrop.js";   // v250 (Доп. 576): вуаль на фото — под графит и чёрный
 import { RefArt } from "./reference-art";
 import React from "react";
 import { hintsFor } from "../data/hints";
@@ -117,8 +118,8 @@ function RefCard({ c, T, gold, dark, a11y, onGo, photos, profile }) {
   const defImg = def ? <CoverPhoto key={def.src} src={def.src} style={imgSt(def.pos)} attrs={ownOn ? REF_UNDER : REF_PHOTO} /> : null;
   const art = c.art || c.id, hasArt = ["serving", "wine", "coffee", "cocktails", "winelist", "book"].includes(art);
   const ink = dark ? "#F4ECD8" : "#2A1F0E", sub = dark ? "#C9BB9C" : "#5E4E34";
-  const veil = dark
-    ? "linear-gradient(90deg, rgba(24,18,10,.95) 0%, rgba(24,18,10,.84) 30%, rgba(24,18,10,.28) 62%, rgba(24,18,10,.04) 82%), linear-gradient(0deg, rgba(24,18,10,.6) 0%, rgba(24,18,10,0) 55%)"
+  const veil = dark   // v250: вуаль под словом — под выбранный фон (графит, чёрный)
+    ? bveil("linear-gradient(90deg, rgba(24,18,10,.95) 0%, rgba(24,18,10,.84) 30%, rgba(24,18,10,.28) 62%, rgba(24,18,10,.04) 82%), linear-gradient(0deg, rgba(24,18,10,.6) 0%, rgba(24,18,10,0) 55%)")
     : "linear-gradient(90deg, rgba(246,238,220,.96) 0%, rgba(246,238,220,.86) 30%, rgba(246,238,220,.25) 62%, rgba(246,238,220,0) 80%), linear-gradient(0deg, rgba(246,238,220,.55) 0%, rgba(246,238,220,0) 55%)";
   const note = own ? "" : def ? "Сейчас на обложке снимок из справочника. Своё фото встанет вместо него." : "";
   return (

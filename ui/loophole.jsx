@@ -13,6 +13,7 @@
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { GOLD, labelStyle } from "./tokens";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const K = (uk) => ({ tries: "sa_qtry" + uk, skips: "sa_qskip" + uk, recs: "sa_loopholes" + uk });
 const rj = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
@@ -175,7 +176,7 @@ export function LoopholeCard({ rec, rank, a11y, female = false, onClose, onMista
             background: pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"),
             boxShadow: `0 0 26px ${a11y ? pcolor("rgba(166,124,58,0.35)") : pcolor("rgba(214,178,102,0.28)")}` }}>
             <span style={{ width: ring - 10, height: ring - 10, borderRadius: "50%", display: "grid", placeItems: "center",
-              background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)",
+              background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : bsurf("radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)"),
               boxShadow: a11y ? pcss("inset 0 2px 6px rgba(107,78,20,0.25)") : "inset 0 2px 8px rgba(0,0,0,0.6)" }}>
               <svg width={narrow ? 25 : 28} height={narrow ? 25 : 28} viewBox="0 0 24 24" fill="none" stroke={C.gold} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 19 4M16 7l2.5 2.5M14 9l2 2" />
@@ -318,7 +319,7 @@ export function LoopholeBanner({ a11y, n = 1, female = false, onOpen, onHide }) 
         <span className="la-a" style={{ position: "relative", width: 46, height: 46, borderRadius: "50%", flexShrink: 0, display: "grid", placeItems: "center",
           background: pcss("conic-gradient(from 200deg, #F4E2AE, #A67C3A, #E9CF8E, #7A5D2A, #F4E2AE)"), animation: "laHalo 2.8s ease-in-out infinite" }}>
           <span style={{ width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center",
-            background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : "radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)" }}>
+            background: a11y ? "radial-gradient(circle at 35% 30%, #FFF8E8, #EADBB8)" : bsurf("radial-gradient(circle at 35% 30%, #4A3A20, #1E160A)") }}>
             <svg className="la-a" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={gold} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"
               aria-hidden="true" style={{ transformOrigin: "8px 15px", animation: "laTurn 2.8s ease-in-out .9s infinite" }}>
               <circle cx="8" cy="15" r="4" /><path d="M10.8 12.2 19 4M16 7l2.5 2.5M14 9l2 2" />

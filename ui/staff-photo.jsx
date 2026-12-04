@@ -10,7 +10,7 @@
 //   • StaffPhotoSheet — лист: выбрать фото с телефона, подвинуть и приблизить в круге, сохранить; убрать своё фото.
 //     Руководителю — строка «Фото команды»: фото своих сотрудников и кнопка «Убрать» (неудачное фото).
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
-import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { sheetDark, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import React from "react";
 import { createPortal } from "react-dom";
 import { decodePhoto } from "../lib/chat-photo";
@@ -104,7 +104,7 @@ export function FaceZoomHint({ who, size = 18 }) {
   if (!e) return null;
   return (
     <span data-face-hint="" aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -4, width: size, height: size, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-      color: pcolor("#E8C983"), background: "#261D10", boxShadow: pcss("0 0 0 1px rgba(214,178,102,0.6)") }}>
+      color: pcolor("#E8C983"), background: bsurf("#261D10"), boxShadow: pcss("0 0 0 1px rgba(214,178,102,0.6)") }}>
       <svg width={Math.round(size * 0.58)} height={Math.round(size * 0.58)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14 4h6v6" /><path d="M10 20H4v-6" /><path d="M20 4l-7 7" /><path d="M4 20l7-7" /></svg>
     </span>
   );
@@ -167,7 +167,7 @@ export function RankFace({ who, n, medal = "", a11y = false, size = 38, zoom = f
       <FaceImg who={{ id: e.id }} zoom={zoom} sub={sub} />
       <b data-rank-n="" style={{ position: "absolute", right: -5, bottom: -4, minWidth: 18, height: 18, padding: "0 4px", boxSizing: "border-box", borderRadius: 999, display: "grid", placeItems: "center",
         pointerEvents: "none", fontFamily: SERIF, fontSize: 10.5, lineHeight: 1, fontWeight: "bold", fontVariantNumeric: "tabular-nums",
-        color: medal ? inkOn(medal) : (a11y ? "#3A2A0E" : "#F3E7CC"), background: medal || (a11y ? "#F4E9CF" : "#2B2114"),
+        color: medal ? inkOn(medal) : (a11y ? "#3A2A0E" : "#F3E7CC"), background: medal || (a11y ? "#F4E9CF" : bsurf("#2B2114")),
         boxShadow: `0 0 0 1.5px ${a11y ? "#FBF5E6" : "#1B150B"}` }}>{n}</b>
     </span>
   );
@@ -218,13 +218,13 @@ export function FaceView({ view }) {
   return (
     <div data-face-view={view.id} role="dialog" aria-modal="true" aria-label={"Фото: " + view.name} onClick={close}
       style={{ position: "fixed", inset: 0, zIndex: 9700, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 0, padding: "24px 20px",
-        boxSizing: "border-box", background: "rgba(8,6,3,0.9)", WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", opacity: shown ? 1 : 0, transition: "opacity .18s ease",
+        boxSizing: "border-box", background: bsurf("rgba(8,6,3,0.9)"), WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", opacity: shown ? 1 : 0, transition: "opacity .18s ease",
         touchAction: "none", overscrollBehavior: "contain", WebkitTapHighlightColor: "transparent" }}>
       <button ref={xRef} type="button" data-sa-back="" data-face-x="" aria-label="Закрыть" onClick={close}
         style={{ position: "absolute", top: "calc(10px + var(--sa-st, env(safe-area-inset-top, 0px)))", right: 12, width: 44, height: 44, borderRadius: "50%", border: pcss("1px solid rgba(232,201,131,0.4)"),
-          background: "rgba(30,23,12,0.7)", color: pcolor("#E8C983"), fontSize: 24, lineHeight: 1, cursor: "pointer", display: "grid", placeItems: "center", padding: 0 }}>×</button>
+          background: bsurf("rgba(30,23,12,0.7)"), color: pcolor("#E8C983"), fontSize: 24, lineHeight: 1, cursor: "pointer", display: "grid", placeItems: "center", padding: 0 }}>×</button>
       <div data-face-photo={full ? "full" : thumb ? "thumb" : "none"} onClick={(ev) => ev.stopPropagation()}
-        style={{ position: "relative", width: "min(82vw, 54vh, 380px)", aspectRatio: "1 / 1", flexShrink: 0, borderRadius: "50%", overflow: "hidden", background: "#2A2114",
+        style={{ position: "relative", width: "min(82vw, 54vh, 380px)", aspectRatio: "1 / 1", flexShrink: 0, borderRadius: "50%", overflow: "hidden", background: bsurf("#2A2114"),
           boxShadow: pcss("0 0 0 2px rgba(232,201,131,0.75), 0 0 0 7px rgba(232,201,131,0.12), 0 24px 70px rgba(0,0,0,0.65)"), transform: shown ? "scale(1)" : "scale(0.94)", transition: "transform .22s cubic-bezier(.2,.9,.3,1)" }}>
         {thumb ? <img src={thumb} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", filter: full ? "none" : "blur(1.5px)", WebkitTouchCallout: "none", userSelect: "none" }} /> : null}
         {full ? <img data-face-full="" src={full} alt={view.name} draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block", WebkitTouchCallout: "none", userSelect: "none" }} /> : null}
@@ -257,7 +257,7 @@ export function MyFaceLayer({ profile, a11y = false }) {
       style={{ position: "absolute", inset: -4, borderRadius: "50%", border: 0, padding: 0, background: "transparent", cursor: "pointer", WebkitTapHighlightColor: "transparent" }} />
     {!has ? (
       <span data-my-face-badge="" aria-hidden="true" style={{ position: "absolute", right: -4, bottom: -4, width: 20, height: 20, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-        color: gold, background: a11y ? "#F6ECD6" : "#261D10", boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.55)")) }}><CamIcon s={12} /></span>
+        color: gold, background: a11y ? "#F6ECD6" : bsurf("#261D10"), boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.55)")) }}><CamIcon s={12} /></span>
     ) : null}
     {sheet ? <StaffPhotoSheet profile={profile} a11y={a11y} list={list} onClose={() => setSheet(false)} /> : null}
   </>);

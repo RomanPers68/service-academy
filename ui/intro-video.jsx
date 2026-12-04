@@ -66,6 +66,7 @@ import { warmIntro, introSrc, introWarmFailed, markBlobBad, BLOB_WAIT } from "..
 import { logFault } from "../lib/fault-log";   // v228 (Доп. 554): журнал сбоев
 import { holdNet } from "../lib/net-quiet";   // v226: пока плеер открыт, фото «заранее» ждут
 import { ACCENT_SERIF } from "./styles";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const SERIF = "Georgia, 'Times New Roman', serif";
 const GOLD = pcolor("#E8C983"), CREAM = "#F4E9CF", INK = "#FFFFFF";
@@ -104,7 +105,7 @@ export const Glass = React.forwardRef(function Glass({ as: Tag = "button", kind 
   );
 });
 // обложка в уроке (v174): ▶ в тёмном кружке с золотой кромкой и мягким ореолом
-const COVER_DISC = { background: "rgba(20,15,8,0.55)", boxShadow: pcss("inset 0 0 0 1.5px rgba(232,201,131,0.8), 0 0 0 5px rgba(232,201,131,0.12), 0 6px 18px rgba(0,0,0,0.45)"),
+const COVER_DISC = { background: bsurf("rgba(20,15,8,0.55)"), boxShadow: pcss("inset 0 0 0 1.5px rgba(232,201,131,0.8), 0 0 0 5px rgba(232,201,131,0.12), 0 6px 18px rgba(0,0,0,0.45)"),
   WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", color: GOLD };
 const shade = { filter: "drop-shadow(0 1px 2px rgba(0,0,0,0.35))" };
 
@@ -247,12 +248,12 @@ export function IntroVideoCover({ lessonId, a11y = false, autoOpen = false, uk =
     <div data-intro-cover={video.role} role="button" tabIndex={0} aria-label={"Смотреть видео-знакомство, " + durWords(video.dur)}
       onClick={start} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(e); } }}
       style={{ position: "relative", display: "block", margin: "-20px -18px 16px", borderRadius: "21px 21px 0 0", overflow: "hidden", cursor: "pointer",
-        height: "clamp(230px, 72vw, 310px)", background: "#1B150D", WebkitTapHighlightColor: "transparent" }}>
+        height: "clamp(230px, 72vw, 310px)", background: bsurf("#1B150D"), WebkitTapHighlightColor: "transparent" }}>
       {/* кадр — так, чтобы лицо было над нижней строкой (у каждого ролика своё место лица — face в data/intro-videos.js) */}
       <img src={video.poster} alt="" draggable={false}
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: coverPos(video), display: "block", userSelect: "none", WebkitTouchCallout: "none" }} />
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "52%", pointerEvents: "none",
-        background: "linear-gradient(180deg, rgba(14,11,6,0) 0%, rgba(14,11,6,0.55) 48%, rgba(14,11,6,0.86) 100%)" }} />
+        background: bsurf("linear-gradient(180deg, rgba(14,11,6,0) 0%, rgba(14,11,6,0.55) 48%, rgba(14,11,6,0.86) 100%)") }} />
       {/* v176: нижняя строка — как в v174: ▶ в тёмном кружке с золотой кромкой, подпись, длительность */}
       <div aria-hidden="true" data-intro-bar="" style={{ position: "absolute", left: 14, right: 14, bottom: 13, display: "flex", alignItems: "center", gap: 12 }}>
         <span data-intro-play="" style={{ flexShrink: 0, width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", ...COVER_DISC }}>
@@ -264,7 +265,7 @@ export function IntroVideoCover({ lessonId, a11y = false, autoOpen = false, uk =
         </div>
         {/* v177: цифры Piazzolla; середина цифр у неё на 1 px ниже середины строки — поэтому сверху 2 px, снизу 4 */}
         <span data-intro-dur="" style={{ flexShrink: 0, alignSelf: "flex-end", ...DIGITS, fontSize: 13, lineHeight: "18px", color: CREAM, padding: "2px 9px 4px", borderRadius: 999,
-          background: "rgba(20,15,8,0.6)", boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.45)") }}>{fmtDur(video.dur)}</span>
+          background: bsurf("rgba(20,15,8,0.6)"), boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.45)") }}>{fmtDur(video.dur)}</span>
       </div>
     </div>
     {warm && !mode ? <IntroWarm lessonId={lessonId} uk={uk} wait={0} /> : null}

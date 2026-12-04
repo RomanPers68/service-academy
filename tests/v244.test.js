@@ -270,19 +270,19 @@ describe("v244 · вид в профиле: сверка на телефоне (
 
 describe("v244 · «Внешний вид»: мои стили", () => {
   beforeEach(() => { clear(store); });
-  it("пусто: карточка над готовыми — подсказка про кисть и «Сохранить как мой стиль»", async () => {
+  it("пусто (v250): в ленте первой — плитка «+ Мой стиль», потом готовые; подсказка про кисть — при сохранении", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
-    expect(html.indexOf('data-appear="mine"')).toBeGreaterThan(html.indexOf('data-appear="preview"'));
-    expect(html.indexOf('data-appear="mine"')).toBeLessThan(html.indexOf('data-appear="styles"'));
-    expect(html).toContain("Мои стили");
-    expect(html).toContain("долгим нажатием на кисть наверху");
-    expect(html).toContain('data-my-save=""');
-    expect(html).toContain("Сохранить как мой стиль");
+    expect(html.indexOf('data-style-strip=""')).toBeGreaterThan(html.indexOf('data-appear="preview"'));
+    expect(html.indexOf('data-my-save=""')).toBeGreaterThan(html.indexOf('data-style-strip=""'));
+    expect(html.indexOf('data-my-save=""')).toBeLessThan(html.indexOf('data-style="brand"'));
+    expect(html).toContain('aria-label="Сохранить как мой стиль"');
+    expect(html).toContain("Мой стиль");
     expect(html).not.toContain("data-my-edit");
     for (const st of A.STYLES) expect(html, st.id).toContain('data-style="' + st.id + '"');
     expect(html).toContain('data-style="midnight"');
-    expect(html).toContain('data-thumb-look="frost"');
+    expect((html.match(/data-fit-mini=""/g) || []).length).toBe(A.STYLES.length);   // v250: у каждой — живая мини-главная
+    expect(rd("ui/appearance.jsx")).toContain("Свои стили потом переключаются долгим нажатием на кисть наверху.");
   });
   it("со своими: плитки, в силе — отмечен, «Изменить»; вид уже сохранён — вместо кнопки пометка", async () => {
     store.sa_home_look = "frost"; store.sa_bg = "black";
@@ -292,12 +292,14 @@ describe("v244 · «Внешний вид»: мои стили", () => {
     expect(html).toContain('data-my-style="m1" data-on="1" role="radio" aria-checked="true" aria-label="Полночь моя, сейчас"');
     expect(html).toContain('data-my-style="m2" role="radio" aria-checked="false" aria-label="Утро"');
     expect(html).toContain('data-my-edit=""');
-    expect(html).toContain("Изменить");
+    expect(html).toContain("Мои стили");   // v250: «Изменить» — шторка «Мои стили»
     expect(html).toContain("Сейчас твой стиль «Полночь моя».");
-    expect(html).not.toContain('data-my-save=""');
-    expect(html).toContain("переключает их по кругу");
+    expect(html).toContain('data-my-save=""');   // v250: «+» в ленте — сохранить ещё один
+    const mine = R(h(AppearanceScreen, { T, a11y: false, look: "frost", bg: "black", onBack: () => {}, initialSheet: "mine" }));
+    expect(mine).toContain("переключает свои стили по кругу");
+    expect(mine).toContain('data-my-rename="m2"');
     // значок помнит строгие углы
-    expect(html).toMatch(/data-thumb-look="paper" style="display:block;position:relative;height:46px;border-radius:4px/);
+    expect(mine).toMatch(/data-thumb-look="paper" style="display:block;position:relative;height:38px;border-radius:4px/);
     HL.setHomeLook("lens");
   });
   it("код экрана: сохранить, правка (имя, удалить, «Вернуть»), примерка своего стиля; «Применить» — lib/look-apply.js", () => {
@@ -307,10 +309,12 @@ describe("v244 · «Внешний вид»: мои стили", () => {
     expect(src).toContain('data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX}');
     expect(src).toContain("goneT.current = setTimeout(() => setGone(null), 6000);");
     expect(src).toContain("writeMy(restoreMyStyle(myList, gone.st, gone.at));");
-    expect(src).toContain('<Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}');
-    expect(src).toContain("lbg={view.lbg} wall={view.wall} photo={wallPhoto} font={view.font} hc={view.contrast} hcNow={tc.c} tools={toolsCtx ? tools : null} seasonal={!!tctx.seasonal} />");   // v249: и капсула   // v246: и светлый фон с картинкой; v248: шрифт, контраст
+    // v250: свойства примерки — одним набором (большая, мини в шторке, полоска)
+    expect(src).toContain('const fitProps = { light: vLight, level: Math.max(0, TEXT_LEVELS.indexOf(view.text)), look: view.look, pal: vPal, pending, bg: view.bg, blocks, shape: { c: view.corners, d: view.density },');
+    expect(src).toContain("lbg: view.lbg, wall: view.wall, photo: wallPhoto, font: view.font, hc: view.contrast, hcNow: tc.c, tools: toolsCtx ? tools : null, seasonal: !!tctx.seasonal };");   // v249: и капсула   // v246: и светлый фон с картинкой; v248: шрифт, контраст
+    expect(src).toContain("<Fitting {...fitProps} />");
     expect(src).toContain("fontFamily: \"Georgia, serif\", fontSize: 16 };");   // iPhone не приближает при вводе
-    expect(src).toContain('{pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"}');
+    expect(src).toContain('pending ? "Сохранить примерку как мой стиль" : "Сохранить как мой стиль"');
   });
 });
 

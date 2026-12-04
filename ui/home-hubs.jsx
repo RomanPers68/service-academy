@@ -22,6 +22,7 @@ import { useSeenReplay, ensureReplayCss } from "../lib/seen-replay";   // v234 (
 // 4,2:1 на карточке (норма — от 4,5), стало 5:1
 const SUB_DARK = "#A29679";
 import { labelStyle } from "./tokens";   // v73 (Доп. 386): подписи — курсивом, без моноширинного капса   // v52 (Доп. 365): компьютер — «сегодня» слева, разделы плитками справа
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 // ── Дополнение 133: вкладки «Смена», «Команда», «Я» ───────────────────────────
 // Один компонент-хаб: заголовок с малым фирменным знаком, подзаголовок и список
@@ -721,7 +722,7 @@ export function TeamFeed({ a11y, items = [], now = Date.now(), first = 3 }) {
               {initialsOfPerson(it.face.name, it.face.surname)}
               <FaceImg who={it.face} zoom quiet />
               <span data-feed-kind={it.kind} style={{ position: "absolute", right: -5, bottom: -4, width: 16, height: 16, borderRadius: "50%", display: "grid", placeItems: "center", pointerEvents: "none",
-                background: a11y ? "#FBF5E6" : "#241B0E", boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(122,93,42,0.5)") : pcolor("rgba(214,178,102,0.5)")) }}>{(FEED_ICON[it.kind] || FEED_ICON.test)(gold, 10)}</span>
+                background: a11y ? "#FBF5E6" : bsurf("#241B0E"), boxShadow: "0 0 0 1px " + (a11y ? pcolor("rgba(122,93,42,0.5)") : pcolor("rgba(214,178,102,0.5)")) }}>{(FEED_ICON[it.kind] || FEED_ICON.test)(gold, 10)}</span>
             </span>
           ) : (
             <span aria-hidden="true" data-lens="disc" style={{ width: 24, height: 24, flexShrink: 0, borderRadius: "50%", display: "grid", placeItems: "center",

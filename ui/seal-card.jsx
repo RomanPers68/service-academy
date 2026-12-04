@@ -10,6 +10,7 @@ import { labelStyle } from "./tokens";
 import { menuDishesFromStorage } from "../lib/menu-dishes.js";
 import { sealState, sealLine, itemMissed, MC_PASS } from "../lib/kitchen.js";
 import { mySeal } from "../lib/kitchen-api.js";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 export function SealCard({ a11y, restaurant, onMenu = null }) {
   const [res, setRes] = React.useState(null);
@@ -32,7 +33,7 @@ export function SealView({ a11y, res, dishes = [], onMenu = null }) {
   const ring = a11y ? pcolor("rgba(139,106,48,0.5)") : pcolor("rgba(214,178,102,0.55)");
   return (
     <div data-seal-card={st.has ? (st.need.length ? "need" : "ok") : "none"} data-lens-card="" style={{ margin: "0 0 12px", padding: "13px 14px", borderRadius: 18, display: "flex", gap: 12,
-      alignItems: "flex-start", fontFamily: "Georgia, serif", background: a11y ? "rgba(255,252,244,0.8)" : "rgba(30,24,14,0.6)", border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)")) }}>
+      alignItems: "flex-start", fontFamily: "Georgia, serif", background: a11y ? "rgba(255,252,244,0.8)" : bsurf("rgba(30,24,14,0.6)"), border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.28)") : pcolor("rgba(214,178,102,0.22)")) }}>
       {/* печать: круг с двойным кольцом и колпаком */}
       <span aria-hidden="true" style={{ width: 46, height: 46, flexShrink: 0, borderRadius: "50%", border: "2px solid " + ring, boxShadow: "inset 0 0 0 3px transparent, inset 0 0 0 4px " + ring,
         display: "inline-flex", alignItems: "center", justifyContent: "center", opacity: st.has ? 1 : 0.45, transform: "rotate(-8deg)" }}>

@@ -167,7 +167,7 @@ function wrapFile(file) {
     }
     if (ts.isStringLiteral(node)) {
       const p = node.parent;
-      const skipCtx = p && (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p) || (ts.isPropertyAssignment(p) && p.name === node) || ts.isLiteralTypeNode(p) || ts.isCaseClause(p) || (ts.isCallExpression(p) && /^(pcolor|pcss|prgb)$/.test(p.expression.getText(sf))));
+      const skipCtx = p && (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p) || (ts.isPropertyAssignment(p) && p.name === node) || ts.isLiteralTypeNode(p) || ts.isCaseClause(p) || (ts.isCallExpression(p) && /^(pcolor|pcss|prgb|bsurf)$/.test(p.expression.getText(sf))));   // v250: bsurf — внутри pcss(bsurf("…")), см. tools/claude/surface-wrap.mjs
       const found = colorsIn(node.text);
       if (found.length && !skipCtx) {
         const sem = semOf(node);

@@ -148,11 +148,11 @@ describe("v237 · кисть «Внешний вид» в верхней стр�
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const T = { screen: {}, lessHead: {}, backBtn2: {}, lessHeadTitle: {}, modCard: {}, modTitle: { color: "#EFE4C8" }, modSub: { color: "#9C8760" }, modArrow: {}, para: {} };
     const html = R(h(AppearanceScreen, { T, a11y: false, big: true, look: "lens", onA11y: () => {}, onBig: () => {}, onBack: () => {} }));
-    expect(html).toContain("Тема и текст");
+    expect(html).toContain('data-appear="text"');   // v250 (Доп. 576): карточка без заголовка — сразу под примеркой: «Тема» и «Текст»
     expect(html).toMatch(/data-ql="Тема:dark" style="[^"]*"|role="radio" aria-checked="true" data-ql="Тема:dark"/);
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:big"');
     expect(html).toContain('aria-checked="false" data-ql="Размер текста:normal"');
     const none = R(h(AppearanceScreen, { T, a11y: false, look: "lens", onBack: () => {} }));
-    expect(none).not.toContain("Тема и текст");
+    expect(none).not.toContain('data-appear="text"');
   });
 });

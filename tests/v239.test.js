@@ -141,13 +141,14 @@ describe("v239 · готовые стили и черновик (lib/appearance.
 describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () => {
   beforeEach(() => { for (const k of Object.keys(store)) delete store[k]; P.paletteForTest("gold"); });
   const all = { T, a11y: false, look: "lens", big: false, themeAuto: false, onA11y: () => {}, onBig: () => {}, onThemeAuto: () => {}, onBack: () => {} };
-  it("сверху вниз: примерка, готовые стили, цвет, вид, тема и текст (v248: вид — сразу под цветом); в покое — без плашки и без «Вернуть как было»", async () => {
+  it("сверху вниз (v250): примерка, тема и текст, стили лентой, список разделов — цвет, вид, шрифт; в покое — без плашки и без «Вернуть как было»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
     const at = (s) => html.indexOf(s);
-    const order = ['data-appear="preview"', 'data-appear="styles"', 'data-appear="color"', 'data-appear="look"', 'data-appear="text"'].map(at);
+    const order = ['data-appear="preview"', 'data-appear="text"', 'data-appear="styles"', 'data-appear="list"', 'data-appear-row="color"', 'data-appear-row="look"', 'data-appear-row="font"'].map(at);
     expect(order.every((x) => x > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).not.toContain('data-appear="color"');   // v250: сами настройки — в шторке, она закрыта
     expect(html).toContain("Примерка");
     expect(html).toContain("так выглядит главная");
     expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="normal" data-fit-look="lens" (data-fit-bg="warm" )?aria-hidden="true"/);
@@ -161,16 +162,17 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     for (const s of A.STYLES) expect(html, s.id).toContain('data-style="' + s.id + '"');
     expect(html).toMatch(/data-style="brand" data-on="1" role="radio" aria-checked="true" aria-label="Фирменный, сейчас"/);
     expect(html).toMatch(/data-style="sea" role="radio" aria-checked="false" aria-label="Море"/);
-    expect(html).toContain("Основа твоего вида: тема, цвет и вид одним касанием, сначала примерка, потом «Применить». Дальше меняй ниже что угодно: стиль останется отмеченным.");   // v248
+    expect(html).toContain('data-style-strip=""');   // v250 (Доп. 576): лента — свой «+», свои, готовые; пояснение короче
+    expect(html).toContain("нажми, чтобы примерить");
   });
   it("цвет: шесть готовых и «Свой цвет»; ползунки — когда свой цвет в силе", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    let html = R(h(AppearanceScreen, all));
+    let html = R(h(AppearanceScreen, { ...all, initialSheet: "color" }));   // v250: в шторке «Цвет»
     for (const p of P.PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
     expect(html).toMatch(/data-palette="custom" role="radio" aria-checked="false" aria-label="Свой цвет"/);
     expect(html).toContain("любой оттенок");
     P.paletteForTest(P.makeCustom(205, 0.6));
-    html = R(h(AppearanceScreen, all));
+    html = R(h(AppearanceScreen, { ...all, initialSheet: "color" }));
     expect(html).toMatch(/data-palette="custom" data-on="1" role="radio" aria-checked="true" aria-label="Свой цвет, сейчас"/);
     expect(html).toContain("data-appear-custom");
     // значение React на сервере пишет в конце тега
@@ -178,7 +180,7 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toMatch(/<input type="range" class="sa-ap-range" data-chroma-slider="" min="25" max="115" step="1" aria-label="Насыщенность: спокойный или сочный"[^>]* value="60"\/>/);
     expect(html).toContain("Спокойный");
     expect(html).toContain("Сочный");
-    expect(html).toContain("Яркость остаётся как у золота, поэтому текст читается при любом цвете.");
+    expect(html).toContain("Яркость как у золота: текст читается при любом цвете.");   // v250: короче
     expect(html).toContain('data-appear-reset=""');   // свой цвет — не как было
   });
   it("тема: Тёмная, Светлая, Авто; «Авто» в силе — выбрана, с пояснением", async () => {
@@ -198,11 +200,16 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("«Линза» на всём экране: переключатели — капсула с кольцом и стеклянная плашка выбранного, плитки — стекло", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
-    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(6);   // v243: и «Углы», «Плотность»; v248: «Шрифт», «Контраст»
+    expect((html.match(/data-lens-seg=""/g) || []).length).toBe(2);   // v250: на экране — «Тема» и «Текст»; остальные — в шторках
+    const look = R(h(AppearanceScreen, { ...all, initialSheet: "look" })), font = R(h(AppearanceScreen, { ...all, initialSheet: "font" }));
+    expect((look.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v243: «Углы», «Плотность»
+    expect((font.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v248: «Шрифт», «Контраст»
+    expect((look.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7);   // v243: видов семь
+    expect((R(h(AppearanceScreen, { ...all, initialSheet: "color" })).match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7);
     expect(html).toContain('aria-checked="true" data-ql="Тема:dark" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:normal" data-lens-btn="tab"');
     expect(html).not.toMatch(/aria-checked="false" data-ql="[^"]*" data-lens-btn/);
-    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7 + 7);   // v243: видов семь (было 2)
+    expect((html.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length);   // v250: на экране — плитки стилей
     const src = rd("ui/appearance.jsx");
     expect(src).toContain('html.sa-lens [data-appear-tile]{background:var(--lk-glass)!important;border-color:transparent!important;');
     expect(src).toContain("html.sa-lens .sa-ap-range::-webkit-slider-thumb{box-shadow:0 0 0 3.5px var(--lk-ring)");

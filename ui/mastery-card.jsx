@@ -11,7 +11,7 @@
 //   BadgeToast            — новый значок (плашка снизу, над вкладками) и «Мастер роли» (окно по центру).
 // Грузится сразу с главной — держим маленьким: только React, lib/mastery.js, lib/utils.js, ui/tokens.js.
 import { bigText, tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { sheetDark, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -543,7 +543,7 @@ function TierMoment({ a11y, item, state, onOpen, onClose }) {
     <div className="ms-moment" data-ms-toast="" data-ms-moment={first ? "first" : String(tier)} onClick={once(onClose)}
       style={{ background: a11y
         ? "radial-gradient(70% 50% at 50% 36%, rgba(255,246,220,0.97), rgba(240,226,196,0.97) 60%, rgba(214,196,160,0.98) 100%)"
-        : pcss("radial-gradient(70% 48% at 50% 34%, rgba(84,62,24,0.96), rgba(22,16,8,0.97) 62%, rgba(10,7,4,0.98) 100%)") }}>
+        : pcss(bsurf("radial-gradient(70% 48% at 50% 34%, rgba(84,62,24,0.96), rgba(22,16,8,0.97) 62%, rgba(10,7,4,0.98) 100%)")) }}>
       <div className="ms-moment-card" role="dialog" aria-modal="true" aria-label={"Новый значок: " + title} onClick={(e) => e.stopPropagation()} style={{ fontFamily: BODY }}>
         <div style={{ position: "relative", width: 156, height: 156, margin: "0 auto 18px" }}>
           <span className="ms-glow" aria-hidden="true" style={{ position: "absolute", inset: -30, borderRadius: "50%", background: "radial-gradient(circle, " + metal + "66 0%, " + metal + "00 68%)" }} />
@@ -574,10 +574,10 @@ function MasterModal({ a11y, item, onOpen, onClose }) {
   const role = ROLE_TITLE[item.role] || "";
   const title = role ? "Мастер роли «" + role + "»" : "Мастер роли";
   return (
-    <div className="ms-modal" data-ms-toast="" onClick={once(onClose)} style={{ background: a11y ? "rgba(70,52,24,0.45)" : "rgba(8,6,3,0.76)" }}>
+    <div className="ms-modal" data-ms-toast="" onClick={once(onClose)} style={{ background: a11y ? bsurf("rgba(70,52,24,0.45)") : bsurf("rgba(8,6,3,0.76)") }}>
       <div className="ms-modal-card" role="dialog" aria-modal="true" aria-label={title} data-lens-edge="" data-lens-float="" onClick={(e) => e.stopPropagation()}
         style={{ padding: "22px 20px 16px", borderRadius: 26, fontFamily: BODY,
-          background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F7E4B2 0%,#F9F1E0 58%,#F3E8D0 100%)") : pcss("radial-gradient(120% 70% at 50% 0%,#523B16 0%,#261B0C 56%,#1A130A 100%)"),
+          background: a11y ? pcss("radial-gradient(120% 70% at 50% 0%,#F7E4B2 0%,#F9F1E0 58%,#F3E8D0 100%)") : pcss(bsurf("radial-gradient(120% 70% at 50% 0%,#523B16 0%,#261B0C 56%,#1A130A 100%)")),
           border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(232,197,106,0.5)")),
           boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 24px 60px rgba(90,66,20,0.35)") : pcss("inset 0 1px 0 rgba(255,236,190,0.18), 0 24px 60px rgba(0,0,0,0.65)") }}>
         <div style={{ position: "relative", width: 128, height: 128, margin: "2px auto 10px" }}>

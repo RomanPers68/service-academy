@@ -380,8 +380,8 @@ describe("v248 · «Применить», кисть, вид в профиле (
 describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () => {
   it("«Тема и текст»: строки «Шрифт» и «Контраст», выбранное — в силе; кнопки шрифта — каждая своим шрифтом; подсказки", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, all));
-    expect(html).toContain("Тема, текст, шрифт и контраст в любом сочетании, меняются сразу.");
+    const html = R(h(AppearanceScreen, { ...all, initialSheet: "font" }));   // v250 (Доп. 576): в шторке «Шрифт и фон»
+    expect(html).toContain("Шрифт, фон темы и контраст для яркого света.");
     expect(html).toMatch(/data-ql-seg="Шрифт"/);
     expect(html).toMatch(/data-ql-seg="Контраст"/);
     expect(html).toContain('aria-checked="true" data-ql="Шрифт:serif" data-lens-btn="tab"');
@@ -393,7 +393,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain(">С засечками: классика, как в меню.</div>");
     expect(html).toContain(">Высокий: текст и линии чётче, для яркого света и террасы.</div>");
     expect(html).toContain('data-fit-font="serif" data-fit-contrast="normal"');
-    expect(html).toContain("Сохрани свой вид под именем: тема, текст, шрифт, цвет, вид, углы и плотность.");
+    expect(html).toContain('aria-label="Сохранить как мой стиль"');   // v250: «+» в ленте стилей
     // подписи строк — под «Контраст» (без засечек при очень крупном): 72 px, у пояснений отступ 84 px; на узком — без отступа
     expect(html).toMatch(/width:72px;flex-shrink:0[^>]*>Контраст</);
     expect((html.match(/class="sa-ap-note"/g) || []).length).toBe(3);
@@ -403,7 +403,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("без засечек и высокий сейчас: выбраны они; примерка без своего фильтра; обычные стили — обратным фильтром", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     TF.fontForTest("sans"); HC.contrastForTest("high");
-    const html = R(h(AppearanceScreen, all));
+    const html = R(h(AppearanceScreen, { ...all, initialSheet: "font" }));
     expect(html).toContain('aria-checked="true" data-ql="Шрифт:sans" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Контраст:high" data-lens-btn="tab"');
     expect(html).toContain(">Без засечек: современно и строго.</div>");
@@ -411,9 +411,11 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect(html).toContain('data-fit-font="sans" data-fit-contrast="high"');
     expect(html).toMatch(/data-appear-fit=""[^>]*-webkit-text-stroke:0.25px currentColor/);
     expect(html).not.toMatch(/data-appear-fit=""[^>]*filter:/);
-    // контраст задаёт только «Терраса»: при высоком сейчас её значок как есть, у других стилей фильтра нет (контраст не меняют)
-    expect(html).toMatch(/data-style="terrace"[\s\S]*?data-thumb-look="now" data-thumb-hc="1" style="display:block;[^"]*height/);
-    expect(html).not.toMatch(/data-thumb-look="[a-z]+"( data-thumb-hc="1")? style="[^"]*filter:/);
+    // контраст задаёт только «Терраса»: при высоком сейчас её мини-главная как есть, у других стилей фильтра нет (контраст не меняют)
+    // v250: плитки стилей — живые мини-главные (data-fit-mini)
+    const tileOf = (x, id) => { const i = x.indexOf('data-style="' + id + '"'); const j = x.indexOf('data-style="', i + 5); return x.slice(i, j > 0 ? j : undefined); };
+    expect(tileOf(html, "terrace")).toContain("-webkit-text-stroke:0.25px currentColor");
+    expect(html.slice(html.indexOf('data-style-strip=""'), html.indexOf('data-appear="list"'))).not.toContain("filter:contrast");
   });
   it("пятнадцать плиток стилей; у стилей со шрифтом название — их шрифтом; значок «Террасы» — с контрастом", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
@@ -421,7 +423,8 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect((html.match(/data-style="/g) || []).length).toBe(15);
     expect(html).toMatch(/data-style="modern"[\s\S]*?data-style-name="sans" style="[^"]*font-family:&quot;SA Sans&quot;[^"]*">Модерн</);
     expect((html.match(/data-style-name="/g) || []).length).toBe(2);   // «Модерн» и «Сканди»; у остальных — шрифт как сейчас
-    expect(html).toMatch(/data-style="terrace"[\s\S]*?data-thumb-hc="1" style="display:block;[^"]*filter:contrast\(1.2\)/);
+    const i = html.indexOf('data-style="terrace"'), j = html.indexOf('data-style="', i + 5);
+    expect(html.slice(i, j)).toContain("filter:contrast(1.2)");   // v250: мини-главная «Террасы» — с контрастом
   });
   it("код экрана: шрифт и контраст — сразу и плавно; стиль и свой стиль ставят их в примерку; правила примерки — при показе", () => {
     const src = rd("ui/appearance.jsx");
@@ -528,23 +531,24 @@ describe("v248 · экран: основа отмечена, правки вид
     expect(html).toContain('data-my-update="u1"');
     expect(html).toContain('aria-label="Обновить стиль «Вечер» этими правками"');
     expect(html).toMatch(/>Обновить стиль</);
-    expect(html).toMatch(/data-my-save=""[^>]*>[\s\S]*?Сохранить как новый/);
+    expect(html).toMatch(/data-my-save-new=""[^>]*>[\s\S]*?Сохранить как новый/);   // v250: data-my-save — у «+» в ленте
     expect(html).not.toContain('data-style="night" data-on="1"');   // отмечен один — свой
   });
   it("код: основа запоминается при «Применить», когда примерка опустела «сразу», при выборе уже такого стиля; правка в примерке её не теряет", () => {
     const src = rd("ui/appearance.jsx");
     expect(src).toContain("if (draft.base) commitBase(draft.base);   // v248: основа — до смены цвета (она перезапускает)");
     expect(src).toContain("React.useEffect(() => { if (draft && draft.base && !pending) { commitBase(draft.base); setDraft(null); } }, [draft, pending]);");
-    expect(src).toContain("if (nowSt) { vibrate(\"light\"); setDraft(null); commitBase(st.id); return; } pickStyle(st); };");
+    expect(src).toContain("if (nowSt) { vibrate(\"light\"); setDraft(null); commitBase(key); return; } if (isMy) pickMy(st); else pickStyle(st); };");   // v250: одна плитка на свои и готовые
     expect(src).toContain("const put = (fields) => setDraft((d) => ({ ...(d || {}), ...fields, label: d && d.label ? d.label : null, base: d && d.base ? d.base : undefined }));");
     expect(src).toContain('const barHead = draft && draft.label === "Как было" && !barExtra ? "Вернуть как было" : draft && draft.label ? "Стиль «" + draft.label + "»" + (barExtra ? " с правками" : "") : "Новое";');
     expect(src).toContain("writeMy(updateMyStyle(myList, myOn.id, current));");
-    // вид — сразу под цветом, удобство — в конце
-    const at = (m) => src.indexOf('data-lens-card="" data-appear="' + m + '"');
-    expect(at("color")).toBeGreaterThan(0);
-    expect(at("color")).toBeLessThan(at("look"));
-    expect(at("look")).toBeLessThan(at("text"));
-    expect(at("home")).toBeLessThan(at("calm"));
+    // v250 (Доп. 576): разделы — строки списка: цвет, вид, шрифт…; спокойный режим — переключатель в конце списка
+    const at = (m) => src.indexOf(m);
+    expect(at('["color", "Цвет"')).toBeGreaterThan(0);
+    expect(at('["color", "Цвет"')).toBeLessThan(at('["look", "Вид"'));
+    expect(at('["look", "Вид"')).toBeLessThan(at('["font", onBg ? "Шрифт и фон"'));
+    expect(at('["home", "Главная"')).toBeLessThan(at('["auto", "По расписанию"'));
+    expect(src.lastIndexOf('data-set="calm"')).toBeGreaterThan(src.indexOf("{rows.map(([id, title, val, icon], i) => ("));
     // кисть ставит основу и идёт после неё; профиль слышит основу
     const app = rd("App.jsx");
     expect(app).toContain("const st = nextMyStyle(list, cur, styleBase());");

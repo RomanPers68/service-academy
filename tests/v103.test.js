@@ -15,13 +15,14 @@ const before = { mode: "before", mins: 26, from: 11, to: 24, title: "Разми�
 describe("v103: чат — линзы по классам (ui/chat.jsx, ui/chat-cards.jsx)", () => {
   const CSS = rd("ui/home-look.jsx");
   it("кружки чатов и людей, «назад» в шапке, кружки листа «+», «вниз», колокольчик — стекло, ободок, кольцо", () => {
-    expect(CSS).toContain("html.sa-lens .ch-ava,html.sa-lens .ch-tile-i,html.sa-lens .ch-back,html.sa-lens .ch-down,html.sa-lens .ch-bell{");
-    expect(CSS).toContain("html.sa-lens .ch-ava::after,html.sa-lens .ch-tile-i::after,html.sa-lens .ch-back::after,html.sa-lens .ch-down::after,html.sa-lens .ch-bell::after{");
-    expect(CSS).toContain("html.sa-lens .ch-ava.team,html.sa-lens .ch-tile-i,html.sa-lens .ch-back{color:var(--lk-gold)!important}");
+    // v250 (Доп. 576): и кнопки в шапке (.ch-tool: поиск, «Позвать», «Написать», «Очистить»)
+    expect(CSS).toContain("html.sa-lens .ch-ava,html.sa-lens .ch-tile-i,html.sa-lens .ch-back,html.sa-lens .ch-down,html.sa-lens .ch-bell,html.sa-lens .ch-tool{");
+    expect(CSS).toContain("html.sa-lens .ch-ava::after,html.sa-lens .ch-tile-i::after,html.sa-lens .ch-back::after,html.sa-lens .ch-down::after,html.sa-lens .ch-bell::after,html.sa-lens .ch-tool::after{");
+    expect(CSS).toContain("html.sa-lens .ch-ava.team,html.sa-lens .ch-tile-i,html.sa-lens .ch-back,html.sa-lens .ch-tool{color:var(--lk-gold)!important}");
     expect(CSS).toContain("html.sa-lens .ch-back{width:34px;height:34px;margin:3px}");
   });
   it("«вниз» — уже position:absolute: относительной не делаем (кольцо и так у кнопки)", () => {
-    expect(CSS).toContain("html.sa-lens .ch-tile-i,html.sa-lens .ch-back,html.sa-lens .ch-bell{position:relative}");
+    expect(CSS).toContain("html.sa-lens .ch-tile-i,html.sa-lens .ch-back,html.sa-lens .ch-bell,html.sa-lens .ch-tool{position:relative}");
     expect(rd("ui/chat.jsx")).toMatch(/\.ch-down\{position:absolute;/);
   });
   it("«отправить» (главное действие), сообщения и карточки переписки — без линзы", () => {

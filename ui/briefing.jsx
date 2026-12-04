@@ -14,7 +14,7 @@
 //   «Прочитал(а)» — плашки с кольцом, «Провести», «Назад», «Показать ответ» — стекло, «Своё» — поле-стекло, «закрыть» показа —
 //   линза (метки data-lens-*, правила — ui/home-look.jsx); переключатели блоков и полоски показа — прежние.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
-import { surf, lsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
+import { surf, lsurf, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -384,7 +384,7 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
       {/* полоса кнопок — порталом: внутри .sa-screen (анимация с transform) position: fixed прилипает к концу экрана,
           а не к низу окна; пока печатаешь «Своё» — уезжает вниз, чтобы не закрывать поле (как в редакторе меню) */}
       {portal(<div className="sa-colbar" data-brief-bar="" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "10px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
-        background: a11y ? "rgba(245,238,222,0.94)" : "rgba(21,17,11,0.94)", borderTop: `1px solid ${c.line}`, display: "flex", gap: 10, fontFamily: "Georgia, serif",
+        background: a11y ? "rgba(245,238,222,0.94)" : bsurf("rgba(21,17,11,0.94)"), borderTop: `1px solid ${c.line}`, display: "flex", gap: 10, fontFamily: "Georgia, serif",
         transform: typing ? "translateY(120%)" : "none", transition: "transform .25s ease" }}>
         <button type="button" data-brief-present="" data-lens-btn="soft" onClick={() => { vibrate("medium"); setShow(true); }} disabled={!count && !lc.pages.length}
           style={{ flex: 1, padding: 14, borderRadius: 16, border: `1px solid ${c.gold}`, background: "transparent", color: c.text, fontFamily: "Georgia, serif", fontSize: 15, cursor: "pointer", opacity: count || lc.pages.length ? 1 : 0.5 }}>Провести</button>

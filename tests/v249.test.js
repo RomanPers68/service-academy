@@ -169,19 +169,20 @@ describe("v249 · капсула на главной (ui/screens-roleselect.jsx)
 });
 
 describe("v249 · «Инструменты на главной» во «Внешнем виде»", () => {
-  it("карточка: сначала то, что в капсуле, со стрелками; потом остальное, выключенное; счёт «из восьми»", async () => {
+  it("шторка (v250: капсула пальцем, было — строки со стрелками): в капсуле по порядку, ниже — что можно добавить; счёт «из восьми»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    const html = R(h(AppearanceScreen, { ...all, toolsCtx: EMP }));
+    const html = R(h(AppearanceScreen, { ...all, toolsCtx: EMP, initialSheet: "tools" }));
     expect(html).toContain('data-appear="tools"');
-    expect(html).toContain(">Инструменты на главной</div>");
-    expect(html).toContain("Что держать под рукой в капсуле и в каком порядке. SOS всегда на месте, справа. До восьми инструментов.");
-    const ids = [...html.matchAll(/data-tool-row="([a-z]+)"/g)].map((m) => m[1]);
-    expect(ids).toEqual(["sp", "menu", "bar", "gl", "cl", "skill", "cert", "daily", "mistakes", "board"]);
-    expect(html).toMatch(/data-tool-row="skill" data-off="1"/);
-    expect(html).toContain('aria-checked="true" aria-label="В капсуле: Справочник"');
-    expect(html).toContain('aria-checked="false" aria-label="В капсуле: Допуск"');
-    expect(html).toMatch(/data-tool-move="sp:up" aria-label="Раньше: Справочник" disabled=""/);
+    expect(html).toContain('role="dialog" aria-modal="true" aria-label="Инструменты"');
+    expect(html).toContain("Тяни значок, чтобы переставить. Нажми, чтобы убрать.");
+    expect([...html.matchAll(/data-cap-tool="([a-z]+)"/g)].map((m) => m[1])).toEqual(["sp", "menu", "bar", "gl", "cl"]);
+    expect([...html.matchAll(/data-tool-add="([a-z]+)"/g)].map((m) => m[1])).toEqual(["skill", "cert", "daily", "mistakes", "board"]);
+    expect(html).toContain('aria-label="Справочник, 1 из 5. Тяни, чтобы переставить, нажми, чтобы убрать"');
+    expect(html).toContain('aria-label="Добавить: Допуск, что сдано наставнику"');
+    expect(html).toContain("Справочник · Меню · Бар · Глоссарий · Чек-листы");
+    expect(html).toContain('data-cap-sos="" aria-label="SOS, всегда на месте"');
     expect(html).toContain("В капсуле 5 из 8.");
+    expect(R(h(AppearanceScreen, { ...all, toolsCtx: EMP }))).toContain('data-appear-row="tools" aria-label="Инструменты: Справочник, Меню, Бар, Глоссарий, Чек-листы"');
     expect(html).not.toContain("data-tools-reset");
     // примерка — капсула из списка: первый с подписью, ещё три, остальные числом
     expect(html).toContain('data-fit-tools="sp,menu,bar,gl,cl"');
@@ -190,14 +191,16 @@ describe("v249 · «Инструменты на главной» во «Внеш
   it("свой список: порядок, «как было»; руководителю — и его инструменты; кухне (нет toolsCtx) — карточки нет", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     store.sa_home_tools = JSON.stringify({ list: ["daily", "sp"] });
-    const html = R(h(AppearanceScreen, { ...all, toolsCtx: EMP }));
-    expect([...html.matchAll(/data-tool-row="([a-z]+)"/g)].map((m) => m[1]).slice(0, 3)).toEqual(["daily", "sp", "menu"]);
+    const html = R(h(AppearanceScreen, { ...all, toolsCtx: EMP, initialSheet: "tools" }));
+    expect([...html.matchAll(/data-cap-tool="([a-z]+)"/g)].map((m) => m[1])).toEqual(["daily", "sp"]);
+    expect([...html.matchAll(/data-tool-add="([a-z]+)"/g)].map((m) => m[1])[0]).toBe("menu");
     expect(html).toContain("data-tools-reset");
     expect(html).toContain('data-fit-tools="daily,sp"');
     expect(html).toMatch(/Задание дня<\/span><\/span>/);
-    const bossHtml = R(h(AppearanceScreen, { ...all, toolsCtx: BOSS }));
-    for (const id of ["hire", "an", "ce", "ob"]) expect(bossHtml, id).toContain('data-tool-row="' + id + '"');
-    expect(R(h(AppearanceScreen, all))).not.toContain('data-appear="tools"');
+    const bossHtml = R(h(AppearanceScreen, { ...all, toolsCtx: BOSS, initialSheet: "tools" }));
+    for (const id of ["hire", "an", "ce", "ob"]) expect(bossHtml, id).toMatch(new RegExp('data-(cap-tool|tool-add)="' + id + '"'));
+    expect(R(h(AppearanceScreen, { ...all, initialSheet: "tools" }))).not.toContain('data-appear="tools"');   // кухне — ни строки, ни шторки
+    expect(R(h(AppearanceScreen, all))).not.toContain('data-appear-row="tools"');
   });
 });
 
@@ -285,34 +288,36 @@ describe("v249 · App: стиль по расписанию ставится с�
 describe("v249 · «Стиль по расписанию» во «Внешнем виде»", () => {
   it("выключено: переключатель и пример; включено: когда, два стиля, строка «сейчас»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    let html = R(h(AppearanceScreen, all));
+    expect(R(h(AppearanceScreen, all))).toContain('data-appear-row="auto" aria-label="По расписанию: выключено"');   // v250: строка списка
+    let html = R(h(AppearanceScreen, { ...all, initialSheet: "auto" }));   // v250: в шторке
     expect(html).toContain('data-appear="auto"');
     expect(html).toContain(">Стиль по расписанию</div>");
     expect(html).toContain('role="switch" aria-checked="false" aria-label="Менять стиль по расписанию"');
-    expect(html).toContain("На смене один стиль, вне смены другой. Например, на смене «Для чтения», вечером «Ночь».");
+    expect(html).toContain("На смене один стиль, вне смены другой.");
+    expect(html).toContain("Например, на смене «Для чтения», вечером «Ночь».");
     expect(html).not.toContain("data-auto-pick");
     store.sa_auto_look = JSON.stringify({ on: true, mode: "shift", work: "read", rest: "night" });
-    html = R(h(AppearanceScreen, { ...all, shiftOf: () => null }));
+    expect(R(h(AppearanceScreen, all))).toContain('data-appear-row="auto" aria-label="По расписанию: на смене «Для чтения», потом «Ночь»"');
+    html = R(h(AppearanceScreen, { ...all, shiftOf: () => null, initialSheet: "auto" }));
     expect(html).toContain('aria-checked="true" data-ql="Когда:shift" data-lens-btn="tab"');
     expect(html).toContain('data-auto-pick="work"');
     expect(html).toContain('data-auto-pick="rest"');
     expect(html).toMatch(/<optgroup label="Готовые стили">/);
     expect(html).toContain("Графика на этот месяц в телефоне нет, поэтому пока по времени: с 09:00 до 22:00.");
-    html = R(h(AppearanceScreen, { ...all, shiftOf: () => ({ off: false, from: 12, to: 20 }) }));
+    html = R(h(AppearanceScreen, { ...all, shiftOf: () => ({ off: false, from: 12, to: 20 }), initialSheet: "auto" }));
     expect(html).toContain("«На смене» начинается за полчаса до смены и длится до её конца, по твоему графику.");
-    html = R(h(AppearanceScreen, { ...all, shiftOf: () => null }));
+    html = R(h(AppearanceScreen, { ...all, shiftOf: () => null, initialSheet: "auto" }));
     expect(html).toMatch(/data-auto-status="" style="[^"]*">Сейчас «/);
     expect(html).toContain("Поправишь вид руками, правка продержится до следующей смены стиля.");
-    // карточка — сразу под готовыми стилями
-    expect(html.indexOf('data-appear="styles"')).toBeLessThan(html.indexOf('data-appear="auto"'));
-    expect(html.indexOf('data-appear="auto"')).toBeLessThan(html.indexOf('data-appear="color"'));
+    // v250: строка — в конце списка разделов, перед спокойным режимом
+    expect(html.indexOf('data-appear-row="home"')).toBeLessThan(html.indexOf('data-appear-row="auto"'));
   });
   it("по времени — два поля времени; свой стиль в списке; удалённый — просьба выбрать другой", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const MY = await import("../lib/my-styles.js");
     MY.writeMyStyles([MY.cleanStyle({ id: "u1", name: "Вечер", theme: "dark", text: "normal", palette: "gold", look: "frost", bg: "black" })]);
     store.sa_auto_look = JSON.stringify({ on: true, mode: "time", work: "my:u1", rest: "my:gone", from: "08:00", to: "23:00" });
-    const html = R(h(AppearanceScreen, all));
+    const html = R(h(AppearanceScreen, { ...all, initialSheet: "auto" }));
     expect(html).toContain('data-auto-time="from"');
     expect(html).toContain('value="08:00"');
     expect(html).toContain(">С 08:00 до 23:00</span>");

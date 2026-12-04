@@ -7,7 +7,7 @@
 // фото» и, у владельца и руководящего состава, куда ставить: для всей сети или только для своего заведения. Сотрудник
 // видит фото своего заведения, а если его нет — фото сети. Фото без подписи: заголовок урока и так над карточкой.
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { sheetDark } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { sheetDark, bsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { createPortal } from "react-dom";
@@ -86,15 +86,15 @@ export function LessonCover({ lessonId, lessonTitle = "", profile, a11y = false,
   const ratio = info.w && info.h ? info.h / info.w : 0.62;
   return (<>
     <div data-lp-cover={info.scope ? "venue" : "net"} style={{ position: "relative", margin: "-20px -18px 16px", borderRadius: "21px 21px 0 0", overflow: "hidden",
-      height: "clamp(150px, " + Math.round(Math.min(0.66, Math.max(0.5, ratio)) * 92) + "vw, 240px)", background: a11y ? "#E9DEC4" : "#2A2114" }}>
+      height: "clamp(150px, " + Math.round(Math.min(0.66, Math.max(0.5, ratio)) * 92) + "vw, 240px)", background: a11y ? "#E9DEC4" : bsurf("#2A2114") }}>
       {/* v163 (Доп. 488): фото проявляется (CoverPhoto ниже), на его месте до того — тихая подложка, а не мерцание */}
       <CoverPhoto src={src} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }} wait={<PhotoWait />} />
       <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", pointerEvents: "none",
-        background: a11y ? "linear-gradient(180deg, rgba(250,244,230,0) 0%, rgba(250,244,230,0.55) 100%)" : "linear-gradient(180deg, rgba(20,16,9,0) 0%, rgba(28,22,13,0.75) 100%)" }} />
+        background: a11y ? "linear-gradient(180deg, rgba(250,244,230,0) 0%, rgba(250,244,230,0.55) 100%)" : bsurf("linear-gradient(180deg, rgba(20,16,9,0) 0%, rgba(28,22,13,0.75) 100%)") }} />
       {canEdit ? (
         <button type="button" data-lp-edit="" data-lens="disc" aria-label={chapter ? "Сменить фото главы" : "Сменить фото урока"} onClick={open} onTouchStart={(e) => e.stopPropagation()}
           style={{ position: "absolute", top: 10, right: 10, width: 38, height: 38, borderRadius: "50%", display: "grid", placeItems: "center", border: 0, cursor: "pointer",
-            color: "#F4E9CF", background: "rgba(20,15,8,0.55)", boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)"),
+            color: "#F4E9CF", background: bsurf("rgba(20,15,8,0.55)"), boxShadow: pcss("inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)"),
             WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)" }}><CamIcon s={18} /></button>
       ) : null}
     </div>
@@ -193,7 +193,7 @@ export function LessonPhotoSheet({ lessonId, lessonTitle, profile, a11y, list, o
         ) : null}
         {here ? (
           <div data-lp-now="" style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 14 }}>
-            <div style={{ width: 92, height: 62, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: a11y ? "#E9DEC4" : "#2A2114", boxShadow: "inset 0 0 0 1px " + c.edge }}>
+            <div style={{ width: 92, height: 62, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: a11y ? "#E9DEC4" : bsurf("#2A2114"), boxShadow: "inset 0 0 0 1px " + c.edge }}>
               {thumb ? <img src={thumb} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} /> : null}
             </div>
             <div style={{ fontSize: 13.5, lineHeight: 1.4, color: c.sub }}>Сейчас: {scopeName(scope)}{here.by ? <><br />поставил(а) {here.by}</> : null}</div>
@@ -413,7 +413,7 @@ export function CoverEditButton({ id, title = "", profile, a11y = false, list, n
     <button type="button" data-cover-edit={id} data-lens={onPhoto ? undefined : "disc"} aria-label={"Фото раздела «" + title + "»"} onClick={passive ? undefined : open} onKeyDown={stop} onTouchStart={stop}
       tabIndex={passive ? -1 : undefined} aria-hidden={passive ? "true" : undefined}
       style={{ position: "absolute", top: 9, right: 9, zIndex: 2, width: 34, height: 34, borderRadius: "50%", display: "grid", placeItems: "center", border: 0, cursor: "pointer", padding: 0,
-        color: onPhoto ? "#F4E9CF" : (a11y ? pcolor("#7A5D2A") : pcolor("#E8C983")), background: onPhoto ? "rgba(20,15,8,0.55)" : (a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)")),
+        color: onPhoto ? "#F4E9CF" : (a11y ? pcolor("#7A5D2A") : pcolor("#E8C983")), background: onPhoto ? bsurf("rgba(20,15,8,0.55)") : (a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.13)")),
         boxShadow: onPhoto ? pcss("inset 0 0 0 1px rgba(232,201,131,0.55), 0 4px 12px rgba(0,0,0,0.35)") : "inset 0 0 0 1px " + (a11y ? pcolor("rgba(139,106,48,0.42)") : pcolor("rgba(214,178,102,0.4)")),
         pointerEvents: passive ? "none" : undefined, ...style }}>
       <CamIcon s={16} /></button>

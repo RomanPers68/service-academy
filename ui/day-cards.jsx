@@ -20,6 +20,7 @@ import { rpc, saToken, rpcMissing } from "../lib/supabase";
 import { serverMissing } from "../lib/server-text";   // v58 (Доп. 371)
 import { PushBlock, ChannelPick } from "./push-block";   // v137 (Доп. 450)
 import { RHYTHMS, COUNTS, dishWord, remindLine } from "../lib/menu-repeat";   // v193 (Доп. 518): блюда в разминке — свой ритм
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 const C = (a11y) => (a11y
   ? { text: "#2A1F0E", sub: "#6B5B40", gold: pcolor("#7A5D2A"), line: pcolor("rgba(150,112,40,0.30)"), bg: "rgba(250,242,222,0.62)", card: pcss("linear-gradient(180deg,rgba(236,214,166,0.5),rgba(250,242,222,0.72))"), top: pcolor("rgba(175,135,50,0.58)") }
@@ -175,9 +176,9 @@ const GOALS = [
 function GoalSheet({ a11y, goal, onPick, onClose }) {
   const c = C(a11y);
   return (
-    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end" }}>
+    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)"), display: "flex", alignItems: "flex-end" }}>
       <div role="dialog" aria-modal="true" aria-label="Цель дня" onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 560, margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : "#1E170C", backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
+        style={{ width: "100%", maxWidth: 560, margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"), backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
           <Wine s={30} pct={0.6} a11y={a11y} />
           <h3 style={{ margin: 0, fontFamily: "'Piazzolla', Georgia, serif", fontSize: 20, color: c.text }}>Цель дня</h3>
@@ -544,9 +545,9 @@ export function RemindSheet({ a11y, uk = "", lead = false, admin = false, shift 
     </div>);
   const pushPart = <PushBlock a11y={a11y} c={c} uk={uk} admin={admin} focus={focus === "push"} first={!inTg} onState={onPs} />;
   return createPortal(
-    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : "rgba(8,6,3,0.62)", display: "flex", alignItems: "flex-end" }}>
+    <div className="tbv" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)"), display: "flex", alignItems: "flex-end" }}>
       <div role="dialog" aria-modal="true" aria-label="Напоминания" onClick={(e) => e.stopPropagation()}
-        style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : "#1E170C", backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
+        style={{ width: "100%", maxWidth: 560, maxHeight: "88vh", overflowY: "auto", boxSizing: "border-box", margin: "0 auto", padding: "18px 18px calc(18px + env(safe-area-inset-bottom,0px))", borderRadius: "22px 22px 0 0", backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"), backgroundImage: "var(--sheet-bg,none)", border: "1px solid var(--sheet-edge," + c.line + ")", borderTop: "1px solid var(--sheet-top," + c.line + ")", borderBottom: 0, boxShadow: "var(--sheet-shadow,none)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
           <span style={{ color: c.gold, display: "inline-flex" }}><Ic n="bell" s={24} /></span>
           <h3 style={{ margin: 0, fontFamily: "'Piazzolla', Georgia, serif", fontSize: 20, color: c.text }}>Напоминания</h3>

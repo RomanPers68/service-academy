@@ -10,6 +10,7 @@ import { CREAM, GOLD, GOLD_SOFT, GREEN, RED, labelStyle } from "./tokens";
 import { vibrate } from "../lib/utils";
 import { HINTS_VERSION } from "../data/hints";
 import { topInsetPx } from "../lib/tg-screen";   // v69 (Доп. 382): кнопки Telegram сверху в полноэкранном режиме
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 
 /** Пустое состояние — один язык на всё приложение.
  *  Было вразнобой: где-то голый текст «Смена не найдена» (читается как
@@ -151,7 +152,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
   const plain = !anchored || lost;
   const fill = a11y
     ? (plain ? pcolor("rgba(232,210,166,0.99)") : "rgba(246,238,220,0.99)")
-    : "rgba(40,31,16,0.99)";
+    : bsurf("rgba(40,31,16,0.99)");   // v250: подсказка — под выбранный фон (графит, чёрный)
   const edge = a11y
     ? (plain ? pcolor("rgba(122,90,24,0.6)") : pcolor("rgba(150,112,40,0.4)"))
     : pcolor("rgba(214,178,102,0.4)");
@@ -167,12 +168,15 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
     // элементы живут в чужих файлах, ссылку туда не дотянуть.
     const find = () => (anchorRef && anchorRef.current)
       || (anchorId ? document.getElementById(anchorId) : null);
-    let dead = false, poll = 0, settle = 0, tries = 0, off = null;
+    let dead = false, poll = 0, settle = 0, tries = 0, off = null, track = 0;
     const attach = (el) => {
+      let last = null;
       const measure = () => {
         try {
           const r = el.getBoundingClientRect();
-          setBox({ top: r.top, left: r.left, w: r.width, h: r.height });
+          if (last && Math.abs(r.top - last.top) < 0.5 && Math.abs(r.left - last.left) < 0.5 && Math.abs(r.width - last.w) < 0.5 && Math.abs(r.height - last.h) < 0.5) return;
+          last = { top: r.top, left: r.left, w: r.width, h: r.height };
+          setBox(last);
         } catch (e) {}
       };
       // Подводим цель в кадр МГНОВЕННО, а не плавно. Плавная прокрутка меняла
@@ -184,6 +188,11 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       settle = requestAnimationFrame(() => { measure(); setReady(true); });
       window.addEventListener("scroll", measure, true);
       window.addEventListener("resize", measure);
+      // v250 (Доп. 576), владелец: «Кружок обводящий кисточку не ровно ее обводит». Цель сдвигается и без прокрутки и без
+      // смены окна: Telegram опускает верх приложения под свои кнопки, догружается шрифт. Пока подсказка открыта —
+      // сверяем место цели каждый кадр (новое — только если сдвинулась): рамка всегда ровно вокруг неё
+      const follow = () => { if (dead) return; measure(); track = requestAnimationFrame(follow); };
+      track = requestAnimationFrame(follow);
       off = () => {
         window.removeEventListener("scroll", measure, true);
         window.removeEventListener("resize", measure);
@@ -230,6 +239,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
       dead = true;
       cancelAnimationFrame(poll);
       cancelAnimationFrame(settle);
+      cancelAnimationFrame(track);
       clearTimeout(cap);
       if (off) off();
     };
@@ -348,7 +358,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
           <div onClick={onClose} className="sa-fadein" style={{ position:"fixed", pointerEvents:"auto", left: box.left + box.w + 6, right:0, top: box.top - 6, height: box.h + 12 }} />
         </>
       ) : <div onClick={onClose} className="sa-fadein" style={{ position:"fixed", inset:0 }} />}
-      <div style={{ position:"fixed", pointerEvents:"none",
+      <div data-hint-ring="" style={{ position:"fixed", pointerEvents:"none", boxSizing:"border-box",   // v250: рамка внутрь — кольцо ровно по центру цели
         top: box.top - 6, left: box.left - 6, width: box.w + 12, height: box.h + 12,
         borderRadius: round ? "50%" : 16, border:`${a11y ? 2 : 1.5}px solid ${a11y ? pcolor("#7A5A18") : gold}`,
         boxShadow:`0 0 0 9999px ${a11y ? "rgba(46,34,12,0.58)" : "rgba(0,0,0,0.62)"}, 0 0 26px ${gold}${a11y ? "AA" : "66"}`,
@@ -648,7 +658,7 @@ export function LiquidSegment({
       {more ? (
         <div aria-hidden data-seg-more="" style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: 44, borderRadius: "0 14px 14px 0", pointerEvents: "none",
           display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 8,
-          background: a11y ? "linear-gradient(90deg, rgba(232,222,200,0), rgba(232,222,200,0.96))" : "linear-gradient(90deg, rgba(26,20,10,0), rgba(26,20,10,0.94))" }}>
+          background: a11y ? "linear-gradient(90deg, rgba(232,222,200,0), rgba(232,222,200,0.96))" : bsurf("linear-gradient(90deg, rgba(26,20,10,0), rgba(26,20,10,0.94))") }}>
           <span style={{ color: acc, fontSize: 16, lineHeight: 1, fontFamily: "Georgia, serif" }}>›</span>
         </div>
       ) : null}

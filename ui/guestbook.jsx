@@ -24,6 +24,7 @@ import {
   MODULE_REVIEWS, reviewOf, bookModules, LEGEND_REVIEWS, WEEKLY_REVIEW, RANKS,
   moduleDone, bookStats, weeklyLessonId, weeklyDialogueId, countNewDishes,
 } from "../data/reviews";
+import { bsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный
 // модули для книги — штатные и свои разделы с отзывом (правка 166)
 const BM = () => bookModules(MODULES);
 
@@ -336,7 +337,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                 <div style={{ marginTop: 12, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                   <div style={{ ...labelStyle(13), color: "#7A654C", border: "1px solid rgba(122,101,72,.35)", borderRadius: 9, padding: "4px 10px", transform: "rotate(-2deg)" }}>✓ {page.source}</div>
                   {page.kind === "earned" && page.gold ? (
-                    <div className="gb-seal" aria-label="Золотая тема" style={{ width: 54, height: 54, borderRadius: "50%", flexShrink: 0, background: pcss("radial-gradient(circle at 34% 30%, #F6DD8C, #C99A2E 60%, #7A5612)"), boxShadow: pcss("0 4px 10px rgba(122,86,18,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.3)"), display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(-10deg)" }}>
+                    <div className="gb-seal" aria-label="Золотая тема" style={{ width: 54, height: 54, borderRadius: "50%", flexShrink: 0, background: pcss(bsurf("radial-gradient(circle at 34% 30%, #F6DD8C, #C99A2E 60%, #7A5612)")), boxShadow: pcss("0 4px 10px rgba(122,86,18,.45), inset 0 2px 4px rgba(255,255,255,.35), inset 0 -3px 6px rgba(0,0,0,.3)"), display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(-10deg)" }}>
                       <div style={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid rgba(255,245,210,.55)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 1 }}>
                         <span style={{ color: "#3B2A08", display: "inline-flex" }}><Sign n="crown" s={15} sw={1.9} /></span>
                         <span style={{ ...MONO, color: "#3B2A08", fontSize: 10.5, letterSpacing: 1 }}>ЗОЛОТО</span>
@@ -367,7 +368,7 @@ export function GuestBookScreen({ T, a11y, profile, role, completed = {}, quizDo
                 const isUnread = (p.kind === "earned" || p.kind === "legend") && !readList.includes(p.key);
                 return (
                 <div key={p.key} onClick={() => { if (i !== idx) vibrate("light"); setDir(i > idx ? "r" : "l"); setIdx(i); }}
-                  style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, cursor: "pointer", transition: "all .25s ease", background: i === idx ? GOLD : p.kind === "locked" ? (a11y ? pcolor("rgba(120,100,60,.3)") : "#3A2E1C") : p.kind === "legend" ? WAX : pcolor("rgba(200,169,110,.45)"), boxShadow: isUnread ? `0 0 7px ${GOLD}` : undefined }} />
+                  style={{ width: i === idx ? 16 : 6, height: 6, borderRadius: 3, cursor: "pointer", transition: "all .25s ease", background: i === idx ? GOLD : p.kind === "locked" ? (a11y ? pcolor("rgba(120,100,60,.3)") : bsurf("#3A2E1C")) : p.kind === "legend" ? WAX : pcolor("rgba(200,169,110,.45)"), boxShadow: isUnread ? `0 0 7px ${GOLD}` : undefined }} />
                 );
               })}
             </div>

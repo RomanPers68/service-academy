@@ -23,6 +23,8 @@
 // «Изменить» — переименовать и удалить (с «Вернуть»). Долгое нажатие на кисть наверху переключает их по кругу (App.jsx).
 // Готовых стилей двенадцать («Полночь», «Бистро», «Вывеска»). Углы и плотность — тоже поля примерки: «Вернуть как было»
 // и свои стили — через неё. «Применить» — lib/look-apply.js (то же, что у кисти).
+// v246 (Доп. 572): фон светлой темы (сливки, белый, лён, серый) — в строке «Фон», когда тема светлая; карточка «Картинка
+// под стеклом» — море, зал, закат, сад или своё фото (lib/wallpaper.js), сразу и плавно. Примерка и значки — с ними.
 // • Линза: переключатели — капсула с кольцом и стеклянная плашка выбранного (data-lens-seg, data-lens-btn="tab"),
 //   плитки — стекло (data-appear-tile), ползунки — стеклянная ручка.
 import { tsize, hugeOf, TEXT_LEVELS } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
@@ -33,11 +35,14 @@ import { LOOKS, setHomeLook, lensOn, corners, density, setCorners, setDensity, S
 import { STYLES, DEFAULTS, draftDiff, describeDraft, needsRestart, styleOf, matchStyle } from "../lib/appearance.js";
 import { myStyles, writeMyStyles, addMyStyle, renameMyStyle, removeMyStyle, restoreMyStyle, myStyleOf, autoName, MY_EVENT, MY_MAX, NAME_MAX } from "../lib/my-styles.js";   // v244
 import { applyLook, REOPEN_KEY } from "../lib/look-apply.js";   // v244: «Применить» — одно место с кистью
+import { isSamsung, prefersDark } from "../lib/samsung.js";   // v246: Samsung Internet перекрашивает в тёмной теме телефона
+import { SamsungHint } from "./samsung-hint";
 import { vibrate, onActivate } from "../lib/utils";
 import { GOLD, GOLD_INK, labelStyle } from "./tokens";
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
-import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH } from "../lib/backdrop.js";
+import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH } from "../lib/backdrop.js";
+import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { homeBlocks, setHomeBlocks, BLOCKS_EVENT, ORDERABLE, HIDEABLE, BLOCK_NAMES, BLOCK_SUBS, moveBlock, toggleBlock, isDefaultBlocks } from "../lib/home-blocks.js";
 
@@ -98,6 +103,10 @@ function Seg({ light, label, opts, value, onPick, sub }) {
 }
 const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["auto", "Авто"]], TEXT_OPTS = [["normal", "Обычный"], ["big", "Крупный"]];
 const BG_OPTS = BACKDROPS.map((v) => [v, BG_NAMES[v]]);   // v240: Тёплый, Графит, Чёрный
+const LBG_OPTS = LIGHT_BGS.map((v) => [v, LBG_NAMES[v]]);   // v246: Сливки, Белый, Лён, Серый
+// v246: фон примерки и значков — картинка, иначе образец фона темы (у сливок — как было)
+const plainBg = (light, bg, lbg) => { const x = light ? LSWATCH[lbg] || LSWATCH.cream : BG_SWATCH[bg] || BG_SWATCH.warm; return `linear-gradient(180deg,${x.a},${x.b})`; };
+const fitBg = (light, bg, lbg, wall, photo, k) => wallLayers(wall, light, photo, k) || plainBg(light, bg, lbg);
 const TEXT_NAMES = ["Обычный", "Крупный", "Очень крупный"];
 
 /** v242 (Доп. 568): ползунок размера текста тянется пальцем (владелец: «не только нажимать… но и пальцем двигать не
@@ -216,7 +225,7 @@ const I_FORK = <><path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M16.5 3c-2 2.2-2 6
 const I_GLASS = <><path d="M5 4h14l-7 8.5z" /><path d="M12 12.5V20M8.5 20h7" /></>;
 const I_LIST = <><rect x="6" y="4.5" width="12" height="16" rx="2" /><path d="M9.5 4.5V3h5v1.5M9.5 10h5M9.5 14h5" /></>;
 
-function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null }) {
+function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null }) {
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
@@ -254,9 +263,10 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
     <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
   const sos = light ? "#A33A2A" : "#E88C8C";
   return (
-    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={TEXT_LEVELS[level]} data-fit-look={look} data-fit-bg={light ? undefined : bg} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
+    <div data-appear-fit="" data-fit-theme={light ? "light" : "dark"} data-fit-text={TEXT_LEVELS[level]} data-fit-look={look} data-fit-bg={light ? undefined : bg}
+      data-fit-lbg={light && lbg !== "cream" ? lbg : undefined} data-fit-wall={wallOn(wall, photo) ? wall : undefined} data-fit-pending={pending ? "1" : undefined} aria-hidden="true"
       style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
-        background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : `linear-gradient(180deg,${bgs.a},${bgs.b})`,
+        background: fitBg(light, bg, lbg, wall, photo, 0.5),
         boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14), 0 6px 16px rgba(60,45,20,0.16)" : "inset 0 0 0 1px rgba(255,255,255,0.08), 0 6px 18px rgba(0,0,0,0.45)" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
         <span style={{ fontFamily: "Georgia, serif", fontSize: 11, letterSpacing: 2, color: logo }}>SA</span>
@@ -320,7 +330,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
 
 /** Значок стиля: маленькая главная — фон темы, строки текста (крупнее у крупного), полоса и кружок в цвете и материале
  *  стиля (v244: и виды v243), у строгих углов — углы строже. «Авто» — как тема сейчас (autoLight). */
-function StyleThumb({ st, autoLight = false, h = 46 }) {
+function StyleThumb({ st, autoLight = false, h = 46, photo = null }) {
   const light = st.theme === "light" || (st.theme === "auto" && autoLight), base = light ? SAMPLE.light : SAMPLE.dark;
   const acc = toneOf(st.palette, base.accent), fill = toneOf(st.palette, base.fill), rim = toneOf(st.palette, base.rim);
   const big = st.text === "big" || st.text === "huge", bgs = BG_SWATCH[st.bg] || BG_SWATCH.warm, strict = st.corners === "strict";
@@ -339,7 +349,7 @@ function StyleThumb({ st, autoLight = false, h = 46 }) {
   const k = h / 46;
   return (
     <span aria-hidden="true" data-thumb-look={lk} style={{ display: "block", position: "relative", height: h, borderRadius: strict ? 4 : 10, overflow: "hidden",
-      background: light ? "linear-gradient(180deg,#F5EEDF,#E8DEC8)" : `linear-gradient(180deg,${bgs.a},${bgs.b})`,
+      background: fitBg(light, st.bg, st.lbg || "cream", st.wall || "none", photo, 0.25),
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)" }}>
       <span style={{ position: "absolute", left: 8 * k, top: 9 * k, width: st.text === "huge" ? "58%" : big ? "50%" : "42%", height: (st.text === "huge" ? 7.5 : big ? 6 : 4.5) * k, borderRadius: 3, background: inkA(0.78) }} />
       <span style={{ position: "absolute", left: 8 * k, top: (big ? 20 : 18) * k, width: "28%", height: (big ? 4 : 3) * k, borderRadius: 2, background: inkA(0.3) }} />
@@ -352,7 +362,7 @@ function StyleThumb({ st, autoLight = false, h = 46 }) {
 }
 
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
-  level = null, bg = "warm", calm = false, onBg = null, onCalm = null, onBack }) {
+  level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack }) {
   const light = !!a11y;
   const now = paletteNow();
   const curPal = now.id === CUSTOM_ID ? now : now.id;
@@ -362,7 +372,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // v243: углы и плотность (v244: и в примерке — поля как остальные)
   const [shape, setShapeSt] = React.useState(() => ({ c: corners(), d: density() }));
   React.useEffect(() => { const on = () => setShapeSt({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);
-  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d };
+  const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall };   // v246: и lbg, wall
   const [draft, setDraft] = React.useState(null);
   // v244: свои стили — список, ввод имени нового, правка (переименовать, удалить), удалённый с «Вернуть»
   const [myList, setMyList] = React.useState(() => myStyles());
@@ -371,6 +381,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const [editing, setEditing] = React.useState(false);
   const [gone, setGone] = React.useState(null);
   const goneT = React.useRef(0);
+  const [siHere, setSiHere] = React.useState(() => isSamsung() && prefersDark());   // v246: здесь — всегда, пока так
   React.useEffect(() => () => clearTimeout(goneT.current), []);
   // v241: блоки главной — сразу, без примерки и плашки
   const [blocks, setBlocks] = React.useState(() => homeBlocks());
@@ -409,6 +420,33 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const pickTheme = (v) => smoothly(() => { if (v === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(v === "light"); drop("theme"); }, '[data-ql-seg="Тема"]');   // v242: плавно
   const pickText = (v) => { if (onBig) onBig(level == null ? v !== "normal" : v); drop("text"); };   // v240: имя размера
   const pickBg = (v) => smoothly(() => { if (onBg) onBg(v); drop("bg"); }, '[data-ql-seg="Фон"]');   // v242: плавно
+  const pickLbg = (v) => smoothly(() => { if (onLbg) onLbg(v); drop("lbg"); }, '[data-ql-seg="Фон"]');   // v246: фон светлой темы
+  // v246: картинка под стеклом — сразу и плавно; своё фото — выбрать с телефона, уменьшить и размыть здесь же
+  const fileRef = React.useRef(null);
+  const [photoBusy, setPhotoBusy] = React.useState(false);
+  const [photoErr, setPhotoErr] = React.useState(null);
+  const hasPhoto = !!(wallPhoto && wallPhoto.src);
+  const openPicker = () => { setPhotoErr(null); try { if (fileRef.current) fileRef.current.click(); } catch (e) {} };
+  const pickWall = (v) => {
+    if (v === "own" && !hasPhoto) { vibrate("light"); openPicker(); return; }
+    if (v === wall) return;
+    vibrate("light");
+    smoothly(() => { if (onWall) onWall(v); drop("wall"); }, '[data-appear="wall"]');
+  };
+  const onFile = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    try { e.target.value = ""; } catch (_) {}
+    if (!f) return;
+    setPhotoBusy(true); setPhotoErr(null);
+    try {
+      const p = await makeWallPhoto(f);
+      if (onWallPhoto && onWallPhoto(p) === false) { setPhotoErr("Фото не поместилось в память телефона. Попробуй другое."); return; }
+      vibrate("success");
+      smoothly(() => { if (onWall) onWall("own"); drop("wall"); }, '[data-appear="wall"]');
+    } catch (err) { setPhotoErr("Не получилось открыть это фото. Попробуй другое."); }
+    finally { setPhotoBusy(false); }
+  };
+  const removePhoto = () => { vibrate("light"); smoothly(() => { if (wall === "own" && onWall) onWall("none"); if (onWallPhoto) onWallPhoto(null); drop("wall"); }, '[data-appear="wall"]'); };
   const pickLook = (v) => { if (v === look) return; vibrate("light"); smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]'); };   // v242: плавно
   // v243: углы и плотность — сразу и плавно
   const pickCorners = (v) => smoothly(() => { setCorners(v); drop("corners"); }, '[data-ql-seg="Углы"]');
@@ -432,7 +470,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const writeMy = (list) => setMyList(writeMyStyles(list));
   const myOn = myStyleOf(myList, view);
   const saveMine = () => { const l = addMyStyle(myList, view, naming); if (l) { vibrate("success"); writeMy(l); } setNaming(null); };
-  const pickMy = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, bg: st.bg, corners: st.corners, density: st.density, label: st.name }); };
+  const pickMy = (st) => { vibrate("light"); setDraft({ theme: st.theme, text: st.text, palette: st.palette, look: st.look, bg: st.bg, corners: st.corners, density: st.density, lbg: st.lbg, wall: st.wall, label: st.name }); };
   const delMy = (st) => {
     vibrate("light");
     const at = myList.findIndex((x) => x.id === st.id);
@@ -459,6 +497,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         <button className="sa-hit" style={T.backBtn2} data-lens="back" aria-label="Вернуться" onClick={onBack}>‹</button>
         <div style={T.lessHeadTitle}>Внешний вид</div>
       </div>
+      {siHere ? <SamsungHint a11y={light} onClose={() => setSiHere(false)} /> : null}
       <div style={{ flex: 1, padding: "16px 18px 24px" }}>
         {/* ── примерка ── */}
         <div data-appear="preview" style={{ marginBottom: 14 }}>
@@ -468,7 +507,8 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               {pending ? "так будет, пока не применено" : "так выглядит главная"}
             </span>
           </div>
-          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }} />
+          <Fitting light={vLight} level={Math.max(0, TEXT_LEVELS.indexOf(view.text))} look={view.look} pal={vPal} pending={pending} bg={view.bg} blocks={blocks} shape={{ c: view.corners, d: view.density }}
+            lbg={view.lbg} wall={view.wall} photo={wallPhoto} />
         </div>
 
         {/* ── v244: мои стили — над готовыми ── */}
@@ -488,7 +528,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             <div data-my-edit-list="" style={{ marginTop: 8 }}>
               {myList.map((st, i) => (
                 <div key={st.id} data-my-row={st.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderTop: i ? "1px solid " + line : "none" }}>
-                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} /></span>
+                  <span style={{ width: 54, flexShrink: 0 }}><StyleThumb st={st} autoLight={light} h={38} photo={wallPhoto} /></span>
                   <input type="text" data-my-rename={st.id} defaultValue={st.name} maxLength={NAME_MAX} aria-label={"Название стиля «" + st.name + "»"} enterKeyHint="done"
                     onBlur={(e) => { if (e.target.value.trim() !== st.name) writeMy(renameMyStyle(myList, st.id, e.target.value)); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
                     style={field} />
@@ -508,7 +548,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   <div key={st.id} data-my-style={st.id} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={st.name + (nowSt ? ", сейчас" : "")} data-appear-tile=""
                     tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
                     style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-                    <StyleThumb st={st} autoLight={light} />
+                    <StyleThumb st={st} autoLight={light} photo={wallPhoto} />
                     <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.name}</span>
                   </div>
                 );
@@ -633,12 +673,15 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               </div>) : null}
             {onA11y && themeAuto ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Как на телефоне: светлая днём, тёмная вечером, если так настроен телефон.</div> : null}
             {/* v240: фон тёмной темы — сразу; в светлой теме запоминается до тёмной */}
+            {/* v246 (Доп. 572): в светлой теме — фон светлой (сливки, белый, лён, серый); у тёмной — свой */}
             {onBg ? (
               <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 6, marginTop: 10 }}>
                 <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Фон</span>
-                <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />
+                {light && onLbg ? <Seg light={light} label="Фон" opts={LBG_OPTS} value={lbg} onPick={pickLbg} sub={T.modSub.color} />
+                  : <Seg light={light} label="Фон" opts={BG_OPTS} value={bg} onPick={pickBg} sub={T.modSub.color} />}
               </div>) : null}
-            {onBg && light ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
+            {onBg && light && !onLbg ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>Фон виден в тёмной теме.</div> : null}
+            {onBg && onLbg ? <div style={{ ...T.modSub, fontSize: tsize(12, 13), margin: "6px 0 0 68px", lineHeight: 1.45 }}>{light ? "У тёмной темы фон свой." : "У светлой темы фон свой."}</div> : null}
             {onBig && level == null ? (
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}>
                 <span style={{ width: 56, flexShrink: 0, ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>Текст</span>
@@ -658,6 +701,49 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
                   {TEXT_NAMES.map((n, i) => <span key={n} style={{ color: i === sizeNear ? T.modTitle.color : T.modSub.color, textAlign: i === 0 ? "left" : i === 2 ? "right" : "center", flex: 1, transition: "color .15s" }}>{n}</span>)}
                 </div>
               </div>) : null}
+          </div>) : null}
+
+        {/* ── v246: картинка под стеклом ── */}
+        {onWall ? (
+          <div data-lens-card="" data-appear="wall" style={card}>
+            {head("Картинка под стеклом")}
+            {note("Размытая картинка под карточками, как обои. Меняется сразу; у тёмной и светлой темы свои цвета.")}
+            <div role="radiogroup" aria-label="Картинка под стеклом" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(92px, 1fr))", gap: 8, marginTop: 12 }}>
+              {WALLS.map((v) => {
+                const on = v === wall;
+                const empty = v === "own" && !hasPhoto;
+                const choose = () => pickWall(v);
+                return (
+                  <div key={v} data-wall-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={WALL_NAMES[v] + (empty ? ", выбрать фото" : "")} data-appear-tile=""
+                    tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
+                    style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
+                    <span aria-hidden="true" data-wall-thumb={v} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 54, borderRadius: 10, overflow: "hidden",
+                      background: empty ? (light ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.04)") : fitBg(light, bg, lbg, v, wallPhoto, 0.3),
+                      boxShadow: empty ? "inset 0 0 0 1.5px " + rgba(gold, 0.45) : light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
+                      ...(empty ? { border: "1px dashed " + rgba(gold, 0.5), boxShadow: "none" } : null) }}>
+                      {empty ? ic(<><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><circle cx="9" cy="10.5" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-7.5 7.5" /></>, gold, 20) : null}
+                    </span>
+                    <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{WALL_NAMES[v]}</span>
+                  </div>);
+              })}
+            </div>
+            <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + "." : "Без картинки: только фон темы."}</div>
+            {hasPhoto || (wall === "own" && !hasPhoto) ? (
+              <div data-wall-own="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
+                <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-pick="" onClick={() => { vibrate("light"); openPicker(); }}
+                  style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + rgba(gold, 0.5), background: "transparent", color: T.modTitle.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  {hasPhoto ? "Другое фото" : "Выбрать фото"}
+                </button>
+                {hasPhoto ? (
+                  <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-remove="" onClick={removePhoto}
+                    style={{ padding: "8px 14px", borderRadius: 999, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                    Убрать фото
+                  </button>) : null}
+                <span style={{ ...T.modSub, fontSize: tsize(12, 13), lineHeight: 1.4, flex: "1 1 160px" }}>{wall === "own" && !hasPhoto ? "Фото на этом телефоне нет: выбери его здесь." : "Фото хранится только на этом телефоне."}</span>
+              </div>) : null}
+            {photoBusy ? <div role="status" data-wall-busy="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>Готовлю фото…</div> : null}
+            {photoErr ? <div role="status" data-wall-err="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, color: light ? "#9A3A2A" : "#E8A092" }}>{photoErr}</div> : null}
+            <input ref={fileRef} type="file" accept="image/*" data-wall-file="" onChange={onFile} style={{ display: "none" }} />
           </div>) : null}
 
         {/* ── v240: удобство — спокойный режим ── */}

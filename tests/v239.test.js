@@ -126,7 +126,8 @@ describe("v239 · готовые стили и черновик (lib/appearance.
     expect(A.draftDiff(cur, read)).toEqual(["theme", "text"]);
     expect(A.describeDraft(cur, read)).toBe("тема светлая, текст крупный");
     expect(A.needsRestart(cur, read)).toBe(false);
-    expect(A.draftDiff({ ...cur, corners: "soft", density: "airy", theme: "auto" }, A.DEFAULTS)).toEqual(["theme"]);   // v244: у «как было» и углы с плотностью
+    // v244: у «как было» и углы с плотностью; v246: и светлый фон с картинкой
+    expect(A.draftDiff({ ...cur, corners: "soft", density: "airy", lbg: "cream", wall: "none", theme: "auto" }, A.DEFAULTS)).toEqual(["theme"]);
     expect(A.describeDraft(cur, { palette: P.makeCustom(120, 0.5) })).toBe("цвет свой");
     expect(A.describeDraft(cur, { look: "now", palette: "rose" })).toBe("цвет «Роза», вид «Классика»");
     expect(A.draftDiff(cur, null)).toEqual([]);

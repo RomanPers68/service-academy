@@ -10,7 +10,7 @@
 // Всё, что менеджер поправил руками, закрепляется и генератором не трогается.
 
 import { tsize } from "../lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { surf, lsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
 import React from "react";
 import { useHintOnce, HintBubble } from "./widgets";
@@ -1792,7 +1792,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       // плоский #1A1008, и на переходе с главной подмена была заметна —
       // экран выглядел из другого приложения.
       background: a11y
-        ? pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #F2EAD8 0%, #EDE3CE 50%, #E8DEC8 100%)")
+        ? lsurf("scene", pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #F2EAD8 0%, #EDE3CE 50%, #E8DEC8 100%)"))   // v246: светлые фоны
         : surf("scene", pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #14110A 0%, #1C1509 50%, #14110A 100%)")),   // v242: графит, чёрный
       overflowY:"auto", WebkitOverflowScrolling:"touch", overscrollBehavior:"contain",
     }}>

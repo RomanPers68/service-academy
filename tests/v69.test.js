@@ -93,7 +93,7 @@ describe("v69: полноэкранный режим Telegram — только �
     const html = rd("index.html");
     expect(html).toContain("if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();");
     expect(html).toContain('if (tg.requestFullscreen && (p === "ios" || p === "android" || p === "android_x") && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();');
-    expect(html).toContain('if (tg.setHeaderColor) tg.setHeaderColor(light ? "#E8DEC8" : dk);');   // v240: тёмная — цвет фона (тёплый, графит, чёрный)
+    expect(html).toContain('if (tg.setHeaderColor) tg.setHeaderColor(light ? lt : dk);');   // v240: тёмная — цвет фона (тёплый, графит, чёрный); v246: и светлая — свой фон
     expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');
     expect(html.indexOf("tg.ready();")).toBeLessThan(html.indexOf("tg.requestFullscreen();"));
   });

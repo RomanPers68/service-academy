@@ -699,6 +699,7 @@ function seed() {
   keep.add("sa_corners"); keep.add("sa_density");   // v243 (Доп. 569): углы и плотность — тоже
   keep.add("sa_text");   // v237 (Доп. 563): размер текста — тоже настройка телефона
   keep.add("sa_my_styles"); keep.add("__demo_looks");   // v244 (Доп. 570): свои стили — тоже; «вид в профиле» в демо — флажок
+  keep.add("sa_bg_light"); keep.add("sa_wall"); keep.add("sa_wall_photo");   // v246 (Доп. 572): фон светлой и картинка под стеклом — тоже
   try { Object.keys(localStorage).forEach((k) => { if (!keep.has(k)) localStorage.removeItem(k); }); } catch (e) {}
   for (const k of Object.keys(pushSt)) delete pushSt[k];   // v137: другой человек — телефон без разрешения и подписки
   try { sessionStorage.removeItem("sa_tg_skip"); } catch (e) {}

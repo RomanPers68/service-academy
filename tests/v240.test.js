@@ -129,9 +129,11 @@ describe("v240 · фон тёмной темы (lib/backdrop.js)", () => {
   });
   it("App: фон сразу — сцена, корень, Telegram; заставка и шапка Telegram в index.html знают выбор", () => {
     const app = rd("App.jsx");
-    expect(app).toContain('const bg = a11y ? "#E8DEC8" : solidOf(bgMode);');
-    expect(app).toContain(": sceneOf(bgMode);");
-    expect(app).toContain("}, [a11y, bgMode]);");
+    // v246 (Доп. 572): картинка под стеклом и светлые фоны — цвет корня от них
+    expect(app).toContain('const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));');
+    // v246: сцена — sceneNow (тёмный фон, светлый фон или картинка под стеклом)
+    expect(app).toContain("const scene = sceneNow(a11y, bgMode, lbgMode);");
+    expect(app).toContain("}, [a11y, bgMode, lbgMode, wallSt, wallVisible]);");
     // v242 (Доп. 568): и пояснения в уроках — в тон фона (блок с nb)
     expect(app).toContain('if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках');
     expect(app).toContain("t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note:");
@@ -181,7 +183,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     const cur = { theme: "light", text: "big", palette: "gold", look: "lens", bg: "graphite" };
     expect(AP.matchStyle(cur, AP.STYLES[1])).toBe(true);   // «Для чтения» не смотрит на фон
     expect(AP.describeDraft({ ...cur, theme: "dark", text: "normal" }, { bg: "black", text: "huge" })).toBe("текст очень крупный, фон чёрный");
-    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy" });   // v244: и углы с плотностью
+    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none" });   // v244: и углы с плотностью; v246: светлый фон и картинка
   });
   it("экран: фон — три варианта; текст — ползунок на три шага с образцом «Аа»; «Удобство» — спокойный режим", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");

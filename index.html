@@ -57,8 +57,10 @@
           try { light = localStorage.getItem("sa_a11y") === "1"; } catch (e) {}
           // v240 (Доп. 566): фон тёмной темы — тёплый, графит или чёрный
           var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}
-          if (tg.setHeaderColor) tg.setHeaderColor(light ? "#E8DEC8" : dk);
-          if (tg.setBackgroundColor) tg.setBackgroundColor(light ? "#E8DEC8" : dk);
+          // v246 (Доп. 572): и фон светлой темы — сливки, белый, лён, серый (lib/backdrop.js lightSolidOf)
+          var lt = "#E8DEC8"; try { lt = { white: "#F3F1EC", linen: "#E4DED2", gray: "#E2E3E3" }[localStorage.getItem("sa_bg_light")] || lt; } catch (e) {}
+          if (tg.setHeaderColor) tg.setHeaderColor(light ? lt : dk);
+          if (tg.setBackgroundColor) tg.setBackgroundColor(light ? lt : dk);
           var p = String(tg.platform || "").toLowerCase();
           if (tg.requestFullscreen && (p === "ios" || p === "android" || p === "android_x") && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();
         } catch (e) {}
@@ -102,6 +104,8 @@
       try{if(localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").className="light"}catch(e){}
       /* v240 (Доп. 566): фон тёмной темы — графит или чёрный (lib/backdrop.js SOLID); светлая тема — как была */
       try{var sbg={graphite:"#121215",black:"#000000"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}
+      /* v246 (Доп. 572): фон светлой темы — белый, лён или серый */
+      try{var slb={white:"#F3F1EC",linen:"#E4DED2",gray:"#E2E3E3"}[localStorage.getItem("sa_bg_light")];if(slb&&localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").style.background=slb;}catch(e){}
       /* v87: страница гостя «Сказать спасибо» (?thanks=) — светлая, заставка тоже светлая, без вспышки тёмного */
       try{if(/[?&]thanks=/.test(location.search))document.getElementById("sa-splash").className="light"}catch(e){}
       /* v236 (Доп. 562): заставка — в палитре сотрудника (lib/palette.js), без вспышки золота перед приложением.

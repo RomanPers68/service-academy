@@ -1,5 +1,6 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
-import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf } from "./lib/backdrop.js";
+import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS } from "./lib/backdrop.js";
+import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
@@ -7,6 +8,8 @@ import { pcolor, pcss, paletteNow, CUSTOM_ID } from "./lib/palette.js";   // v23
 import { myStyles, nextMyStyle } from "./lib/my-styles.js";   // v244 (Доп. 570): свои стили — по кругу долгим нажатием на кисть
 import { applyLook, takeLookToast } from "./lib/look-apply.js";
 import { startLookSync, TOUCH_EVENT } from "./lib/look-sync.js";   // v244: вид — в профиле
+import { siHintDue } from "./lib/samsung.js";   // v246 (Доп. 572): Samsung Internet перекрашивает в тёмной теме телефона
+import { SamsungHint } from "./ui/samsung-hint";
 import { TEXT_LEVELS } from "./lib/textsize.js";
 import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
@@ -473,8 +476,8 @@ installCalmMatch(); applyCalmClass();
 try { if (!document.getElementById("sa-calm-css")) { const st = document.createElement("style"); st.id = "sa-calm-css"; st.textContent = CALM_CSS; document.head.appendChild(st); } } catch (e) {}
 // v242 (Доп. 568): графит и чёрный — и у слоёв на переменных CSS (чат, «Живой диалог», столы, их шторки); класс на
 // <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
-try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS; document.head.appendChild(st); } } catch (e) {}
-try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop()); } catch (e) {}
+try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
+try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}   // v246: и фон светлой темы
 // v242: смена темы, фона, размера и вида — плавно (lib/smooth.js, View Transitions): длительность и ход проявления
 try { if (!document.getElementById("sa-smooth-css")) { const st = document.createElement("style"); st.id = "sa-smooth-css"; st.textContent = SMOOTH_CSS; document.head.appendChild(st); } } catch (e) {}
 
@@ -612,7 +615,12 @@ function ServiceAcademy() {
   useEffect(() => { applyTextClass(); const on = () => { setBig(bigText()); setTlev(textLevel()); }; window.addEventListener(TEXT_EVENT, on); return () => window.removeEventListener(TEXT_EVENT, on); }, []);
   // v240 (Доп. 566): фон тёмной темы и спокойный режим — сразу, без перезапуска
   const [bgMode, setBgMode] = useState(() => backdrop());
-  useEffect(() => { const on = () => setBgMode(backdrop()); window.addEventListener(BG_EVENT, on); return () => window.removeEventListener(BG_EVENT, on); }, []);
+  const [lbgMode, setLbgMode] = useState(() => lightBackdrop());   // v246 (Доп. 572): фон светлой темы
+  useEffect(() => { const on = () => { setBgMode(backdrop()); setLbgMode(lightBackdrop()); }; window.addEventListener(BG_EVENT, on); return () => window.removeEventListener(BG_EVENT, on); }, []);
+  // v246: картинка под стеклом — выбор и своё фото (lib/wallpaper.js); по WALL_EVENT — сразу, без перезапуска
+  const [wallSt, setWallSt] = useState(() => ({ v: wallNow(), p: wallPhoto() }));
+  useEffect(() => { const on = () => setWallSt({ v: wallNow(), p: wallPhoto() }); window.addEventListener(WALL_EVENT, on); return () => window.removeEventListener(WALL_EVENT, on); }, []);
+  const wallVisible = wallOn(wallSt.v, wallSt.p);
   const [calm, setCalmState] = useState(() => calmOn());
   useEffect(() => { const on = () => setCalmState(calmOn()); window.addEventListener(CALM_EVENT, on); return () => window.removeEventListener(CALM_EVENT, on); }, []);
   const setA11y = useCallback((v) => { setA11yState(v); setThemeAuto(false); setThemeAutoState(false); }, []);   // выбор руками снимает автоматику
@@ -729,14 +737,14 @@ function ServiceAcademy() {
       // Класс темы на корне: позволяет CSS красить псевдоэлементы
       // (плейсхолдеры, каретки) под тему во всём приложении разом
       try { document.documentElement.classList.toggle("sa-light", a11y); } catch (e) {}
-      applyBgClass(!a11y, bgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме
+      applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
+      try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
       const tg = window.Telegram?.WebApp;
-      const bg = a11y ? "#E8DEC8" : solidOf(bgMode);   // v240: фон тёмной темы — тёплый, графит или чёрный
+      // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
+      const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));
       // Сцена: фиксированный слой-фон под всем приложением. Не зависит от
-      // высоты контента и капризов body — разнотемье исключено.
-      const scene = a11y
-        ? "radial-gradient(130% 80% at 50% -5%, rgba(255,251,240,0.9) 0%, rgba(255,251,240,0) 55%), #E8DEC8"
-        : sceneOf(bgMode);
+      // высоты контента и капризов body — разнотемье исключено. v246: с картинкой под стеклом — картинка.
+      const scene = sceneNow(a11y, bgMode, lbgMode);
       try {
         let sc = document.getElementById("sa-scene");
         if (!sc) {
@@ -748,7 +756,9 @@ function ServiceAcademy() {
         sc.style.background = scene;
       } catch (e) {}
       document.documentElement.style.background = bg;
-      document.body.style.background = bg;
+      // v246: с картинкой под стеклом у body фона нет — иначе он закрывает сцену (у неё z-index −1, а фон body рисуется
+      // поверх отрицательного слоя); под всем остаётся фон html
+      document.body.style.background = wallVisible ? "transparent" : bg;
       if (!tg) return;
       tg.ready?.();
       // Этап 3 — напоминания: запоминаем Telegram ID и отправляем на сервер.
@@ -770,7 +780,7 @@ function ServiceAcademy() {
       tg.setHeaderColor?.(bg);
       tg.setBottomBarColor?.(bg);
     } catch (e) {}
-  }, [a11y, bgMode]);
+  }, [a11y, bgMode, lbgMode, wallSt, wallVisible]);
   const isAdmin = !!profile?.is_admin;
 
   // Гасим брендовый сплэш из index.html, когда приложение готово к показу
@@ -1642,6 +1652,8 @@ function ServiceAcademy() {
   }, [storageLoaded, profile && profile.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // v244: надпись сверху на пару секунд — какой стиль встал (и после перезапуска из-за цвета: lib/look-apply.js)
   const [lookToast, setLookToast] = useState(() => takeLookToast());
+  // v246: подсказка «Цвета не те? Это Samsung Internet» — на главной; «Понятно» прячет её на три дня
+  const [siHint, setSiHint] = useState(() => siHintDue());
   // считаем с показа приложения: после перезапуска заставка держится, пока грузятся данные
   useEffect(() => { if (!lookToast || !storageLoaded) return undefined; const t = setTimeout(() => setLookToast(null), 2800); return () => clearTimeout(t); }, [lookToast, storageLoaded]);
   const [hallInbox, setHallInbox] = useState(0);
@@ -1702,7 +1714,8 @@ function ServiceAcademy() {
     const list = myStyles();
     if (!list.length) { vibrate("light"); setLookToast("Своих стилей пока нет"); navigate("appearance"); return; }
     const p = paletteNow();
-    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d };
+    // v246 (Доп. 572): и фон светлой темы с картинкой — иначе свой стиль с ними не узнаётся как «сейчас», и круг стоит
+    const cur = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v };
     const st = nextMyStyle(list, cur);
     const word = "Стиль «" + st.name + "»";
     vibrate("medium");
@@ -2853,8 +2866,10 @@ function ServiceAcademy() {
       const nb = surf("note", null, bgMode);
       t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note: { ...t.note, background: nb }, explain: { ...t.explain, background: nb }, simFb: { ...t.simFb, background: nb } };
     }
+    if (a11y && lbgMode !== "cream") t = { ...t, app: { ...t.app, background: lightSceneOf(lbgMode) } };   // v246: фон светлой темы
+    if (wallVisible) t = { ...t, app: { ...t.app, background: "transparent" } };   // v246: картинка — в сцене под корнем
     return t;
-  }, [T0, vp.short, a11y, bgMode, shape.d]);
+  }, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d]);
 
   // Тяжёлые данные (СПГ-модули, живые диалоги) догружаются после первой
   // отрисовки — старт приложения их не ждёт. Тик состояния перерисовывает
@@ -3791,7 +3806,7 @@ function ServiceAcademy() {
         {/* v167 (Доп. 492): редактор справочника — только владелец (сервер проверяет то же: этап 53) */}
         {screen === "refEditor" && profile?.is_admin && <Suspense fallback={<ScreenLoader T={T} />}><RefEditorScreen T={T} a11y={a11y} profile={profile} startId={refEdit} onBack={() => goBack("reference")} /></Suspense>}
         {screen === "profile" && <Suspense fallback={<ScreenLoader T={T} />}><AccountScreen profile={profile} T={T} a11y={a11y} onA11y={setA11y} themeAuto={themeAuto} onThemeAuto={setAutoTheme} onBack={() => goBack()} onLogout={handleLogout} onTrainingCard={() => navigate("trainingCard")} onAppearance={() => navigate("appearance")} /></Suspense>}
-        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} onBack={() => goBack("profile")} /></Suspense>}
+        {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} lbg={lbgMode} onLbg={setLightBackdrop} wall={wallSt.v} wallPhoto={wallSt.p} onWall={setWall} onWallPhoto={setWallPhoto} onBack={() => goBack("profile")} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {
@@ -3889,7 +3904,7 @@ function ServiceAcademy() {
           onViewPlayer={(p) => { setSelectedPlayer(p); navigate("playerDetail"); }}
         /></Suspense></div>}
         {screen === "daily" && <Suspense fallback={<ScreenLoader T={T} />}><DailyScreen a11y={a11y} mistakeTopics={mistakeBank.filter(mm => !mm.due || mm.due <= Date.now()).map(mm => mm.lessonTitle).filter(Boolean)} T={T} profile={profile} completed={completed} quizDone={quizDone} role={role} modules={programModules} onBack={() => goBack("roleSelect")} onReferenceLesson={(id) => { setRefStart(id); navigate("reference"); }} onLesson={(lesson, mod) => { setActiveModule(mod); openLesson(lesson); }} /></Suspense>}
-        {screen === "roleSelect" && <div className={vp.wide ? "sa-tabpad sa-tabpad-w" : "sa-tabpad"}><RoleSelect learnOnly wide={vp.wide} wideCols={homeCols} wideColW={homeCols ? colW : 0} short={vp.short} hintsReady={!welcome} customByRole={customByRole} dayMode={(() => { const md = modeOfDay(new Date(), role); return { ...md, count: dailyCount(profile ? `_${profile.name}_${profile.surname || ""}` : ""), streak: dailyStreak(profile ? `_${profile.name}_${profile.surname || ""}` : ""), go: () => { if (md.go === "menu") { setMenuMode(md.key); setMenuStart(null); navigate("menuTrainer"); } else if (md.go === "cocktails") { setCkStart(null); navigate("cocktails"); } else { setLabStart(null); navigate("barLab"); } } }; })()} onCocktails={() => { setRefStart(null); setCkStart(null); navigate("cocktails"); }} scores={scores} onSchedule={() => navigate("schedule")} onSelect={selectRole} T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} onLeaderboard={() => navigate("leaderboard")} onProfile={() => navigate("profile")} onStats={() => navigate("stats")} onDaily={() => navigate("daily")} onGlossary={() => navigate("glossary")} role={role} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} onReference={() => { setRefStart(null); navigate("reference"); }} onContentEditor={() => navigate("contentEditor")} onCertificates={CERTIFICATES_ENABLED ? () => navigate("certificates") : undefined} onMenuTrainer={() => navigate("menuTrainer")} onBarCard={() => { setBarBack(null); setBarNote(""); setWineStart(null); setBarTab(null); setBarSom(false); setBarOpenN((n) => n + 1); navigate("wines"); }} onMentor={() => navigate("mentor")} onSOS={() => navigate("sos")} onAssistant={() => navigate("assistant")} onCandidate={(profile?.is_admin || ["manager","senior"].includes(profile?.position)) ? () => navigate("candidate") : null} onGuestBook={() => { setBookFocus(null); navigate("guestbook"); }} completed={completed} quizDone={quizDone} examResults={examResults} mistakeBank={mistakeBank} onContinueLesson={(l, m) => { setActiveModule(m); openLesson(l); }} onMistakes={() => navigate("mistakes")}
+        {screen === "roleSelect" && <div className={vp.wide ? "sa-tabpad sa-tabpad-w" : "sa-tabpad"}>{siHint && profile ? <SamsungHint a11y={a11y} onClose={() => setSiHint(false)} /> : null}<RoleSelect learnOnly wide={vp.wide} wideCols={homeCols} wideColW={homeCols ? colW : 0} short={vp.short} hintsReady={!welcome} customByRole={customByRole} dayMode={(() => { const md = modeOfDay(new Date(), role); return { ...md, count: dailyCount(profile ? `_${profile.name}_${profile.surname || ""}` : ""), streak: dailyStreak(profile ? `_${profile.name}_${profile.surname || ""}` : ""), go: () => { if (md.go === "menu") { setMenuMode(md.key); setMenuStart(null); navigate("menuTrainer"); } else if (md.go === "cocktails") { setCkStart(null); navigate("cocktails"); } else { setLabStart(null); navigate("barLab"); } } }; })()} onCocktails={() => { setRefStart(null); setCkStart(null); navigate("cocktails"); }} scores={scores} onSchedule={() => navigate("schedule")} onSelect={selectRole} T={T} a11y={a11y} profile={profile} completedRoles={completedRoles} onLeaderboard={() => navigate("leaderboard")} onProfile={() => navigate("profile")} onStats={() => navigate("stats")} onDaily={() => navigate("daily")} onGlossary={() => navigate("glossary")} role={role} onChecklist={() => navigate("checklist")} onOnboarding={() => navigate("onboarding")} onAnalytics={() => navigate("analytics")} onReference={() => { setRefStart(null); navigate("reference"); }} onContentEditor={() => navigate("contentEditor")} onCertificates={CERTIFICATES_ENABLED ? () => navigate("certificates") : undefined} onMenuTrainer={() => navigate("menuTrainer")} onBarCard={() => { setBarBack(null); setBarNote(""); setWineStart(null); setBarTab(null); setBarSom(false); setBarOpenN((n) => n + 1); navigate("wines"); }} onMentor={() => navigate("mentor")} onSOS={() => navigate("sos")} onAssistant={() => navigate("assistant")} onCandidate={(profile?.is_admin || ["manager","senior"].includes(profile?.position)) ? () => navigate("candidate") : null} onGuestBook={() => { setBookFocus(null); navigate("guestbook"); }} completed={completed} quizDone={quizDone} examResults={examResults} mistakeBank={mistakeBank} onContinueLesson={(l, m) => { setActiveModule(m); openLesson(l); }} onMistakes={() => navigate("mistakes")}
           dayStrip={profile ? <DayChips a11y={a11y} streak={streakLive} steps={todaySteps} goal={goal} onGoal={setGoal} today={todayKey}
             firstDay={firstDay} who={ukP}
             /* v41 (Доп. 354): «Путь мастера» — чипом рядом со свечой и стаканом, а не карточкой под треком */

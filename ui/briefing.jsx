@@ -14,7 +14,7 @@
 //   «Прочитал(а)» — плашки с кольцом, «Провести», «Назад», «Показать ответ» — стекло, «Своё» — поле-стекло, «закрыть» показа —
 //   линза (метки data-lens-*, правила — ui/home-look.jsx); переключатели блоков и полоски показа — прежние.
 import { pcolor, pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js)
-import { surf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь
+import { surf, lsurf } from "../lib/backdrop.js";   // v242 (Доп. 568): графит и чёрный — и здесь; v246 — и светлые фоны, картинка
 import React from "react";
 import { LineArt } from "./line-art";   // v87: рисунок золотой линией
 import { createPortal } from "react-dom";
@@ -53,7 +53,7 @@ const C = (a11y) => ({
 const mmss = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 // слой на весь экран, как «Сборка» (ui/build.jsx): в полноэкранном Telegram — под его кнопками (--sa-st)
 const SHELL = (a11y) => ({ position: "fixed", inset: 0, top: "var(--sa-st, 0px)", zIndex: 1000, boxSizing: "border-box", fontFamily: "Georgia, serif",   // шрифт приложения: слой — вне #root
-  background: a11y ? "#E8DEC8" : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)"), paddingBottom: "env(safe-area-inset-bottom, 0px)" });   // v242: графит, чёрный
+  background: a11y ? lsurf("scene", "#E8DEC8") : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)"), paddingBottom: "env(safe-area-inset-bottom, 0px)" });   // v242: графит, чёрный; v246: светлые
 const HEAD = { display: "flex", alignItems: "center", gap: 10, padding: "max(14px, calc(44px - var(--sa-st, 0px))) 16px 10px" };
 // Слои — порталом в body, как урок-диалог и «Сборка» в App: внутри анимируемой обёртки экрана position: fixed
 // считается от неё, и шапка приложения оказывалась поверх слоя. Без DOM (тесты на сервере) — на месте.

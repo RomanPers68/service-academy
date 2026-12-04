@@ -91,7 +91,7 @@ describe("v243 · App", () => {
     expect(app).toContain('try { for (const v of SKINS) document.documentElement.classList.toggle("sa-lk-" + v, "sa-lk-" + v === sk); } catch (e) {}');
     expect(app).toContain('document.documentElement.classList.toggle(CORNER_CLASS, shape.c === "strict"); document.documentElement.classList.toggle(DENSE_CLASS, shape.d === "dense");');
     expect(app).toContain('const T1 = shape.d === "dense" ? denseT(T0) : T0;');
-    expect(app).toContain("}, [T0, vp.short, a11y, bgMode, shape.d]);");
+    expect(app).toContain("}, [T0, vp.short, a11y, bgMode, lbgMode, wallVisible, shape.d]);");   // v246: светлый фон и картинка
     expect(rd("tools/claude/demo-app/boot.js")).toContain('keep.add("sa_corners"); keep.add("sa_density");');
     expect(rd("ui/screens-roleselect.jsx")).toContain("lens={lensOn(look)}");
   });

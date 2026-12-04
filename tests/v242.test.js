@@ -70,16 +70,18 @@ describe("v242 · фон на всех слоях (lib/backdrop.js)", () => {
   });
   it("App: CSS и класс — сразу при запуске и вместе с фоном сцены; пояснения в уроках — в тон фона", () => {
     const app = rd("App.jsx");
-    expect(app).toContain('st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS;');
-    expect(app).toContain('try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop()); } catch (e) {}');
-    expect(app).toContain("applyBgClass(!a11y, bgMode);   // v242");
+    expect(app).toContain('st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\\n" + LBACKDROP_CSS;');   // v246: и светлые фоны
+    // v246 (Доп. 572): и фон светлой темы — классы sa-lbg-*
+    expect(app).toContain('try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}');
+    expect(app).toContain("applyBgClass(!a11y, bgMode, lbgMode);   // v242");
     expect(app).toContain('const nb = surf("note", null, bgMode);');
     expect(app).toContain("note: { ...t.note, background: nb }, explain: { ...t.explain, background: nb }, simFb: { ...t.simFb, background: nb } };");
   });
   it("слои со стилями в коде: график, брифинг, гоу-лист, «Сборка», шторки и рассадка — через surf и sheetDark", () => {
     expect(rd("ui/schedule.jsx")).toContain(': surf("scene", pcss("radial-gradient(130% 80% at 50% -5%, rgba(214,170,80,0.10) 0%, rgba(214,170,80,0) 55%), linear-gradient(160deg, #14110A 0%, #1C1509 50%, #14110A 100%)")),');
-    for (const f of ["ui/briefing.jsx", "ui/golist.jsx"]) expect(rd(f), f).toContain('background: a11y ? "#E8DEC8" : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)")');
-    expect(rd("ui/build.jsx")).toContain('background: T.a11y ? "#E8DEC8" : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 50%,#1A1008 100%)")');
+    // v246 (Доп. 572): светлая ветка тоже через lsurf — фон светлой темы и картинка
+    for (const f of ["ui/briefing.jsx", "ui/golist.jsx"]) expect(rd(f), f).toContain('background: a11y ? lsurf("scene", "#E8DEC8") : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 100%)")');
+    expect(rd("ui/build.jsx")).toContain('background: T.a11y ? lsurf("scene", "#E8DEC8") : surf("scene", "linear-gradient(160deg,#1A1008 0%,#1A1008 50%,#1A1008 100%)")');
     for (const f of ["ui/lesson-photo.jsx", "ui/org.jsx", "ui/ref-editor.jsx", "ui/staff-photo.jsx"]) {
       const src = rd(f);
       expect(src, f).toContain("{ ...sheetDark(), edge:");

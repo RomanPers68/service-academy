@@ -101,7 +101,7 @@ describe("v69: полноэкранный режим Telegram — только �
     const app = rd("App.jsx");
     expect(app).toContain('import { startTgScreen } from "./lib/tg-screen";');
     expect(app).toContain("React.useEffect(() => startTgScreen(window.Telegram && window.Telegram.WebApp), []);");
-    expect(app).toContain("tg.setHeaderColor?.(bg);");
+    expect(app).toContain("tg.setHeaderColor?.(tbg);");   // v248: tbg — bg, а при высоком контрасте — как его покажет фильтр
     expect(app).toContain('padding:"calc(6px + var(--sa-st, env(safe-area-inset-top, 0px))) 12px 6px"');   // «Без сети» — отступ сверху
   });
 });

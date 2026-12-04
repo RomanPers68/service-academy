@@ -183,7 +183,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain("Внешний вид");
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(30);   // v239: 6 цветов + свой + готовые стили (v240: 9; v244: 12) + виды (v243: 7) + углы и плотность (v243: 2 + 2)
+    expect((html.match(/role="radio"/g) || []).length).toBe(33);   // v239: 6 цветов + свой + готовые стили (v240: 9; v244: 12; v248: 15) + виды (v243: 7) + углы и плотность (v243: 2 + 2)
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");
@@ -210,7 +210,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(team).toMatch(/export \{ AppearanceScreen(, QuickLook)? \} from "\.\/appearance";/);
     expect(team).toContain("onTrainingCard, onAppearance = null, a11y = false");
     expect(team).toContain('data-account-appearance=""');
-    expect(team).toContain("Тема, размер текста, цвет приложения и вид");   // v237: и тема с размером текста
+    expect(team).toContain(">Тема, текст, шрифт, цвет и вид</div>");   // v237: и тема с размером текста; v248: и шрифт, в одну строку
     const app = rd("App.jsx");
     expect(app).toContain('const AppearanceScreen = lazyOf(loadTeamScreens, "AppearanceScreen");');
     expect(app).toContain('onAppearance={() => navigate("appearance")}');

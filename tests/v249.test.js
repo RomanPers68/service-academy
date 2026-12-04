@@ -159,7 +159,7 @@ describe("v249 · капсула на главной (ui/screens-roleselect.jsx)
   it("восемь на узком (320 px) не помещаются и при 26 px — ряд едет вбок, тени по краям; ничего не обрезано", () => {
     const rs = rd("ui/screens-roleselect.jsx");
     expect(rs).toContain("const slide = !labelsOn && toolsFit.w > 0 && n * (ring + 4) + Math.max(0, n - 1) * 2 > toolsFit.w + 1;");
-    expect(rs).toContain('data-tools-slide={slide ? "on" : "off"} className={slide ? "sa-tilesrow" : undefined}');
+    expect(rs).toContain('data-tools-slide={slide ? "on" : "off"} className={slide ? "sa-tilesrow sa-hscroll" : undefined}');   // v251: и пальцем
     expect(rs).toContain('overflowX: slide ? "auto" : "hidden", overflowY:"hidden",');
     expect(rs).toMatch(/toolsEdge === "start" \? "#000" : "transparent, #000 22px"/);
     expect(rs).toMatch(/toolsEdge === "end" \? "#000" : "#000 calc\(100% - 22px\), transparent"/);

@@ -1151,6 +1151,8 @@ export const injectStyles = () => {
   `;
   document.head.appendChild(style);
 
+  // где жест вбок — свой: ленты (sa-hscroll), поля ввода и ползунки (v251)
+  const FREE_X = ".sa-hscroll, input, textarea, select";
   // v50 (Доп. 363): на компьютере колесо мыши над горизонтальной лентой (чипы разделов, вкладки) листает её вбок.
   // Только если лента правда прокручивается вбок и не умеет вниз; у края ленты колесо снова листает страницу.
   document.addEventListener("wheel", e => {
@@ -1164,11 +1166,14 @@ export const injectStyles = () => {
   }, { passive: false });
 
   // Блокируем горизонтальный свайп через JS (кроме лент с классом sa-hscroll)
+  // v251 (Доп. 577): и кроме полей и ползунков. Владелец: «Свой цвет я не могу свайпать. Только нажимать🤦‍♂️» —
+  // preventDefault ниже забирал у <input type="range"> движение пальца вбок: ручка «Оттенка» и «Спокойный — сочный»
+  // (и крепость коктейля, прозрачность плана зала, приближение фото) не ехала, только прыгала на нажатие
   let startX = 0, startY = 0, inHScroll = false;
   document.addEventListener("touchstart", e => {
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    inHScroll = !!(e.target && e.target.closest && e.target.closest(".sa-hscroll"));
+    inHScroll = !!(e.target && e.target.closest && e.target.closest(FREE_X));
   }, { passive: true });
   document.addEventListener("touchmove", e => {
     if (inHScroll) return; // внутри горизонтальной ленты жест отдаём браузеру

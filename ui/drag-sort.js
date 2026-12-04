@@ -49,6 +49,10 @@ export function listShifts(ids, rects, order) {
 /** Перетаскивание. ids — порядок сейчас; onOrder(новый) — отпустили на новом месте; onTap(id) — коснулись, не ведя.
  *  Возвращает item(id) — свойства элемента (ref, жесты, стиль сдвига), handle(id) — для ручки (mode "list"),
  *  dragging — id того, что тянут сейчас (или null), preview — порядок, каким он будет, если отпустить. */
+// Пальцем на телефоне: в приложении стоит общее «* { touch-action: pan-y !important }» (ui/css.js), оно перебивает
+// touchAction: "none" в style, и вертикальный сдвиг пальца прокручивал экран: браузер отменял жест (pointercancel), строка
+// главной за ручку не ехала. Класс sa-drag (там же: touch-action: none !important) отдаёт жест перетаскиванию целиком.
+export const DRAG_CLASS = "sa-drag";
 export function useDragSort({ ids, onOrder, onTap = null, mode = "slots" }) {
   const els = React.useRef(new Map());
   const g = React.useRef(null);
@@ -102,8 +106,9 @@ export function useDragSort({ ids, onOrder, onTap = null, mode = "slots" }) {
     ref: (el) => { if (el) els.current.set(id, el); else els.current.delete(id); },
     ...(withGestures ? { ...gestures(id), onKeyDown: key(id), tabIndex: 0 } : null),
     "data-dragging": st && st.id === id ? "1" : undefined,
+    ...(withGestures ? { className: DRAG_CLASS } : null),
     style: { ...styleOf(id), ...(withGestures ? { touchAction: "none", userSelect: "none", WebkitUserSelect: "none" } : null) },
   });
-  const handle = (id) => ({ ...gestures(id), onKeyDown: key(id), tabIndex: 0, style: { touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: "grab" } });
+  const handle = (id) => ({ ...gestures(id), onKeyDown: key(id), tabIndex: 0, className: DRAG_CLASS, style: { touchAction: "none", userSelect: "none", WebkitUserSelect: "none", cursor: "grab" } });
   return { item, handle, dragging: st ? st.id : null, preview };
 }

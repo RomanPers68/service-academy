@@ -48,14 +48,14 @@ export function AppearSheet({ id, title, light, onClose, top = null, padBottom =
   const cancel = () => { pull.current = null; setDy(0); };
   const node = (
     <div data-appear-sheet={id} style={{ position: "fixed", inset: 0, zIndex: 70 }}>
-      <div data-appear-veil="" onClick={close} className="sa-ap-veil"
+      <div data-appear-veil="" onClick={close} className="sa-ap-veil sa-drag"
         style={{ position: "absolute", inset: 0, background: c.veil, opacity: shut ? 0 : 1, transition: "opacity .2s ease", touchAction: "none" }} />
       <div ref={panel} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-lens-card="" data-lens-float="" className="sa-ap-sheet"
         style={{ position: "absolute", left: 0, right: 0, bottom: 0, margin: "0 auto", maxWidth: 560, display: "flex", flexDirection: "column", outline: "none",
           borderRadius: "22px 22px 0 0", backgroundColor: c.base, backgroundImage: c.bg, border: "1px solid " + c.edge, borderBottom: 0,
           boxShadow: "0 -12px 40px rgba(0,0,0,0.45)", fontFamily: "Georgia, serif",
           transform: shut ? "translateY(100%)" : dy ? "translateY(" + dy + "px)" : "none", transition: pull.current ? "none" : "transform .21s cubic-bezier(.2,.8,.2,1)" }}>
-        <div data-sheet-head="" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
+        <div data-sheet-head="" className="sa-drag" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}
           style={{ flexShrink: 0, padding: "8px 16px 10px", touchAction: "none", cursor: "grab" }}>
           <div aria-hidden="true" style={{ width: 40, height: 5, borderRadius: 3, background: c.grab, margin: "0 auto 8px" }} />
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

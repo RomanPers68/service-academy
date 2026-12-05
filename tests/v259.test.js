@@ -95,10 +95,9 @@ describe("v259 · виды «Рельеф», «Клякса», «Мох» (lib/m
     // клякса: обводка 2 точки чернилами (ночью — молоком), без теней
     expect(M.matCard("blot", true).shadow).toBe("0 0 0 2px #19162B");
     expect(M.matCard("blot", false).shadow).toBe("0 0 0 2px rgba(243,238,230,0.92)");
-    // мох: хвойная главная кнопка, ночью шалфей; медь — с бликом и кольцами
+    // мох: хвойная главная кнопка, ночью шалфей (v261: медных ручек больше нет — tests/v261.test.js)
     expect(M.matButton("moss", true)).toEqual({ bg: "linear-gradient(180deg,#2F5E40,#1F4A2E)", ink: "#F4F0E6" });
     expect(M.matButton("moss", false).ink).toBe("#1B2A1F");
-    expect(M.MOSS.copper).toContain("repeating-radial-gradient");
   });
   it("кнопки в цвет палитры: пастель «Небо» — прежний голубой, «Коралл» — коралловый; рельеф — бирюза; клякса — персик", () => {
     P.paletteForTest("sky"); expect(M.pastel().btn[1]).toBe("linear-gradient(180deg,#7BB8F2,#4987CC)");
@@ -110,8 +109,9 @@ describe("v259 · виды «Рельеф», «Клякса», «Мох» (lib/m
     const css = SK.RELIEF_CSS + SK.BLOT_CSS + SK.MOSS_CSS;
     expect(SK.RELIEF_CSS).toContain('html.sa-light.sa-lk-relief [data-lens-btn="soft"][data-lens-hi]:not(#sa-v258){box-shadow:inset 3px 3px 7px');
     expect(SK.BLOT_CSS).toContain('html.sa-light.sa-lk-blot [data-now-card]>div:first-of-type:not(#sa-v258){box-shadow:inset 0 0 0 2px #19162B!important}');
-    expect(SK.MOSS_CSS).toContain("html.sa-light.sa-lk-moss [data-now-stub] [data-now-lens]:not(#sa-v146):not(#sa-v258){background:repeating-radial-gradient");
-    expect(SK.MOSS_CSS).toContain("html.sa-lk-moss [data-chat-disc]:not(#sa-v258):not(#sa-v259){background:repeating-radial-gradient");
+    // v261: «Начать» в «Мхе» — хвойный, как главная кнопка; кружок чата — в цвет панели вкладок (медь убрана)
+    expect(SK.MOSS_CSS).toContain("html.sa-light.sa-lk-moss [data-now-stub] [data-now-lens]:not(#sa-v146):not(#sa-v258){background:linear-gradient(180deg,#2F5E40,#1F4A2E)");
+    expect(SK.MOSS_CSS).toContain("html.sa-lk-moss [data-chat-disc]:not(#sa-v258):not(#sa-v259){background:#26342C!important");
     expect(css).not.toContain("undefined");
     const src = rd("ui/look-skins.js");
     for (const k of ["RELIEF_CSS", "BLOT_CSS", "MOSS_CSS"]) expect(src).toContain('st.textContent += "\\n" + ' + k + ";");

@@ -92,7 +92,7 @@ const LOOK_TEXT = {
   pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },
   relief: { name: "Рельеф", sub: "выпуклое из фона, мягкие тени" },   // v259
   blot: { name: "Клякса", sub: "чернила, обводки, персик" },   // v259
-  moss: { name: "Мох", sub: "слоновая кость, хвоя и медь" },   // v259
+  moss: { name: "Мох", sub: "слоновая кость и хвоя" },   // v259; v261 — без меди
 };
 const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "blot", "moss", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];

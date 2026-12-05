@@ -127,3 +127,27 @@ describe("v264 · таблица графика в цветах вида", () =>
     expect(rd("ui/schedule.jsx")).toContain('data-today-head={d === today ? "" : undefined}');
   });
 });
+
+describe("v264 · примерка: имя того, кто меняет стиль", () => {
+  it("приветствие — по часам, как на главной; имя — из профиля (без профиля — «Анна»)", async () => {
+    const AP = await import("../ui/appearance.jsx");
+    expect(AP.fitHello(3)).toBe("Доброй ночи");
+    expect(AP.fitHello(9)).toBe("Доброе утро");
+    expect(AP.fitHello(15)).toBe("Добрый день");
+    expect(AP.fitHello(23)).toBe("Добрый вечер");
+    const src = rd("ui/appearance.jsx");
+    expect(src).toContain('const nm = String(who || "").trim() || "Анна", hi = fitHello();');
+    expect(src).toContain("{hi}, <span style={{ color: acc }}>{nm}</span>");
+    expect(src).not.toContain("Доброе утро, <span");
+    expect(rd("App.jsx")).toContain("who={profile ? profile.name : null} pinOk={isAdmin} />");
+    const { renderToStaticMarkup: R } = await import("react-dom/server");
+    const React = (await import("react")).default;
+    const noop = () => {};
+    const T = { screen: {}, lessHead: {}, backBtn2: {}, lessHeadTitle: {}, modCard: {}, modTitle: { color: "#EFE4C8" }, modSub: { color: "#9C8760" }, modArrow: {}, para: {} };
+    const html = R(React.createElement(AP.AppearanceScreen, { T, a11y: false, look: "lens", big: false, themeAuto: false, onA11y: noop, onBig: noop, onThemeAuto: noop, level: 0,
+      bg: "warm", calm: false, onBg: noop, onCalm: noop, lbg: "cream", onLbg: noop, wall: "none", onWall: noop, onWallPhoto: noop, onBack: noop, who: "Роман" }));
+    expect(html).toMatch(/data-fit-hello="".*?(Доброй ночи|Доброе утро|Добрый день|Добрый вечер), <span[^>]*>Роман<\/span>/);
+    expect(html).not.toContain(">Анна</span>");
+  });
+});
+

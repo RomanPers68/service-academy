@@ -168,6 +168,6 @@ describe("v255 · движение по своей картинке (lib/live-wa
     L.ensureLiveCss(doc); L.ensureLiveCss(doc);
     expect(made.length).toBe(1);
     expect(made[0].id).toBe("sa-live-css");
-    expect(made[0].textContent).toBe(L.LIVE_CSS + "\n" + S.SCENE_CSS);
+    expect(made[0].textContent.startsWith(L.LIVE_CSS + "\n" + S.SCENE_CSS)).toBe(true);   // v257: и матовая копия (FROST_CSS)
   });
 });

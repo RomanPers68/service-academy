@@ -1,7 +1,8 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS, bglassLight, SKIN_GLASS_LIGHT } from "./lib/backdrop.js";
-import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS, PIC_CLASS, wallPic } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { mountLive, armLiveRest, ensureLiveCss } from "./lib/live-wall.js";   // v254 (Доп. 580): живые картинки
+import { mountFrost } from "./lib/live-wall.js";   // v257 (Доп. 583): матовая копия картинки над ней — текст читается
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
@@ -757,6 +758,7 @@ function ServiceAcademy() {
       try { document.documentElement.classList.toggle("sa-light", a11y); } catch (e) {}
       applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
       try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
+      try { document.documentElement.classList.toggle(PIC_CLASS, wallVisible && wallPic(wallSt.v)); } catch (e) {}   // v257: посчитанная — чат матовый
       const tg = window.Telegram?.WebApp;
       // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
       const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));
@@ -780,6 +782,7 @@ function ServiceAcademy() {
           if (wallVisible && scene) rs.setProperty("--sa-scene", scene); else rs.removeProperty("--sa-scene");
         }
         mountLive(sc, wallVisible ? wallSt.v : "none", a11y);   // v254: движение живой картинки — поверх неё, в той же сцене
+        mountFrost(sc, wallVisible ? wallSt.v : "none");   // v257: над картинкой и движением — её размытая приглушённая копия
       } catch (e) {}
       document.documentElement.style.background = bg;
       // v246: с картинкой под стеклом у body фона нет — иначе он закрывает сцену (у неё z-index −1, а фон body рисуется

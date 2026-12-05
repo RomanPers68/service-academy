@@ -50,7 +50,7 @@ describe("v254 · версия и журнал", () => {
 
 describe("v254 · картинки (lib/wallpaper.js)", () => {
   it("живые — сразу после «Без картинки»: Камчатка, Сияние, Тихий океан, за ними живой «Зал»; прежние — как были", () => {
-    expect(W.WALLS).toEqual(["none", "kamchatka", "aurora", "ocean", "hall", "pastel", "sea", "sunset", "garden", "own"]);   // v258: «Пастель» — сразу за живыми
+    expect(W.WALLS).toEqual(["none", "kamchatka", "aurora", "ocean", "hall", "pastel", "peaks", "blots", "leaves", "sea", "sunset", "garden", "own"]);   // v259: и «Горы», «Кляксы», «Листья»   // v258: «Пастель» — сразу за живыми
     expect(NEW.map((v) => W.WALL_NAMES[v])).toEqual(["Камчатка", "Сияние", "Тихий океан"]);
     expect(NEW.map((v) => W.WALL_SUBS[v])).toEqual(["сопки и вулкан на рассвете", "северное сияние и звёзды", "волны и дорожка на воде"]);
     expect(W.WALLS.filter((v) => W.wallLive(v))).toEqual(["kamchatka", "aurora", "ocean", "hall"]);

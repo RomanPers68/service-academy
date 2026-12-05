@@ -138,7 +138,7 @@ describe("v251 · картинка под стеклом — и в чате, и 
   });
   it("App: CSS — вместе с фонами, сцену с картинкой кладёт в --sa-scene на <html>, без картинки — убирает", () => {
     const app = rd("App.jsx");
-    expect(app).toContain('st.textContent = BACKDROP_CSS + "\\n" + LBACKDROP_CSS + "\\n" + WALL_CSS;');
+    expect(app).toContain('st.textContent = BACKDROP_CSS + "\\n" + LBACKDROP_CSS + "\\n" + WALL_CSS + "\\n" + BLOTS_CSS;');   // v259: и «Кляксы»
     expect(app).toContain('if (wallVisible && scene) rs.setProperty("--sa-scene", scene); else rs.removeProperty("--sa-scene");');
   });
 });

@@ -46,7 +46,7 @@ describe("v244 · версия и журнал", () => {
 describe("v244 · готовые стили и поля (lib/appearance.js)", () => {
   it("двенадцать стилей: «Полночь» — чёрный фон и «Матовое стекло»; «Бистро» и «Вывеска» — виды v243", () => {
     expect(A.STYLES.map((s) => s.name)).toEqual(["Фирменный", "Для чтения", "Строгий", "Море", "Закат", "Пудра", "Сад", "Ночь", "Крупно", "Полночь", "Бистро", "Вывеска", "Терраса", "Модерн", "Сканди",
-      "Галерея", "Камин", "Театр", "Пастель", "Ночная пастель", "Небо"]);   // v252   // v248: и ещё три; v258: и три пастельных
+      "Галерея", "Камин", "Театр", "Пастель", "Ночная пастель", "Небо", "Рассвет", "Сумерки", "Рельеф", "Ночной рельеф", "Клякса", "Ночная клякса", "Мох", "Ночной мох", "Терракота"]);   // v252   // v248: и ещё три; v258: и три пастельных
     expect(A.STYLES.find((s) => s.id === "midnight")).toEqual({ id: "midnight", name: "Полночь", theme: "dark", palette: "gold", look: "frost", bg: "black" });   // v248: текст стиль не трогает
     expect(A.STYLES.find((s) => s.id === "bistro")).toMatchObject({ theme: "light", look: "paper", palette: "copper" });
     expect(A.STYLES.find((s) => s.id === "sign")).toMatchObject({ theme: "dark", look: "neon", palette: "rose", bg: "black" });
@@ -197,6 +197,7 @@ describe("v244 · вид в профиле: сверка на телефоне (
   const server = (init = null) => {
     const S = { row: init, calls: [] };
     S.rpc = async (fn, b) => {
+      if (fn === "look_default_get") return { ok: true, data: null };   // v259: стиль для всех — не закреплён (в счёт не идёт)
       S.calls.push([fn, b]);
       if (fn === "look_get") return S.row ? { ok: true, data: S.row.data, at: S.row.at } : { ok: true, data: null };
       if (S.row && S.row.at > b.p_at) return { ok: true, kept: true, data: S.row.data, at: S.row.at };
@@ -249,11 +250,11 @@ describe("v244 · вид в профиле: сверка на телефоне (
     LS.startLookSync({ who: "e1", rpc: async (fn) => { calls.push(fn); return { code: "PGRST202", message: "Could not find the function" }; }, token: () => "t", win: w, ss: sessionStorage });
     await tick();
     store.sa_bg = "black"; w.fire("sa:bg"); w.flush(); w.flush(); await tick();
-    expect(calls).toEqual(["look_get"]);
+    expect(calls).toEqual(["look_default_get", "look_get"]);   // v259: сначала стиль для всех
     const c2 = [];
     LS.startLookSync({ who: "e1", rpc: async (fn) => { c2.push(fn); return { ok: false, error: "auth" }; }, token: () => "t", win: fakeWin(), ss: sessionStorage });
     await tick();
-    expect(c2).toEqual(["look_get"]);
+    expect(c2).toEqual(["look_default_get", "look_get"]);
   });
   it("на сервере новее, чем отправленное (поменяли на другом телефоне позже) — сервер отвечает своим, телефон берёт его", async () => {
     store.sa_look_sync = JSON.stringify({ who: "e1", at: 100, snap: {}, dirty: true, changed: 150 });
@@ -262,7 +263,7 @@ describe("v244 · вид в профиле: сверка на телефоне (
     let n = 0; const rpc = async (fn, b) => { n++; if (fn === "look_set") { S.row = { data: { sa_home_look: "paper" }, at: 200 }; } return S.rpc(fn, b); };
     LS.startLookSync({ who: "e1", rpc, token: () => "tok", win: fakeWin(), ss: sessionStorage, now: () => 300 });
     await tick(); await tick(); await tick();
-    expect(n).toBe(2);
+    expect(n).toBe(3);   // v259: и стиль для всех
     expect([store.sa_home_look, store.sa_bg]).toEqual(["paper", "warm"]);   // фона в снимке нет — «как было»
     expect(JSON.parse(store.sa_look_sync)).toMatchObject({ at: 200, dirty: false, snap: { sa_home_look: "paper" } });
     HL.setHomeLook("lens");

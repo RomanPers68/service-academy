@@ -300,13 +300,13 @@ describe("v248 · стили, примерка, свои стили (lib/appeara
     expect(A.draftDiff({ ...CUR, font: "sans", contrast: "high" }, A.DEFAULTS)).toEqual(["font", "contrast"]);
   });
   it("пятнадцать стилей; стиль задаёт только своё: тему, цвет, вид (и фон у тёмных); текст, шрифт, контраст — у тех, кто про них", () => {
-    expect(A.STYLES).toHaveLength(21);   // v252: и «Галерея», «Камин», «Театр»; v258: и три пастельных
+    expect(A.STYLES).toHaveLength(30);   // v259: 30; v252: и «Галерея», «Камин», «Театр»; v258: и три пастельных
     expect(A.STYLES.slice(12, 15).map((s) => s.name)).toEqual(["Терраса", "Модерн", "Сканди"]);
     for (const s of A.STYLES) {
       expect(s.theme && s.palette && s.look, s.id).toBeTruthy();
       expect(s.bg != null, s.id).toBe(s.theme === "dark");
       expect(s.corners, s.id).toBeUndefined(); expect(s.density, s.id).toBeUndefined();
-      if (!/^pastel/.test(s.id)) { expect(s.lbg, s.id).toBeUndefined(); expect(s.wall, s.id).toBeUndefined(); }   // v258: у пастельных своя картинка (и белый фон у светлой)
+      if (!/^pastel|^(dawn|dusk|blot|blotnight|moss|mossnight|relief|terracotta)$/.test(s.id)) { expect(s.lbg, s.id).toBeUndefined(); expect(s.wall, s.id).toBeUndefined(); }   // v258: у пастельных своя картинка (и белый фон у светлой)
     }
     expect(A.STYLES.filter((s) => s.text).map((s) => s.id + ":" + s.text)).toEqual(["read:big", "large:huge", "terrace:big"]);
     expect(A.STYLES.filter((s) => s.font).map((s) => s.id + ":" + s.font)).toEqual(["modern:sans", "nordic:sans"]);
@@ -421,7 +421,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
   it("пятнадцать плиток стилей; у стилей со шрифтом название — их шрифтом; значок «Террасы» — с контрастом", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, all));
-    expect((html.match(/data-style="/g) || []).length).toBe(21);   // v252; v258: 21
+    expect((html.match(/data-style="/g) || []).length).toBe(30);   // v252; v258: 21; v259: 30
     expect(html).toMatch(/data-style="modern"[\s\S]*?data-style-name="sans" style="[^"]*font-family:&quot;SA Sans&quot;[^"]*">Модерн</);
     expect((html.match(/data-style-name="/g) || []).length).toBe(2);   // «Модерн» и «Сканди»; у остальных — шрифт как сейчас
     const i = html.indexOf('data-style="terrace"'), j = html.indexOf('data-style="', i + 5);

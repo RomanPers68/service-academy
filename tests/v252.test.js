@@ -145,7 +145,7 @@ describe("v252 · «Вид» живыми карточками (ui/appearance.js
   it("десять карточек, каждая — из своего материала; выбранная — с галочкой; движение — у всех, кроме «Классики»", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
     const html = R(h(AppearanceScreen, { ...all, look: "marble", initialSheet: "look" }));
-    expect((html.match(/data-mat-tile=""/g) || []).length).toBe(11);   // v258: и «Пастель»
+    expect((html.match(/data-mat-tile=""/g) || []).length).toBe(14);   // v258: и «Пастель»; v259: «Рельеф», «Клякса», «Мох»
     expect(html).toMatch(/data-look-opt="marble" data-mat-tile="" data-on="1" data-mat-live=""/);
     expect((html.match(/data-mat-check=""/g) || []).length).toBe(1);
     for (const [v, fx] of [["lens", "sweep"], ["brass", "sweep"], ["marble", "sweep"], ["frost", "drift"], ["wood", "drift"], ["velvet", "drift"], ["paper", "drift"],
@@ -176,7 +176,7 @@ describe("v252 · «Вид» живыми карточками (ui/appearance.js
 
 describe("v252 · готовые стили с материалами (lib/appearance.js)", () => {
   it("«Галерея» — светлый мрамор, «Камин» — дерево на тёплом, «Театр» — бархат цвета розы на чёрном; ряды ровные (18)", () => {
-    expect(A.STYLES).toHaveLength(21);   // v258: и три пастельных, ряды ровные (3 × 7)
+    expect(A.STYLES).toHaveLength(30);   // v258: и три пастельных, ряды ровные (3 × 7); v259: 3 × 10
     expect(A.STYLES.slice(15, 18)).toEqual([   // v258: за ними три пастельных
       { id: "gallery", name: "Галерея", theme: "light", palette: "champagne", look: "marble" },
       { id: "hearth", name: "Камин", theme: "dark", palette: "copper", look: "wood", bg: "warm" },

@@ -298,3 +298,6 @@ export function darkGround() {
   return D.svg("xMidYMax meet");
 }
 
+
+// v259: помощники — для других пастельных картинок (tools/claude/peaks-art.mjs)
+export { Doc, rng, dot, f, cloud, leaf, sprig, twig, bush, cone, ridgeLine, mountains, haze, spruce };

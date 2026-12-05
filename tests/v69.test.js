@@ -94,7 +94,7 @@ describe("v69: полноэкранный режим Telegram — только �
     expect(html).toContain("if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();");
     expect(html).toContain('if (tg.requestFullscreen && (p === "ios" || p === "android" || p === "android_x") && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0") && !tg.isFullscreen) tg.requestFullscreen();');
     expect(html).toContain('if (tg.setHeaderColor) tg.setHeaderColor(light ? lt : dk);');   // v240: тёмная — цвет фона (тёплый, графит, чёрный); v246: и светлая — свой фон
-    expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000", navy: "#141F36" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');   // v240: фон тёмной темы; v258: и синий
+    expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000", navy: "#141F36", forest: "#1A241F" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');   // v240: фон тёмной темы; v258: и синий
     expect(html.indexOf("tg.ready();")).toBeLessThan(html.indexOf("tg.requestFullscreen();"));
   });
   it("App: слежение за режимом с запуска; шапка Telegram — цвет темы (по нему Telegram красит строку состояния и кнопки)", () => {

@@ -1,6 +1,6 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS, bglassLight, SKIN_GLASS_LIGHT } from "./lib/backdrop.js";
-import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS, PIC_CLASS, wallPic } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS, BLOTS_CSS, PIC_CLASS, wallPic } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { mountLive, armLiveRest, ensureLiveCss } from "./lib/live-wall.js";   // v254 (Доп. 580): живые картинки
 import { mountFrost } from "./lib/live-wall.js";   // v257 (Доп. 583): матовая копия картинки над ней — текст читается
 import { startInk, stopInk, inkLook, inkStats } from "./lib/ink.js";   // v258 (Доп. 584): «Пастель» — холодные чернила
@@ -487,7 +487,7 @@ installCalmMatch(); applyCalmClass();
 try { if (!document.getElementById("sa-calm-css")) { const st = document.createElement("style"); st.id = "sa-calm-css"; st.textContent = CALM_CSS; document.head.appendChild(st); } } catch (e) {}
 // v242 (Доп. 568): графит и чёрный — и у слоёв на переменных CSS (чат, «Живой диалог», столы, их шторки); класс на
 // <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
-try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS + "\n" + WALL_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
+try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS + "\n" + WALL_CSS + "\n" + BLOTS_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
 try { ensureLiveCss(); } catch (e) {}   // v254 (Доп. 580): CSS движения живых картинок (сцена и плитки в «Картинке»)
 try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}   // v246: и фон светлой темы
 // v250 (Доп. 576): плотные тёплые фоны в правилах CSS — двойники под графит и чёрный (lib/backdrop.js); новые листы — по мере появления
@@ -760,7 +760,7 @@ function ServiceAcademy() {
       applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
       try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
       try { document.documentElement.classList.toggle(PIC_CLASS, wallVisible && wallPic(wallSt.v)); } catch (e) {}   // v257: посчитанная — чат матовый
-      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет
+      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); document.documentElement.classList.toggle("sa-wall-peaks", wallVisible && wallSt.v === "peaks"); document.documentElement.classList.toggle("sa-wall-blots", wallVisible && wallSt.v === "blots"); document.documentElement.classList.toggle("sa-wall-leaves", wallVisible && wallSt.v === "leaves"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет; v259: и «Горы»
       const tg = window.Telegram?.WebApp;
       // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
       const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));
@@ -1676,7 +1676,7 @@ function ServiceAcademy() {
   }, [look]);
   // v258 (Доп. 584): «Пастель» и цвет «Небо» — текст и значки холодными чернилами (lib/ink.js): синие в светлой теме,
   // голубовато-белые в тёмной; иначе — как было (цвет меняется только перезапуском, поэтому следим за видом и темой)
-  React.useLayoutEffect(() => { if (inkLook(look, paletteNow().id)) startInk(!a11y); else stopInk(); }, [look, a11y]);
+  React.useLayoutEffect(() => { const tone = inkLook(look, paletteNow().id); if (tone && !(tone === "blot" && !a11y)) startInk(!a11y, tone); else stopInk(); }, [look, a11y]);   // v259: у «Кляксы» — чернильные, только в светлой
   useEffect(() => { try { window.__saInkStats = inkStats; } catch (e) {} }, []);   // v258: для проверок скорости
   // v243: углы и плотность — классы на <html>; плотность ещё и в стилях экранов (T, ниже)
   const [shape, setShape] = useState(() => ({ c: corners(), d: density() }));
@@ -3902,7 +3902,7 @@ function ServiceAcademy() {
         {screen === "appearance" && <Suspense fallback={<ScreenLoader T={T} />}><AppearanceScreen T={T} a11y={a11y} look={look} big={big} themeAuto={themeAuto} onA11y={setA11y} onBig={setTextSize} onThemeAuto={setAutoTheme} level={tlev} bg={bgMode} calm={calm} onBg={setBackdrop} onCalm={setCalm} lbg={lbgMode} onLbg={setLightBackdrop} wall={wallSt.v} wallPhoto={wallSt.p} onWall={setWall} onWallPhoto={setWallPhoto} onBack={() => goBack("profile")}
           shiftOf={profile ? (d) => myShiftOn(profile, d) : null}
           toolsCtx={profile && !kitchenP ? { staff: !!profile.is_admin || ["manager", "senior"].includes(profile.position), seasonal: role === "seasonal",
-            newbie: !(profile.is_admin || ["manager", "senior"].includes(profile.position)) && !Object.keys(completed || {}).length && !Object.keys(quizDone || {}).length, cert: CERTIFICATES_ENABLED } : null} /></Suspense>}
+            newbie: !(profile.is_admin || ["manager", "senior"].includes(profile.position)) && !Object.keys(completed || {}).length && !Object.keys(quizDone || {}).length, cert: CERTIFICATES_ENABLED } : null} pinOk={isAdmin} /></Suspense>}
         {screen === "playerDetail" && selectedPlayer && <Suspense fallback={<ScreenLoader T={T} />}><PlayerDetailScreen player={selectedPlayer} T={T} titleOf={feedTitleOf} onBack={() => goBack("stats")} /></Suspense>}
         {screen === "stats" && <div className="sa-tabpad"><Suspense fallback={<ScreenLoader T={T} />}><StatsScreen T={T} a11y={a11y} profile={profile} onStart={() => { const nx = nextLessonOf(programModules, completed, quizDone); if (nx && nx.lesson) { setActiveModule(nx.mod); openLesson(nx.lesson); } else navigate("roleSelect"); }} scores={titledScores} completedRoles={completedRoles} completed={liveCompleted} quizDone={liveQuizDone} examResults={examResults} practiceStars={liveStars} allProfiles={allProfiles} onBack={() => goBack("roleSelect")}
           onDeleteEmployee={isAdmin ? async (name, surname) => {

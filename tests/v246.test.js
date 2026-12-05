@@ -57,8 +57,8 @@ describe("v246 · версия и журнал", () => {
 describe("v246 · картинка под стеклом (lib/wallpaper.js)", () => {
   it("шесть вариантов с названиями; выбор — в памяти телефона, «без картинки» — ключа нет; событие App", () => {
     // v254 (Доп. 580): живые картинки — Камчатка, Сияние, Океан — сразу после «Без картинки», живой «Зал» за ними
-    expect(W.WALLS).toEqual(["none", "kamchatka", "aurora", "ocean", "hall", "pastel", "sea", "sunset", "garden", "own"]);   // v258: и «Пастель»
-    expect(W.WALLS.map((v) => W.WALL_NAMES[v])).toEqual(["Без картинки", "Камчатка", "Сияние", "Тихий океан", "Зал", "Пастель", "Море", "Закат", "Сад", "Своё фото"]);
+    expect(W.WALLS).toEqual(["none", "kamchatka", "aurora", "ocean", "hall", "pastel", "peaks", "blots", "leaves", "sea", "sunset", "garden", "own"]);   // v258: и «Пастель»; v259: «Горы», «Кляксы», «Листья»
+    expect(W.WALLS.map((v) => W.WALL_NAMES[v])).toEqual(["Без картинки", "Камчатка", "Сияние", "Тихий океан", "Зал", "Пастель", "Горы", "Кляксы", "Листья", "Море", "Закат", "Сад", "Своё фото"]);
     for (const v of W.WALLS) expect(W.WALL_SUBS[v], v).toBeTruthy();
     expect(W.wall()).toBe("none");
     expect(W.setWall("sea")).toBe("sea");
@@ -279,7 +279,7 @@ describe("v246 · примерка, свои стили, «Применить»,
     expect(A.needsRestart(cur, { lbg: "gray", wall: "garden" })).toBe(false);
     // у готовых стилей этих полей нет: они их не трогают и совпадают при любой картинке; v258 (Доп. 584): кроме пастельных —
     // их картинка «Пастель» и есть их лицо (у светлой — и белый фон)
-    for (const s of A.STYLES.filter((x) => !/^pastel/.test(x.id))) { expect(s.lbg, s.id).toBeUndefined(); expect(s.wall, s.id).toBeUndefined(); }
+    for (const s of A.STYLES.filter((x) => !/^pastel|^(dawn|dusk|blot|blotnight|moss|mossnight|relief|terracotta)$/.test(x.id))) { expect(s.lbg, s.id).toBeUndefined(); expect(s.wall, s.id).toBeUndefined(); }
     expect(A.styleOf({ ...cur, wall: "sea", lbg: "gray" }).id).toBe("brand");
   });
   it("свои стили помнят светлый фон и картинку; стили v244 без них — как было; чужие значения — как было", () => {

@@ -22,7 +22,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\
 describe("v73: подпись-метка — курсив с засечками", () => {
   it("labelStyle и LABEL_CSS: Georgia курсивом, обычными буквами, без разрядки; размер и добавки — параметрами", () => {
     expect(LABEL_FONT).toBe("Georgia, 'PT Serif', serif");
-    expect(labelStyle()).toEqual({ fontFamily: LABEL_FONT, fontStyle: "italic", fontWeight: "normal", fontSize: 13, letterSpacing: 0.1, textTransform: "none" });
+    expect(labelStyle()).toEqual({ fontFamily: LABEL_FONT, fontStyle: "italic", fontWeight: "normal", fontSize: 13, letterSpacing: 0.1, textTransform: "none", "--sa-lbl": "1" });   // v263: метка для видов
     expect(labelStyle(14.5, { color: "#C9A867" })).toMatchObject({ fontSize: 14.5, color: "#C9A867", fontStyle: "italic" });
     expect(LABEL_CSS).toBe("font-family:Georgia,'PT Serif',serif;font-style:italic;font-weight:normal;letter-spacing:.1px;text-transform:none");
   });

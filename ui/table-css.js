@@ -10,7 +10,7 @@ import { pcss } from "../lib/palette.js";   // v236 (Доп. 562): цвета в
 import { LABEL_CSS } from "./tokens";   // v73 (Доп. 386): подписи — курсивом с засечками, без капса
 import { signUrl } from "./signs";      // v75 (Доп. 388): домик своего раздела в «монете» оглавления
 
-const HAND_FONT_URL = new URL("../assets/fonts/marck-script.woff", import.meta.url).href;
+export const HAND_FONT_URL = new URL("../assets/fonts/marck-script.woff", import.meta.url).href;   // v263: и подписи «Кляксы» (ui/look-shape.js)
 
 export const TABLE_CSS = pcss`
 @font-face{font-family:'Marck Script';src:url(${HAND_FONT_URL}) format('woff');font-weight:400;font-style:normal;font-display:swap}

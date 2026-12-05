@@ -1808,7 +1808,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
         {opts.arrows ? [[-1, "‹", "Предыдущий месяц"], [1, "›", "Следующий месяц"]].map(([dir, t, al]) => (
           <button key={dir} className="sa-btn" data-month-arrow={dir} data-lens="disc" data-lens-chev={dir < 0 ? "l" : "r"} aria-label={al} onClick={() => { goMonth(dir); vibrate("light"); }}
             style={{ width:36, height:36, borderRadius:"50%", flexShrink:0, cursor:"pointer", display:"grid", placeItems:"center", padding:0,
-              fontSize:16, color:GOLD, fontFamily:serif, background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)",
+              fontSize:16, color: a11y ? P.acc : GOLD, fontFamily:serif, background: a11y ? "rgba(255,252,244,0.6)" : "rgba(255,250,238,0.03)",   // v263: в светлой — тёмное золото (было бледное, 1,8–2,3:1)
               border:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.45)") : pcolor("rgba(200,169,110,0.45)")}` }}>{t}</button>
         )) : null}
       </div>
@@ -3706,7 +3706,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
                     const cl = !sh && closedOf(d);   // v214: заведение закрыто
                     const what = sh ? `${sh.name} ${sh.from}:00–${sh.to > 24 ? sh.to - 24 : sh.to}:00` : vac ? "отпуск" : cl ? "заведение закрыто" : wish ? "прошу выходной" : hd ? "не смогу выйти" : offerHere ? "смену коллеги можно взять" : "выходной";
                     return (
-                      <button key={d} className="sa-btn" data-cal-day={d} data-cal-k={kk || ""} onClick={() => calTap(d)}
+                      <button key={d} className="sa-btn" data-cal-day={d} data-cal-k={kk || ""} data-cal-sh={sh ? "" : undefined} data-cal-today={isT ? "" : undefined} onClick={() => calTap(d)}
                         aria-label={`${d} ${MONTHS_R[M]}, ${DOWF[dow(d)]}: ${what}${isT ? ", сегодня" : ""}`}
                         style={{ position:"relative", height:46, padding:0, borderRadius:10, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:1,
                           opacity: past && !selOn ? 0.42 : 1,

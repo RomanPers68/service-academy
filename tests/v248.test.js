@@ -309,7 +309,8 @@ describe("v248 · стили, примерка, свои стили (lib/appeara
       if (!/^pastel|^(dawn|dusk|blot|blotnight|moss|mossnight|relief|terracotta)$/.test(s.id)) { expect(s.lbg, s.id).toBeUndefined(); expect(s.wall, s.id).toBeUndefined(); }   // v258: у пастельных своя картинка (и белый фон у светлой)
     }
     expect(A.STYLES.filter((s) => s.text).map((s) => s.id + ":" + s.text)).toEqual(["read:big", "large:huge", "terrace:big"]);
-    expect(A.STYLES.filter((s) => s.font).map((s) => s.id + ":" + s.font)).toEqual(["modern:sans", "nordic:sans"]);
+    expect(A.STYLES.filter((s) => s.font).map((s) => s.id + ":" + s.font)).toEqual(["modern:sans", "nordic:sans",   // v263 (Доп. 589): и у новых стилей — свой шрифт
+      "pastel:sans", "pastelnight:sans", "dawn:serif", "dusk:serif", "relief:sans", "reliefnight:sans", "blot:sans", "blotnight:sans", "moss:serif", "mossnight:serif", "terracotta:serif"]);
     expect(A.STYLES.filter((s) => s.contrast).map((s) => s.id + ":" + s.contrast)).toEqual(["terrace:high"]);
     expect(A.STYLES.find((s) => s.id === "terrace")).toEqual({ id: "terrace", name: "Терраса", theme: "light", text: "big", palette: "emerald", look: "now", contrast: "high" });
     expect(A.STYLES.find((s) => s.id === "modern")).toEqual({ id: "modern", name: "Модерн", theme: "dark", palette: "champagne", look: "line", bg: "black", font: "sans" });
@@ -423,7 +424,7 @@ describe("v248 · экран «Внешний вид» (ui/appearance.jsx)", () 
     const html = R(h(AppearanceScreen, all));
     expect((html.match(/data-style="/g) || []).length).toBe(30);   // v252; v258: 21; v259: 30
     expect(html).toMatch(/data-style="modern"[\s\S]*?data-style-name="sans" style="[^"]*font-family:&quot;SA Sans&quot;[^"]*">Модерн</);
-    expect((html.match(/data-style-name="/g) || []).length).toBe(2);   // «Модерн» и «Сканди»; у остальных — шрифт как сейчас
+    expect((html.match(/data-style-name="/g) || []).length).toBe(13);   // «Модерн», «Сканди»; v263: и одиннадцать новых; у остальных — шрифт как сейчас
     const i = html.indexOf('data-style="terrace"'), j = html.indexOf('data-style="', i + 5);
     expect(html.slice(i, j)).toContain("filter:contrast(1.2)");   // v250: мини-главная «Террасы» — с контрастом
   });

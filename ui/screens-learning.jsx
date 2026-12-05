@@ -160,7 +160,8 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
         {live}
         <div data-mistakes-empty="new" style={{ textAlign: "center", padding: "60px 24px", color: T.modSub.color }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-            <div style={{ width: 64, height: 64, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center",
+            {/* v263 (Доп. 589): data-look-hero — в «Пастели», «Кляксе», «Мхе» вместо значка их рисунок, в «Рельефе» — выпуклый квадрат */}
+            <div data-look-hero="" style={{ width: 64, height: 64, borderRadius: 32, display: "flex", alignItems: "center", justifyContent: "center",
               background: a11y ? pcolor("rgba(139,106,48,0.10)") : pcolor("rgba(200,169,110,0.10)"), border: `1px solid ${gold}55` }}>{UI_SVG.target(gold, 30)}</div>
           </div>
           <div style={{ ...T.bold, marginBottom: 6 }}>Пока пусто</div>
@@ -176,7 +177,7 @@ export function MistakesScreen({ T, a11y, mistakeBank = [], onResolve, onFail, o
         {Head}
         {live}
         <div style={{ textAlign: "center", padding: "60px 24px", color: T.modSub.color }}>
-          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>{UI_SVG.checkCircle(a11y ? "#2F7A4F" : GREEN, 44)}</div>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><span data-look-hero="" style={{ display: "inline-grid", placeItems: "center" }}>{UI_SVG.checkCircle(a11y ? "#2F7A4F" : GREEN, 44)}</span></div>
           <div style={{ ...T.bold, marginBottom: 6 }}>{waiting > 0 ? "Всё повторено по расписанию" : "Ошибок нет"}</div>
           <div style={{ fontSize: 14, lineHeight: 1.6 }}>
             {waiting > 0
@@ -2050,9 +2051,11 @@ export function GlossaryScreen({ T, onBack, color = pcolor("#C8A96E"), a11y, sav
             {favOnly ? "★" : "☆"} Только избранное
           </button>
         </div>
-        {filtered.length === 0 && (
+        {filtered.length === 0 && (<>
+          {/* v263 (Доп. 589): рисунок вида над «Ничего не найдено» — только в новых видах (ui/look-hero.js) */}
+          <span data-look-hero="only" aria-hidden="true" style={{ display:"none" }} />
           <div style={{ ...T.para, textAlign:"center", opacity:0.5 }}>Ничего не найдено</div>
-        )}
+        </>)}
         {(() => { const list = filtered.map((g, i) => {
           // Заголовок раздела — перед первым термином каждой категории
           const showCat = g.cat && (i === 0 || filtered[i - 1].cat !== g.cat);
@@ -2070,8 +2073,9 @@ export function GlossaryScreen({ T, onBack, color = pcolor("#C8A96E"), a11y, sav
           <div key={"t" + i} data-lens-card="" style={{ ...T.modCard, marginBottom:10, padding:"12px 14px", borderRadius:14, flexDirection:"column", alignItems:"flex-start", gap:6 }}>
             <div style={{ display:"flex", alignItems:"center", gap:8, width:"100%" }}>
               <div style={{ color: a11y ? BROWN_GOLD : pcolor("#E8C87A"), fontFamily:"Georgia, serif", fontWeight:"bold", fontSize:14, flex:1 }}>{g.term}</div>
+              {/* v263 (Доп. 589): пустая звезда темнее — в светлой теме читалась на 2,3–2,7:1 */}
               <button onClick={() => onToggleFav(k)} aria-label={fav ? "Убрать из избранного" : "В избранное"} title={fav ? "Убрать из избранного" : "В избранное"}
-                style={{ background:"none", border:"none", cursor:"pointer", fontSize:21, lineHeight:1, padding:"0 2px", color: fav ? color : (a11y ? "#9A8A6A" : "#6B5E48") }}>
+                style={{ background:"none", border:"none", cursor:"pointer", fontSize:21, lineHeight:1, padding:"0 2px", color: fav ? color : (a11y ? "#6E5F43" : "#9A8C70") }}>
                 {fav ? "★" : "☆"}
               </button>
             </div>

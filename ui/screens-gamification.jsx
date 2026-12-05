@@ -607,7 +607,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
                 </div>
                 <div style={{ color:T.modSub.color, fontSize:12.5, marginBottom:6 }}>{p.restaurant}</div>
                 <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-                  <div style={{ flex:1, height:4, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
+                  <div data-prog="" style={{ flex:1, height:4, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
                     <div style={{ width:`${p.avg}%`, height:"100%", background:roleColor[p.role]||GOLD, borderRadius:3 }} />
                   </div>
                   <div style={{ color:roleColor[p.role]||GOLD, fontSize:12.5, fontWeight:"bold", flexShrink:0 }}>{p.avg}%</div>
@@ -670,7 +670,7 @@ export function LeaderboardScreen({ T, leaderboard: lbAll, scores: scAll, profil
                 <div style={{ color: d.pct>=80?"#81C784":d.pct>=50?GOLD:"#E07878", fontWeight:"bold", flexShrink:0 }}>{d.pct}%</div>
               </div>
               <div style={{ color:T.modSub.color, fontSize:12.5 }}>{d.score} из {d.total} верно{d.date ? " · " + d.date : ""}</div>
-              <div style={{ width:"100%", height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
+              <div data-prog="" style={{ width:"100%", height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
                 <div style={{ width:`${d.pct}%`, height:"100%", background: d.pct>=80?"#81C784":d.pct>=50?GOLD:"#E07878" }} />
               </div>
             </div>
@@ -1380,7 +1380,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
                     {done ? "✓ Завершено" : hasAnyProgress ? `${displayPct}%` : "Не начато"}
                   </div>
                 </div>
-                <div style={{ height:4, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
+                <div data-prog="" style={{ height:4, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
                   <div style={{ width:`${displayPct}%`, height:"100%", background:roleColor[r], borderRadius:3, transition:"width 0.5s" }} />
                 </div>
                 <div style={{ color:T.modSub.color, fontSize: T.modSub?.fontSize || 15, marginTop:4 }}>{totalDone} из {lessonTotal} · {roleScores.length} {kk(roleScores.length, "тест пройден", "теста пройдено", "тестов пройдено")}</div>
@@ -1402,7 +1402,7 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
                   <div style={{ color: a11y ? (s.pct>=80?"#2F7A4F":s.pct>=50?pcolor("#8A6414"):"#A4452A") : (s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878"), fontWeight:"bold" }}>{s.pct}%</div>
                 </div>
                 <div style={{ color:T.modSub.color, fontSize:11 }}>{[roleLabel[s.role], s.date].filter(Boolean).join(" · ")}</div>
-                <div style={{ height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
+                <div data-prog="" style={{ height:3, background:T.progBar.background, borderRadius:3, overflow:"hidden" }}>
                   <div style={{ width:`${s.pct}%`, height:"100%", background: s.pct>=80?"#81C784":s.pct>=50?GOLD:"#E07878" }} />
                 </div>
               </div>

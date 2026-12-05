@@ -167,7 +167,7 @@ export function LiquidTabBar({ tabs, activeId, onTab, a11y, onAi = null, aiMode 
             zIndex:2, pointerEvents:"none",
             transition: dragX !== null ? "none" : `left 0.5s ${spring}`,
           }}>
-            <div style={{
+            <div data-bar-lens="" style={{
               position:"relative", width:"100%", height:"100%", borderRadius:999, overflow:"hidden",
               transform: pressed ? "scale(1.04)" : "scale(1)",
               transition:"transform 0.25s ease",

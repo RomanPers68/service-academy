@@ -1755,6 +1755,17 @@ export function makeServer(opts) {
       S.looks[p.id] = { data: clone(d), at };
       return { ok: true, kept: false, at };
     }
+    // ── v259 (этап 85): «Стиль для всех» — как supabase-stage85-look-default.sql: закрепляет руководитель сети ──
+    if (fn === "look_default_get" || fn === "look_default_set") {
+      if (!p) return { ok: false, error: "auth" };
+      if (fn === "look_default_get") return S.lookDef ? { ok: true, data: clone(S.lookDef.data), at: S.lookDef.at } : { ok: true, data: null };
+      if (!p.is_admin) return { ok: false, error: "forbidden" };
+      const d = b.p_data, t = Math.floor(clock());
+      if (d == null) { S.lookDef = null; return { ok: true, data: null, at: t }; }
+      if (typeof d !== "object" || Array.isArray(d) || JSON.stringify(d).length > 4096) return { ok: false, error: "bad_request" };
+      S.lookDef = { data: clone(d), at: t, by: p.id };
+      return { ok: true, data: clone(d), at: t };
+    }
     // ── v106 (этап 40): «Утро руководителя» и вчерашние чек-листы для него ──
     if (fn === "morning_brief") {
       if (!p) return { ok: false, error: "auth" };

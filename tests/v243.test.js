@@ -37,7 +37,7 @@ describe("v243 · версия и журнал", () => {
 
 describe("v243 · виды (lib/home-look.js)", () => {
   it("семь видов: пять — поверх «Линзы» (класс sa-lens остаётся, сверху — sa-lk-<вид>); «Классика» — без линз", () => {
-    expect(HL.SKINS).toEqual(["frost", "paper", "brass", "neon", "line", "marble", "wood", "velvet", "pastel"]);   // v252: и материалы; v258: и «Пастель»
+    expect(HL.SKINS).toEqual(["frost", "paper", "brass", "neon", "line", "marble", "wood", "velvet", "pastel", "relief", "blot", "moss"]);   // v252: и материалы; v258: и «Пастель»; v259: «Рельеф», «Клякса», «Мох»
     expect(HL.LOOKS).toEqual(["now", "lens", ...HL.SKINS]);
     for (const v of HL.SKINS) { expect(HL.lensOn(v), v).toBe(true); expect(HL.skinClass(v)).toBe("sa-lk-" + v); expect(HL.lookClass(v)).toBe(" sa-look sa-look-lens"); }
     expect([HL.lensOn("lens"), HL.lensOn("now"), HL.skinClass("lens"), HL.skinClass("now")]).toEqual([true, false, null, null]);

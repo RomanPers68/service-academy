@@ -44,8 +44,8 @@ describe("v236 · версия и журнал", () => {
 
 describe("v236 · палитры (lib/palette.js)", () => {
   it("шесть палитр, золото первое и без оттенка; названия по-русски, ключи хранения", () => {
-    expect(PALETTES.map((p) => p.id)).toEqual(["gold", "champagne", "copper", "emerald", "sapphire", "rose", "sky"]);   // v258: и «Небо»
-    expect(PALETTES.map((p) => p.name)).toEqual(["Золото", "Шампань", "Медь", "Изумруд", "Сапфир", "Роза", "Небо"]);   // v258
+    expect(PALETTES.map((p) => p.id)).toEqual(["gold", "champagne", "copper", "emerald", "sapphire", "rose", "sky", "coral", "teal", "forest"]);   // v258: и «Небо»; v259: «Коралл», «Бирюза», «Хвоя»
+    expect(PALETTES.map((p) => p.name)).toEqual(["Золото", "Шампань", "Медь", "Изумруд", "Сапфир", "Роза", "Небо", "Коралл", "Бирюза", "Хвоя"]);   // v258; v259
     expect(PALETTES[0].hue).toBeUndefined();
     expect([PALETTE_KEY, PALETTE_VENUE_KEY]).toEqual(["sa_palette", "sa_palette_venue"]);
     expect([HUE_LO, HUE_HI, BASE_HUE]).toEqual([69.5, 96, 80]);
@@ -185,7 +185,7 @@ describe("v236 · «Внешний вид» (ui/appearance.jsx)", () => {
     expect(html).toContain('data-appear-sheet="color"');
     expect(html).toContain('aria-label="Цвет приложения"');
     for (const p of PALETTES) expect(html, p.id).toContain('data-palette="' + p.id + '"');
-    expect((html.match(/role="radio"/g) || []).length).toBe(29);   // v239: 6 цветов + свой + готовые стили (v248: 15; v252: 18); v250: виды, углы и плотность — в своей шторке; v258: 7 цветов, 21 стиль
+    expect((html.match(/role="radio"/g) || []).length).toBe(41);   // v259: 29 + три цвета и девять стилей; v239: 6 цветов + свой + готовые стили (v248: 15; v252: 18); v250: виды, углы и плотность — в своей шторке; v258: 7 цветов, 21 стиль
     expect(html).toMatch(/data-palette="gold" data-on="1" role="radio" aria-checked="true" aria-label="Золото, сейчас"/);
     expect(html).toContain('data-appear-fit=""');   // v239: вместо образца — примерка (мини-главная)
     expect(html).not.toContain("data-appear-apply");

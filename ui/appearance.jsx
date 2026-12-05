@@ -68,6 +68,8 @@ import { useDragSort } from "./drag-sort";   // v250: инструменты и 
 import { calmOn } from "../lib/motion.js";
 import { MATERIALS, SOLIDS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат; v258: и пастель
 import { inkLook, inkHex } from "../lib/ink.js";   // v258 (Доп. 584): холодные чернила «Пастели» и «Неба» — и в примерке
+import { lookDefault, defView, pinSnap, writeDefault, writeApplied, DEF_EVENT } from "../lib/look-default.js";   // v259: стиль для всех
+import { rpc as sbRpc, saToken, rpcMissing } from "../lib/supabase.js";
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -88,8 +90,11 @@ const LOOK_TEXT = {
   velvet: { name: "Бархат", sub: "мягкий ворс в цвет акцента" },
   // v258 (Доп. 584): «Пастель» — по картинкам владельца
   pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },
+  relief: { name: "Рельеф", sub: "выпуклое из фона, мягкие тени" },   // v259
+  blot: { name: "Клякса", sub: "чернила, обводки, персик" },   // v259
+  moss: { name: "Мох", sub: "слоновая кость, хвоя и медь" },   // v259
 };
-const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "paper", "brass", "neon", "line", "now"];
+const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "blot", "moss", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
@@ -292,7 +297,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   // v258: у черновика «Пастели» и «Неба» подписи холодные (как в приложении — lib/ink.js); общие чернила примерку не трогают
   const cool = inkLook(look, (paletteOf(pal) || {}).id);
-  const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light) : light ? "#6B5B40" : "#B5A78A";
+  const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light, cool) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light, cool) : light ? "#6B5B40" : "#B5A78A";   // v259: и тон «Кляксы»
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
   const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
   const R = (r) => (strict ? Math.min(r, 6) : r), gap = dense ? 5 : 8;
@@ -455,7 +460,7 @@ export function stripFade(edge) {
 
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
   level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack,
-  toolsCtx = null, shiftOf = null, initialSheet = null }) {   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
+  toolsCtx = null, shiftOf = null, initialSheet = null, pinOk = false }) {   // v259: pinOk — руководитель сети: «Стиль для всех»   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
   // shiftOf(date) — смена в этот день (lib/streak.js myShiftOn), для стиля по расписанию
   const light = !!a11y;
   const now = paletteNow();
@@ -652,7 +657,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
   const pickStyle = (st) => { vibrate("light"); setDraft(fromStyle(st, st.id)); };   // v240: и фон (у светлых его нет); v248: только поля стиля
   // v244: «Вернуть как было» — и углы с плотностью: всё через примерку (раньше углы и плотность возвращались сразу)
-  const reset = () => { vibrate("light"); if (!matchStyle(current, DEFAULTS)) setDraft({ ...DEFAULTS, label: "Как было", base: "brand" }); };   // v248: основа — «Фирменный»
+  // v259: «как было» — это закреплённое «для всех», если оно есть (основа — его стиль), иначе вид приложения
+  const [def, setDef] = React.useState(() => lookDefault());
+  React.useEffect(() => { const on = () => setDef(lookDefault()); window.addEventListener(DEF_EVENT, on); return () => window.removeEventListener(DEF_EVENT, on); }, []);
+  const stock = React.useMemo(() => defView(def, DEFAULTS), [def]);
+  const reset = () => { vibrate("light"); if (!matchStyle(current, stock)) setDraft({ ...stock, label: "Как было", base: def.sa_style_base || "brand" }); };   // v248: основа — «Фирменный»
   const cancel = () => { vibrate("light"); setDraft(null); };
   const setTheme = (t) => { if (t === "auto") { if (onThemeAuto) onThemeAuto(true); } else if (onA11y) onA11y(t === "light"); };
   // v244: «Применить» — lib/look-apply.js (то же, что у кисти): цвет — перезапуск с возвратом сюда, остальное — плавно, разом
@@ -683,7 +692,31 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const undoDel = () => { if (!gone) return; vibrate("light"); writeMy(restoreMyStyle(myList, gone.st, gone.at)); setGone(null); clearTimeout(goneT.current); };
 
 
-  const atDefaults = matchStyle(current, DEFAULTS);
+  const atDefaults = matchStyle(current, stock);
+  // v259: «Стиль для всех» — руководитель сети закрепляет свой вид: его видят все, кто только пришёл или ничего не менял
+  const [pin, setPin] = React.useState({ busy: false, msg: "" });
+  const hasDef = Object.keys(def).length > 0;
+  const defStyle = hasDef ? STYLES.find((st) => matchStyle(stock, st)) : null;
+  const pinSame = hasDef && matchStyle(current, stock);
+  const pinSend = async (data) => {
+    if (pin.busy) return;
+    vibrate("light"); setPin({ busy: true, msg: "" });
+    let msg = "";
+    try {
+      const res = await sbRpc("look_default_set", { p_token: saToken(), p_data: data });
+      if (rpcMissing(res)) msg = "На сервере ещё нет этапа 85, закрепить пока нельзя";
+      else if (!res || res.ok !== true) msg = res && res.error === "forbidden" ? "Закреплять может только руководитель сети" : "Не получилось, попробуй ещё раз";
+      else {
+        // у себя — как было: свой вид остаётся своим (и после «Снять»)
+        writeDefault(data || {}, res.at); writeApplied({}); setDef(lookDefault());
+        try { window.dispatchEvent(new Event(DEF_EVENT)); } catch (e) {}
+        msg = data ? "Готово: этот вид теперь у всех, кто ничего не менял" : "Снято: у всех снова вид приложения";
+      }
+    } catch (e) { msg = "Нет связи, попробуй позже"; }
+    setPin({ busy: false, msg });
+  };
+  const pinMine = () => pinSend(pinSnap(undefined, now.id === CUSTOM_ID ? null : now.id));
+  const unpin = () => pinSend(null);
   const mineSpec = makeCustom(mine.hue, mine.chroma);
   const mineSwatch = swatchOf(mineSpec, light);
   const hueTrack = `linear-gradient(90deg, ${RAINBOW(light, mine.chroma).join(", ")})`;
@@ -1281,6 +1314,28 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </div>) : null}
         </div>
 
+        {/* ── v259: стиль для всех (руководитель сети) ── */}
+        {pinOk ? (
+          <div data-look-pin="" data-lens-card="" style={{ ...T.modCard, display: "block", padding: "14px 16px", marginTop: 4, cursor: "default" }}>
+            <div style={{ ...T.modTitle, whiteSpace: "normal" }}>Стиль для всех</div>
+            <div style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, marginTop: 3 }}>
+              {hasDef ? "Сейчас у всех: " + (defStyle ? "«" + defStyle.name + "»" : "свой вид") + ". " : ""}Закреплённый вид видят все, кто только пришёл или ещё ничего не менял. У тех, кто менял, своё остаётся.
+            </div>
+            <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+              <button className="sa-btn" data-look-pin-set="" data-lens-btn={pinSame ? "soft" : "main"} onClick={pinSame ? undefined : pinMine} disabled={pin.busy || pinSame}
+                style={{ padding: "10px 16px", borderRadius: 999, border: pinSame ? "1px solid " + line : "none", background: pinSame ? "transparent" : gold, color: pinSame ? T.modSub.color : light ? "#FFFFFF" : "#16110A",
+                  fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: pinSame ? "default" : "pointer", opacity: pin.busy ? 0.6 : 1 }}>
+                {pinSame ? "Мой вид уже у всех" : hasDef ? "Закрепить мой вид вместо него" : "Закрепить мой вид для всех"}
+              </button>
+              {hasDef ? (
+                <button className="sa-btn" data-look-pin-off="" data-lens-btn="soft" onClick={unpin} disabled={pin.busy}
+                  style={{ padding: "10px 16px", borderRadius: 999, border: "1px solid " + line, background: "transparent", color: T.modSub.color, fontSize: tsize(13.5, 14.5), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+                  Снять
+                </button>) : null}
+            </div>
+            {pin.msg ? <div role="status" style={{ ...T.modSub, whiteSpace: "normal", marginTop: 8 }}>{pin.msg}</div> : null}
+          </div>) : null}
+
         {/* ── вернуть как было ── */}
         {!atDefaults ? (
           <div style={{ display: "flex", justifyContent: "center", marginTop: 4 }}>
@@ -1369,7 +1424,7 @@ export function lookSurface(v, light, acc, ink, sub) {
 
 // движение карточки: блик (линза, латунь, мрамор), мягкий свет (стекло, бумага, дерево, бархат), мерцание (неон),
 // бегущая по контуру линия (контур); у «Классики» — без движения
-const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
+const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", relief: "drift", blot: "drift", moss: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
 function fxStyle(v, light, acc) {
   const k = FX[v];
   if (k === "sweep") { const a = v === "brass" ? (light ? 0.75 : 0.36) : v === "marble" ? (light ? 0.6 : 0.14) : (light ? 0.7 : 0.18);

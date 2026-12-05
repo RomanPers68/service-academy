@@ -85,19 +85,19 @@ describe("v258 · синий фон тёмной темы (lib/backdrop.js)", ()
     const twin = BG.bsurfCssFor([{ selectorText: ".x", style: { getPropertyValue: (p) => (p === "background-color" ? "#2E2312" : ""), getPropertyPriority: () => "" } }]);
     expect(twin).toContain("html.sa-bg-navy .x{background-color:");
     const html = rd("index.html");
-    expect(html).toContain('dk = { graphite: "#121215", black: "#000000", navy: "#141F36" }');
-    expect(html).toContain('var sbg={graphite:"#121215",black:"#000000",navy:"#141F36"}');
+    expect(html).toContain('dk = { graphite: "#121215", black: "#000000", navy: "#141F36", forest: "#1A241F" }');   // v259: и хвоя
+    expect(html).toContain('var sbg={graphite:"#121215",black:"#000000",navy:"#141F36",forest:"#1A241F"}');
   });
 });
 
 describe("v258 · вид «Пастель» (lib/materials.js, lib/home-look.js, ui/look-skins.js)", () => {
   it("сплошная поверхность: карточка, кружок, кнопка — в обеих темах; фактурные материалы — как были", () => {
     expect(M.MATERIALS).toEqual(["marble", "wood", "velvet"]);
-    expect(M.SOLIDS).toEqual(["pastel"]);
-    expect(M.SURFACES).toEqual(["marble", "wood", "velvet", "pastel"]);
+    expect(M.SOLIDS).toEqual(["pastel", "relief", "blot", "moss"]);   // v259: и «Рельеф», «Клякса», «Мох»
+    expect(M.SURFACES).toEqual(["marble", "wood", "velvet", "pastel", "relief", "blot", "moss"]);   // v259
     expect(M.matCard("pastel", true)).toMatchObject({ bg: "linear-gradient(180deg,#FFFFFF 0%,#FDFDFE 100%)", ink: "#233F66" });
     expect(M.matCard("pastel", false)).toMatchObject({ bg: "linear-gradient(180deg,#2D4673 0%,#24395F 100%)", ink: "#EEF3FB" });
-    expect(M.matButton("pastel", true)).toEqual({ bg: "linear-gradient(180deg,#80B8EC,#4A87CB)", ink: "#FFFFFF" });
+    expect(M.matButton("pastel", true)).toEqual({ bg: "linear-gradient(180deg,#D5AC70,#A27F2C)", ink: "#FFFFFF" });   // v259: в цвет палитры (тут — золото)
     expect(M.matButton("pastel", false)).toEqual({ bg: "linear-gradient(180deg,#FFF7EA,#EBDDC3)", ink: "#24395F" });
     for (const light of [false, true]) { const d = M.matDisc("pastel", light); expect(d.bg && d.rim && d.ring && d.hl, String(light)).toBeTruthy(); }
     expect(BG.SKIN_GLASS.pastel).toBe(M.PASTEL.card[0]);   // и карточки на стилях T
@@ -111,15 +111,15 @@ describe("v258 · вид «Пастель» (lib/materials.js, lib/home-look.js,
     expect(A.LOOK_WORD.pastel).toBe("«Пастель»");
     const ap = rd("ui/appearance.jsx");
     expect(ap).toContain('pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },');
-    expect(ap).toContain('const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "paper", "brass", "neon", "line", "now"];');
+    expect(ap).toContain('const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "blot", "moss", "paper", "brass", "neon", "line", "now"];');
     expect(ap).toContain('pastel: "drift"');
   });
   it("CSS: материал (переменные стекла, карточки, кнопка, плитки) и своё сверху — тени, залитые кнопки, сплошные панель и кружки", () => {
     const css = SK.PASTEL_CSS;
     expect(css).toContain("html.sa-lens.sa-lk-pastel,html.sa-lk-pastel .sa-look{--lk-glass:linear-gradient(180deg,#3A5888,#2C4672);");
     expect(css).toContain("html.sa-lens.sa-light.sa-lk-pastel,html.sa-light.sa-lk-pastel .sa-look{--lk-glass:linear-gradient(180deg,#FFFFFF,#F6F9FD);");
-    expect(css).toContain('html.sa-light.sa-lk-pastel [data-lens-btn="main"]:not(#sa-v258){box-shadow:0 10px 22px rgba(74,135,203,0.38)!important}');
-    expect(css).toContain("html.sa-light.sa-lk-pastel [data-now-stub] [data-now-lens]:not(#sa-v146):not(#sa-v258){background:linear-gradient(180deg,#80B8EC,#4A87CB)!important;");
+    expect(css).toContain('html.sa-light.sa-lk-pastel [data-lens-btn="main"]:not(#sa-v258){box-shadow:0 10px 22px rgba(162,127,44,0.38)!important}');
+    expect(css).toContain("html.sa-light.sa-lk-pastel [data-now-stub] [data-now-lens]:not(#sa-v146):not(#sa-v258){background:linear-gradient(180deg,#D5AC70,#A27F2C)!important;");   // v259: в цвет палитры (в тестах — золото; в «Небе» — прежний голубой)
     expect(css).toContain("html.sa-lk-pastel [data-now-stub] [data-now-lens]:not(#sa-v146):not(#sa-v258) svg{stroke:#24395F!important}");
     expect(css).toContain("html.sa-light.sa-lk-pastel .sa-lensbar:not(#sa-v258){background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;");
     expect(css).toContain("html.sa-lk-pastel .sa-look-lens [data-track-chip]:not(#sa-v146):not(#sa-v258) [data-orb-glass]{background:linear-gradient(180deg,#3A5888,#2C4672)!important;");
@@ -153,7 +153,7 @@ describe("v258 · картинка «Пастель» (lib/wallpaper.js, public/
   });
   it("четыре картинки с прозрачностью, втрое крупнее экрана в 393 точки, лёгкие; других в папке нет", () => {
     const want = ["pastel-dark-ground-1.webp", "pastel-dark-sky-1.webp", "pastel-light-ground-1.webp", "pastel-light-sky-1.webp"];
-    expect(readdirSync("public/assets/pastel").sort()).toEqual(want);
+    expect(readdirSync("public/assets/pastel").filter((f) => f.startsWith("pastel-")).sort()).toEqual(want);   // v259: рядом — «Горы», «Кляксы», «Листья»
     for (const f of want) {
       const p = "public/assets/pastel/" + f, m = webp(p);
       expect(m.alpha, f).toBe(true);
@@ -175,8 +175,8 @@ describe("v258 · картинка «Пастель» (lib/wallpaper.js, public/
 
 describe("v258 · готовые стили (lib/appearance.js)", () => {
   it("«Пастель», «Ночная пастель», «Небо» — в конце; ряды ровные (3 × 7)", () => {
-    expect(A.STYLES).toHaveLength(21);
-    expect(A.STYLES.slice(-3)).toEqual([
+    expect(A.STYLES).toHaveLength(30);   // v259: 3 × 10
+    expect(A.STYLES.slice(18, 21)).toEqual([   // v259: за ними — ещё девять
       { id: "pastel", name: "Пастель", theme: "light", palette: "sky", look: "pastel", lbg: "white", wall: "pastel" },
       { id: "pastelnight", name: "Ночная пастель", theme: "dark", palette: "sky", look: "pastel", bg: "navy", wall: "pastel" },
       { id: "sky", name: "Небо", theme: "dark", palette: "sky", look: "lens", bg: "navy" }]);
@@ -210,12 +210,12 @@ describe("v258 · холодные чернила (lib/ink.js)", () => {
     expect(INK.inkFor("none", false)).toBeNull();
   });
   it("когда: вид «Пастель» и цвет «Небо»; App включает по виду, теме и цвету; примерка красит себя сама", () => {
-    expect(INK.inkLook("pastel")).toBe(true);
-    expect(INK.inkLook("lens", "sky")).toBe(true);
-    expect(INK.inkLook("lens", "gold")).toBe(false);
-    expect(INK.inkLook("marble", "sapphire")).toBe(false);
+    expect(INK.inkLook("pastel")).toBe("sky");   // v259: тон, а не да/нет
+    expect(INK.inkLook("lens", "sky")).toBe("sky");
+    expect(INK.inkLook("lens", "gold")).toBe(null);
+    expect(INK.inkLook("marble", "sapphire")).toBe(null);
     const app = rd("App.jsx");
-    expect(app).toContain("React.useLayoutEffect(() => { if (inkLook(look, paletteNow().id)) startInk(!a11y); else stopInk(); }, [look, a11y]);");
+    expect(app).toContain('React.useLayoutEffect(() => { const tone = inkLook(look, paletteNow().id); if (tone && !(tone === "blot" && !a11y)) startInk(!a11y, tone); else stopInk(); }, [look, a11y]);');   // v259: и тон «Кляксы»
     const ap = rd("ui/appearance.jsx");
     expect(ap).toContain("const cool = inkLook(look, (paletteOf(pal) || {}).id);");
     expect(ap).toContain('data-fit-contrast={m(hc)} data-ink-keep=""');

@@ -224,7 +224,9 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
   React.useLayoutEffect(() => {
     const el = toolsRowRef.current; if (!el) return undefined;
     const upd = () => {
-      const w = el.clientWidth || 0;
+      // v260 (Доп. 586): ширина без внутренних полей — в «Пастели», «Рельефе» и «Мхе» у ряда поля для теней кружков (ui/look-skins.js)
+      let pad = 0; try { const cs = getComputedStyle(el); pad = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); } catch (e) {}
+      const w = Math.max(0, (el.clientWidth || 0) - pad);
       let l = 0;
       el.querySelectorAll("[data-tool-label]").forEach((x) => { l = Math.max(l, Math.ceil(x.scrollWidth || 0)); });
       setToolsFit((v) => (v.w === w && v.l === l ? v : { w, l }));
@@ -842,7 +844,7 @@ export function RoleSelect({ learnOnly = false, wide = false, wideCols = false, 
                       const stop = t.key === "menu" ? stopN : 0;
                       return (
                         <div key={t.key} onClick={t.onClick} {...onActivate(t.onClick)}
-                          title={t.label} aria-label={stop > 0 ? stopsLabel(stop) : undefined}
+                          title={t.label} aria-label={stop > 0 ? stopsLabel(stop) : undefined} data-tool-on={on ? "" : undefined}
                           style={{ display:"flex", alignItems:"center", flexShrink:0, cursor:"pointer",
                             padding:2, borderRadius:999, WebkitTapHighlightColor:"transparent",
                             background: on ? `${c}1F` : "transparent",

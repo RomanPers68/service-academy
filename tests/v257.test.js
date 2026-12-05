@@ -95,8 +95,9 @@ describe("v257 · чат и подсказка на картинке (lib/wallpa
     expect(css()).toContain("html.sa-wall .sa-dlg.ch .ch-card::before,html.sa-wall .sa-dlg.ch .ch-card::after{background:rgba(9,11,19,0.9)}");
   });
   it("подсказка — стекло с размытием под собой (она в своём слое, внутри нет «fixed»); в светлой — светлое", () => {
-    expect(css()).toContain("html.sa-wall .sa-hintglow{background:rgba(16,18,30,0.58) !important;-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%)}");
-    expect(css()).toContain("html.sa-wall.sa-light .sa-hintglow{background:rgba(255,253,248,0.72) !important}");
+    // v260 (Доп. 586): плотнее — 0,58 и 0,72 пропускали экран сквозь подсказку (размытие под ней не срабатывает)
+    expect(css()).toContain("html.sa-wall .sa-hintglow{background:rgba(16,18,30,0.9) !important;-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%)}");
+    expect(css()).toContain("html.sa-wall.sa-light .sa-hintglow{background:rgba(255,253,248,0.94) !important}");
     expect(rd("ui/widgets.jsx")).toContain('<div className="sa-hintglow"');
   });
   it("каждая строка — только при картинке (html.sa-wall…)", () => {

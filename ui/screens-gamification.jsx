@@ -1342,13 +1342,13 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
             { label:"Средний балл", value:`${avgScore}%`, icon:"target", color: goldText(a11y) },
             { label:"Тестов пройдено", value:totalTests, icon:"quiz", color:"#7C9E87" },
             { label:"На 100%", value:perfect, icon:"diamond", color:"#8B7BAB" },
-            { label:"Звёзды практики", value: myStars, icon:"star", color:pcolor("#E8A020") },
+            { label:"Звёзды практики", value: myStars, icon:"star", color:pcolor("#E8A020"), ink: a11y ? pcolor("#8F5D0C") : null },   // v260: число в светлой теме — тёмным янтарём (было 1,8:1)
             { label:"Уроков пройдено", value:completedLessons, icon:"book", color:"#7B8FAB" },
             { label:"Ролей завершено", value:`${rolesCompleted}/${STAT_ROLES.length}`, icon:"gradcap", color: goldText(a11y) },
           ].map((s, i) => (
             <div key={i} ref={s.label === "Ролей завершено" ? stRefRoles : undefined} data-lens-edge="" style={{ ...T.modCard, flexDirection:"column", gap:4, padding:"12px 14px" }}>
               <div style={{ display:"flex", alignItems:"center", height:24 }}>{UI_SVG[s.icon] ? UI_SVG[s.icon](s.color, 22) : s.icon}</div>
-              <div style={{ color: inkOf(s.color, a11y), fontSize: T.modSub?.fontSize ? T.modSub.fontSize + 10 : 20, fontWeight:"bold", fontFamily:"Georgia, serif" }}>{s.value}</div>
+              <div style={{ color: s.ink || inkOf(s.color, a11y), fontSize: T.modSub?.fontSize ? T.modSub.fontSize + 10 : 20, fontWeight:"bold", fontFamily:"Georgia, serif" }}>{s.value}</div>
               <div style={{ color:T.modSub.color, fontSize: T.modSub?.fontSize || 15 }}>{s.label}</div>
             </div>
           ))}

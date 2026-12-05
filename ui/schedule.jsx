@@ -4133,7 +4133,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
               <div onClick={() => setDaySheet(0)} style={{ position:"fixed", inset:0, zIndex:60, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
                 <div data-day-sheet={d} onClick={e => e.stopPropagation()} className="sa-fadein" style={{ width:"calc(100% - 20px)", maxWidth:440, boxSizing:"border-box",
                   margin:"0 10px calc(14px + env(safe-area-inset-bottom, 0px))", borderRadius:20, padding:"8px 16px 16px", maxHeight:"84vh", overflowY:"auto",
-                  background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
+                  background: a11y ? lsurf("sheet", "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))") : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
                   border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`, borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
                   boxShadow: a11y ? pcss("inset 0 0 26px rgba(255,255,255,0.6), 0 -6px 26px rgba(90,66,20,0.16)") : "inset 0 0 22px rgba(255,248,230,0.055), inset 0 1px 0 rgba(255,255,255,0.10), 0 -6px 26px rgba(0,0,0,0.5)" }}>
                   <div style={{ width:38, height:4, borderRadius:2, background: a11y ? pcolor("rgba(120,90,30,0.25)") : "rgba(255,255,255,0.18)", margin:"0 auto 12px" }} />
@@ -4578,7 +4578,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
   // что у листа смены. Окошко с полем ввода — сверху: клавиатура его не закрывает.
   const sheetBox = { width:"calc(100% - 24px)", maxWidth:440, margin:"0 12px calc(20px + env(safe-area-inset-bottom, 0px))", boxSizing:"border-box",
     borderRadius:18, padding:16, maxHeight:"86vh", overflowY:"auto",
-    background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))" : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
+    background: a11y ? lsurf("sheet", "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(248,240,220,0.99))") : bsurf("linear-gradient(180deg,rgba(38,29,15,0.985),rgba(22,17,8,0.99))"),
     border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.34)") : pcolor("rgba(145,108,40,0.34)")}`,
     borderTop:`1px solid ${a11y ? pcolor("rgba(175,135,50,0.45)") : pcolor("rgba(210,168,65,0.38)")}`,
     boxShadow: a11y
@@ -6292,7 +6292,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
       return (
         <div data-savebar="" className="sa-fadein" style={{ position:"sticky", bottom:"calc(12px + env(safe-area-inset-bottom, 0px))", zIndex:30, flexShrink:0,
           margin:"10px 12px 0", display:"flex", alignItems:"center", gap:10, padding:"10px 10px 10px 14px", borderRadius:16,
-          background: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(246,236,214,0.99))" : bsurf("linear-gradient(180deg,rgba(44,34,17,0.98),rgba(26,20,10,0.99))"),
+          background: a11y ? lsurf("sheet", "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(246,236,214,0.99))") : bsurf("linear-gradient(180deg,rgba(44,34,17,0.98),rgba(26,20,10,0.99))"),
           border:`1px solid ${a11y ? pcolor("rgba(139,106,48,0.55)") : pcolor("rgba(214,178,102,0.55)")}`,
           boxShadow: a11y ? pcss("0 -4px 18px rgba(120,85,25,0.18), inset 0 1px 0 rgba(255,255,255,0.9)") : "0 -4px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.10)" }}>
           <i style={{ width:8, height:8, borderRadius:4, flexShrink:0, background:GOLD, boxShadow:`0 0 8px ${GOLD}` }} />

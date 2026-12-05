@@ -288,7 +288,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
   );
 
   const nub = (dir, off) => (
-    <svg width="22" height="11" viewBox="0 0 22 11" style={{ display:"block", overflow:"visible",
+    <svg data-hint-tail="" width="22" height="11" viewBox="0 0 22 11" style={{ display:"block", overflow:"visible",
       marginLeft: off === "left" ? 22 : "auto", marginRight: off === "right" ? 22 : "auto",
       marginBottom: dir === "up" ? -1 : 0, marginTop: dir === "down" ? -1 : 0,
       transform: dir === "down" ? "rotate(180deg)" : "none",
@@ -324,7 +324,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
   const cyT = box.top + box.h / 2;
   const sTop = Math.max(pad + topInsetPx(), Math.min(cyT - 60, vh - 230));
   const sideTail = (
-    <svg width="22" height="11" viewBox="0 0 22 11" style={{ position:"absolute", left:-15.5,
+    <svg data-hint-tail="" width="22" height="11" viewBox="0 0 22 11" style={{ position:"absolute", left:-15.5,
       top: Math.max(14, Math.min(cyT - sTop, 200)) - 5.5, overflow:"visible", transform:"rotate(-90deg)" }}>
       <path d="M0 11 L11 1 L22 11 Z" fill={fill} />
       <path d="M0 11 L11 1 L22 11" fill="none" stroke={edge} strokeWidth="1" strokeLinejoin="round" />
@@ -332,7 +332,7 @@ export function HintBubble({ a11y, text, arrow = "up", at = "center", anchorRef,
     </svg>
   );
   const tail = (
-    <svg width="22" height="11" viewBox="0 0 22 11" style={{ position:"absolute",
+    <svg data-hint-tail="" width="22" height="11" viewBox="0 0 22 11" style={{ position:"absolute",
       left: Math.max(12, Math.min(cx - 11, W - 34)),
       [below ? "top" : "bottom"]: -10, overflow:"visible",
       transform: below ? "none" : "rotate(180deg)" }}>

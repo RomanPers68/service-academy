@@ -384,7 +384,7 @@ export function BriefScreen({ T, a11y, profile, onBack, onSent, toChat = false, 
       {/* полоса кнопок — порталом: внутри .sa-screen (анимация с transform) position: fixed прилипает к концу экрана,
           а не к низу окна; пока печатаешь «Своё» — уезжает вниз, чтобы не закрывать поле (как в редакторе меню) */}
       {portal(<div className="sa-colbar" data-brief-bar="" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 30, padding: "10px 16px calc(12px + env(safe-area-inset-bottom, 0px))",
-        background: a11y ? "rgba(245,238,222,0.94)" : bsurf("rgba(21,17,11,0.94)"), borderTop: `1px solid ${c.line}`, display: "flex", gap: 10, fontFamily: "Georgia, serif",
+        background: a11y ? lsurf("head", "rgba(245,238,222,0.94)") : bsurf("rgba(21,17,11,0.94)"), borderTop: `1px solid ${c.line}`, display: "flex", gap: 10, fontFamily: "Georgia, serif",
         transform: typing ? "translateY(120%)" : "none", transition: "transform .25s ease" }}>
         <button type="button" data-brief-present="" data-lens-btn="soft" onClick={() => { vibrate("medium"); setShow(true); }} disabled={!count && !lc.pages.length}
           style={{ flex: 1, padding: 14, borderRadius: 16, border: `1px solid ${c.gold}`, background: "transparent", color: c.text, fontFamily: "Georgia, serif", fontSize: 15, cursor: "pointer", opacity: count || lc.pages.length ? 1 : 0.5 }}>Провести</button>

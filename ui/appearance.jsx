@@ -67,7 +67,12 @@ import { AppearSheet, SHEET_KEY } from "./appear-sheet";   // v250 (Доп. 576)
 import { useDragSort } from "./drag-sort";   // v250: инструменты и блоки главной — пальцем
 import { calmOn } from "../lib/motion.js";
 import { MATERIALS, SOLIDS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат; v258: и пастель
-import { fitRadius, fitDisc, fitCardExtra } from "./look-shape.js";   // v263 (Доп. 589): у видов своя форма — и в примерке
+import { fitRadius, fitDisc, fitCardExtra, SHAPE_LOOK, HAND_FAMILY } from "./look-shape.js";   // v263 (Доп. 589): у видов своя форма — и в примерке
+import { AXES, VALUES, AXIS_NAMES, VALUE_NAMES, AXIS_NOTES, parseDetails, withDetail, nativeOf, effective, shortDetails, details as detailsNow, setDetails, DETAILS_EVENT,
+  DETAILS_AUTO } from "../lib/details.js";   // v265 (Доп. 591): детали вида
+import { ensureSkinsCss } from "./look-skins.js";   // v265: рукописный шрифт и правила деталей — для плиток «Деталей»
+import { blotHero, mossHero, skyHero, peaksHero } from "./look-hero.js";   // v265: рисунки пустых экранов — на плитках
+import { BLOT, RELIEF } from "../lib/materials.js";
 import { inkLook, inkHex } from "../lib/ink.js";   // v258 (Доп. 584): холодные чернила «Пастели» и «Неба» — и в примерке
 import { lookDefault, defView, pinSnap, writeDefault, writeApplied, DEF_EVENT } from "../lib/look-default.js";   // v259: стиль для всех
 import { rpc as sbRpc, saToken, rpcMissing } from "../lib/supabase.js";
@@ -294,7 +299,7 @@ const I_TIMER = <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10M10 3.5h
 // «И давай в примере визуала поставим имя человека, с аккаунта которого он меняет стиль😉»
 export const fitHello = (h = new Date().getHours()) => (h < 6 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер");
 function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal",
-  tools = null, seasonal = false, mark = true, strip = false, who = null }) {   // v250: mark — метки data-fit-* (только у большой примерки); strip — полоска
+  tools = null, seasonal = false, mark = true, strip = false, who = null, det = "auto" }) {   // v250: mark — метки data-fit-* (только у большой примерки); strip — полоска
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
   const nm = String(who || "").trim() || "Анна", hi = fitHello();   // v264: имя человека (без профиля — «Анна», как было)
@@ -305,8 +310,10 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light, cool) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light, cool) : light ? "#6B5B40" : "#B5A78A";   // v259: и тон «Кляксы»
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
   const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
-  const R = (r) => (strict ? Math.min(r, 6) : fitRadius(look, r)), gap = dense ? 5 : 8;   // v263: углы — в форме вида
-  const discR = strict ? "50%" : fitDisc(look);
+  // v265 (Доп. 591): детали вида — форма и чернильная тень по выбранным (в «Классике» деталей нет)
+  const eff = effective(look, wall, lensOn(look) ? det : "auto"), shLook = SHAPE_LOOK[eff.shape] || look;
+  const R = (r) => (strict ? Math.min(r, 6) : fitRadius(shLook, r)), gap = dense ? 5 : 8;   // v263: углы — в форме вида
+  const discR = strict ? "50%" : fitDisc(shLook);
   const big = level >= 1;
   const f = (a, b) => (level === 0 ? a : level === 1 ? b : hugeOf(a, b));
   const bgs = BG_SWATCH[bg] || BG_SWATCH.warm;
@@ -331,7 +338,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.5)}, inset 0 1.5px 0 ${hl}` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.15)}` : "") }
     : { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.62)}` });
   // карточка «Следующий шаг» в примерке — по виду
-  const cardLook = mat ? { background: mat.card.bg, boxShadow: (mat.card.edge === "transparent" ? "" : `inset 0 0 0 1px ${mat.card.edge}, `) + mat.card.shadow + fitCardExtra(look, light) }
+  const cardLook = mat ? { background: mat.card.bg, boxShadow: (mat.card.edge === "transparent" ? "" : `inset 0 0 0 1px ${mat.card.edge}, `) + mat.card.shadow + fitCardExtra(eff.depth === "sticker" ? "blot" : "", light) }
     : look === "frost" ? { background: light ? "rgba(255,255,255,0.55)" : "rgba(255,250,240,0.06)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.2) : "rgba(255,250,240,0.14)"}, 0 4px 12px rgba(0,0,0,${light ? 0.08 : 0.3})` }
     : look === "paper" ? { background: light ? "#FBF6EA" : rgba(acc, 0.05), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.4)}, inset 0 0 0 4px ${light ? "#FBF6EA" : bgs.a}, inset 0 0 0 5px ${rgba(rim, 0.28)}` }
     : look === "brass" ? { background: rgba(acc, 0.08), boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.5)}, inset 0 1.5px 0 rgba(255,244,214,0.4), 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
@@ -482,8 +489,12 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   React.useEffect(() => { const on = () => setTc({ f: fontNow(), c: contrastNow() }); window.addEventListener(FONT_EVENT, on); window.addEventListener(CONTRAST_EVENT, on);
     return () => { window.removeEventListener(FONT_EVENT, on); window.removeEventListener(CONTRAST_EVENT, on); }; }, []);
   React.useLayoutEffect(() => { ensurePreviewFaces(); }, []);   // шрифты примерки и кнопок «Шрифт»
+  // v265 (Доп. 591): детали вида (lib/details.js) — модуль ставит их сам, экран слушает его событие
+  const [det, setDetSt] = React.useState(() => detailsNow());
+  React.useEffect(() => { const on = () => setDetSt(detailsNow()); window.addEventListener(DETAILS_EVENT, on); return () => window.removeEventListener(DETAILS_EVENT, on); }, []);
   const current = { theme: themeAuto ? "auto" : light ? "light" : "dark", text: TEXT_LEVELS[lv], palette: curPal, look, bg, corners: shape.c, density: shape.d, lbg, wall,
     font: tc.f, contrast: tc.c };   // v246: и lbg, wall; v248: шрифт и контраст
+  current.details = det;   // v265 (Доп. 591): и детали вида
   const [draft, setDraft] = React.useState(null);
   // v244: свои стили — список, ввод имени нового, правка (переименовать, удалить), удалённый с «Вернуть»
   const [myList, setMyList] = React.useState(() => myStyles());
@@ -659,6 +670,13 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // v248: шрифт и контраст — сразу и плавно
   const pickFont = (v) => smoothly(() => { setFont(v); drop("font"); }, '[data-ql-seg="Шрифт"]');
   const pickContrast = (v) => smoothly(() => { setContrast(v); drop("contrast"); }, '[data-ql-seg="Контраст"]');
+  // v265 (Доп. 591): деталь — сразу и плавно, как углы. Форма при строгих углах их и снимает: иначе её не видно
+  const pickDetail = (a, v) => {
+    if (parseDetails(det)[a] === v) return;
+    vibrate("light");
+    smoothly(() => { if (a === "shape" && v !== "auto" && shape.c === "strict") setCorners("soft"); setDetails(withDetail(det, a, v)); drop("details"); }, '[data-det-axis="' + a + '"]');
+  };
+  const resetDetails = () => { vibrate("light"); smoothly(() => { setDetails(DETAILS_AUTO); drop("details"); }, '[data-appear="details"]'); };
   const pickPalette = (id) => { vibrate("light"); put({ palette: id }); };
   const pickMine = (hue, chroma) => { const m = { hue, chroma }; setMine(m); put({ palette: makeCustom(hue, chroma) }); };
   const pickStyle = (st) => { vibrate("light"); setDraft(fromStyle(st, st.id)); };   // v240: и фон (у светлых его нет); v248: только поля стиля
@@ -745,6 +763,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // сверху полоска с тем же видом. Инструменты и блоки главной переставляются пальцем (ui/drag-sort.js).
   const fitProps = { light: vLight, level: Math.max(0, TEXT_LEVELS.indexOf(view.text)), look: view.look, pal: vPal, pending, bg: view.bg, blocks, shape: { c: view.corners, d: view.density },
     lbg: view.lbg, wall: view.wall, photo: wallPhoto, font: view.font, hc: view.contrast, hcNow: tc.c, tools: toolsCtx ? tools : null, seasonal: !!tctx.seasonal };
+  fitProps.det = view.details;   // v265 (Доп. 591): и детали вида — форма и наклейка в примерке
   fitProps.who = who;   // v264 (Доп. 590): в примерке — имя того, кто меняет стиль
   // мини-примерка: та же главная, уменьшенная (zoom), сверху обрезана по высоте
   const PEEK_W = 300;
@@ -756,7 +775,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const styleView = (st) => { const v = { ...current }; for (const k of FIELDS) if (st[k] != null) v[k] = st[k]; return v; };
   const styleFit = (st) => { const v = styleView(st); const lt = v.theme === "auto" ? light : v.theme === "light";
     return { ...fitProps, light: lt, level: Math.max(0, TEXT_LEVELS.indexOf(v.text)), look: v.look, pal: v.palette, pending: false, bg: v.bg, shape: { c: v.corners, d: v.density },
-      lbg: v.lbg || "cream", wall: v.wall || "none", font: v.font || "serif", hc: v.contrast || "normal" }; };
+      lbg: v.lbg || "cream", wall: v.wall || "none", font: v.font || "serif", hc: v.contrast || "normal", det: v.details || DETAILS_AUTO }; };
   const nameOfTool = (id) => (id === "ob" ? obName(tctx.seasonal) : TOOL_NAMES[id]);
   const subOfTool = (id) => (id === "ob" ? obSub(tctx.seasonal) : TOOL_SUBS[id]);
   const chev = ic(<path d="M9 6l6 6-6 6" />, T.modSub.color, 15, 2);
@@ -778,6 +797,9 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   const rows = [
     ["color", "Цвет", palName, <Swatch id={vPal} light={light} size={24} />],
     ["look", "Вид", lookVal, <span style={{ transform: "scale(0.8)", display: "inline-flex" }}><LookGlyph kind={view.look} gold={gold} light={light} /></span>],
+    // v265 (Доп. 591): детали вида — форма, объём, подписи, нажатие, полоски, рисунки
+    ["details", "Детали", shortDetails(view.details), glyph(<><rect x="4" y="4" width="7" height="7" rx="2" /><circle cx="16.5" cy="7.5" r="3.5" /><path d="M4.5 20l3-5.2 3 5.2z" />
+      <path d="M13 20v-4.5a2.5 2.5 0 0 1 2.5-2.5H20v4.5a2.5 2.5 0 0 1-2.5 2.5z" /></>)],
     ["font", onBg ? "Шрифт и фон" : "Шрифт и контраст", fontVal,
       <span style={{ width: 32, height: 32, borderRadius: 10, display: "grid", placeItems: "center", fontFamily: familyOf(view.font), fontSize: 16, color: gold, background: plainBg(vLight, view.bg, view.lbg),
         boxShadow: "inset 0 0 0 1px " + rgba(gold, 0.35), filter: hcFilter(view.contrast, tc.c) }}>Аа</span>],
@@ -786,10 +808,12 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     toolsCtx ? ["tools", "Инструменты", toolsVal, glyph(<><rect x="2.5" y="7.5" width="19" height="9" rx="4.5" /><circle cx="7.5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="16.5" cy="12" r="1.6" /></>)] : null,
     ["auto", "По расписанию", autoVal, glyph(<><circle cx="12" cy="12" r="8" /><path d="M12 7.5V12l3 2" /></>)],
   ].filter(Boolean);
-  const SHEET_TITLE = { color: "Цвет", look: "Вид", font: onBg ? "Шрифт и фон" : "Шрифт и контраст", wall: "Картинка под стеклом", home: "Главная", tools: "Инструменты", auto: "Стиль по расписанию", mine: "Мои стили" };
+  const SHEET_TITLE = { color: "Цвет", look: "Вид", details: "Детали", font: onBg ? "Шрифт и фон" : "Шрифт и контраст", wall: "Картинка под стеклом", home: "Главная", tools: "Инструменты",
+    auto: "Стиль по расписанию", mine: "Мои стили" };
   const SHEET_NOTE = {
     color: "Кнопки, подписи и полосы. Медали, треки и вино остаются своими.",
     look: "Материал кнопок и карточек на всех экранах.",
+    details: "Возьми у любого вида форму, объём, подписи и остальное и смешай по-своему.",
     font: "Шрифт, фон темы и контраст для яркого света.",
     wall: "Размытая картинка под карточками, как обои.",
     home: "Тяни строку за ручку слева, чтобы поменять порядок.",
@@ -900,6 +924,48 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
         <Seg light={light} label="Плотность" opts={DENSITY_OPTS} value={shape.d} onPick={pickDensity} sub={T.modSub.color} />
       </div>
       <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45 }}>{shape.d === "dense" ? "Меньше воздуха: на экран влезает больше." : "Карточкам свободно, как было."}</div>
+    </div>);
+
+  // v265 (Доп. 591): «Детали» — шесть рядов плиток; первая — «как у вида» (под ней — что у вида сейчас). Выбор — сразу
+  const detNow = parseDetails(det), detNat = nativeOf(look, wall), detClassic = !lensOn(look);
+  React.useLayoutEffect(() => { if (sheet === "details") ensureSkinsCss(); }, [sheet]);   // рукописный шрифт плитки «От руки»
+  const secDetails = () => (
+    <div data-appear="details">
+      {detClassic ? <div data-det-classic="" style={{ ...T.modSub, whiteSpace: "normal", lineHeight: 1.45, fontSize: tsize(12.5, 13.5), marginTop: 6 }}>В «Классике» детали не видны: они работают в любом другом виде.</div> : null}
+      {AXES.map((a) => (
+        <div key={a} data-det-axis={a} style={{ marginTop: 14 }}>
+          <div style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", columnGap: 10, rowGap: 2 }}>
+            <span style={{ ...labelStyle(tsize(13, 14)), color: T.modSub.color }}>{AXIS_NAMES[a]}</span>
+            <span style={{ ...T.modSub, fontSize: tsize(11.5, 12.5), whiteSpace: "normal", lineHeight: 1.35 }}>{AXIS_NOTES[a]}</span>
+          </div>
+          <div role="radiogroup" aria-label={AXIS_NAMES[a]} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(" + tsize(78, 88) + "px, 1fr))", gap: 7, marginTop: 8 }}>
+            {VALUES[a].map((v) => {
+              const on = detNow[a] === v, pick = () => pickDetail(a, v), shown = v === "auto" ? detNat[a] : v;
+              return (
+                <div key={v} data-det-opt={a + ":" + v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} data-appear-tile="" tabIndex={0}
+                  aria-label={AXIS_NAMES[a] + ": " + VALUE_NAMES[a][v] + (v === "auto" ? " (" + VALUE_NAMES[a][detNat[a]].toLowerCase() + ")" : "")}
+                  onClick={pick} onKeyDown={onActivate(pick).onKeyDown} style={{ ...optBase, position: "relative", gap: 5, padding: "9px 3px 7px", ...tile(on, gold) }}>
+                  {on ? (
+                    <span aria-hidden="true" data-det-check="" style={{ position: "absolute", top: 5, right: 5, width: 16, height: 16, borderRadius: "50%", background: gold, display: "grid", placeItems: "center" }}>
+                      {ic(<path d="M5 12.5l4.5 4.5L19 7.5" />, light ? "#FFF8E8" : "#1A1008", 10, 3)}
+                    </span>) : null}
+                  <DetailThumb axis={a} v={shown} light={light} acc={gold} />
+                  <span style={{ fontSize: tsize(11.5, 12.5), lineHeight: 1.15, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center" }}>{VALUE_NAMES[a][v]}</span>
+                  {v === "auto" ? <span style={{ fontSize: tsize(10.5, 11.5), lineHeight: 1.1, color: T.modSub.color, opacity: 0.85, textAlign: "center" }}>{VALUE_NAMES[a][detNat[a]].toLowerCase()}</span> : null}
+                </div>);
+            })}
+          </div>
+          {a === "shape" && shape.c === "strict" ? (
+            <div data-det-strict="" style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 6, lineHeight: 1.45, whiteSpace: "normal" }}>Сейчас строгие углы: выберешь форму, и углы станут мягкими.</div>) : null}
+        </div>))}
+      {det !== DETAILS_AUTO ? (
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 16 }}>
+          <button type="button" className="sa-btn" data-det-reset="" data-lens-btn="soft" onClick={resetDetails}
+            style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "9px 16px", borderRadius: 999, border: "1px solid " + line, background: "transparent",
+              color: T.modSub.color, fontSize: tsize(13, 14), fontFamily: "Georgia, serif", cursor: "pointer" }}>
+            {ic(<><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4.5h4.5" /></>, T.modSub.color, 14)}Всё как у вида
+          </button>
+        </div>) : null}
     </div>);
 
   const secFont = () => (
@@ -1172,7 +1238,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
       <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 10, lineHeight: 1.45 }}>Долгое нажатие на кисть наверху переключает свои стили по кругу. Их до шести.</div>
     </div>);
 
-  const SECTIONS = { color: secColor, look: secLook, font: secFont, wall: secWall, home: secHome, tools: secTools, auto: secAuto, mine: secMine };
+  const SECTIONS = { color: secColor, look: secLook, details: secDetails, font: secFont, wall: secWall, home: secHome, tools: secTools, auto: secAuto, mine: secMine };
   const sheetOk = !!sheet && !!SECTIONS[sheet] && (sheet !== "tools" || !!toolsCtx) && (sheet !== "wall" || !!onWall);
   const PW = tsize(124, 132);
 
@@ -1445,6 +1511,78 @@ function fxStyle(v, light, acc) {
 }
 
 /** Живая карточка вида (раздел «Вид»): сама из материала, со своим движением; выбранная — с кольцом и галочкой. */
+// v265 (Доп. 591): картинка плитки «Деталей» — сама деталь в миниатюре: форма углов, тень, подпись, нажатие, полоска, рисунок
+const svgUrl = (svg) => "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
+function DetailThumb({ axis, v, light, acc }) {
+  const box = { width: 48, height: 32, display: "grid", placeItems: "center", flexShrink: 0 };
+  const card = light ? "#FFFFFF" : "rgba(255,255,255,0.09)", ink = light ? "#2A2118" : "#F1E9DA";
+  const inkL = BLOT.line[light ? 1 : 0], inkOff = light ? BLOT.line[1] : "rgba(243,238,230,0.34)";
+  if (axis === "shape") {
+    const lk = SHAPE_LOOK[v] || "lens";
+    return (
+      <span aria-hidden="true" data-det-thumb={axis} style={box}>
+        <span style={{ width: 42, height: 26, boxSizing: "border-box", borderRadius: fitRadius(lk, 8), border: "1.5px solid " + rgba(acc, 0.85), display: "flex", alignItems: "center", gap: 4, padding: "0 5px" }}>
+          <span style={{ width: 12, height: 12, borderRadius: fitDisc(lk), background: rgba(acc, 0.4) }} />
+          <span style={{ flex: 1, height: 3, borderRadius: 2, background: rgba(acc, 0.35) }} />
+        </span>
+      </span>);
+  }
+  if (axis === "depth") {
+    const st = {
+      own: { background: light ? "linear-gradient(180deg,#FFFDF8,#F1E8D8)" : "linear-gradient(180deg,rgba(255,255,255,0.13),rgba(255,255,255,0.04))", boxShadow: "inset 0 0 0 1px " + rgba(acc, 0.45) + ",0 3px 8px rgba(0,0,0," + (light ? 0.12 : 0.4) + ")" },
+      flat: { background: card, boxShadow: "inset 0 0 0 1px " + (light ? "rgba(60,45,25,0.24)" : "rgba(255,255,255,0.2)") },
+      glow: { background: card, boxShadow: "0 6px 12px -3px " + rgba(acc, 0.6) },
+      keys: { background: RELIEF.card[light ? 1 : 0], boxShadow: light ? "-3px -3px 6px rgba(255,255,255,0.95),3px 3px 7px rgba(150,128,96,0.4)" : "-2px -2px 5px rgba(255,255,255,0.07),3px 3px 7px rgba(0,0,0,0.65)" },
+      sticker: { background: card, boxShadow: "0 0 0 1.5px " + inkL + ",3px 3px 0 1.5px " + inkOff },
+      paper: { background: light ? "#FBF8F1" : "rgba(255,255,255,0.07)", boxShadow: "inset 0 0 0 1px " + rgba(acc, 0.32) + ",0 5px 9px -4px rgba(0,0,0," + (light ? 0.3 : 0.7) + ")" },
+    }[v] || {};
+    return <span aria-hidden="true" data-det-thumb={axis} style={box}><span style={{ width: 38, height: 22, borderRadius: 7, ...st }} /></span>;
+  }
+  if (axis === "label") {
+    const f = v === "hand" ? { fontFamily: HAND_FAMILY, fontStyle: "normal", fontSize: 15 } : { fontFamily: "Georgia, serif", fontStyle: v === "upright" ? "normal" : "italic", fontSize: 13 };
+    return <span aria-hidden="true" data-det-thumb={axis} style={{ ...box, color: rgba(acc, 1), lineHeight: 1, ...f }}>Смена</span>;
+  }
+  if (axis === "press") {
+    // кнопка и след нажатия: пружинит — дуги, вдавливается — тень внутрь, штамп — сдвинутая тень, обычное — бледнее
+    const b = { width: 30, height: 18, borderRadius: 6, background: rgba(acc, 0.85), position: "relative" };
+    const st = {
+      plain: { ...b, opacity: 0.6 },
+      spring: { ...b, transform: "scale(0.86)", boxShadow: "0 0 0 3px " + rgba(acc, 0.18) + ",0 0 0 6px " + rgba(acc, 0.08) },
+      press: { ...b, boxShadow: "inset 2px 3px 5px rgba(0,0,0,0.45)" },
+      stamp: { ...b, transform: "translate(2px,2px)", boxShadow: "0 0 0 1.5px " + inkL + ",-2px -2px 0 1.5px " + rgba(acc, 0.35) },
+    }[v] || b;
+    return <span aria-hidden="true" data-det-thumb={axis} style={box}><span style={st} /></span>;
+  }
+  if (axis === "bar") {
+    const fill = rgba(acc, 1), w = 40;
+    const track = {
+      thin: { height: 3, borderRadius: 2, background: rgba(acc, 0.2) },
+      cloud: { height: 7, borderRadius: 999, background: rgba(acc, 0.16), overflow: "hidden" },
+      groove: { height: 10, padding: 2, boxSizing: "border-box", borderRadius: 999, background: light ? "rgba(255,255,255,0.6)" : "rgba(0,0,0,0.3)", overflow: "hidden", boxShadow: RELIEF.inset[light ? 1 : 0] },
+      hatch: { height: 11, padding: 2, boxSizing: "border-box", borderRadius: "8px 5px 7px 5px / 5px 8px 5px 7px", boxShadow: "inset 0 0 0 2px " + inkL, overflow: "hidden" },
+      stem: { height: 3, borderRadius: 2, background: rgba(acc, 0.2), marginRight: 8 },
+    }[v] || {};
+    const bar = { height: "100%", width: "62%", borderRadius: v === "hatch" ? "5px 3px 4px 3px" : 999, background: fill, position: "relative",
+      backgroundImage: v === "cloud" ? "linear-gradient(180deg,rgba(255,255,255,0.5),rgba(255,255,255,0) 70%)" : v === "hatch" ? "repeating-linear-gradient(-45deg,rgba(25,22,43,0.3) 0 2px,rgba(25,22,43,0) 2px 5px)" : undefined };
+    return (
+      <span aria-hidden="true" data-det-thumb={axis} style={box}>
+        <span style={{ width: w, display: "block", ...track }}>
+          <span style={{ display: "block", ...bar }}>
+            {v === "stem" ? <span style={{ position: "absolute", right: -8, top: "50%", width: 10, height: 7, marginTop: -5, background: fill, borderRadius: "0 100% 0 100%", transform: "rotate(-18deg)", transformOrigin: "0 100%" }} /> : null}
+          </span>
+        </span>
+      </span>);
+  }
+  // рисунки: те же, что на пустых экранах
+  const pic = { sky: skyHero, peaks: peaksHero, blots: blotHero, leaves: mossHero }[v];
+  if (pic) return <span aria-hidden="true" data-det-thumb={axis} style={{ ...box, backgroundImage: svgUrl(pic(!light)), backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center" }} />;
+  if (v === "key") return <span aria-hidden="true" data-det-thumb={axis} style={box}><span style={{ width: 26, height: 26, borderRadius: "30%", background: RELIEF.card[light ? 1 : 0], boxShadow: RELIEF.shadow[light ? 1 : 0].replace(/\d+px/g, (m) => Math.max(1, Math.round(parseInt(m, 10) / 2)) + "px") }} /></span>;
+  return (
+    <span aria-hidden="true" data-det-thumb={axis} style={box}>
+      <span style={{ width: 24, height: 24, borderRadius: "50%", display: "grid", placeItems: "center", boxShadow: "inset 0 0 0 1.5px " + rgba(acc, 0.5) }}>{ic(<path d="M7 12h10" />, rgba(acc, 0.8), 13, 2)}</span>
+    </span>);
+}
+
 function MatTile({ v, on, light, acc, live, idx, onPick, ink, sub }) {
   const sf = lookSurface(v, light, acc, ink, sub), fx = fxStyle(v, light, acc);
   const ring = on ? `, 0 0 0 2px ${rgba(acc, 0.9)}` : "";

@@ -176,7 +176,7 @@ describe("v258 · картинка «Пастель» (lib/wallpaper.js, public/
 describe("v258 · готовые стили (lib/appearance.js)", () => {
   it("«Пастель», «Ночная пастель», «Небо» — в конце; ряды ровные (3 × 7)", () => {
     expect(A.STYLES).toHaveLength(30);   // v259: 3 × 10
-    expect(A.STYLES.slice(18, 21)).toEqual([   // v259: за ними — ещё девять
+    expect(A.STYLES.slice(18, 21).map(({ details, ...st }) => st)).toEqual([   // v259: за ними — ещё девять; v265: детали у всех «как у вида» — без них
       { id: "pastel", name: "Пастель", theme: "light", palette: "sky", look: "pastel", lbg: "white", wall: "pastel", font: "sans" },   // v263: и шрифт
       { id: "pastelnight", name: "Ночная пастель", theme: "dark", palette: "sky", look: "pastel", bg: "navy", wall: "pastel", font: "sans" },
       { id: "sky", name: "Небо", theme: "dark", palette: "sky", look: "lens", bg: "navy" }]);

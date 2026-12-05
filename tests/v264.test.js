@@ -72,8 +72,9 @@ describe("v264 · свайпы: карточки под пальцем не сд
   it("переходы карточек-кнопок — без !important; у прочих карточек их нет", () => {
     for (const k of FL.FEEL_LOOKS) {
       const css = FL.feelCss(k);
-      expect(css).toContain("html:not(.sa-calm).sa-lk-" + k + " " + FL.CARD_TAP + X + "{transition:transform ");
-      expect(css).toContain("html:not(.sa-calm).sa-lk-" + k + " " + FL.CARD_TAP + ":active" + X + "{transition:transform .1s ease 70ms,box-shadow .1s ease 70ms}");
+      const hm = FL.axisScope(k, "pr", FL.PRESS_OF[k], "html:not(.sa-calm)");   // v265: нажатие — деталью вида
+      expect(css).toContain(hm + " " + FL.CARD_TAP + X + "{transition:transform ");
+      expect(css).toContain(hm + " " + FL.CARD_TAP + ":active" + X + "{transition:transform .1s ease 70ms,box-shadow .1s ease 70ms}");
       for (const line of rules(css)) if (/transition:/.test(line) && /!important/.test(line)) expect(line.slice(0, line.indexOf("{"))).not.toMatch(/\.sa-card|\[data-lens-card\]|\[data-tile\]/);
     }
   });
@@ -82,18 +83,20 @@ describe("v264 · свайпы: карточки под пальцем не сд
 describe("v264 · линза панели, меню слева, кружок Наставника", () => {
   it("линза («Учусь») — в духе вида, радужная кромка и блик внутри скрыты; у «Рельефа» без заливки (иначе прячет вкладку)", () => {
     const f = SH.FIX264_CSS;
-    expect(f).toContain("html.sa-light.sa-lk-relief :is([data-bar-lens],[data-rail-lens])" + X + "{background:transparent!important;box-shadow:" + M.RELIEF.inset[1] + "!important}");
-    for (const k of ["relief", "moss", "blot"]) expect(f).toContain("html.sa-lk-" + k + " :is([data-bar-lens],[data-rail-lens])" + X + ">*{display:none!important}");
-    expect(f).toContain("html.sa-lk-pastel :is([data-bar-lens],[data-rail-lens])" + X + ">*{border-radius:inherit!important}");
+    // v265 (Доп. 591): линза — деталью «Объём»: у вида, пока объём как у вида
+    expect(f).toContain("html.sa-light.sa-lk-relief:not(.sa-d-dp) :is([data-bar-lens],[data-rail-lens])" + X + "{background:transparent!important;box-shadow:" + M.RELIEF.inset[1] + "!important}");
+    for (const k of ["relief", "moss", "blot"]) expect(f).toContain("html.sa-lk-" + k + ":not(.sa-d-dp) :is([data-bar-lens],[data-rail-lens])" + X + ">*{display:none!important}");
+    expect(f).toContain("html.sa-lk-pastel:not(.sa-d-dp) :is([data-bar-lens],[data-rail-lens])" + X + ">*{border-radius:inherit!important}");
     expect(rd("ui/tabbar.jsx")).toContain('<div data-bar-lens="" style={{');
   });
   it("меню слева (телефон лёжа) — сплошное, как нижняя панель вида, своей формы; круг Наставника — кружок вида", () => {
     const f = SH.FIX264_CSS;
     expect(f).toContain("html.sa-light.sa-lk-moss .sa-railpill" + X + "{background:" + M.MOSS.card[1] + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;");
-    expect(f).toContain("html:not(.sa-corner-strict).sa-lk-relief .sa-railpill" + X + "{border-radius:20px!important}");
-    expect(f).toContain("html:not(.sa-corner-strict).sa-lk-pastel .sa-railpill" + X + "{border-radius:999px!important}");
+    // v265: форма — деталью вида (у вида, пока форма «как у вида», и у выбранной формы)
+    expect(f).toContain("html:not(.sa-corner-strict):is(.sa-lk-relief:not(.sa-d-sh),.sa-d-sh-keys) .sa-railpill" + X + "{border-radius:20px!important}");
+    expect(f).toContain("html:not(.sa-corner-strict):is(.sa-lk-pastel:not(.sa-d-sh),.sa-d-sh-cloud) .sa-railpill" + X + "{border-radius:999px!important}");
     expect(f).toContain("html.sa-lk-relief :is([data-ai-disc],[data-rail-ai])" + X + "{background:" + M.RELIEF.disc[0] + "!important;");
-    expect(f).toContain("html:not(.sa-corner-strict).sa-lk-moss :is([data-ai-disc],[data-rail-ai])" + X + "{border-radius:50% 14%!important}");
+    expect(f).toContain("html:not(.sa-corner-strict):is(.sa-lk-moss:not(.sa-d-sh),.sa-d-sh-leaf) :is([data-ai-disc],[data-rail-ai])" + X + "{border-radius:50% 14%!important}");
     const t = rd("ui/tabbar.jsx");
     for (const m of ['className="sa-railpill"', "data-rail-lens={restIdx}", 'data-rail-ai=""', '<span data-ai-disc=""']) expect(t, m).toContain(m);
   });
@@ -103,7 +106,7 @@ describe("v264 · формы по снимкам: плашка подписи, �
   it("плашка подписи инструмента («Бар») — по форме кружка; рамка внутри билета — на 5 px внутри его края", () => {
     expect(SH.SHAPES.relief.chip).toBe("15px");
     expect(SH.SHAPES.moss.chip).toBe("22px 8px");
-    expect(SH.shapeCss("relief")).toContain("html:not(.sa-corner-strict).sa-lk-relief .sa-look-lens [data-tools-row]" + X + ">div{border-radius:15px!important}");
+    expect(SH.shapeCss("relief")).toContain("html:not(.sa-corner-strict):is(.sa-lk-relief:not(.sa-d-sh),.sa-d-sh-keys) .sa-look-lens [data-tools-row]" + X + ">div{border-radius:15px!important}");   // v265
     expect(SH.SHAPES.relief.frame).toBe("15px");   // билет 20 px
     expect(SH.SHAPES.pastel.frame).toBe("23px");   // билет 28 px
     expect(rd("ui/now-hero.jsx")).toContain('data-now-frame="" style={{ position: "absolute", inset: 5, borderRadius: 12,');

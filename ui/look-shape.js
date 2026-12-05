@@ -14,7 +14,7 @@
 // Сила правил — как у v262 (FEEL_X, три :not(#…)), стоят после них: при равной силе побеждает порядок.
 import { pcolor, prgb } from "../lib/palette.js";
 import { PASTEL, pastel, relief, RELIEF, BLOT, blot, MOSS } from "../lib/materials.js";
-import { FEEL_X, CARD_TAP, NS } from "./look-feel.js";
+import { FEEL_X, CARD_TAP, NS, axisScope } from "./look-feel.js";
 import { HAND_FONT_URL } from "./table-css.js";
 import { HERO_CSS } from "./look-hero.js";
 
@@ -46,9 +46,9 @@ export const fitCardExtra = (look, light) => (look === "blot" ? ",3px 3px 0 2px 
 
 const IS = (list) => ":is(" + list.join(",") + ")";
 // карточки в потоке экрана (плавающие слои и окна — свои); «кромки» — график, итоги, редакторы
-const CARDS = ['[data-lens-card]:not([data-lens-float]):not([role="dialog"]):not([role="alertdialog"]):not([role="status"])',
+export const CARDS = ['[data-lens-card]:not([data-lens-float]):not([role="dialog"]):not([role="alertdialog"]):not([role="status"])',
   '[data-lens-edge]:not([data-lens-float]):not([data-quiz-rule]):not([data-voice-rec]):not([role="note"]):not([role="dialog"])', ".sa-schedsec", ".sa-schedemp", ".tbm-menu"];
-const TILES = [".sa-look-lens .sa-dp", ".sa-look-lens [data-tile]", ".sa-look-lens [data-tools-capsule]", "[data-appear-tile]"];
+export const TILES = [".sa-look-lens .sa-dp", ".sa-look-lens [data-tile]", ".sa-look-lens [data-tools-capsule]", "[data-appear-tile]"];
 const TICKET = ["[data-now-card]>div:first-of-type", "[data-now-card]>[data-now-shadow]"];   // у билета вырезы — маской: тень снаружи — у подложки
 const BTNS = ['[data-lens-btn]:not([data-lens-seg] *)', '[data-sa-topbar] button[aria-label="Тёмная тема"]', '[data-sa-topbar] button[aria-label^="Для чтения"]'];
 const SEGS = ["[data-lens-seg]", "[data-seg-track]"];
@@ -56,10 +56,10 @@ const TABS = ["[data-lens-seg] [data-lens-btn]", "[data-lens-seg] button", "[dat
 const DISCS = ['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="mic"]', '[data-lens="avatar"]', "[data-lens-x]",
   ".sa-look-lens [data-tool-disc]", "[data-chat-disc]", ".sa-look-lens [data-sos-disc]", "[data-now-lens]"];
 // у кружков инструментов и SOS видимый круг — в ::before и ::after (в :is() их не написать — правилом на каждый)
-const DISC_PSEUDO = [".sa-look-lens [data-tool-disc]", ".sa-look-lens [data-sos-disc]"];
-const LABELS = ['[style*="--sa-lbl"]', "[data-now-tag]", "[data-shift-wish]", "[data-tracks-quote]>span"];
+export const DISC_PSEUDO = [".sa-look-lens [data-tool-disc]", ".sa-look-lens [data-sos-disc]"];
+export const LABELS = ['[style*="--sa-lbl"]', "[data-now-tag]", "[data-shift-wish]", "[data-tracks-quote]>span"];
 // полоски прогресса: «Прогресс по ролям», «Мои тесты», «Рейтинг», шаги треков (data-prog, data-track-bar)
-const PROG = ["[data-prog]", "[data-track-bar]"];
+export const PROG = ["[data-prog]", "[data-track-bar]"];
 
 // рукописные подписи «Кляксы»: Marck Script крупнее (у него низкие строчные), строка — не выше обычной
 export const HAND_FACE = "@font-face{font-family:\"SA Hand\";src:url(" + HAND_FONT_URL + ") format(\"woff\");font-weight:400;font-style:normal;" +
@@ -87,9 +87,15 @@ function ink(kind, i) {
   return {};
 }
 
+// v265 (Доп. 591): детали вида (lib/details.js). Форма, подписи, полоски, нажатие — осями: правила вида действуют, пока
+// ось «как у вида» (на <html> нет sa-d-<ось>), и те же правила формы и подписей — у любого вида, где выбрано это
+// значение (sa-d-sh-cloud…). Полоски и тени — у вида только свои (их цвета — вида), выбранные — ui/look-details.js
+export const SHAPE_OF = { pastel: "cloud", relief: "keys", blot: "sticker", moss: "leaf" };
+export const SHAPE_LOOK = { soft: "lens", cloud: "pastel", keys: "relief", sticker: "blot", leaf: "moss" };   // форма → чьи углы (примерка)
+export const LABEL_OF = { relief: "upright", blot: "hand" };
 export function shapeCss(kind) {
   const X = FEEL_X, S = SHAPES[kind], out = [];
-  const hs = "html:not(.sa-corner-strict).sa-lk-" + kind;   // форма углов — без строгих углов
+  const hs = axisScope(kind, "sh", SHAPE_OF[kind], "html:not(.sa-corner-strict)");   // форма углов — без строгих углов
   const r = (list, v, suf = "") => hs + " " + IS(list) + X + suf + "{border-radius:" + v + "!important}";
   out.push(
     r(CARDS, S.card), r(TILES, S.tile), r(TICKET, S.card), r(BTNS, S.btn), r(SEGS, S.seg), r(TABS, S.tab), r(["[data-lens-tag]"], S.tag),
@@ -109,37 +115,37 @@ export function shapeCss(kind) {
   if (kind === "pastel") {
     const t = prgb("#AC853C");
     out.push(
-      "html.sa-lk-pastel " + IS(PROG) + X + "{height:7px!important;border-radius:999px!important;overflow:hidden!important;background:rgba(160,190,240,0.16)!important}",
-      "html.sa-light.sa-lk-pastel " + IS(PROG) + X + "{background:rgba(" + t + ",0.12)!important}",
-      "html.sa-lk-pastel " + IS(PROG) + X + ">*{border-radius:999px!important;background-image:linear-gradient(180deg,rgba(255,255,255,0.5),rgba(255,255,255,0) 70%)!important}",
+      "html.sa-lk-pastel:not(.sa-d-br) " + IS(PROG) + X + "{height:7px!important;border-radius:999px!important;overflow:hidden!important;background:rgba(160,190,240,0.16)!important}",
+      "html.sa-light.sa-lk-pastel:not(.sa-d-br) " + IS(PROG) + X + "{background:rgba(" + t + ",0.12)!important}",
+      "html.sa-lk-pastel:not(.sa-d-br) " + IS(PROG) + X + ">*{border-radius:999px!important;background-image:linear-gradient(180deg,rgba(255,255,255,0.5),rgba(255,255,255,0) 70%)!important}",
     );
   }
   if (kind === "relief") {
     const R = relief();
     for (const i of [0, 1]) {
-      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-relief ";
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-relief:not(.sa-d-br) ";
       out.push(h + IS(PROG) + X + "{height:10px!important;padding:2px!important;box-sizing:border-box!important;border-radius:999px!important;overflow:hidden!important;background:" +
         R.card[i] + "!important;box-shadow:" + R.inset[i] + "!important}");
     }
-    out.push("html.sa-lk-relief " + IS(PROG) + X + ">*{border-radius:999px!important;box-shadow:inset 1px 1px 1px rgba(255,255,255,0.45),inset -1px -1px 2px rgba(0,0,0,0.28)!important}");
+    out.push("html.sa-lk-relief:not(.sa-d-br) " + IS(PROG) + X + ">*{border-radius:999px!important;box-shadow:inset 1px 1px 1px rgba(255,255,255,0.45),inset -1px -1px 2px rgba(0,0,0,0.28)!important}");
   }
   if (kind === "blot") {
     for (const i of [0, 1]) {
-      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-blot ", K = ink("blot", i);
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-blot:not(.sa-d-br) ", K = ink("blot", i);
       out.push(h + IS(PROG) + X + "{height:11px!important;padding:2px!important;box-sizing:border-box!important;border-radius:" + S.tag + "!important;overflow:hidden!important;background:" +
         K.card + "!important;box-shadow:inset 0 0 0 2px " + K.L + "!important}");
     }
-    out.push("html.sa-lk-blot " + IS(PROG) + X + ">*{border-radius:6px 3px 5px 3px!important;background-image:repeating-linear-gradient(-45deg,rgba(25,22,43,0.3) 0 2px,rgba(25,22,43,0) 2px 5px)!important}");
+    out.push("html.sa-lk-blot:not(.sa-d-br) " + IS(PROG) + X + ">*{border-radius:6px 3px 5px 3px!important;background-image:repeating-linear-gradient(-45deg,rgba(25,22,43,0.3) 0 2px,rgba(25,22,43,0) 2px 5px)!important}");
   }
   if (kind === "moss") {
     for (const i of [0, 1]) {
-      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-moss ";
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-moss:not(.sa-d-br) ";
       out.push(h + IS(PROG) + X + "{height:3px!important;border-radius:2px!important;overflow:visible!important;margin-right:9px;background:" + (i ? "rgba(31,74,46,0.14)" : "rgba(201,216,190,0.16)") + "!important}");
     }
     // листок на конце стебля — цвета заливки (background:inherit берёт её цвет)
     out.push(
-      "html.sa-lk-moss " + IS(PROG) + X + ">*{position:relative;border-radius:2px!important;min-width:2px}",
-      "html.sa-lk-moss " + IS(PROG) + X + ">*::after{content:\"\";position:absolute;right:-8px;top:50%;width:10px;height:7px;margin-top:-5px;background:inherit;" +
+      "html.sa-lk-moss:not(.sa-d-br) " + IS(PROG) + X + ">*{position:relative;border-radius:2px!important;min-width:2px}",
+      "html.sa-lk-moss:not(.sa-d-br) " + IS(PROG) + X + ">*::after{content:\"\";position:absolute;right:-8px;top:50%;width:10px;height:7px;margin-top:-5px;background:inherit;" +
         "border-radius:0 100% 0 100%;transform:rotate(-18deg);transform-origin:0 100%}",
     );
   }
@@ -182,7 +188,7 @@ export function shapeCss(kind) {
   // ── «Мох»: бумага вместо выпуклости (тени — lib/materials.js MOSS); плитки главной — тенью карточки, билет — кромкой
   // внутри (вырезы у него — маской, наружную тень она срезает) и тенью подложки ──
   if (kind === "moss") for (const i of [0, 1]) {
-    const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-moss ", K = ink("moss", i);
+    const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-moss:not(.sa-d-dp) ", K = ink("moss", i);   // v265: пока объём как у вида
     out.push(
       h + IS(TILES) + X + "{box-shadow:" + MOSS.shadow[i] + "!important}",
       h + "[data-now-card]>div:first-of-type" + X + "{box-shadow:inset 0 0 0 1px " + K.edge + "!important}",
@@ -191,12 +197,12 @@ export function shapeCss(kind) {
   }
   // ── «Клякса»: сдвинутая чернильная тень; нажатое уходит в неё (штамп) ──
   if (kind === "blot") {
-    const hm = "html:not(.sa-calm).sa-lk-blot ";
+    const hm = axisScope("blot", "pr", "stamp", "html:not(.sa-calm)") + " ";   // v265: сдвиг — осью «Нажатие»
     const BTN_MAIN = ['[data-lens-btn="main"]', ".tb-table .tb-main:not(:disabled)", ".sa-dlg.dc .dc-next"];
     const BTN_SOFT = ['[data-lens-btn="soft"]:not([data-lens-hi])', ".tb-table .tb-myth button:not(.right):not(.wrong)", ".sa-dlg.dc .dc-opt:not(.pick)"];
     const DISC_B = ['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="avatar"]', ".sa-look-lens [data-orb-glass]", "[data-chat-disc]"];
     for (const i of [0, 1]) {
-      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-blot ", K = ink("blot", i);
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-blot:not(.sa-d-dp) ", K = ink("blot", i);   // v265: тени — пока объём как у вида
       out.push(
         h + IS([...CARDS, ...TILES]) + X + "{box-shadow:" + K.cardS + "!important}",
         h + "[data-now-card]>[data-now-shadow]" + X + "{box-shadow:4px 4px 0 0 " + K.off + "!important}",
@@ -219,14 +225,14 @@ export function shapeCss(kind) {
       hm + IS(['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="avatar"]']) + ":active" + X + NS + "," + hm + ":active>[data-chat-disc]" + X + NS +
         "{transform:translate(2px,2px)!important}",
       // метки — штампом: чернильная обводка, чуть наискосок
-      "html.sa-lk-blot [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[0] + "!important;transform:rotate(-2deg)}",
-      "html.sa-light.sa-lk-blot [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[1] + "!important}",
+      "html.sa-lk-blot:not(.sa-d-dp) [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[0] + "!important;transform:rotate(-2deg)}",
+      "html.sa-light.sa-lk-blot:not(.sa-d-dp) [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[1] + "!important}",
     );
   }
   // ── подписи (ui/tokens.js labelStyle, отмечены --sa-lbl; надпись над билетом, «хорошей смены», цитата под треками):
   // «Рельеф» — прямые, «Клякса» — от руки ──
-  if (kind === "relief") out.push("html.sa-lk-relief " + IS(LABELS) + X + "{font-style:normal!important;letter-spacing:.15px!important}");
-  if (kind === "blot") out.push("html.sa-lk-blot " + IS(LABELS) + X + "{font-family:" + HAND_FAMILY + "!important;font-style:normal!important;letter-spacing:0!important}");
+  if (kind === "relief") out.push(axisScope("relief", "lb", "upright") + " " + IS(LABELS) + X + "{font-style:normal!important;letter-spacing:.15px!important}");
+  if (kind === "blot") out.push(axisScope("blot", "lb", "hand") + " " + IS(LABELS) + X + "{font-family:" + HAND_FAMILY + "!important;font-style:normal!important;letter-spacing:0!important}");
   return out.join("\n");
 }
 
@@ -262,13 +268,13 @@ const PANEL = {
 function fixCss264() {
   const X = FEEL_X, out = [], t = prgb("#C8A96E");
   for (const [k, pair] of Object.entries(LENS)) for (const i of [0, 1]) {
-    const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + " ";
+    const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + ":not(.sa-d-dp) ";   // v265: линза — осью «Объём»
     out.push(h + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + "{background:" + pair[i][0] + "!important;box-shadow:" + pair[i][1] + "!important}",
       h + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + ">*{display:none!important}");
   }
-  out.push("html.sa-lk-pastel " + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + ">*{border-radius:inherit!important}");
+  out.push("html.sa-lk-pastel:not(.sa-d-dp) " + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + ">*{border-radius:inherit!important}");
   for (const [k, f] of Object.entries(PANEL)) {
-    const P = f(), S = SHAPES[k], hs = "html:not(.sa-corner-strict).sa-lk-" + k + " ";
+    const P = f(), S = SHAPES[k], hs = axisScope(k, "sh", SHAPE_OF[k], "html:not(.sa-corner-strict)") + " ";   // v265: форма — осью
     for (const i of [0, 1]) {
       const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + " ";
       out.push(

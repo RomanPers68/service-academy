@@ -169,7 +169,7 @@ describe("v259 · готовые стили (lib/appearance.js)", () => {
     expect(A.STYLES).toHaveLength(30);
     expect(A.STYLES.length % 3).toBe(0);
     expect(new Set(A.STYLES.map((s) => s.id)).size).toBe(30);
-    expect(A.STYLES.slice(21)).toEqual([
+    expect(A.STYLES.slice(21).map(({ details, ...st }) => st)).toEqual([   // v265: детали у всех «как у вида» — без них
       // v263 (Доп. 589): и шрифт — у каждого вида свой характер
       { id: "dawn", name: "Рассвет", theme: "light", palette: "coral", look: "pastel", lbg: "white", wall: "peaks", font: "serif" },
       { id: "dusk", name: "Сумерки", theme: "dark", palette: "coral", look: "pastel", bg: "navy", wall: "peaks", font: "serif" },

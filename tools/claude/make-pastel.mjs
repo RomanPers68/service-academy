@@ -9,13 +9,19 @@ import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { lightSky, lightGround, darkSky, darkGround } from "./pastel-art.mjs";
+import { peaksLightSky, peaksLightGround, peaksDarkSky, peaksDarkGround } from "./peaks-art.mjs";   // v259: «Горы»
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 
 const ROOT = resolve(process.argv[2] || ".");
+const SET = process.argv[3] || "pastel";   // v259: pastel | peaks
 const OUT = join(ROOT, "public/assets/pastel");
 export const PASTEL_FILES = { light: { sky: "pastel-light-sky-1.webp", ground: "pastel-light-ground-1.webp" }, dark: { sky: "pastel-dark-sky-1.webp", ground: "pastel-dark-ground-1.webp" } };
-const JOBS = [["light", "sky", lightSky], ["light", "ground", lightGround], ["dark", "sky", darkSky], ["dark", "ground", darkGround]];
+export const PEAKS_FILES = { light: { sky: "peaks-light-sky-1.webp", ground: "peaks-light-ground-1.webp" }, dark: { sky: "peaks-dark-sky-1.webp", ground: "peaks-dark-ground-1.webp" } };
+const FILES = SET === "peaks" ? PEAKS_FILES : PASTEL_FILES;
+const JOBS = SET === "peaks"
+  ? [["light", "sky", peaksLightSky], ["light", "ground", peaksLightGround], ["dark", "sky", peaksDarkSky], ["dark", "ground", peaksDarkGround]]
+  : [["light", "sky", lightSky], ["light", "ground", lightGround], ["dark", "sky", darkSky], ["dark", "ground", darkGround]];
 const SCALE = 3;
 
 const tmp = join(tmpdir(), "sa-pastel-" + process.pid);
@@ -34,9 +40,9 @@ for (const [theme, part, fn] of JOBS) {
   await page.waitForTimeout(150);
   const png = join(tmp, theme + "-" + part + ".png");
   await page.screenshot({ path: png, omitBackground: true });
-  const dst = join(OUT, PASTEL_FILES[theme][part]);
+  const dst = join(OUT, FILES[theme][part]);
   execFileSync("python3", ["-c", "import sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]).convert('RGBA')\nim.save(sys.argv[2],'WEBP',quality=84,alpha_quality=92,method=6)", png, dst]);
-  console.log(PASTEL_FILES[theme][part], w * SCALE + "×" + h * SCALE, Math.round(statSync(dst).size / 1024) + " КБ");
+  console.log(FILES[theme][part], w * SCALE + "×" + h * SCALE, Math.round(statSync(dst).size / 1024) + " КБ");
 }
 await browser.close();
 rmSync(tmp, { recursive: true, force: true });

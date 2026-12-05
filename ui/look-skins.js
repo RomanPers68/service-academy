@@ -11,7 +11,7 @@
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
 import { pcss, pcolor } from "../lib/palette.js";
-import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL } from "../lib/materials.js";   // v258: и пастель
+import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel } from "../lib/materials.js";   // v258: и пастель
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -182,7 +182,7 @@ export const MATERIALS_CSS = SHIFT_CSS + "\n" + MATERIALS.map((k) => "/* ── 
 export const PASTEL_X = ":not(#sa-v258)";
 const PASTEL_EDGE = '[data-lens-edge]:not([data-lens-float]):not([data-quiz-rule]):not([data-voice-rec]):not([data-ms-hero]):not([role="note"]):not([role="dialog"])';
 export function pastelCss() {
-  const X = PASTEL_X, out = [];
+  const X = PASTEL_X, out = [], PASTEL = pastel();   // v259: в цвет палитры
   for (const i of [0, 1]) {
     const h = i ? "html.sa-light.sa-lk-pastel" : "html.sa-lk-pastel", drop = PASTEL.drop[i], sh = PASTEL.shadow[i];
     const bar = i ? "#FFFFFF" : "linear-gradient(180deg,#2F4A78,#263E66)";
@@ -200,7 +200,7 @@ export function pastelCss() {
       // кружки треков — сплошные, цвет трека — в значке, кольце и ободке (в «Линзе» они из цветного стекла: на картинке
       // сквозь них было видно сад и горы); у закрытых — без прозрачности
       h + " .sa-look-lens [data-track-chip]:not(#sa-v146)" + X + " [data-orb-glass]{background:" + PASTEL.disc[i] + "!important;box-shadow:inset 0 0 0 1px var(--tc-r,var(--lk-rim)),inset 0 1.5px 0 var(--lk-hl)," + drop + "!important}",
-      h + " .sa-look-lens [data-track-chip][data-track-sel]:not(#sa-v146)" + X + " [data-orb-glass]{box-shadow:inset 0 0 0 1.5px var(--tc,var(--lk-hi)),0 0 0 3px var(--tc-a,rgba(78,143,208,0.16))," + drop + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-sel]:not(#sa-v146)" + X + " [data-orb-glass]{box-shadow:inset 0 0 0 1.5px var(--tc,var(--lk-hi)),0 0 0 3px var(--tc-a," + PASTEL.sel[i] + ")," + drop + "!important}",
       h + " .sa-look-lens [data-track-chip][data-track-locked]>span" + X + "{opacity:1!important}",
       // кнопка темы наверху — такой же кружок-капсула
       h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + PASTEL.disc[i] + "!important;box-shadow:inset 0 0 0 1px var(--lk-rim)," + drop + "!important}",
@@ -217,6 +217,7 @@ export function pastelCss() {
       // чат: карточки смен и вызовы — сплошные, как карточки (на картинке «Пастель» вырезы билета — в цвет её середины)
       h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "," + h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-call" + X + "{background:" + PASTEL.card[i] + "!important;box-shadow:" + sh + "!important}",
       "html.sa-wall-pastel" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::before,html.sa-wall-pastel" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::after{background:" + (i ? "#F8E0D7" : "#18284A") + "!important}",
+      "html.sa-wall-peaks" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::before,html.sa-wall-peaks" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::after{background:" + (i ? "#F8E2DC" : "#1D2144") + "!important}",
       // панель вкладок и кружок чата — сплошные
       h + " .sa-lensbar" + X + "{background:" + bar + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:" + PASTEL.edge[i] + "!important;box-shadow:" + sh + "!important}",
       h + " [data-chat-disc]" + X + "{background:" + bar + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 0 0 1px " + PASTEL.edge[i] + "," + sh + "!important}",

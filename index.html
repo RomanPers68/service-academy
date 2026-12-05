@@ -139,7 +139,7 @@
       /* v236 (Доп. 562): заставка — в палитре сотрудника (lib/palette.js), без вспышки золота перед приложением.
          Цвета посчитаны заранее, tests/v236.test.js сверяет их с lib/palette.js: [тёмная, светлая, текст ошибки] */
       window.__saPal = null;
-      try{if(!/[?&]thanks=/.test(location.search)){var SA_PAL={"champagne":["#B6AD94","#786F58","#4D4636"],"copper":["#DE9F78","#9D613C","#663D23"],"emerald":["#81B99E","#457A60","#294E3C"],"sapphire":["#90B0D7","#527296","#324961"],"rose":["#DD9D9C","#9B5F61","#643C3D"],"sky":["#7EB1E9","#3E73A7","#24496D"]};
+      try{if(!/[?&]thanks=/.test(location.search)){var SA_PAL={"champagne":["#B6AD94","#786F58","#4D4636"],"copper":["#DE9F78","#9D613C","#663D23"],"emerald":["#81B99E","#457A60","#294E3C"],"sapphire":["#90B0D7","#527296","#324961"],"rose":["#DD9D9C","#9B5F61","#643C3D"],"sky":["#7EB1E9","#3E73A7","#24496D"],"coral":["#E69A8E","#A35C53","#6A3934"]};
         /* v239 (Доп. 565): свой цвет — цвета заставки посчитаны при «Применить» (lib/palette.js splashOf) и лежат рядом;
            свой выбор сильнее стиля заведения, и «Золото» своё — тоже выбор (заведение его не перебивает) */
         var own=localStorage.getItem("sa_palette"),pal=SA_PAL[own]||null;

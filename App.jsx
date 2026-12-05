@@ -760,7 +760,7 @@ function ServiceAcademy() {
       applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
       try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
       try { document.documentElement.classList.toggle(PIC_CLASS, wallVisible && wallPic(wallSt.v)); } catch (e) {}   // v257: посчитанная — чат матовый
-      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет
+      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); document.documentElement.classList.toggle("sa-wall-peaks", wallVisible && wallSt.v === "peaks"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет; v259: и «Горы»
       const tg = window.Telegram?.WebApp;
       // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
       const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));

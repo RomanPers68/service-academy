@@ -50,23 +50,29 @@ export function peaksHero(dark) {
 
 const img = (svg) => "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")";
 const H = "[data-look-hero]";
+// v265 (Доп. 591): рисунок — деталью вида (lib/details.js, ось «Рисунки», sa-d-ar): у вида — свой, пока рисунок «как у
+// вида»; выбранный (sa-d-ar-sky…) — у любого вида. Начало правила: вид без выбранного рисунка или выбранный
+const art = (looks, val, t = "") => "html" + t + ":is(" + looks.map((l) => l + ":not(.sa-d-ar)").concat(val ? [".sa-d-ar-" + val] : []).join(",") + ")";
 export function heroCss() {
   const box = "{display:block!important;width:120px!important;height:90px!important;margin:0 auto 12px!important;padding:0!important;border:none!important;" +
     "border-radius:0!important;box-shadow:none!important;background-color:transparent!important;background-position:center!important;background-size:contain!important;" +
     "background-repeat:no-repeat!important}";
+  const PICS = [".sa-d-ar-sky", ".sa-d-ar-peaks", ".sa-d-ar-blots", ".sa-d-ar-leaves"];
+  const anyPic = "html:is(.sa-lk-pastel:not(.sa-d-ar),.sa-lk-blot:not(.sa-d-ar),.sa-lk-moss:not(.sa-d-ar)," + PICS.join(",") + ")";
   const out = [
-    "html:is(.sa-lk-pastel,.sa-lk-blot,.sa-lk-moss) " + H + box,
-    "html:is(.sa-lk-pastel,.sa-lk-blot,.sa-lk-moss) " + H + ">*{visibility:hidden!important}",
+    anyPic + " " + H + box,
+    anyPic + " " + H + ">*{visibility:hidden!important}",
   ];
   for (const i of [0, 1]) {
     const t = i ? ".sa-light" : ":not(.sa-light)";
     out.push(
-      "html" + t + ".sa-lk-blot " + H + "{background-image:" + img(blotHero(!i)) + "!important}",
-      "html" + t + ".sa-lk-moss " + H + "{background-image:" + img(mossHero(!i)) + "!important}",
-      "html" + t + ".sa-lk-pastel " + H + "{background-image:" + img(skyHero(!i)) + "!important}",
-      "html.sa-wall-peaks" + t + ".sa-lk-pastel " + H + "{background-image:" + img(peaksHero(!i)) + "!important}",
+      art([".sa-lk-blot"], "blots", t) + " " + H + "{background-image:" + img(blotHero(!i)) + "!important}",
+      art([".sa-lk-moss"], "leaves", t) + " " + H + "{background-image:" + img(mossHero(!i)) + "!important}",
+      art([".sa-lk-pastel"], "sky", t) + " " + H + "{background-image:" + img(skyHero(!i)) + "!important}",
+      // горы — у «Пастели» с картинкой «Горы» (сильнее неба: в :is() на класс больше) или выбранные
+      art([".sa-wall-peaks.sa-lk-pastel"], "peaks", t) + " " + H + "{background-image:" + img(peaksHero(!i)) + "!important}",
       // «Рельеф»: значок — в выпуклом мягком квадрате; пустой span («only») так и остаётся скрытым
-      "html" + t + ".sa-lk-relief " + H + ":not([data-look-hero=\"only\"]){display:grid!important;place-items:center!important;width:78px!important;height:78px!important;" +
+      art([".sa-lk-relief"], "key", t) + " " + H + ":not([data-look-hero=\"only\"]){display:grid!important;place-items:center!important;width:78px!important;height:78px!important;" +
         "margin:0 auto 14px!important;border:none!important;border-radius:30%!important;background:" + RELIEF.card[i] + "!important;box-shadow:" + RELIEF.shadow[i] + "!important}",
     );
   }

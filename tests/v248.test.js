@@ -295,7 +295,7 @@ describe("v248 · заставка index.html: шрифт и контраст д
 describe("v248 · стили, примерка, свои стили (lib/appearance.js, lib/my-styles.js)", () => {
   it("«как было» — с засечками и обычный контраст; поля шрифт и контраст — последние", () => {
     expect(A.DEFAULTS).toMatchObject({ font: "serif", contrast: "normal" });
-    expect(A.FIELDS.slice(-2)).toEqual(["font", "contrast"]);
+    expect(A.FIELDS.slice(-3, -1)).toEqual(["font", "contrast"]);   // v265: за ними — детали
     expect(A.draftDiff(CUR, A.DEFAULTS)).toEqual([]);
     expect(A.draftDiff({ ...CUR, font: "sans", contrast: "high" }, A.DEFAULTS)).toEqual(["font", "contrast"]);
   });
@@ -312,9 +312,9 @@ describe("v248 · стили, примерка, свои стили (lib/appeara
     expect(A.STYLES.filter((s) => s.font).map((s) => s.id + ":" + s.font)).toEqual(["modern:sans", "nordic:sans",   // v263 (Доп. 589): и у новых стилей — свой шрифт
       "pastel:sans", "pastelnight:sans", "dawn:serif", "dusk:serif", "relief:sans", "reliefnight:sans", "blot:sans", "blotnight:sans", "moss:serif", "mossnight:serif", "terracotta:serif"]);
     expect(A.STYLES.filter((s) => s.contrast).map((s) => s.id + ":" + s.contrast)).toEqual(["terrace:high"]);
-    expect(A.STYLES.find((s) => s.id === "terrace")).toEqual({ id: "terrace", name: "Терраса", theme: "light", text: "big", palette: "emerald", look: "now", contrast: "high" });
-    expect(A.STYLES.find((s) => s.id === "modern")).toEqual({ id: "modern", name: "Модерн", theme: "dark", palette: "champagne", look: "line", bg: "black", font: "sans" });
-    expect(A.STYLES.find((s) => s.id === "nordic")).toEqual({ id: "nordic", name: "Сканди", theme: "light", palette: "sapphire", look: "frost", font: "sans" });
+    expect(A.STYLES.find((s) => s.id === "terrace")).toEqual({ id: "terrace", name: "Терраса", theme: "light", text: "big", palette: "emerald", look: "now", contrast: "high", details: "auto" });   // v265: детали стиль сбрасывает
+    expect(A.STYLES.find((s) => s.id === "modern")).toEqual({ id: "modern", name: "Модерн", theme: "dark", palette: "champagne", look: "line", bg: "black", font: "sans", details: "auto" });   // v265: детали стиль сбрасывает
+    expect(A.STYLES.find((s) => s.id === "nordic")).toEqual({ id: "nordic", name: "Сканди", theme: "light", palette: "sapphire", look: "frost", font: "sans", details: "auto" });
     // своё не сбрасывается: «Фирменный» узнаётся и с крупным текстом, и без засечек
     expect(A.styleOf(CUR).id).toBe("brand");
     expect(A.styleOf({ ...CUR, font: "sans", text: "big", contrast: "high" }).id).toBe("brand");
@@ -357,7 +357,7 @@ describe("v248 · «Применить», кисть, вид в профиле (
     expect(store.sa_palette).toBe("champagne");
   });
   it("в профиле: ключи sa_font и sa_contrast; «как было» в снимок не идёт; с сервера — ставится", () => {
-    expect(LS.LOOK_KEYS.slice(-5, -2)).toEqual(["sa_font", "sa_contrast", "sa_style_base"]);   // v249: за ними — инструменты капсулы и расписание
+    expect(LS.LOOK_KEYS.slice(-6, -3)).toEqual(["sa_font", "sa_contrast", "sa_style_base"]);   // v249: за ними — инструменты капсулы и расписание; v265: и детали
     store.sa_font = "serif"; store.sa_contrast = "normal";
     expect(LS.lookSnap()).toEqual({});
     store.sa_font = "sans"; store.sa_contrast = "high";

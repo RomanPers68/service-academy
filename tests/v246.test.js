@@ -270,7 +270,7 @@ describe("v246 · примерка, свои стили, «Применить»,
   const cur = { theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" };   // v248: и шрифт с контрастом
   it("поля lbg и wall: «как было» — сливки и без картинки; плашка говорит, что поменяется; перезапуска нет", () => {
     expect(A.DEFAULTS).toMatchObject({ lbg: "cream", wall: "none" });
-    expect(A.FIELDS.slice(-4, -2)).toEqual(["lbg", "wall"]);   // v248: за ними — шрифт и контраст
+    expect(A.FIELDS.slice(-5, -3)).toEqual(["lbg", "wall"]);   // v248: за ними — шрифт и контраст; v265: и детали
     expect(A.draftDiff(cur, { lbg: "linen", wall: "sea" })).toEqual(["lbg", "wall"]);
     expect(A.describeDraft(cur, { lbg: "linen" })).toBe("светлый фон «Лён»");
     expect(A.describeDraft(cur, { lbg: "white", wall: "hall" })).toBe("светлый фон «Белый», картинка «Зал»");

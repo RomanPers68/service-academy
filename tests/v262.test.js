@@ -50,9 +50,11 @@ describe("v262 · нажатие в характере вида", () => {
   it("переходы — только без «Спокойного режима»; нажатие проявляется через 70 мс, без затемнения", () => {
     for (const k of FL.FEEL_LOOKS) {
       const css = FL.feelCss(k);
-      expect(css, k).toContain("html:not(.sa-calm).sa-lk-" + k + " :is(");
+      // v265 (Доп. 591): нажатие — деталью вида: правила у вида, пока нажатие «как у вида», и у выбранного значения
+      expect(css, k).toContain(FL.axisScope(k, "pr", FL.PRESS_OF[k], "html:not(.sa-calm)") + " :is(");
       expect(css, k).toContain("{transition:transform .1s ease 70ms,box-shadow .1s ease 70ms!important}");
-      expect(css, k).toMatch(new RegExp("html\\.sa-lk-" + k + " :is\\([^{]*\\):active" + X.replace(/[()#]/g, "\\$&") + "\\{opacity:1!important\\}"));
+      const esc = (t) => t.replace(/[()#.:,\\-]/g, "\\$&");
+      expect(css, k).toMatch(new RegExp(esc(FL.axisScope(k, "pr", FL.PRESS_OF[k])) + " :is\\([^{]*\\):active" + esc(X) + "\\{opacity:1!important\\}"));
       for (const line of css.split("\n")) if (/transition:/.test(line)) expect(line, line.slice(0, 60)).toMatch(/^html:not\(\.sa-calm\)/);
     }
   });
@@ -68,7 +70,7 @@ describe("v262 · нажатие в характере вида", () => {
     expect(b).toContain("{transform:scale(1.03,.9)!important}");
     expect(b).toContain("{transform:scale(1.1,.86)!important}");
     // v264 (Доп. 590): обводка при нажатии — у .sa-card (карточки-кнопки нажимаются по ui/look-shape.js, CARD_TAP)
-    expect(b).toContain("html.sa-light.sa-lk-blot .sa-card:active" + X + "{box-shadow:0 0 0 2px #19162B!important}");
+    expect(b).toContain("html.sa-light.sa-lk-blot:not(.sa-d-dp) .sa-card:active" + X + "{box-shadow:0 0 0 2px #19162B!important}");   // v265: пока объём как у вида
     // тень нажатого — после правил ответов (сила одна, решает порядок)
     for (const css of [r, m]) {
       const light = css.slice(css.indexOf("html.sa-light"));

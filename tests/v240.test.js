@@ -183,7 +183,8 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     const cur = { theme: "light", text: "big", palette: "gold", look: "lens", bg: "graphite", font: "serif", contrast: "normal" };   // v248: и шрифт с контрастом
     expect(AP.matchStyle(cur, AP.STYLES[1])).toBe(true);   // «Для чтения» не смотрит на фон
     expect(AP.describeDraft({ ...cur, theme: "dark", text: "normal" }, { bg: "black", text: "huge" })).toBe("текст очень крупный, фон чёрный");
-    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal" });   // v244: и углы с плотностью; v246: светлый фон и картинка; v248: шрифт, контраст
+    expect(AP.DEFAULTS).toEqual({ theme: "dark", text: "normal", palette: "gold", look: "lens", bg: "warm", corners: "soft", density: "airy", lbg: "cream", wall: "none", font: "serif", contrast: "normal",
+      details: "auto" });   // v244: и углы с плотностью; v246: светлый фон и картинка; v248: шрифт, контраст; v265: детали вида
   });
   it("экран: фон — три варианта; текст — ползунок на три шага с образцом «Аа»; «Удобство» — спокойный режим", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");

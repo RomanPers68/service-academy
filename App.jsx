@@ -5,6 +5,7 @@ import { mountLive, armLiveRest, ensureLiveCss } from "./lib/live-wall.js";   //
 import { mountFrost } from "./lib/live-wall.js";   // v257 (Доп. 583): матовая копия картинки над ней — текст читается
 import { startInk, stopInk, inkLook, inkStats } from "./lib/ink.js";   // v258 (Доп. 584): «Пастель» — холодные чернила
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
+import { details as detailsNow, DETAILS_EVENT, detailClasses, ALL_DETAIL_CLASSES } from "./lib/details.js";   // v265 (Доп. 591): детали вида
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
 import { pcolor, pcss, paletteNow, CUSTOM_ID, samePalette } from "./lib/palette.js";   // v236 (Доп. 562): цвета в палитре сотрудника (lib/palette.js); v249: samePalette
@@ -1685,6 +1686,15 @@ function ServiceAcademy() {
     if (shape.c === "strict" || shape.d === "dense") ensureSkinsCss();
     try { document.documentElement.classList.toggle(CORNER_CLASS, shape.c === "strict"); document.documentElement.classList.toggle(DENSE_CLASS, shape.d === "dense"); } catch (e) {}
   }, [shape]);
+  // v265 (Доп. 591): детали вида (lib/details.js) — классы на <html>: ось выключает родные правила вида, значение — свои.
+  // Только у видов поверх «Линзы»; рисунок «Пастели» зависит от картинки («Горы»), поэтому и она в зависимостях
+  const [det, setDet] = useState(() => detailsNow());
+  useEffect(() => { const on = () => setDet(detailsNow()); window.addEventListener(DETAILS_EVENT, on); return () => window.removeEventListener(DETAILS_EVENT, on); }, []);
+  React.useLayoutEffect(() => {
+    const cls = lensOn(look) ? detailClasses(look, wallVisible ? wallSt.v : "none", det) : [];
+    if (cls.length) ensureSkinsCss();
+    try { for (const c of ALL_DETAIL_CLASSES) document.documentElement.classList.toggle(c, cls.includes(c)); } catch (e) {}
+  }, [det, look, wallVisible, wallSt.v]);
   // v244 (Доп. 570): вид — в профиле (lib/look-sync.js): сверка, когда известен человек; поменяли — уходит на сервер.
   // Тема — состояние App, своего события у неё нет: говорим сверке сами
   useEffect(() => { try { window.dispatchEvent(new Event(TOUCH_EVENT)); } catch (e) {} }, [a11y, themeAuto]);
@@ -1756,8 +1766,10 @@ function ServiceAcademy() {
   const curLook = () => {
     const p = paletteNow();
     // v246 (Доп. 572): и фон светлой темы с картинкой — иначе свой стиль с ними не узнаётся как «сейчас», и круг стоит
-    return { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,
+    const v = { theme: themeAuto ? "auto" : a11y ? "light" : "dark", text: TEXT_LEVELS[tlev] || "normal", palette: p.id === CUSTOM_ID ? p : p.id, look, bg: bgMode, corners: shape.c, density: shape.d, lbg: lbgMode, wall: wallSt.v,
       font: fontNow(), contrast: contrastNow() };   // v248 (Доп. 574): и шрифт с контрастом
+    v.details = det;   // v265 (Доп. 591): и детали вида
+    return v;
   };
   const setThemeOf = (t) => (t === "auto" ? setAutoTheme(true) : setA11y(t === "light"));
   const cycleMyStyle = () => {

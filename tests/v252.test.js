@@ -177,7 +177,7 @@ describe("v252 · «Вид» живыми карточками (ui/appearance.js
 describe("v252 · готовые стили с материалами (lib/appearance.js)", () => {
   it("«Галерея» — светлый мрамор, «Камин» — дерево на тёплом, «Театр» — бархат цвета розы на чёрном; ряды ровные (18)", () => {
     expect(A.STYLES).toHaveLength(30);   // v258: и три пастельных, ряды ровные (3 × 7); v259: 3 × 10
-    expect(A.STYLES.slice(15, 18)).toEqual([   // v258: за ними три пастельных
+    expect(A.STYLES.slice(15, 18).map(({ details, ...st }) => st)).toEqual([   // v258: за ними три пастельных; v265: детали у всех «как у вида» — без них
       { id: "gallery", name: "Галерея", theme: "light", palette: "champagne", look: "marble" },
       { id: "hearth", name: "Камин", theme: "dark", palette: "copper", look: "wood", bg: "warm" },
       { id: "theatre", name: "Театр", theme: "dark", palette: "rose", look: "velvet", bg: "black" }]);

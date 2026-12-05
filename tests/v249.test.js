@@ -332,7 +332,7 @@ describe("v249 · «Стиль по расписанию» во «Внешнем
 
 describe("v249 · профиль и демо", () => {
   it("в профиле: инструменты и расписание (что ставили — только в телефоне); сверка слышит их события", () => {
-    expect(LS.LOOK_KEYS.slice(-2)).toEqual(["sa_home_tools", "sa_auto_look"]);
+    expect(LS.LOOK_KEYS.slice(-3, -1)).toEqual(["sa_home_tools", "sa_auto_look"]);   // v265: за ними — детали вида
     expect(LS.LOOK_KEYS).not.toContain("sa_auto_last");
     const src = rd("lib/look-sync.js");
     expect(src).toContain("TOOLS_EVENT, AUTO_EVENT];");

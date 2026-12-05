@@ -73,8 +73,9 @@ describe("v263 · форма углов — своя у каждого вида"
     for (const k of SH.SHAPE_LOOKS) {
       const css = SH.shapeCss(k);
       // правила одной формы углов («{border-radius:…}») — все без строгих углов
-      for (const line of css.split("\n")) if (/\{border-radius:[^;]*!important\}$/.test(line)) expect(line.slice(0, 60), k).toMatch(/^html:not\(\.sa-corner-strict\)\.sa-lk-/);
-      expect(css).toContain("html:not(.sa-corner-strict).sa-lk-" + k + " :is([data-lens-card]");
+      // v265 (Доп. 591): форма — деталью вида: у вида, пока форма «как у вида», и у любого вида с этой формой
+      for (const line of css.split("\n")) if (/\{border-radius:[^;]*!important\}$/.test(line)) expect(line.slice(0, 60), k).toMatch(/^html:not\(\.sa-corner-strict\):is\(\.sa-lk-/);
+      expect(css).toContain("html:not(.sa-corner-strict):is(.sa-lk-" + k + ":not(.sa-d-sh),.sa-d-sh-" + SH.SHAPE_OF[k] + ") :is([data-lens-card]");
     }
     // v264: и аватар в шапке «Я»; с лишним :not(#sa-face) — иначе правило кружков (в его :is() есть класс) сильнее
     expect(SH.shapeCss("moss")).toContain(':is([data-lens="person"],[data-lens="avatar"],[data-hub-mark="avatar"])' + X + ":not(#sa-face){border-radius:50%!important}");
@@ -96,8 +97,10 @@ describe("v263 · тени: «Клякса» — наклейка, «Мох» �
     const b = SH.shapeCss("blot"), L = M.BLOT.line[1];
     expect(b).toContain("{box-shadow:0 0 0 2px " + L + ",4px 4px 0 2px " + L + "!important}");
     expect(b).toContain("{box-shadow:inset 0 0 0 2px " + L + ",3px 3px 0 0 " + L + "!important}");
-    expect(b).toContain("html:not(.sa-calm).sa-lk-blot :is([data-lens-btn=\"main\"]");
-    expect(b).toMatch(/html:not\(\.sa-calm\)\.sa-lk-blot :is\([^{]*\):active[^{]*\{transform:translate\(3px,3px\)!important\}/);
+    // v265: сдвиг — деталью «Нажатие» («Штамп»), тени — деталью «Объём» (пока как у вида)
+    expect(b).toContain("html:not(.sa-calm):is(.sa-lk-blot:not(.sa-d-pr),.sa-d-pr-stamp) :is([data-lens-btn=\"main\"]");
+    expect(b).toMatch(/html:not\(\.sa-calm\):is\(\.sa-lk-blot:not\(\.sa-d-pr\),\.sa-d-pr-stamp\) :is\([^{]*\):active[^{]*\{transform:translate\(3px,3px\)!important\}/);
+    expect(b).toContain("html.sa-light.sa-lk-blot:not(.sa-d-dp) :is([data-lens-card]");
     expect(b).toContain("[data-now-card]>[data-now-shadow]" + X + "{box-shadow:4px 4px 0 0 " + L + "!important}");   // у билета вырезы — маской
     expect(b).toContain("[data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px");
   });
@@ -164,7 +167,7 @@ describe("v263 · подписи и шрифт", () => {
     expect(SH.fitCardExtra("blot", true)).toBe(",3px 3px 0 2px " + M.BLOT.line[1]);
     expect(SH.fitCardExtra("moss", true)).toBe("");
     const ap = rd("ui/appearance.jsx");
-    expect(ap).toContain("const R = (r) => (strict ? Math.min(r, 6) : fitRadius(look, r))");
+    expect(ap).toContain("const R = (r) => (strict ? Math.min(r, 6) : fitRadius(shLook, r))");   // v265: форма — по деталям вида
     expect((ap.match(/borderRadius: discR/g) || []).length).toBe(3);
   });
 });
@@ -172,11 +175,13 @@ describe("v263 · подписи и шрифт", () => {
 describe("v263 · герой пустого экрана", () => {
   it("«Клякса», «Мох», «Пастель» — свой рисунок вместо значка; «Горы» — солнце над горами; «Рельеф» — выпуклый квадрат", () => {
     const css = HE.HERO_CSS;
-    expect(css).toContain("html:is(.sa-lk-pastel,.sa-lk-blot,.sa-lk-moss) [data-look-hero]{display:block!important;width:120px!important;height:90px!important;");
-    expect(css).toContain("html:is(.sa-lk-pastel,.sa-lk-blot,.sa-lk-moss) [data-look-hero]>*{visibility:hidden!important}");
-    expect(css).toContain("html.sa-light.sa-lk-blot [data-look-hero]{background-image:url(\"data:image/svg+xml," + encodeURIComponent(HE.blotHero(false)) + "\")!important}");
-    expect(css).toContain("html.sa-wall-peaks:not(.sa-light).sa-lk-pastel [data-look-hero]{background-image:url(\"data:image/svg+xml," + encodeURIComponent(HE.peaksHero(true)));
-    expect(css).toContain("html.sa-light.sa-lk-relief [data-look-hero]:not([data-look-hero=\"only\"]){display:grid!important;");
+    // v265 (Доп. 591): рисунок — деталью вида: у вида, пока рисунок «как у вида», и у любого вида с выбранным рисунком
+    const PICS = "html:is(.sa-lk-pastel:not(.sa-d-ar),.sa-lk-blot:not(.sa-d-ar),.sa-lk-moss:not(.sa-d-ar),.sa-d-ar-sky,.sa-d-ar-peaks,.sa-d-ar-blots,.sa-d-ar-leaves)";
+    expect(css).toContain(PICS + " [data-look-hero]{display:block!important;width:120px!important;height:90px!important;");
+    expect(css).toContain(PICS + " [data-look-hero]>*{visibility:hidden!important}");
+    expect(css).toContain("html.sa-light:is(.sa-lk-blot:not(.sa-d-ar),.sa-d-ar-blots) [data-look-hero]{background-image:url(\"data:image/svg+xml," + encodeURIComponent(HE.blotHero(false)) + "\")!important}");
+    expect(css).toContain("html:not(.sa-light):is(.sa-wall-peaks.sa-lk-pastel:not(.sa-d-ar),.sa-d-ar-peaks) [data-look-hero]{background-image:url(\"data:image/svg+xml," + encodeURIComponent(HE.peaksHero(true)));
+    expect(css).toContain("html.sa-light:is(.sa-lk-relief:not(.sa-d-ar),.sa-d-ar-key) [data-look-hero]:not([data-look-hero=\"only\"]){display:grid!important;");
     for (const f of [HE.blotHero, HE.mossHero, HE.skyHero, HE.peaksHero]) for (const d of [false, true]) expect(f(d)).toMatch(/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' viewBox='0 0 120 90'>.*<\/svg>$/);
     expect(SH.SHAPE_CSS).toContain(css);
   });

@@ -66,7 +66,8 @@ import { autoCfg, setAutoCfg, writeAutoLast, AUTO_EVENT, autoStatus, slotAt } fr
 import { AppearSheet, SHEET_KEY } from "./appear-sheet";   // v250 (Доп. 576): разделы — в шторке снизу
 import { useDragSort } from "./drag-sort";   // v250: инструменты и блоки главной — пальцем
 import { calmOn } from "../lib/motion.js";
-import { MATERIALS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат
+import { MATERIALS, SOLIDS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат; v258: и пастель
+import { inkLook, inkHex } from "../lib/ink.js";   // v258 (Доп. 584): холодные чернила «Пастели» и «Неба» — и в примерке
 
 export { REOPEN_KEY };   // v244: ключ — в lib/look-apply.js
 // "#RRGGBB" + прозрачность → rgba(): кромки и подложки образца
@@ -85,8 +86,10 @@ const LOOK_TEXT = {
   marble: { name: "Мрамор", sub: "полированный камень с прожилками" },
   wood: { name: "Дерево", sub: "тёплое дерево, как барная стойка" },   // v253: в светлой теме дерево светлое — без «ореха»
   velvet: { name: "Бархат", sub: "мягкий ворс в цвет акцента" },
+  // v258 (Доп. 584): «Пастель» — по картинкам владельца
+  pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },
 };
-const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "paper", "brass", "neon", "line", "now"];
+const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
@@ -287,7 +290,9 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
   const tl = tools || ["sp", "menu", "bar", "cl"];   // v249: капсула — свой список; без него — как было
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
-  const ink = light ? "#2A1F0E" : "#EFE4C8", sub = light ? "#6B5B40" : "#B5A78A";
+  // v258: у черновика «Пастели» и «Неба» подписи холодные (как в приложении — lib/ink.js); общие чернила примерку не трогают
+  const cool = inkLook(look, (paletteOf(pal) || {}).id);
+  const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light) : light ? "#6B5B40" : "#B5A78A";
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
   const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
   const R = (r) => (strict ? Math.min(r, 6) : r), gap = dense ? 5 : 8;
@@ -297,7 +302,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const hl = light ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.18)";
   // стекло «Линзы»: свет слева сверху, ободок и тонкое кольцо; «Классика» — плоский ободок
   const gapC = light ? "#EDE4D0" : bgs.b;   // цвет щели между двумя кольцами бумаги
-  const mat = MATERIALS.includes(look) ? { card: matCard(look, light, acc), disc: matDisc(look, light, acc) } : null;   // v252
+  const mat = MATERIALS.includes(look) || SOLIDS.includes(look) ? { card: matCard(look, light, acc), disc: matDisc(look, light, acc) } : null;   // v252; v258: и пастель
   const glass = (ring = true) => (mat
     ? { background: mat.disc.bg, boxShadow: `inset 0 0 0 1px ${mat.disc.rim}, inset 0 1.5px 0 ${mat.disc.hl}` + (ring ? `, 0 0 0 3px ${mat.disc.ring}` : "") }
     : look === "frost"
@@ -327,7 +332,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const sos = light ? "#A33A2A" : "#E88C8C";
   // v250 (Доп. 576): полоска примерки — когда большую пролистали: приветствие и капсула в одну строку, тем же стилем
   if (strip) return (
-    <div data-fit-strip="" aria-hidden="true" style={{ borderRadius: R(16), overflow: "hidden", padding: "7px 8px 7px 12px", display: "flex", alignItems: "center", gap: 6,
+    <div data-fit-strip="" data-ink-keep="" aria-hidden="true" style={{ borderRadius: R(16), overflow: "hidden", padding: "7px 8px 7px 12px", display: "flex", alignItems: "center", gap: 6,
       filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px", background: fitBg(light, bg, lbg, wall, photo, 0.5),
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.16), 0 8px 22px rgba(60,45,20,0.22)" : "inset 0 0 0 1px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.6)" }}>
       <span style={{ fontFamily: fam, fontSize: 10.5, letterSpacing: 2, color: logo, flexShrink: 0 }}>SA</span>
@@ -340,7 +345,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   return (
     <div data-appear-fit={m("")} data-fit-theme={m(light ? "light" : "dark")} data-fit-text={m(TEXT_LEVELS[level])} data-fit-look={m(look)} data-fit-bg={m(light ? undefined : bg)}
       data-fit-lbg={m(light && lbg !== "cream" ? lbg : undefined)} data-fit-wall={m(wallOn(wall, photo) ? wall : undefined)} data-fit-pending={m(pending ? "1" : undefined)} aria-hidden="true"
-      data-fit-font={m(font)} data-fit-contrast={m(hc)}
+      data-fit-font={m(font)} data-fit-contrast={m(hc)} data-ink-keep=""
       style={{ borderRadius: 18, overflow: "hidden", padding: "10px 12px 12px", textAlign: "left",
         filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px",   // v248: контраст черновика поверх того, что сейчас
         background: fitBg(light, bg, lbg, wall, photo, 0.5),
@@ -1346,6 +1351,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
  */
 export function lookSurface(v, light, acc, ink, sub) {
   if (MATERIALS.includes(v)) { const c = matCard(v, light, acc); return { bg: c.bg, edge: c.edge, shadow: c.shadow, ink: c.ink, sub: c.sub }; }
+  if (SOLIDS.includes(v)) { const c = matCard(v, light, acc); return { bg: c.bg, edge: c.edge, shadow: c.shadow, ink: c.ink, sub: c.sub }; }   // v258: пастель
   const deep = light ? pcss("0 4px 12px rgba(90,65,25,0.14)") : "0 6px 16px rgba(0,0,0,0.38)";
   if (v === "lens") return { bg: `radial-gradient(120% 90% at 20% 0%, ${light ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.1)"}, transparent 60%), ${rgba(acc, light ? 0.12 : 0.1)}`,
     edge: rgba(acc, 0.45), shadow: `inset 0 1.5px 0 ${light ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.14)"}, ${deep}`, ink, sub };
@@ -1363,7 +1369,7 @@ export function lookSurface(v, light, acc, ink, sub) {
 
 // движение карточки: блик (линза, латунь, мрамор), мягкий свет (стекло, бумага, дерево, бархат), мерцание (неон),
 // бегущая по контуру линия (контур); у «Классики» — без движения
-const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", neon: "flicker", line: "trace" };
+const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
 function fxStyle(v, light, acc) {
   const k = FX[v];
   if (k === "sweep") { const a = v === "brass" ? (light ? 0.75 : 0.36) : v === "marble" ? (light ? 0.6 : 0.14) : (light ? 0.7 : 0.18);
@@ -1421,6 +1427,8 @@ function LookGlyph({ kind, gold, light }) {
     boxShadow: `inset 0 0 0 1.5px ${rgba(gold, 0.95)}, inset 0 0 8px ${rgba(gold, 0.35)}, 0 0 10px ${rgba(gold, 0.55)}` }} />;
   if (kind === "line") return <span aria-hidden="true" style={{ ...base, border: "1px solid " + rgba(gold, 0.75) }} />;
   // v252: мрамор, дерево, бархат — кружок из материала (lib/materials.js)
+  if (SOLIDS.includes(kind)) { const d = matDisc(kind, light, gold);   // v258: пастель — кружок с тенью под собой
+    return <span aria-hidden="true" style={{ ...base, background: d.bg, boxShadow: `inset 0 0 0 1px ${d.rim}, inset 0 1.5px 0 ${d.hl}, 0 3px 8px ${light ? "rgba(201,124,108,0.3)" : "rgba(4,9,22,0.5)"}` }} />; }
   if (MATERIALS.includes(kind)) { const d = matDisc(kind, light, gold);
     return <span aria-hidden="true" style={{ ...base, background: d.bg, boxShadow: `inset 0 0 0 1px ${d.rim}, inset 0 1.5px 0 ${d.hl}, 0 2px 5px rgba(0,0,0,${light ? 0.12 : 0.35})` }}>{ring(d.ring)}</span>; }
   return <span aria-hidden="true" style={{ width: s, height: s, borderRadius: "50%", flexShrink: 0, border: "1.5px solid " + rgba(gold, 0.7), boxSizing: "border-box" }} />;

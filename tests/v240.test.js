@@ -112,8 +112,8 @@ describe("v240 · три размера текста (lib/textsize.js)", () => {
 
 describe("v240 · фон тёмной темы (lib/backdrop.js)", () => {
   it("тёплый, графит, чёрный; неизвестное — тёплый; выбор пишется и сообщается", () => {
-    expect(BG.BACKDROPS).toEqual(["warm", "graphite", "black"]);
-    expect(BG.BG_NAMES).toEqual({ warm: "Тёплый", graphite: "Графит", black: "Чёрный" });
+    expect(BG.BACKDROPS).toEqual(["warm", "graphite", "black", "navy"]);   // v258: и синий
+    expect(BG.BG_NAMES).toEqual({ warm: "Тёплый", graphite: "Графит", black: "Чёрный", navy: "Синий" });   // v258
     expect(BG.backdropChoice(getOf({ sa_bg: "graphite" }))).toBe("graphite");
     expect(BG.backdropChoice(getOf({ sa_bg: "pink" }))).toBe("warm");
     BG.setBackdrop("black");
@@ -138,8 +138,8 @@ describe("v240 · фон тёмной темы (lib/backdrop.js)", () => {
     expect(app).toContain('if (!a11y && bgMode !== "warm") {   // v240: фон тёмной темы; v242: и пояснения в уроках');
     expect(app).toContain("t = { ...t, app: { ...t.app, background: sceneOf(bgMode) }, note:");
     const html = rd("index.html");
-    expect(html).toContain('try{var sbg={graphite:"#121215",black:"#000000"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}');
-    expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');
+    expect(html).toContain('try{var sbg={graphite:"#121215",black:"#000000",navy:"#141F36"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}');
+    expect(html).toContain('var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000", navy: "#141F36" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}');   // v258: и синий
   });
 });
 
@@ -191,7 +191,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
       level: 2, bg: "graphite", calm: true, onBg: () => {}, onCalm: () => {}, onBack: () => {} };
     const html = R(h(AppearanceScreen, props));
     const fontSh = R(h(AppearanceScreen, { ...props, initialSheet: "font" }));   // v250 (Доп. 576): фон — в шторке «Шрифт и фон»
-    for (const v of ["warm", "graphite", "black"]) expect(fontSh, v).toContain('data-ql="Фон:' + v + '"');
+    for (const v of ["warm", "graphite", "black", "navy"]) expect(fontSh, v).toContain('data-ql="Фон:' + v + '"');   // v258: и синий
     expect(fontSh).toContain('role="radio" aria-checked="true" data-ql="Фон:graphite" data-lens-btn="tab"');
     expect(html).toContain("С засечками, фон графит");   // строка списка: что стоит
     // v242 (Доп. 568): ползунок — свой, тянется пальцем (SizeSlider): ручка role="slider" на третьей отметке
@@ -202,7 +202,7 @@ describe("v240 · стили и экран «Внешний вид»", () => {
     expect(html).toContain('data-set="calm" role="switch" aria-checked="true" aria-label="Спокойный режим"');
     expect(html).toContain('data-lens-switch="on"');
     expect(html).toMatch(/data-appear-fit="" data-fit-theme="dark" data-fit-text="huge" data-fit-look="lens" data-fit-bg="graphite"/);
-    expect((html.match(/data-style="/g) || []).length).toBe(18);   // v244: «Полночь», «Бистро», «Вывеска»; v248: «Терраса», «Модерн», «Сканди»; v252: «Галерея», «Камин», «Театр»
+    expect((html.match(/data-style="/g) || []).length).toBe(21);   // v244: «Полночь», «Бистро», «Вывеска»; v248: «Терраса», «Модерн», «Сканди»; v252: «Галерея», «Камин», «Театр»; v258: «Пастель», «Ночная пастель», «Небо»
     // светлая тема: фон запоминается до тёмной
     const lt = R(h(AppearanceScreen, { ...props, a11y: true, initialSheet: "font" }));
     expect(lt).toContain("Фон виден в тёмной теме.");

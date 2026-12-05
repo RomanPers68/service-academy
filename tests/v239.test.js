@@ -109,7 +109,7 @@ describe("v239 · готовые стили и черновик (lib/appearance.
     for (const s of A.STYLES) {
       expect(["dark", "light"]).toContain(s.theme);
       if (s.text != null) expect(["normal", "big", "huge"]).toContain(s.text);   // v248: размер текста — только у стилей про чтение
-      expect(["lens", "now", "frost", "paper", "neon", "line", "marble", "wood", "velvet"]).toContain(s.look);   // v244: «Полночь», «Бистро», «Вывеска» — виды v243; v248: «Модерн» — «Контур»
+      expect(["lens", "now", "frost", "paper", "neon", "line", "marble", "wood", "velvet", "pastel"]).toContain(s.look);   // v258: и «Пастель»   // v244: «Полночь», «Бистро», «Вывеска» — виды v243; v248: «Модерн» — «Контур»
       expect(P.paletteOf(s.palette), s.id).toBeTruthy();
     }
     expect(A.DEFAULTS).toMatchObject({ theme: "dark", text: "normal", palette: "gold", look: "lens" });
@@ -205,8 +205,8 @@ describe("v239 · экран «Внешний вид» (ui/appearance.jsx)", () 
     expect((look.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v243: «Углы», «Плотность»
     expect((font.match(/data-lens-seg=""/g) || []).length).toBe(4);   // v248: «Шрифт», «Контраст»
     expect((look.match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length);   // v243: видов семь; v252: виды — живые карточки (data-mat-tile)
-    expect((look.match(/data-mat-tile=""/g) || []).length).toBe(10);
-    expect((R(h(AppearanceScreen, { ...all, initialSheet: "color" })).match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 7);
+    expect((look.match(/data-mat-tile=""/g) || []).length).toBe(11);   // v258: и «Пастель»
+    expect((R(h(AppearanceScreen, { ...all, initialSheet: "color" })).match(/data-appear-tile=""/g) || []).length).toBe(A.STYLES.length + 8);   // v258: цветов семь (и «Небо») + свой
     expect(html).toContain('aria-checked="true" data-ql="Тема:dark" data-lens-btn="tab"');
     expect(html).toContain('aria-checked="true" data-ql="Размер текста:normal" data-lens-btn="tab"');
     expect(html).not.toMatch(/aria-checked="false" data-ql="[^"]*" data-lens-btn/);

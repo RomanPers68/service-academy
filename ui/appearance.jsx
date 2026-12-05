@@ -54,7 +54,8 @@ import { GOLD, GOLD_INK, labelStyle, toolColor } from "./tokens";   // v249: и 
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH, bsurf } from "../lib/backdrop.js";
-import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, wallLive, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { liveHtml } from "../lib/live-wall.js";   // v254 (Доп. 580): живые картинки — плитки тоже движутся
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { FONTS, FONT_NAMES, fontNow, setFont, FONT_EVENT, familyOf, ensurePreviewFaces } from "../lib/typeface.js";   // v248 (Доп. 574): шрифт
 import { CONTRASTS, CONTRAST_NAMES, contrastNow, setContrast, CONTRAST_EVENT, hcFilter } from "../lib/contrast.js";   // v248: контраст
@@ -874,17 +875,18 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             <div key={v} data-wall-opt={v} data-on={on ? "1" : undefined} role="radio" aria-checked={on} aria-label={WALL_NAMES[v] + (empty ? ", выбрать фото" : "")} data-appear-tile=""
               tabIndex={0} onClick={choose} onKeyDown={onActivate(choose).onKeyDown}
               style={{ ...optBase, alignItems: "stretch", gap: 6, padding: 6, ...tile(on, gold) }}>
-              <span aria-hidden="true" data-wall-thumb={v} style={{ display: "flex", alignItems: "center", justifyContent: "center", height: 54, borderRadius: 10, overflow: "hidden",
+              <span aria-hidden="true" data-wall-thumb={v} style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: 54, borderRadius: 10, overflow: "hidden",
                 background: empty ? (light ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.04)") : fitBg(light, bg, lbg, v, wallPhoto, 0.3),
                 boxShadow: empty ? "inset 0 0 0 1.5px " + rgba(gold, 0.45) : light ? "inset 0 0 0 1px rgba(60,45,20,0.14)" : "inset 0 0 0 1px rgba(255,255,255,0.08)",
                 ...(empty ? { border: "1px dashed " + rgba(gold, 0.5), boxShadow: "none" } : null) }}>
                 {empty ? ic(<><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><circle cx="9" cy="10.5" r="1.8" /><path d="M20.5 15.5l-4.5-4.5-7.5 7.5" /></>, gold, 20) : null}
+                {wallLive(v) && !calmNow ? <span className="sa-live" data-wall-live="" dangerouslySetInnerHTML={{ __html: liveHtml(v, light, 0.3) }} /> : null}
               </span>
               <span style={{ fontSize: tsize(12.5, 13.5), lineHeight: 1.2, color: on ? T.modTitle.color : T.modSub.color, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{WALL_NAMES[v]}</span>
             </div>);
         })}
       </div>
-      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + "." : "Без картинки: только фон темы."}</div>
+      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + (wallLive(wall) ? (calmNow ? ". В спокойном режиме стоит на месте." : ", медленно движется.") : ".") : "Без картинки: только фон темы."}</div>
       {hasPhoto || (wall === "own" && !hasPhoto) ? (
         <div data-wall-own="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
           <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-pick="" onClick={() => { vibrate("light"); openPicker(); }}

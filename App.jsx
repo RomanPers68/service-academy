@@ -1,6 +1,7 @@
 import { bigText, setTextSize, TEXT_EVENT, applyTextClass, tsize, textLevel } from "./lib/textsize.js";   // v237 (Доп. 563): размер текста — отдельно от темы (lib/textsize.js)
 import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDROP_CSS, surf, lightBackdrop, setLightBackdrop, lightSolidOf, lightSceneOf, sceneNow, LBACKDROP_CSS, bsurf, setSurfDark, watchBsurfCss, bsurfCssScan, setSurfSkin, bglass, SKIN_GLASS, bglassLight, SKIN_GLASS_LIGHT } from "./lib/backdrop.js";
 import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { mountLive, armLiveRest, ensureLiveCss } from "./lib/live-wall.js";   // v254 (Доп. 580): живые картинки
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
@@ -485,6 +486,7 @@ try { if (!document.getElementById("sa-calm-css")) { const st = document.createE
 // v242 (Доп. 568): графит и чёрный — и у слоёв на переменных CSS (чат, «Живой диалог», столы, их шторки); класс на
 // <html> ставится сразу, до первого кадра, и дальше — вместе с фоном сцены
 try { if (!document.getElementById("sa-bg-css")) { const st = document.createElement("style"); st.id = "sa-bg-css"; st.textContent = BACKDROP_CSS + "\n" + LBACKDROP_CSS + "\n" + WALL_CSS; document.head.appendChild(st); } } catch (e) {}   // v246: и светлые фоны
+try { ensureLiveCss(); } catch (e) {}   // v254 (Доп. 580): CSS движения живых картинок (сцена и плитки в «Картинке»)
 try { applyBgClass(localStorage.getItem("sa_a11y") !== "1", backdrop(), lightBackdrop()); } catch (e) {}   // v246: и фон светлой темы
 // v250 (Доп. 576): плотные тёплые фоны в правилах CSS — двойники под графит и чёрный (lib/backdrop.js); новые листы — по мере появления
 try { if (typeof window !== "undefined") { if (document.readyState === "complete") watchBsurfCss(); else window.addEventListener("load", () => { try { watchBsurfCss(); } catch (e) {} }); } } catch (e) {}
@@ -744,6 +746,7 @@ function ServiceAcademy() {
   // v69 (Доп. 382): на телефоне — полноэкранный режим Telegram: шапки Telegram нет, сверху только его кнопки
   // «Закрыть», «Свернуть» и «…»; смахнуть вниз нельзя. Отступ под кнопки (--sa-st) — по событиям Telegram
   React.useEffect(() => startTgScreen(window.Telegram && window.Telegram.WebApp), []);
+  React.useEffect(() => { armLiveRest(window); }, []);   // v254: живая картинка замирает через 90 с без касаний (батарея)
 
   // Инициализация Telegram WebApp: убираем серые рамки, красим шапку и фон под тему
   React.useEffect(() => {
@@ -768,10 +771,15 @@ function ServiceAcademy() {
           sc.style.cssText = "position:fixed;inset:0;z-index:-1;pointer-events:none;";
           document.body.prepend(sc);
         }
-        sc.style.background = scene;
-        // v251: чат и «Живой диалог» — на той же картинке (lib/wallpaper.js WALL_CSS)
-        const rs = document.documentElement.style;
-        if (wallVisible && scene) rs.setProperty("--sa-scene", scene); else rs.removeProperty("--sa-scene");
+        // v254: рисунки картинок — десятки килобайт строки фона: кладём, только если сцена поменялась (не на каждую отрисовку)
+        if (sc.__saScene !== scene) {
+          sc.__saScene = scene;
+          sc.style.background = scene;
+          // v251: чат и «Живой диалог» — на той же картинке (lib/wallpaper.js WALL_CSS)
+          const rs = document.documentElement.style;
+          if (wallVisible && scene) rs.setProperty("--sa-scene", scene); else rs.removeProperty("--sa-scene");
+        }
+        mountLive(sc, wallVisible ? wallSt.v : "none", a11y);   // v254: движение живой картинки — поверх неё, в той же сцене
       } catch (e) {}
       document.documentElement.style.background = bg;
       // v246: с картинкой под стеклом у body фона нет — иначе он закрывает сцену (у неё z-index −1, а фон body рисуется

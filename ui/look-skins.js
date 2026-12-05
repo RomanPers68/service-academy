@@ -11,7 +11,7 @@
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
 import { pcss, pcolor } from "../lib/palette.js";
-import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф
+import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief, BLOT, blot } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф, клякса
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -128,6 +128,7 @@ const MAT_EXTRA = {
   velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"], float: null },
   pastel: { solid: ["#28406A", "#FFFFFF"], light: ["transparent", "transparent"], shadow: PASTEL.shadow, float: ["#24395F", "#FFFFFF"] },   // v258
   relief: { solid: RELIEF.card, light: ["transparent", "transparent"], shadow: RELIEF.drop, float: ["#2A2C32", "#F1ECE4"] },   // v259
+  blot: { solid: BLOT.card, light: ["transparent", "transparent"], shadow: ["none", "none"], float: ["#1F1C33", "#FFFFFF"] },   // v259
 };
 // v253 (Доп. 579): соседние карточки начинают плитку фактуры с разных мест (lib/materials.js, var(--mo)): в ряду плиток
 // «Моей статистики» v252 показывал шесть одинаковых кусков мрамора. Правило на всех элементах (карточки бывают разметкой
@@ -263,6 +264,47 @@ export function reliefCss() {
 }
 export const RELIEF_CSS = "/* ── relief ── */\n" + materialCss("relief") + "\n" + reliefCss();
 
+// ── v259: «Клякса» сверх материала: обводки вместо теней, выбранное залито, главная и «Начать» — персиковые; на картинке
+// «Кляксы» (полоса чернил сверху) — «SA» светлое (ночью тёмное), линия под строкой кнопок не нужна.
+export function blotCss() {
+  const X = PASTEL_X, out = [], B = blot();
+  for (const i of [0, 1]) {
+    const h = i ? "html.sa-light.sa-lk-blot" : "html.sa-lk-blot", ring = B.ring[i], line = B.line[i], card = B.card[i], disc = B.disc[i], fill = B.fill[i], fink = B.fillInk[i];
+    out.push(
+      [h + ' [data-lens="disc"]', h + ' [data-lens="back"]', h + ' [data-lens="person"]', h + ' [data-lens="mic"]', h + ' [data-lens="avatar"]', h + " .tbp-view", h + " .tg-more"]
+        .map((x) => x + X).join(",") + "{box-shadow:" + ring + "!important}",
+      h + ' [data-lens]:not([data-lens="glyph"]):not([data-lens="sos"])' + X + "::after," + h + ' [data-lens-btn="main"]' + X + "::after," + h + " .sa-look-lens [data-tool-disc]" + X + "::after{border-color:transparent!important}",
+      h + ' [data-lens-btn="soft"]' + X + "{box-shadow:" + ring + "!important}",
+      h + ' [data-lens-btn="soft"][data-lens-hi]' + X + "{background:" + fill + "!important;color:" + fink + "!important;box-shadow:none!important}",
+      h + " .sa-look-lens [data-tool-disc]" + X + "::before{background:" + disc + "!important;box-shadow:" + ring + "!important}",
+      h + " .sa-look-lens [data-orb-glass]" + X + "{background:" + disc + "!important;box-shadow:" + ring + "!important}",
+      h + " .sa-look-lens [data-sos-disc]" + X + "{background:" + disc + "!important;box-shadow:inset 0 0 0 2px rgba(var(--lk-sos),0.9)!important}",
+      h + " .sa-look-lens [data-track-chip]:not(#sa-v146)" + X + " [data-orb-glass]{background:" + disc + "!important;box-shadow:" + ring + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-sel]:not(#sa-v146)" + X + " [data-orb-glass]{box-shadow:" + ring + ",0 0 0 3px " + B.peach + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-locked]>span" + X + "{opacity:1!important}",
+      h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + disc + "!important;box-shadow:" + ring + "!important}",
+      h + " " + PASTEL_EDGE + X + "{background:" + card + "!important;border-color:transparent!important;box-shadow:" + B.shadow[i] + "!important}",
+      h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.5}",
+      h + ' [data-lens-btn="main"]' + X + "{box-shadow:inset 0 0 0 2px " + BLOT.line[1] + "!important}",
+      h + " [data-now-card]>div:first-of-type" + X + "{box-shadow:inset 0 0 0 2px " + line + "!important}",
+      h + " [data-now-card]>[data-now-shadow]" + X + "{box-shadow:none!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + B.btn[i] + "!important;box-shadow:inset 0 0 0 2px " + BLOT.line[1] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + B.btnInk[i] + "!important}",
+      h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "," + h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-call" + X + "{background:" + card + "!important;box-shadow:" + B.shadow[i] + "!important}",
+      h + " .sa-lensbar" + X + "{background:" + card + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:0 0 0 2px " + line + "!important}",
+      h + " [data-chat-disc]" + X + "{background:" + B.peach + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 0 0 2px " + BLOT.line[1] + "!important}",
+      h + " [data-chat-disc]" + X + " svg{stroke:" + BLOT.line[1] + "!important}",
+    );
+  }
+  // картинка «Кляксы»: строка кнопок на полосе — светлое «SA» в светлой теме, тёмное в тёмной
+  out.push("html.sa-wall-blots [data-sa-topbar]{border-bottom-color:transparent!important}",
+    "html.sa-light.sa-wall-blots [data-sa-topbar]>span:first-child{color:#FFFFFF!important}",
+    "html.sa-wall-blots:not(.sa-light) [data-sa-topbar]>span:first-child{color:#19162B!important}");
+  return out.join("\n");
+}
+export const BLOT_CSS = "/* ── blot ── */\n" + materialCss("blot") + "\n" + blotCss();
+
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {
   const out = { ...t };
@@ -281,6 +323,7 @@ export function ensureSkinsCss() {
     const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS + "\n" + MATERIALS_CSS;
     st.textContent += "\n" + PASTEL_CSS;   // v258 (Доп. 584): «Пастель» — материал и своё сверху
     st.textContent += "\n" + RELIEF_CSS;   // v259: «Рельеф»
+    st.textContent += "\n" + BLOT_CSS;   // v259: «Клякса»
     document.head.appendChild(st);
   } catch (e) {}
 }

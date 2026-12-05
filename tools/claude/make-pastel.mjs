@@ -10,17 +10,21 @@ import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { lightSky, lightGround, darkSky, darkGround } from "./pastel-art.mjs";
 import { peaksLightSky, peaksLightGround, peaksDarkSky, peaksDarkGround } from "./peaks-art.mjs";   // v259: «Горы»
+import { blotsLightSky, blotsLightGround, blotsDarkSky, blotsDarkGround } from "./blot-art.mjs";   // v259: «Кляксы»
 const require = createRequire(import.meta.url);
 const { chromium } = require("/home/claude/.npm-global/lib/node_modules/playwright");
 
 const ROOT = resolve(process.argv[2] || ".");
-const SET = process.argv[3] || "pastel";   // v259: pastel | peaks
+const SET = process.argv[3] || "pastel";   // v259: pastel | peaks | blots
 const OUT = join(ROOT, "public/assets/pastel");
 export const PASTEL_FILES = { light: { sky: "pastel-light-sky-1.webp", ground: "pastel-light-ground-1.webp" }, dark: { sky: "pastel-dark-sky-1.webp", ground: "pastel-dark-ground-1.webp" } };
 export const PEAKS_FILES = { light: { sky: "peaks-light-sky-1.webp", ground: "peaks-light-ground-1.webp" }, dark: { sky: "peaks-dark-sky-1.webp", ground: "peaks-dark-ground-1.webp" } };
-const FILES = SET === "peaks" ? PEAKS_FILES : PASTEL_FILES;
+export const BLOTS_FILES = { light: { sky: "blots-light-sky-1.webp", ground: "blots-light-ground-1.webp" }, dark: { sky: "blots-dark-sky-1.webp", ground: "blots-dark-ground-1.webp" } };
+const FILES = SET === "peaks" ? PEAKS_FILES : SET === "blots" ? BLOTS_FILES : PASTEL_FILES;
 const JOBS = SET === "peaks"
   ? [["light", "sky", peaksLightSky], ["light", "ground", peaksLightGround], ["dark", "sky", peaksDarkSky], ["dark", "ground", peaksDarkGround]]
+  : SET === "blots"
+  ? [["light", "sky", blotsLightSky], ["light", "ground", blotsLightGround], ["dark", "sky", blotsDarkSky], ["dark", "ground", blotsDarkGround]]
   : [["light", "sky", lightSky], ["light", "ground", lightGround], ["dark", "sky", darkSky], ["dark", "ground", darkGround]];
 const SCALE = 3;
 

@@ -89,8 +89,9 @@ const LOOK_TEXT = {
   // v258 (Доп. 584): «Пастель» — по картинкам владельца
   pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },
   relief: { name: "Рельеф", sub: "выпуклое из фона, мягкие тени" },   // v259
+  blot: { name: "Клякса", sub: "чернила, обводки, персик" },   // v259
 };
-const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "paper", "brass", "neon", "line", "now"];
+const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "blot", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
@@ -293,7 +294,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   // v258: у черновика «Пастели» и «Неба» подписи холодные (как в приложении — lib/ink.js); общие чернила примерку не трогают
   const cool = inkLook(look, (paletteOf(pal) || {}).id);
-  const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light) : light ? "#6B5B40" : "#B5A78A";
+  const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light, cool) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light, cool) : light ? "#6B5B40" : "#B5A78A";   // v259: и тон «Кляксы»
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
   const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
   const R = (r) => (strict ? Math.min(r, 6) : r), gap = dense ? 5 : 8;
@@ -1370,7 +1371,7 @@ export function lookSurface(v, light, acc, ink, sub) {
 
 // движение карточки: блик (линза, латунь, мрамор), мягкий свет (стекло, бумага, дерево, бархат), мерцание (неон),
 // бегущая по контуру линия (контур); у «Классики» — без движения
-const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", relief: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
+const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", relief: "drift", blot: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
 function fxStyle(v, light, acc) {
   const k = FX[v];
   if (k === "sweep") { const a = v === "brass" ? (light ? 0.75 : 0.36) : v === "marble" ? (light ? 0.6 : 0.14) : (light ? 0.7 : 0.18);

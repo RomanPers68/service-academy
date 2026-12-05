@@ -760,7 +760,7 @@ function ServiceAcademy() {
       applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
       try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
       try { document.documentElement.classList.toggle(PIC_CLASS, wallVisible && wallPic(wallSt.v)); } catch (e) {}   // v257: посчитанная — чат матовый
-      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); document.documentElement.classList.toggle("sa-wall-peaks", wallVisible && wallSt.v === "peaks"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет; v259: и «Горы»
+      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); document.documentElement.classList.toggle("sa-wall-peaks", wallVisible && wallSt.v === "peaks"); document.documentElement.classList.toggle("sa-wall-blots", wallVisible && wallSt.v === "blots"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет; v259: и «Горы»
       const tg = window.Telegram?.WebApp;
       // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
       const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));
@@ -1676,7 +1676,7 @@ function ServiceAcademy() {
   }, [look]);
   // v258 (Доп. 584): «Пастель» и цвет «Небо» — текст и значки холодными чернилами (lib/ink.js): синие в светлой теме,
   // голубовато-белые в тёмной; иначе — как было (цвет меняется только перезапуском, поэтому следим за видом и темой)
-  React.useLayoutEffect(() => { if (inkLook(look, paletteNow().id)) startInk(!a11y); else stopInk(); }, [look, a11y]);
+  React.useLayoutEffect(() => { const tone = inkLook(look, paletteNow().id); if (tone && !(tone === "blot" && !a11y)) startInk(!a11y, tone); else stopInk(); }, [look, a11y]);   // v259: у «Кляксы» — чернильные, только в светлой
   useEffect(() => { try { window.__saInkStats = inkStats; } catch (e) {} }, []);   // v258: для проверок скорости
   // v243: углы и плотность — классы на <html>; плотность ещё и в стилях экранов (T, ниже)
   const [shape, setShape] = useState(() => ({ c: corners(), d: density() }));

@@ -23,7 +23,7 @@ export const BROWN_NOTE = "#4A3010";
 export const MUTED = "#948872";
 export const MUTED_2 = "#918879";
 export const MUTED_3 = "#A29679";   // контраст 4,5 на карточках (правка 170; было #686050 — 2,5)
-export const CLAY = pcolor("#B09060");
+export const CLAY = pcolor("#8C6E3E");   // v263 (Доп. 589): стрелки «›» в светлой теме темнее — было #B09060, 2,4–3:1
 export const BG_DARK = "#14110A";
 export const PANEL = "#141210";
 export const PANEL_2 = "#1A1612";
@@ -55,7 +55,8 @@ export const goldText = (light) => light ? pcolor("#7A5A1E") : GOLD;
 // курсивом и обычными буквами — как подписи в меню ресторана. Моноширинный остаётся цифрам: время, счёт, граммы, коды.
 // Размер — на 2,5 px крупнее прежнего капса (10,5 → 13): строчные курсивом мельче прописных.
 export const LABEL_FONT = "Georgia, 'PT Serif', serif";
+// v263 (Доп. 589): метка --sa-lbl — по ней вид меняет подписи («Рельеф» — прямые, «Клякса» — от руки, ui/look-shape.js)
 export const labelStyle = (size = 13, more = null) => ({ fontFamily: LABEL_FONT, fontStyle: "italic", fontWeight: "normal",
-  fontSize: size, letterSpacing: 0.1, textTransform: "none", ...more });
+  fontSize: size, letterSpacing: 0.1, textTransform: "none", "--sa-lbl": "1", ...more });
 // то же для CSS-строк (стили в шаблонах `...`)
 export const LABEL_CSS = "font-family:Georgia,'PT Serif',serif;font-style:italic;font-weight:normal;letter-spacing:.1px;text-transform:none";

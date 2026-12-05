@@ -128,7 +128,7 @@ describe("v41: «Шаг дня» — строкой в карточке трек
     expect(html).toContain('aria-label="Шаг дня: Освежи тему «Психология первого дня». 3 ситуации · 1 мин — тема снова свежая"');
     expect(html.replace(/<[^>]+>/g, "")).toBe("Шаг дняОсвежи тему «Психология первого дня»");
     // «чуть-чуть компактнее»: значок — в строке надписи, дело — во всю ширину (короткое — в одну строку)
-    expect(html).toMatch(/font-style:italic;[^"]*text-transform:none;line-height:1\.3;color:#D9B87C;display:flex;align-items:center;gap:7px"><svg[^>]*>.*?<\/svg>Шаг дня</);   // v73: курсивом, не капсом
+    expect(html).toMatch(/font-style:italic;[^"]*text-transform:none;--sa-lbl:1;line-height:1\.3;color:#D9B87C;display:flex;align-items:center;gap:7px"><svg[^>]*>.*?<\/svg>Шаг дня</);   // v73: курсивом, не капсом; v263: метка подписи --sa-lbl
     expect(html).toMatch(/font-size:14px;line-height:1\.25;color:#EFE4C8;margin-top:2px">Освежи тему «Психология первого дня»</);
     expect(html).toContain('data-ms-line-go=""');
     expect(html).toContain('d="M9 5l7 7-7 7"');

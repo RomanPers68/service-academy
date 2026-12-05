@@ -28,7 +28,7 @@ export function EmptyState({ a11y, icon, title, hint, action, onAction }) {
       border:`1px dashed ${a11y ? pcolor("rgba(150,112,40,0.38)") : pcolor("rgba(145,108,40,0.38)")}`,
       boxShadow: a11y ? "inset 0 0 18px rgba(255,255,255,0.45)" : "inset 0 0 18px rgba(255,248,230,0.03)" }}>
       {icon ? (
-        <div style={{ width:38, height:38, borderRadius:"50%", margin:"0 auto 10px",
+        <div data-look-hero="" style={{ width:38, height:38, borderRadius:"50%", margin:"0 auto 10px",   // v263: в новых видах — их рисунок (ui/look-hero.js)
           display:"grid", placeItems:"center",
           border:`1px solid ${a11y ? pcolor("rgba(150,112,40,0.3)") : pcolor("rgba(200,169,110,0.32)")}` }}>{icon}</div>
       ) : null}

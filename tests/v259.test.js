@@ -170,15 +170,16 @@ describe("v259 · готовые стили (lib/appearance.js)", () => {
     expect(A.STYLES.length % 3).toBe(0);
     expect(new Set(A.STYLES.map((s) => s.id)).size).toBe(30);
     expect(A.STYLES.slice(21)).toEqual([
-      { id: "dawn", name: "Рассвет", theme: "light", palette: "coral", look: "pastel", lbg: "white", wall: "peaks" },
-      { id: "dusk", name: "Сумерки", theme: "dark", palette: "coral", look: "pastel", bg: "navy", wall: "peaks" },
-      { id: "relief", name: "Рельеф", theme: "light", palette: "teal", look: "relief", lbg: "linen" },
-      { id: "reliefnight", name: "Ночной рельеф", theme: "dark", palette: "teal", look: "relief", bg: "graphite" },
-      { id: "blot", name: "Клякса", theme: "light", palette: "copper", look: "blot", lbg: "white", wall: "blots" },
-      { id: "blotnight", name: "Ночная клякса", theme: "dark", palette: "copper", look: "blot", bg: "black", wall: "blots" },
-      { id: "moss", name: "Мох", theme: "light", palette: "forest", look: "moss", lbg: "white", wall: "leaves" },
-      { id: "mossnight", name: "Ночной мох", theme: "dark", palette: "forest", look: "moss", bg: "forest", wall: "leaves" },
-      { id: "terracotta", name: "Терракота", theme: "light", palette: "copper", look: "moss", lbg: "linen" },
+      // v263 (Доп. 589): и шрифт — у каждого вида свой характер
+      { id: "dawn", name: "Рассвет", theme: "light", palette: "coral", look: "pastel", lbg: "white", wall: "peaks", font: "serif" },
+      { id: "dusk", name: "Сумерки", theme: "dark", palette: "coral", look: "pastel", bg: "navy", wall: "peaks", font: "serif" },
+      { id: "relief", name: "Рельеф", theme: "light", palette: "teal", look: "relief", lbg: "linen", font: "sans" },
+      { id: "reliefnight", name: "Ночной рельеф", theme: "dark", palette: "teal", look: "relief", bg: "graphite", font: "sans" },
+      { id: "blot", name: "Клякса", theme: "light", palette: "copper", look: "blot", lbg: "white", wall: "blots", font: "sans" },
+      { id: "blotnight", name: "Ночная клякса", theme: "dark", palette: "copper", look: "blot", bg: "black", wall: "blots", font: "sans" },
+      { id: "moss", name: "Мох", theme: "light", palette: "forest", look: "moss", lbg: "white", wall: "leaves", font: "serif" },
+      { id: "mossnight", name: "Ночной мох", theme: "dark", palette: "forest", look: "moss", bg: "forest", wall: "leaves", font: "serif" },
+      { id: "terracotta", name: "Терракота", theme: "light", palette: "copper", look: "moss", lbg: "linen", font: "serif" },
     ]);
     for (const k of ["relief", "blot", "moss"]) expect(A.LOOK_WORD[k], k).toBeTruthy();
     for (const k of ["peaks", "blots", "leaves"]) expect(A.WALL_WORD[k], k).toBeTruthy();

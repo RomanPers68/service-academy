@@ -36,7 +36,7 @@ export const S = {
   roleLabel: { fontSize:18, fontWeight:"bold", marginBottom:1 },
   roleSublabel: { color:"#B8B0A0", fontSize:13, marginBottom:2 },
   roleDesc: { color:"#A2907A", fontSize:13, lineHeight:1.45 },
-  roleArrow: { color:"#3C3428", fontSize:20 },
+  roleArrow: { color:"#7A6B55", fontSize:20 },   // v263 (Доп. 589): стрелки видны и в тёмной (было #3C3428 — 1,1–1,5:1)
   roleQuote: { margin:"2px 14px 14px", padding:"10px 14px", borderLeft:pcss("2px solid #D4A85A44"), color:MUTED, fontSize:12, fontStyle:"italic", lineHeight:1.7 },
 
   homeHead: { padding:"36px 18px 12px", background:"transparent" },
@@ -64,7 +64,7 @@ export const S = {
   modTitle: { color:CREAM, fontSize:15, fontWeight:"bold", marginBottom:1, fontFamily:ACCENT_SERIF },
   modSub: { color:MUTED_3, fontSize:12 },
   modRight: { display:"flex", flexDirection:"column", alignItems:"center", gap:2 },
-  modArrow: { color:"#3E3428", fontSize:16 },
+  modArrow: { color:"#7A6B55", fontSize:16 },   // v263: было #3E3428
 
   modHead: { padding:"44px 18px 20px", backdropFilter:"blur(10px)", WebkitBackdropFilter:"blur(10px)" },
   backBtn: { background:"none", border:"none", color:"rgba(255,255,255,0.4)", fontSize:14, cursor:"pointer", padding:0, marginBottom:18, display:"flex", alignItems:"center", gap:8 },
@@ -73,7 +73,7 @@ export const S = {
   lessNum: { width:28, height:28, borderRadius:8, display:"flex", alignItems:"center", justifyContent:"center", fontSize:12, fontWeight:"bold", flexShrink:0 },
   lessInfo: { flex:1 },
   lessTitle: { color:CREAM, fontSize:14, marginBottom:2, fontWeight:"600" },
-  lessArrow: { color:"#3E3428", fontSize:16 },
+  lessArrow: { color:"#7A6B55", fontSize:16 },   // v263: было #3E3428
 
   // v55 (Доп. 368): сверху 14 px вместо 44 — над заголовком экрана была пустая полоса под верхней строкой «✦ SA»
   lessHead: { display:"flex", alignItems:"center", gap:10, padding:"14px 18px 14px", background:"transparent", borderBottom:"1px solid rgba(255,255,255,0.10)" },

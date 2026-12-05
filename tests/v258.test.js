@@ -177,11 +177,11 @@ describe("v258 · готовые стили (lib/appearance.js)", () => {
   it("«Пастель», «Ночная пастель», «Небо» — в конце; ряды ровные (3 × 7)", () => {
     expect(A.STYLES).toHaveLength(30);   // v259: 3 × 10
     expect(A.STYLES.slice(18, 21)).toEqual([   // v259: за ними — ещё девять
-      { id: "pastel", name: "Пастель", theme: "light", palette: "sky", look: "pastel", lbg: "white", wall: "pastel" },
-      { id: "pastelnight", name: "Ночная пастель", theme: "dark", palette: "sky", look: "pastel", bg: "navy", wall: "pastel" },
+      { id: "pastel", name: "Пастель", theme: "light", palette: "sky", look: "pastel", lbg: "white", wall: "pastel", font: "sans" },   // v263: и шрифт
+      { id: "pastelnight", name: "Ночная пастель", theme: "dark", palette: "sky", look: "pastel", bg: "navy", wall: "pastel", font: "sans" },
       { id: "sky", name: "Небо", theme: "dark", palette: "sky", look: "lens", bg: "navy" }]);
     const cur = { ...A.DEFAULTS };
-    expect(A.describeDraft(cur, A.STYLES.find((s) => s.id === "pastelnight"))).toBe("цвет «Небо», вид «Пастель», фон синий, картинка «Пастель»");
+    expect(A.describeDraft(cur, A.STYLES.find((s) => s.id === "pastelnight"))).toBe("цвет «Небо», вид «Пастель», фон синий, картинка «Пастель», шрифт без засечек");   // v263: и шрифт
     expect(A.needsRestart(cur, A.STYLES.find((s) => s.id === "pastel"))).toBe(true);   // цвет — перезапуск, как у всех
   });
 });

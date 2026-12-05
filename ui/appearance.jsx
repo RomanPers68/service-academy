@@ -67,6 +67,7 @@ import { AppearSheet, SHEET_KEY } from "./appear-sheet";   // v250 (Доп. 576)
 import { useDragSort } from "./drag-sort";   // v250: инструменты и блоки главной — пальцем
 import { calmOn } from "../lib/motion.js";
 import { MATERIALS, SOLIDS, matCard, matDisc } from "../lib/materials.js";   // v252 (Доп. 578): мрамор, дерево, бархат; v258: и пастель
+import { fitRadius, fitDisc, fitCardExtra } from "./look-shape.js";   // v263 (Доп. 589): у видов своя форма — и в примерке
 import { inkLook, inkHex } from "../lib/ink.js";   // v258 (Доп. 584): холодные чернила «Пастели» и «Неба» — и в примерке
 import { lookDefault, defView, pinSnap, writeDefault, writeApplied, DEF_EVENT } from "../lib/look-default.js";   // v259: стиль для всех
 import { rpc as sbRpc, saToken, rpcMissing } from "../lib/supabase.js";
@@ -300,7 +301,8 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
   const ink = cool ? inkHex(light ? "#2A1F0E" : "#EFE4C8", !light, cool) : light ? "#2A1F0E" : "#EFE4C8", sub = cool ? inkHex(light ? "#6B5B40" : "#B5A78A", !light, cool) : light ? "#6B5B40" : "#B5A78A";   // v259: и тон «Кляксы»
   const lens = lensOn(look);   // v243: и виды поверх «Линзы»
   const strict = !!shape && shape.c === "strict", dense = !!shape && shape.d === "dense";   // v243: углы и плотность
-  const R = (r) => (strict ? Math.min(r, 6) : r), gap = dense ? 5 : 8;
+  const R = (r) => (strict ? Math.min(r, 6) : fitRadius(look, r)), gap = dense ? 5 : 8;   // v263: углы — в форме вида
+  const discR = strict ? "50%" : fitDisc(look);
   const big = level >= 1;
   const f = (a, b) => (level === 0 ? a : level === 1 ? b : hugeOf(a, b));
   const bgs = BG_SWATCH[bg] || BG_SWATCH.warm;
@@ -325,7 +327,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.5)}, inset 0 1.5px 0 ${hl}` + (ring ? `, 0 0 0 3px ${rgba(acc, 0.15)}` : "") }
     : { background: "transparent", boxShadow: `inset 0 0 0 1.5px ${rgba(acc, 0.62)}` });
   // карточка «Следующий шаг» в примерке — по виду
-  const cardLook = mat ? { background: mat.card.bg, boxShadow: (mat.card.edge === "transparent" ? "" : `inset 0 0 0 1px ${mat.card.edge}, `) + mat.card.shadow }
+  const cardLook = mat ? { background: mat.card.bg, boxShadow: (mat.card.edge === "transparent" ? "" : `inset 0 0 0 1px ${mat.card.edge}, `) + mat.card.shadow + fitCardExtra(look, light) }
     : look === "frost" ? { background: light ? "rgba(255,255,255,0.55)" : "rgba(255,250,240,0.06)", boxShadow: `inset 0 0 0 1px ${light ? rgba(rim, 0.2) : "rgba(255,250,240,0.14)"}, 0 4px 12px rgba(0,0,0,${light ? 0.08 : 0.3})` }
     : look === "paper" ? { background: light ? "#FBF6EA" : rgba(acc, 0.05), boxShadow: `inset 0 0 0 1px ${rgba(rim, 0.4)}, inset 0 0 0 4px ${light ? "#FBF6EA" : bgs.a}, inset 0 0 0 5px ${rgba(rim, 0.28)}` }
     : look === "brass" ? { background: rgba(acc, 0.08), boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.5)}, inset 0 1.5px 0 rgba(255,244,214,0.4), 0 3px 10px rgba(0,0,0,${light ? 0.1 : 0.35})` }
@@ -333,7 +335,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
     : look === "line" ? { background: "transparent", boxShadow: `inset 0 0 0 1px ${rgba(acc, 0.38)}` }
     : null;
   const disc = (size, icon, extra = null) => (
-    <span style={{ width: size, height: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
+    <span style={{ width: size, height: size, borderRadius: discR, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, ...glass(), ...extra }}>{icon}</span>);
   const sos = light ? "#A33A2A" : "#E88C8C";
   // v250 (Доп. 576): полоска примерки — когда большую пролистали: приветствие и капсула в одну строку, тем же стилем
   if (strip) return (
@@ -343,7 +345,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       <span style={{ fontFamily: fam, fontSize: 10.5, letterSpacing: 2, color: logo, flexShrink: 0 }}>SA</span>
       <span style={{ fontFamily: fam, fontSize: f(13, 14.5), color: ink, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Доброе утро, <span style={{ color: acc }}>Анна</span></span>
       {tl.slice(0, 3).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
-      <span style={{ width: 28, height: 28, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+      <span style={{ width: 28, height: 28, borderRadius: discR, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
         fontFamily: fam, fontSize: 10.5, fontWeight: "bold", color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
     </div>);
   const m = (v) => (mark ? v : undefined);
@@ -409,7 +411,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
         {tl.slice(1, 4).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
         {tl.length > 4 ? <span data-fit-more={m("")} style={{ fontFamily: fam, fontSize: f(10.5, 12), color: sub, flexShrink: 0 }}>+{tl.length - 4}</span> : null}
         <span style={{ flex: 1 }} />
-        <span style={{ width: 32, height: 32, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+        <span style={{ width: 32, height: 32, borderRadius: discR, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
           fontFamily: fam, fontSize: 10.5, fontWeight: "bold", letterSpacing: 0.3, color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
       </div>);
       })}

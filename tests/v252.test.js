@@ -55,8 +55,9 @@ describe("v252 · материалы (lib/materials.js)", () => {
       expect(statSync(f).size).toBeGreaterThan(1500);
       expect(statSync(f).size).toBeLessThan(80000);   // маленькие: телефон качает их один раз
     }
-    const gen = rd("tools/claude/make-materials.mjs");
-    for (const n of ["marble-dark-1", "marble-light-1", "wood-dark-1", "wood-light-1"]) expect(gen).toContain('"' + n + '"');
+    // v253 (Доп. 579): фактуры считает tools/claude/make-materials.py (шум Перлина), файлы с номером -2
+    const gen = rd("tools/claude/make-materials.py");
+    for (const n of ["marble-dark-2", "marble-light-2", "wood-dark-2", "wood-light-2"]) expect(gen).toContain('"' + n + '"');
   });
   it("карточка, кружок и кнопка — у каждого материала в обеих темах; фон годится в background (последний слой — цвет)", () => {
     for (const k of M.MATERIALS) for (const light of [false, true]) {
@@ -105,8 +106,8 @@ describe("v252 · виды и CSS материалов (lib/home-look.js, ui/loo
       expect(css).toContain("html.sa-lk-" + k + " .tbm-menu{background:");
       expect(css).toContain("html.sa-light.sa-lk-" + k + " .sa-step{background:");
     }
-    expect(css).toContain("url(/assets/materials/marble-dark-1.webp)");
-    expect(css).toContain("url(/assets/materials/wood-light-1.webp)");
+    expect(css).toContain("url(/assets/materials/marble-dark-2.webp)");   // v253: фактуры -2
+    expect(css).toContain("url(/assets/materials/wood-light-2.webp)");
     expect(rd("ui/look-skins.js")).toContain('st.textContent = SKINS_CSS + "\\n" + MATERIALS_CSS;');
   });
   it("двойники фона на графите и чёрном правила видов не трогают: материал тот же", () => {
@@ -125,8 +126,8 @@ describe("v252 · карточки на стилях T — тоже матери
       expect(B.bglassLight("G", k)).toBe(B.SKIN_GLASS_LIGHT[k]);
       expect(Object.keys(B.SKIN_GLASS)).toContain(k);
     }
-    expect(B.SKIN_GLASS.marble).toContain("marble-dark-1.webp");
-    expect(B.SKIN_GLASS_LIGHT.wood).toContain("wood-light-1.webp");
+    expect(B.SKIN_GLASS.marble).toContain("marble-dark-2.webp");   // v253: фактуры -2
+    expect(B.SKIN_GLASS_LIGHT.wood).toContain("wood-light-2.webp");
     expect(B.SKIN_GLASS.velvet).toContain("feTurbulence");
     for (const k of ["frost", "neon", "line", "lens", "paper"]) expect(B.bglassLight("G", k)).toBe("G");
   });
@@ -150,9 +151,9 @@ describe("v252 · «Вид» живыми карточками (ui/appearance.js
     for (const [v, fx] of [["lens", "sweep"], ["brass", "sweep"], ["marble", "sweep"], ["frost", "drift"], ["wood", "drift"], ["velvet", "drift"], ["paper", "drift"],
       ["neon", "flicker"], ["line", "trace"]]) expect(html, v).toMatch(new RegExp('data-look-opt="' + v + '"[^>]*>\\s*<span class="sa-mat-fx" data-fx="' + fx + '"'));
     expect(html).toMatch(/data-look-opt="now" data-mat-tile="" role="radio"/);   // «Классика» — без движения
-    expect(html).toContain("marble-dark-1.webp");
-    expect(html).toContain("wood-dark-1.webp");
-    for (const w of ["Мрамор", "полированный камень с прожилками", "Дерево", "тёплый орех, как барная стойка", "Бархат", "мягкий ворс в цвет акцента"]) expect(html, w).toContain(w);
+    expect(html).toContain("marble-dark-2.webp");   // v253: фактуры -2, у дерева подпись без «ореха» (в светлой теме оно светлое)
+    expect(html).toContain("wood-dark-2.webp");
+    for (const w of ["Мрамор", "полированный камень с прожилками", "Дерево", "тёплое дерево, как барная стойка", "Бархат", "мягкий ворс в цвет акцента"]) expect(html, w).toContain(w);
   });
   it("спокойный режим — карточки неподвижны; движение в CSS: блик, свет, мерцание, линия; «уменьшить движение» — стоп", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
@@ -165,7 +166,7 @@ describe("v252 · «Вид» живыми карточками (ui/appearance.js
   });
   it("примерка в материале: кружки и карточка «Сейчас» — мрамор, дерево, бархат", async () => {
     const { AppearanceScreen } = await import("../ui/appearance.jsx");
-    for (const [look, needle] of [["marble", "marble-dark-1.webp"], ["wood", "wood-dark-1.webp"], ["velvet", "feTurbulence"]]) {
+    for (const [look, needle] of [["marble", "marble-dark-2.webp"], ["wood", "wood-dark-2.webp"], ["velvet", "feTurbulence"]]) {   // v253: -2
       const html = R(h(AppearanceScreen, { ...all, look }));
       const fit = html.slice(html.indexOf("data-appear-fit"), html.indexOf("data-appear-fit") + 9000);
       expect(fit, look).toContain(needle);

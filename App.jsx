@@ -3,6 +3,7 @@ import { backdrop, setBackdrop, BG_EVENT, sceneOf, solidOf, applyBgClass, BACKDR
 import { wall as wallNow, wallPhoto, wallOn, wallTop, setWall, setWallPhoto, WALL_EVENT, WALL_CLASS, WALL_CSS, PIC_CLASS, wallPic } from "./lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
 import { mountLive, armLiveRest, ensureLiveCss } from "./lib/live-wall.js";   // v254 (Доп. 580): живые картинки
 import { mountFrost } from "./lib/live-wall.js";   // v257 (Доп. 583): матовая копия картинки над ней — текст читается
+import { startInk, stopInk, inkLook, inkStats } from "./lib/ink.js";   // v258 (Доп. 584): «Пастель» — холодные чернила
 import { smoothly, SMOOTH_CSS } from "./lib/smooth.js";   // v242 (Доп. 568): тема и вид — плавно
 import { ensureSkinsCss, denseT } from "./ui/look-skins.js";   // v243 (Доп. 569): пять видов, углы, плотность   // v240 (Доп. 566): фон тёмной темы; v242: на всех слоях
 import { calmOn, setCalm, CALM_EVENT, applyCalmClass, installCalmMatch, CALM_CSS } from "./lib/motion.js";   // v240: спокойный режим
@@ -759,6 +760,7 @@ function ServiceAcademy() {
       applyBgClass(!a11y, bgMode, lbgMode);   // v242: sa-bg-graphite, sa-bg-black — только в тёмной теме; v246: sa-lbg-* — в светлой
       try { document.documentElement.classList.toggle(WALL_CLASS, wallVisible); } catch (e) {}   // v246: картинка под стеклом
       try { document.documentElement.classList.toggle(PIC_CLASS, wallVisible && wallPic(wallSt.v)); } catch (e) {}   // v257: посчитанная — чат матовый
+      try { document.documentElement.classList.toggle("sa-wall-pastel", wallVisible && wallSt.v === "pastel"); } catch (e) {}   // v258: «Пастель» — вырезы билетов чата в её цвет
       const tg = window.Telegram?.WebApp;
       // v240: фон тёмной темы — тёплый, графит или чёрный; v246: светлой — сливки, белый, лён, серый; картинка — цвет её верха
       const bg = (wallVisible && wallTop(wallSt.v, a11y, wallSt.p)) || (a11y ? lightSolidOf(lbgMode) : solidOf(bgMode));
@@ -1672,6 +1674,10 @@ function ServiceAcademy() {
     if (sk) ensureSkinsCss();
     try { for (const v of SKINS) document.documentElement.classList.toggle("sa-lk-" + v, "sa-lk-" + v === sk); } catch (e) {}
   }, [look]);
+  // v258 (Доп. 584): «Пастель» и цвет «Небо» — текст и значки холодными чернилами (lib/ink.js): синие в светлой теме,
+  // голубовато-белые в тёмной; иначе — как было (цвет меняется только перезапуском, поэтому следим за видом и темой)
+  React.useLayoutEffect(() => { if (inkLook(look, paletteNow().id)) startInk(!a11y); else stopInk(); }, [look, a11y]);
+  useEffect(() => { try { window.__saInkStats = inkStats; } catch (e) {} }, []);   // v258: для проверок скорости
   // v243: углы и плотность — классы на <html>; плотность ещё и в стилях экранов (T, ниже)
   const [shape, setShape] = useState(() => ({ c: corners(), d: density() }));
   useEffect(() => { const on = () => setShape({ c: corners(), d: density() }); window.addEventListener(SHAPE_EVENT, on); return () => window.removeEventListener(SHAPE_EVENT, on); }, []);

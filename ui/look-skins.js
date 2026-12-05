@@ -11,7 +11,7 @@
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
 import { pcss, pcolor } from "../lib/palette.js";
-import { MATERIALS, matCard, matDisc, matButton, velvetTones } from "../lib/materials.js";
+import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL } from "../lib/materials.js";   // v258: и пастель
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -126,6 +126,7 @@ const MAT_EXTRA = {
   wood: { solid: ["#4A3020", "#E6D2B2"], light: ["rgba(255,226,180,0.08)", "rgba(255,255,255,0.4)"], shadow: ["0 6px 18px rgba(0,0,0,0.42)", "0 4px 12px rgba(90,60,25,0.14)"],
     float: ["#2B1D13", "#F3E8D4"] },
   velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"], float: null },
+  pastel: { solid: ["#28406A", "#FFFFFF"], light: ["transparent", "transparent"], shadow: PASTEL.shadow, float: ["#24395F", "#FFFFFF"] },   // v258
 };
 // v253 (Доп. 579): соседние карточки начинают плитку фактуры с разных мест (lib/materials.js, var(--mo)): в ряду плиток
 // «Моей статистики» v252 показывал шесть одинаковых кусков мрамора. Правило на всех элементах (карточки бывают разметкой
@@ -174,6 +175,57 @@ export function materialCss(kind, accDark = pcolor("#D6B266"), accLight = pcolor
 }
 export const MATERIALS_CSS = SHIFT_CSS + "\n" + MATERIALS.map((k) => "/* ── " + k + " ── */\n" + materialCss(k, pcolor("#D6B266"), pcolor("#8B6A30"))).join("\n");
 
+// ── v258 (Доп. 584): «Пастель» сверх материала — по макетам, которые владелец принял («Оба прекрасны☺️ Делаем😉»).
+// Кружки и кнопки — с мягкой тенью под собой и без тонкого кольца линзы; главная кнопка и «Начать» в приглашении —
+// залитые (синяя в светлой теме, молочная в тёмной); панель вкладок и кружок чата — сплошные, без размытия под собой.
+// Правила с :not(#sa-v258) — сильнее правил «Линзы» и look-v146 (у тех по одному :not(#…)).
+export const PASTEL_X = ":not(#sa-v258)";
+const PASTEL_EDGE = '[data-lens-edge]:not([data-lens-float]):not([data-quiz-rule]):not([data-voice-rec]):not([data-ms-hero]):not([role="note"]):not([role="dialog"])';
+export function pastelCss() {
+  const X = PASTEL_X, out = [];
+  for (const i of [0, 1]) {
+    const h = i ? "html.sa-light.sa-lk-pastel" : "html.sa-lk-pastel", drop = PASTEL.drop[i], sh = PASTEL.shadow[i];
+    const bar = i ? "#FFFFFF" : "linear-gradient(180deg,#2F4A78,#263E66)";
+    const ring = "inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl),";
+    out.push(
+      // кружки-линзы, мягкие кнопки и кружки инструментов — с тенью; кольцо линзы — прозрачное
+      [h + ' [data-lens="disc"]', h + ' [data-lens="back"]', h + ' [data-lens="person"]', h + ' [data-lens="mic"]', h + ' [data-lens="avatar"]', h + " .tbp-view", h + " .tg-more"]
+        .map((x) => x + X).join(",") + "{box-shadow:" + ring + drop + "!important}",
+      h + ' [data-lens]:not([data-lens="glyph"]):not([data-lens="sos"])' + X + "::after," + h + ' [data-lens-btn="main"]' + X + "::after," + h + " .sa-look-lens [data-tool-disc]" + X + "::after{border-color:transparent!important}",
+      h + ' [data-lens-btn="soft"]' + X + "{box-shadow:" + ring + drop + "!important}",
+      h + ' [data-lens-btn="soft"][data-lens-hi]' + X + "{box-shadow:inset 0 0 0 1px var(--lk-hi),inset 0 1.5px 0 var(--lk-hl)," + drop + "!important}",
+      h + " .sa-look-lens [data-tool-disc]" + X + "::before{box-shadow:" + ring + drop + "!important}",
+      h + " .sa-look-lens [data-orb-glass]" + X + "{box-shadow:" + ring + drop + "!important}",
+      h + " .sa-look-lens [data-sos-disc]" + X + "{background:" + PASTEL.disc[i] + "!important;box-shadow:inset 0 0 0 1.5px rgba(var(--lk-sos),0.55)," + drop + "!important}",
+      // кружки треков — сплошные, цвет трека — в значке, кольце и ободке (в «Линзе» они из цветного стекла: на картинке
+      // сквозь них было видно сад и горы); у закрытых — без прозрачности
+      h + " .sa-look-lens [data-track-chip]:not(#sa-v146)" + X + " [data-orb-glass]{background:" + PASTEL.disc[i] + "!important;box-shadow:inset 0 0 0 1px var(--tc-r,var(--lk-rim)),inset 0 1.5px 0 var(--lk-hl)," + drop + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-sel]:not(#sa-v146)" + X + " [data-orb-glass]{box-shadow:inset 0 0 0 1.5px var(--tc,var(--lk-hi)),0 0 0 3px var(--tc-a,rgba(78,143,208,0.16))," + drop + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-locked]>span" + X + "{opacity:1!important}",
+      // кнопка темы наверху — такой же кружок-капсула
+      h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + PASTEL.disc[i] + "!important;box-shadow:inset 0 0 0 1px var(--lk-rim)," + drop + "!important}",
+      // карточки-«кромки» (data-lens-edge: график, итоги статистики, редакторы) — тоже сплошные; свои особые (окна, заметки,
+      // запись голоса, «Мастер роли») — как были
+      h + " " + PASTEL_EDGE + X + "{background:" + PASTEL.card[i] + "!important;border-color:" + PASTEL.edge[i] + "!important}",
+      // бледная карточка («Не начато» в «Моей статистике», data-dim): сама сплошная, бледнее — её содержимое
+      h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.45}",
+      // главная кнопка — залитая, с тенью; «Начать» в приглашении — так же
+      h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + PASTEL.btnShadow[i] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + PASTEL.btn[i] + "!important;box-shadow:" + PASTEL.btnShadow[i] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + PASTEL.btnInk[i] + "!important}",
+      // чат: карточки смен и вызовы — сплошные, как карточки (на картинке «Пастель» вырезы билета — в цвет её середины)
+      h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "," + h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-call" + X + "{background:" + PASTEL.card[i] + "!important;box-shadow:" + sh + "!important}",
+      "html.sa-wall-pastel" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::before,html.sa-wall-pastel" + h.slice(4) + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "::after{background:" + (i ? "#F8E0D7" : "#18284A") + "!important}",
+      // панель вкладок и кружок чата — сплошные
+      h + " .sa-lensbar" + X + "{background:" + bar + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:" + PASTEL.edge[i] + "!important;box-shadow:" + sh + "!important}",
+      h + " [data-chat-disc]" + X + "{background:" + bar + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 0 0 1px " + PASTEL.edge[i] + "," + sh + "!important}",
+    );
+  }
+  return out.join("\n");
+}
+export const PASTEL_CSS = "/* ── pastel ── */\n" + materialCss("pastel") + "\n" + pastelCss();
+
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {
   const out = { ...t };
@@ -189,6 +241,8 @@ export function denseT(t) {
 export function ensureSkinsCss() {
   try {
     if (typeof document === "undefined" || document.getElementById("sa-skins-css")) return;
-    const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS + "\n" + MATERIALS_CSS; document.head.appendChild(st);
+    const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS + "\n" + MATERIALS_CSS;
+    st.textContent += "\n" + PASTEL_CSS;   // v258 (Доп. 584): «Пастель» — материал и своё сверху
+    document.head.appendChild(st);
   } catch (e) {}
 }

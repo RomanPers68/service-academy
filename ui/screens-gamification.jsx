@@ -1369,8 +1369,9 @@ export function StatsScreen({ T, a11y, profile, scores, completedRoles, complete
           const lessonPct = lessonTotal > 0 ? Math.round((totalDone / lessonTotal) * 100) : 0;
           const displayPct = lessonPct;
           const hasAnyProgress = totalDone > 0;
+          // v258 (Доп. 584): data-dim — в «Пастели» карточка «Не начато» остаётся сплошной, бледнее только её содержимое
           return (
-            <div key={r} data-lens-card="" style={{ ...T.modCard, marginBottom:8, gap:12, opacity: done || hasAnyProgress ? 1 : 0.4 }}>
+            <div key={r} data-lens-card="" style={{ ...T.modCard, marginBottom:8, gap:12, opacity: done || hasAnyProgress ? 1 : 0.4 }} data-dim={done || hasAnyProgress ? undefined : ""}>
               <div style={{ flexShrink:0, display:"flex", alignItems:"center" }}>{ROLE_SVG[r] ? ROLE_SVG[r](roleColor[r], 24) : null}</div>
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>

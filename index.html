@@ -55,8 +55,8 @@
           // Отступ под кнопки ставит lib/tg-screen.js (там же — повторная просьба и слежение)
           var light = false;
           try { light = localStorage.getItem("sa_a11y") === "1"; } catch (e) {}
-          // v240 (Доп. 566): фон тёмной темы — тёплый, графит или чёрный
-          var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}
+          // v240 (Доп. 566): фон тёмной темы — тёплый, графит или чёрный; v258 (Доп. 584): и синий
+          var dk = "#14110A"; try { dk = { graphite: "#121215", black: "#000000", navy: "#141F36" }[localStorage.getItem("sa_bg")] || dk; } catch (e) {}
           // v246 (Доп. 572): и фон светлой темы — сливки, белый, лён, серый (lib/backdrop.js lightSolidOf)
           var lt = "#E8DEC8"; try { lt = { white: "#F3F1EC", linen: "#E4DED2", gray: "#E2E3E3" }[localStorage.getItem("sa_bg_light")] || lt; } catch (e) {}
           if (tg.setHeaderColor) tg.setHeaderColor(light ? lt : dk);
@@ -130,8 +130,8 @@
     <div id="sa-splash"><div class="mark">SA</div></div>
     <script>
       try{if(localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").className="light"}catch(e){}
-      /* v240 (Доп. 566): фон тёмной темы — графит или чёрный (lib/backdrop.js SOLID); светлая тема — как была */
-      try{var sbg={graphite:"#121215",black:"#000000"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}
+      /* v240 (Доп. 566): фон тёмной темы — графит или чёрный (lib/backdrop.js SOLID); светлая тема — как была; v258: и синий */
+      try{var sbg={graphite:"#121215",black:"#000000",navy:"#141F36"}[localStorage.getItem("sa_bg")];if(sbg&&localStorage.getItem("sa_a11y")!=="1")document.getElementById("sa-splash").style.background=sbg;}catch(e){}
       /* v246 (Доп. 572): фон светлой темы — белый, лён или серый */
       try{var slb={white:"#F3F1EC",linen:"#E4DED2",gray:"#E2E3E3"}[localStorage.getItem("sa_bg_light")];if(slb&&localStorage.getItem("sa_a11y")==="1")document.getElementById("sa-splash").style.background=slb;}catch(e){}
       /* v87: страница гостя «Сказать спасибо» (?thanks=) — светлая, заставка тоже светлая, без вспышки тёмного */
@@ -139,7 +139,7 @@
       /* v236 (Доп. 562): заставка — в палитре сотрудника (lib/palette.js), без вспышки золота перед приложением.
          Цвета посчитаны заранее, tests/v236.test.js сверяет их с lib/palette.js: [тёмная, светлая, текст ошибки] */
       window.__saPal = null;
-      try{if(!/[?&]thanks=/.test(location.search)){var SA_PAL={"champagne":["#B6AD94","#786F58","#4D4636"],"copper":["#DE9F78","#9D613C","#663D23"],"emerald":["#81B99E","#457A60","#294E3C"],"sapphire":["#90B0D7","#527296","#324961"],"rose":["#DD9D9C","#9B5F61","#643C3D"]};
+      try{if(!/[?&]thanks=/.test(location.search)){var SA_PAL={"champagne":["#B6AD94","#786F58","#4D4636"],"copper":["#DE9F78","#9D613C","#663D23"],"emerald":["#81B99E","#457A60","#294E3C"],"sapphire":["#90B0D7","#527296","#324961"],"rose":["#DD9D9C","#9B5F61","#643C3D"],"sky":["#7EB1E9","#3E73A7","#24496D"]};
         /* v239 (Доп. 565): свой цвет — цвета заставки посчитаны при «Применить» (lib/palette.js splashOf) и лежат рядом;
            свой выбор сильнее стиля заведения, и «Золото» своё — тоже выбор (заведение его не перебивает) */
         var own=localStorage.getItem("sa_palette"),pal=SA_PAL[own]||null;

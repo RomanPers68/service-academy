@@ -29,7 +29,6 @@ const T = { screen: {}, lessHead: {}, backBtn2: {}, lessHeadTitle: {}, modCard: 
 const all = { T, a11y: false, look: "lens", big: false, themeAuto: false, onA11y: noop, onBig: noop, onThemeAuto: noop, level: 0, bg: "warm", calm: false, onBg: noop,
   onCalm: noop, lbg: "cream", onLbg: noop, wall: "none", onWall: noop, onWallPhoto: noop, onBack: noop };
 const NEW = ["kamchatka", "aurora", "ocean"];
-const dataUrls = (css) => [...css.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)].map((m) => m[1]);
 
 beforeEach(() => { clear(store); clear(sess); W.wallForTest("none"); });
 
@@ -63,15 +62,10 @@ describe("v254 · картинки (lib/wallpaper.js)", () => {
     expect(W.wallOn("kamchatka", null)).toBe(true);
     W.setWall("вулкан"); expect(W.wall()).toBe("none");
   });
-  it("рисунки кодом: у тёмной и светлой темы свои, ничего не скачивается (только data:), адреса без голых # и <", () => {
-    for (const v of NEW) for (const light of [false, true]) {
-      const css = W.wallLayers(v, light, null, 1);
-      expect(css, v).toBeTruthy();
-      expect(css.replace(/url\("data:image\/svg\+xml,[^"]*"\)/g, "")).not.toContain("url(");
-      for (const u of dataUrls(css)) { expect(u).not.toMatch(/[#<>\n]/); expect(decodeURIComponent(u)).toMatch(/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'/); }
-    }
+  it("у тёмной и светлой темы свои картинки (v255: посчитанные картинки вместо рисунков SVG, см. tests/v255.test.js)", () => {
+    for (const v of NEW) for (const light of [false, true]) expect(W.wallLayers(v, light, null, 1), v).toContain("/assets/scenes/" + v + (light ? "-light-" : "-dark-"));
     for (const v of NEW) expect(W.wallLayers(v, false), v).not.toBe(W.wallLayers(v, true));
-    // последний слой — небо (градиент), сверху вниз — рисунки
+    // последний слой — подложка неба (градиент), пока картинка грузится
     for (const v of NEW) expect(S.sceneLayers(v, false).at(-1), v).toMatch(/^linear-gradient\(180deg,/);
   });
   it("цвет верха картинки — небо (Telegram красит строку под него)", () => {
@@ -88,48 +82,12 @@ describe("v254 · картинки (lib/wallpaper.js)", () => {
 });
 
 describe("v254 · рисунки (lib/wall-scenes.js)", () => {
-  it("рисунок держит высоту и стоит по центру: позиция по вертикали считается от свободного места", () => {
-    expect(S.posY(0.05, 0.46)).toBeCloseTo(9.259, 2);
-    expect(S.posY(0, 0.56)).toBe(0);
-    const k = S.sceneLayers("kamchatka", false).join(","), G = S.GEO.kamchatka;
-    expect(k).toContain(" 50% " + S.posY(G.volc.top, G.volc.h) + "%/auto 46% no-repeat");
-    expect(G.volc.ar).toBeCloseTo(1000 / 460, 5);
-    expect(G.crater.x).toBeGreaterThan(0.55); expect(G.crater.x).toBeLessThan(0.73);   // на телефоне кратер в кадре (видна середина рисунка)
-  });
-  it("вулканы: Корякская и Авачинская со снегом, языками снега и паром; освещённый склон гаснет книзу (маска)", () => {
-    for (const light of [false, true]) {
-      const v = S.volcanoSvg(light);
-      expect(v).toMatch(/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' width='1000' height='460'/);
-      for (const w of ["id='kr'", "id='ks'", "id='ar'", "id='as'", "mask='url(#km)'", "mask='url(#am)'", "filter='url(#bl)'", "filter='url(#tb)'"]) expect(v, w).toContain(w);
-      expect((v.match(/opacity='0\.\d+'\/>/g) || []).length).toBeGreaterThan(30);   // языки снега
-    }
-  });
-  it("холмы и тундра — плитка вбок без шва: гребень начинается и кончается на одной высоте", () => {
-    for (const svg of [S.footSvg(false), S.nearSvg(true), S.tundraSvg(false, true), S.tundraSvg(true, false)]) {
-      const d = /<path d='(M0 [\d.]+[^']*)'/.exec(svg)[1], y0 = d.split(" ")[1];
-      expect(d, svg.slice(0, 80)).toMatch(new RegExp(" 1200 " + y0 + " L1200 "));
-    }
-  });
-  it("сияние: лучи с градиентом, кромка складками; разные рисунки по seed; светлое — пастель", () => {
-    const a = S.curtainSvg(false, 1), b = S.curtainSvg(false, 2);
-    expect(a).not.toBe(b);
-    expect((a.match(/fill='url\(#g\)'/g) || []).length).toBeGreaterThan(100);
-    expect(a).toContain("stop-color='#5ED6A6'");
-    expect(S.curtainSvg(true, 1)).toContain("stop-color='#9FE8CB'");
-  });
-  it("океан: луна (в светлой — солнце), дорожка тянется на свою полосу и гаснет к нам; звёзд в светлой нет", () => {
-    const d = S.sceneLayers("ocean", false).join(","), l = S.sceneLayers("ocean", true).join(",");
-    expect(d).toContain("radial-gradient(circle 16px at 70% 15%,#F7F0DC 0");
-    expect(l).toContain("radial-gradient(circle 16px at 70% 15%,#FFFDF4 0");
+  it("v255: рисунки SVG (вулканы, холмы, занавес, луна) заменены посчитанными картинками — проверки в tests/v255.test.js", () => {
+    expect(S.volcanoSvg).toBeUndefined(); expect(S.curtainSvg).toBeUndefined();
+    // дорожка движения — та же: тянется на свою полосу и гаснет к нам
     expect(S.glitterSvg(false, 1)).toContain("preserveAspectRatio='none'");
     const alphas = [...S.glitterSvg(false, 1).matchAll(/cy='([\d.]+)'[^>]*fill-opacity='([\d.]+)'/g)].map((m) => [Number(m[1]), Number(m[2])]);
     expect(Math.max(...alphas.filter(([y]) => y > 450).map(([, a]) => a))).toBeLessThan(0.2);
-    expect(d).toContain("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='260'");
-    expect(l).not.toContain("width='360' height='260'");
-  });
-  it("масштаб k: у плиток звёзды и огни мельче, но не исчезают", () => {
-    expect(S.sceneLayers("ocean", false, 0.3).join(",")).toContain("radial-gradient(circle 5px at 70% 15%");
-    expect(S.sceneLayers("kamchatka", false, 0.3).join(",")).toContain(" 0 0/180px 130px repeat");
   });
 });
 
@@ -148,20 +106,19 @@ describe("v254 · движение (lib/live-wall.js)", () => {
     expect(L.liveHtml("kamchatka", false)).toContain("lwTwinkle");
     expect(L.liveHtml("aurora", false)).toContain("lwMeteor");
   });
-  it("Камчатка: пар — в рамке точно по рисунку вулканов, над кратером Авачинской; облака плывут, бухта мерцает", () => {
+  it("Камчатка: пар над кратером Авачинской (v255: в двух рамках — квадрат и широкая), туман плывёт, бухта мерцает", () => {
     const k = L.liveHtml("kamchatka", false), G = S.GEO.kamchatka;
-    expect(k).toContain('<span class="lw-box" style="top:5%;height:46%;left:50%;aspect-ratio:2.1739;transform:translateX(-50%)">');
-    expect((k.match(/lwPuff 15s linear/g) || []).length).toBe(3);
-    expect(k).toContain("left:" + +(G.crater.x * 100).toFixed(3) + "%;top:" + +(G.crater.y * 100).toFixed(3) + "%");
-    expect((k.match(/lwDrift/g) || []).length).toBe(2);
-    expect((k.match(/lwShimmer/g) || []).length).toBe(2);
+    expect((k.match(/lwPuff 16s linear/g) || []).length).toBe(6);
+    expect(k).toContain("left:" + +(G.sq.crater[0] * 100).toFixed(3) + "%;top:" + +(G.sq.crater[1] * 100).toFixed(3) + "%");
+    expect((k.match(/lwDrift/g) || []).length).toBe(4);
+    expect((k.match(/lwShimmer/g) || []).length).toBe(4);
   });
-  it("сияние: занавес колышется (наклон от нижней кромки); океан: дорожка переливается тремя слоями, волны дышат слоем", () => {
-    expect(L.liveHtml("aurora", false)).toContain("transform-origin:50% 100%");
+  it("сияние: занавес колышется от нижней кромки; океан: дорожка переливается тремя слоями (v255: волны — на картинке)", () => {
+    expect(L.liveHtml("aurora", false)).toContain("transform-origin:50% " + +(S.GEO.aurora.sq.shore * 100).toFixed(3) + "%");
     expect(L.liveHtml("aurora", false)).toContain("lwSway 13s");
     const o = L.liveHtml("ocean", false);
-    expect((o.match(/lwShimmer/g) || []).length).toBe(3);
-    expect((o.match(/lwBob/g) || []).length).toBe(1);
+    expect((o.match(/lwShimmer/g) || []).length).toBe(6);
+    expect(o).not.toContain("lwBob");
   });
   it("зал: огни дышат на тех же местах, что на картинке; боке всплывают", () => {
     const hh = L.liveHtml("hall", false);
@@ -171,7 +128,7 @@ describe("v254 · движение (lib/live-wall.js)", () => {
   });
   it("CSS: только прозрачность и сдвиг; спокойный режим и «уменьшить движение» — слоя нет; пауза без касаний", () => {
     const css = L.LIVE_CSS;
-    for (const k of ["@keyframes lwTwinkle", "@keyframes lwPuff", "@keyframes lwSway", "@keyframes lwMeteor", "@keyframes lwBokeh", "@keyframes lwBob"]) expect(css, k).toContain(k);
+    for (const k of ["@keyframes lwTwinkle", "@keyframes lwPuff", "@keyframes lwSway", "@keyframes lwMeteor", "@keyframes lwBokeh", "@keyframes lwGlow"]) expect(css, k).toContain(k);
     for (const m of css.matchAll(/@keyframes \w+\{(.*)\}$/gm)) expect(m[1].replace(/opacity:[\d.]+|transform:[^;}]+|[\d.]+%|[{};]/g, "").trim(), m[0].slice(0, 30)).toBe("");
     expect(css).toContain("html.sa-calm .sa-live{display:none!important}");
     expect(css).toContain("@media (prefers-reduced-motion:reduce){.sa-live{display:none!important}}");

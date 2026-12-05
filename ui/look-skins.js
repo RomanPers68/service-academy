@@ -11,7 +11,7 @@
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
 import { pcss, pcolor } from "../lib/palette.js";
-import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel } from "../lib/materials.js";   // v258: и пастель
+import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -127,6 +127,7 @@ const MAT_EXTRA = {
     float: ["#2B1D13", "#F3E8D4"] },
   velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"], float: null },
   pastel: { solid: ["#28406A", "#FFFFFF"], light: ["transparent", "transparent"], shadow: PASTEL.shadow, float: ["#24395F", "#FFFFFF"] },   // v258
+  relief: { solid: RELIEF.card, light: ["transparent", "transparent"], shadow: RELIEF.drop, float: ["#2A2C32", "#F1ECE4"] },   // v259
 };
 // v253 (Доп. 579): соседние карточки начинают плитку фактуры с разных мест (lib/materials.js, var(--mo)): в ряду плиток
 // «Моей статистики» v252 показывал шесть одинаковых кусков мрамора. Правило на всех элементах (карточки бывают разметкой
@@ -227,6 +228,41 @@ export function pastelCss() {
 }
 export const PASTEL_CSS = "/* ── pastel ── */\n" + materialCss("pastel") + "\n" + pastelCss();
 
+// ── v259: «Рельеф» сверх материала (неоморфизм). Всё выпуклое — с двумя тенями (свет слева сверху, тень справа снизу),
+// кольца линз прозрачные; нажатое (выбранная мягкая кнопка, выбранный трек) — вдавлено; главная кнопка и «Начать» —
+// залитые бирюзой; панель вкладок и кружок чата — сплошные, выпуклые.
+export function reliefCss() {
+  const X = PASTEL_X, out = [], R = relief();
+  for (const i of [0, 1]) {
+    const h = i ? "html.sa-light.sa-lk-relief" : "html.sa-lk-relief", drop = R.drop[i], ins = R.inset[i], sh = R.shadow[i], card = R.card[i], disc = R.disc[i];
+    out.push(
+      [h + ' [data-lens="disc"]', h + ' [data-lens="back"]', h + ' [data-lens="person"]', h + ' [data-lens="mic"]', h + ' [data-lens="avatar"]', h + " .tbp-view", h + " .tg-more"]
+        .map((x) => x + X).join(",") + "{box-shadow:" + drop + "!important}",
+      h + ' [data-lens]:not([data-lens="glyph"]):not([data-lens="sos"])' + X + "::after," + h + ' [data-lens-btn="main"]' + X + "::after," + h + " .sa-look-lens [data-tool-disc]" + X + "::after{border-color:transparent!important}",
+      h + ' [data-lens-btn="soft"]' + X + "{box-shadow:" + drop + "!important}",
+      h + ' [data-lens-btn="soft"][data-lens-hi]' + X + "{box-shadow:" + ins + "!important}",
+      h + " .sa-look-lens [data-tool-disc]" + X + "::before{background:" + disc + "!important;box-shadow:" + drop + "!important}",
+      h + " .sa-look-lens [data-orb-glass]" + X + "{background:" + disc + "!important;box-shadow:" + drop + "!important}",
+      h + " .sa-look-lens [data-sos-disc]" + X + "{background:" + disc + "!important;box-shadow:inset 0 0 0 1.5px rgba(var(--lk-sos),0.55)," + drop + "!important}",
+      h + " .sa-look-lens [data-track-chip]:not(#sa-v146)" + X + " [data-orb-glass]{background:" + disc + "!important;box-shadow:" + drop + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-sel]:not(#sa-v146)" + X + " [data-orb-glass]{box-shadow:inset 0 0 0 1.5px var(--tc,var(--lk-hi))," + ins + "!important}",
+      h + " .sa-look-lens [data-track-chip][data-track-locked]>span" + X + "{opacity:1!important}",
+      h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + disc + "!important;box-shadow:" + drop + "!important}",
+      h + " " + PASTEL_EDGE + X + "{background:" + card + "!important;border-color:" + R.edge[i] + "!important;box-shadow:" + sh + "!important}",
+      h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.5}",
+      h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + R.btnShadow[i] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + R.btn[i] + "!important;box-shadow:" + R.btnShadow[i] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + R.btnInk[i] + "!important}",
+      h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "," + h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-call" + X + "{background:" + card + "!important;box-shadow:" + sh + "!important}",
+      h + " .sa-lensbar" + X + "{background:" + card + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:" + R.edge[i] + "!important;box-shadow:" + sh + "!important}",
+      h + " [data-chat-disc]" + X + "{background:" + card + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:" + drop + "!important}",
+    );
+  }
+  return out.join("\n");
+}
+export const RELIEF_CSS = "/* ── relief ── */\n" + materialCss("relief") + "\n" + reliefCss();
+
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {
   const out = { ...t };
@@ -244,6 +280,7 @@ export function ensureSkinsCss() {
     if (typeof document === "undefined" || document.getElementById("sa-skins-css")) return;
     const st = document.createElement("style"); st.id = "sa-skins-css"; st.textContent = SKINS_CSS + "\n" + MATERIALS_CSS;
     st.textContent += "\n" + PASTEL_CSS;   // v258 (Доп. 584): «Пастель» — материал и своё сверху
+    st.textContent += "\n" + RELIEF_CSS;   // v259: «Рельеф»
     document.head.appendChild(st);
   } catch (e) {}
 }

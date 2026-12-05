@@ -88,8 +88,9 @@ const LOOK_TEXT = {
   velvet: { name: "Бархат", sub: "мягкий ворс в цвет акцента" },
   // v258 (Доп. 584): «Пастель» — по картинкам владельца
   pastel: { name: "Пастель", sub: "мягкие карточки, круглые кнопки" },
+  relief: { name: "Рельеф", sub: "выпуклое из фона, мягкие тени" },   // v259
 };
-const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "paper", "brass", "neon", "line", "now"];
+const LOOK_ORDER = ["lens", "frost", "marble", "wood", "velvet", "pastel", "relief", "paper", "brass", "neon", "line", "now"];
 const CORNER_OPTS = [["soft", "Мягкие"], ["strict", "Строгие"]], DENSITY_OPTS = [["airy", "Просторно"], ["dense", "Компактно"]];
 
 // Ползунки своего цвета и стекло плиток в «Линзе». Цвета — в текущей палитре через pcss, переменные --lk-* — из «Линзы»
@@ -1369,7 +1370,7 @@ export function lookSurface(v, light, acc, ink, sub) {
 
 // движение карточки: блик (линза, латунь, мрамор), мягкий свет (стекло, бумага, дерево, бархат), мерцание (неон),
 // бегущая по контуру линия (контур); у «Классики» — без движения
-const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
+const FX = { lens: "sweep", brass: "sweep", marble: "sweep", frost: "drift", paper: "drift", wood: "drift", velvet: "drift", pastel: "drift", relief: "drift", neon: "flicker", line: "trace" };   // v258: и пастель
 function fxStyle(v, light, acc) {
   const k = FX[v];
   if (k === "sweep") { const a = v === "brass" ? (light ? 0.75 : 0.36) : v === "marble" ? (light ? 0.6 : 0.14) : (light ? 0.7 : 0.18);

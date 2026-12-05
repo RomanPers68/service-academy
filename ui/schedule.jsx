@@ -5976,7 +5976,7 @@ export function ScheduleScreen({ T = {}, a11y, profile: profile0, onBack, dueCou
               <tr>
                 <th className="sa-schednm" style={{ width:92, minWidth:92 }} />
                 {visibleDays.map(d => (
-                  <th key={d} data-day-closed-col={closedOf(d) ? d : undefined} style={{ width:26, minWidth:26, ...labelStyle(11), color:P.sub, padding:"3px 0", lineHeight:1.2,
+                  <th key={d} data-day-closed-col={closedOf(d) ? d : undefined} data-today-head={d === today ? "" : undefined} style={{ width:26, minWidth:26, ...labelStyle(11), color:P.sub, padding:"3px 0", lineHeight:1.2,
                     ...(closedOf(d) ? { background: closedBg } : null),
                     ...(d === today ? todayCol("head") : null),
                     borderLeft: dow(d) === 0 ? `1px solid ${GOLD}44` : undefined }}>

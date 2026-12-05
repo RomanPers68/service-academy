@@ -63,11 +63,23 @@ const SOFT = ['[data-lens-btn="soft"]', '[data-lens-btn="tab"]', ".tb-table .tb-
   ".sa-dlg.dc .dc-opt", ".sa-dlg.dc .dc-chip", ".sa-dlg.dc .dc-again"];
 const DISCS = ['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="mic"]', '[data-lens="avatar"]', ".tb-table .tb-x", ".tb-table .tb-tool",
   ".sa-dlg.dc .dc-back", ".sa-dlg.dc .dc-tool", ".sa-dlg.dc .dc-down"];
-const CARDS = [".sa-card", "[data-lens-opt]", ".sa-look-lens [data-tile]"];
+// варианты ответа (data-lens-opt) — сами кнопки: сжимаются, как мягкие кнопки
+const OPTS = ["[data-lens-opt]"];
+// v264 (Доп. 590), владелец (видео, «Клякса»): «когда нажимаю на вкладку идет анимация нажатия, и из-за этого я не
+// могу свайпать в стороны темы». Нажатие сдвигало карточку-обёртку (transform с !important): в «Стилях» лента плиток
+// лежит в карточке, и iPhone обрывает прокрутку вбок, когда двигается то, что её держит; карточки колод, которые
+// ведёт палец, сдвигались поверх его движения. Теперь карточка нажимается, только если она сама кнопка (role="button"
+// или <button>) и в ней нет кнопок, полей и лент; сдвиг — без !important (палец и анимации компонента сильнее).
+// :has() — в новых телефонах; где его нет, правило не применяется (карточка просто не нажимается)
+export const CARD_TAP = ':is(.sa-card,[data-lens-card],[data-lens-edge],.sa-look-lens [data-tile]):is([role="button"],button)' +
+  ':not(:has(button,a,input,select,textarea,[role="button"],[role="radio"],[role="switch"],.sa-hscroll)):not(.sa-hscroll *)';
 
 // группа селекторов одной строкой: :is() берёт силу самого сильного из списка (как и нужно: все — не слабее «Линзы»)
 const IS = (list) => ":is(" + list.join(",") + ")";
-const PRESSABLE = IS([...MAIN, ...SOFT, ...DISCS, ...CARDS]);
+// v264: внутри ленты с прокруткой вбок (sa-hscroll: плитки стилей, чипы, ряд инструментов) — без сдвига и сжатия: лента
+// должна листаться, под пальцем ничего не двигается (нажатие видно цветом и тенью)
+export const NS = ":not(.sa-hscroll *)";
+const PRESSABLE = IS([...MAIN, ...SOFT, ...DISCS, ...OPTS]);
 const TOUCH_KIDS = IS(["[data-chat-disc]", ".sa-look-lens [data-tool-disc]", "[data-now-lens]"]);
 // «Начать» в билете: нажат билет, но не его строки («Опаздываю?», «Дальше:» — у них свои действия). :has() — в новых
 // телефонах; где его нет, вторая половина списка отбрасывается (:is() прощает), остаётся нажатие по корешку билета
@@ -82,24 +94,31 @@ export function feelCss(kind) {
   out.push(
     hm + " " + PRESSABLE + X + "," + hm + " " + TOUCH_KIDS + X + "{transition:transform " + (springy ? ".42s cubic-bezier(.34,1.56,.64,1)" : ".16s ease") + ",box-shadow .16s ease!important}",
     hm + " " + PRESSABLE + ":active" + X + "," + hm + " " + KID_ACTIVE + X + "{transition:transform .1s ease 70ms,box-shadow .1s ease 70ms!important}",
-    hk + " " + IS([...MAIN, ...SOFT, ...CARDS]) + ":active" + X + "{opacity:1!important}",
+    hk + " " + IS([...MAIN, ...SOFT, ...OPTS, ".sa-card"]) + ":active" + X + "{opacity:1!important}",
+    // карточка-кнопка: переходы без !important — у карточек, которые ведёт палец, свои
+    hm + " " + CARD_TAP + X + "{transition:transform " + (springy ? ".42s cubic-bezier(.34,1.56,.64,1)" : ".16s ease") + ",box-shadow .16s ease}",
+    hm + " " + CARD_TAP + ":active" + X + "{transition:transform .1s ease 70ms,box-shadow .1s ease 70ms}",
   );
   if (W0.feel === "press") out.push(
-    hk + " " + IS(MAIN) + ":active" + X + "{transform:scale(.975)!important}",
-    hk + " " + IS(SOFT) + ":active" + X + "{transform:scale(.975)!important}",
-    hk + " " + IS(DISCS) + ":active" + X + "," + hk + " :active>[data-chat-disc]" + X + "{transform:scale(.95)!important}",
-    hk + " " + IS(CARDS) + ":active" + X + "{transform:scale(.985)!important}",
+    hk + " " + IS(MAIN) + ":active" + X + NS + "{transform:scale(.975)!important}",
+    hk + " " + IS(SOFT) + ":active" + X + NS + "{transform:scale(.975)!important}",
+    hk + " " + IS(DISCS) + ":active" + X + NS + "," + hk + " :active>[data-chat-disc]" + X + NS + "{transform:scale(.95)!important}",
+    hk + " " + IS(OPTS) + ":active" + X + NS + "{transform:scale(.985)!important}",
+    hk + " " + CARD_TAP + ":active" + X + "{transform:scale(.985)}",
     hk + " " + NOW_ACTIVE + X + "{transform:scale(.94)!important}",
   );
   if (W0.feel === "spring") out.push(
-    hk + " " + IS([...MAIN, ...SOFT, ...DISCS]) + ":active" + X + "," + hk + " :active>[data-chat-disc]" + X + "{transform:scale(.94)!important}",
-    hk + " " + IS(CARDS) + ":active" + X + "{transform:scale(.975)!important}",
-    hk + " .sa-look-lens [data-tools-row]>div:active [data-tool-disc]" + X + "," + hk + " " + NOW_ACTIVE + X + "{transform:scale(.9)!important}",
+    hk + " " + IS([...MAIN, ...SOFT, ...DISCS]) + ":active" + X + NS + "," + hk + " :active>[data-chat-disc]" + X + NS + "{transform:scale(.94)!important}",
+    hk + " " + IS(OPTS) + ":active" + X + NS + "{transform:scale(.975)!important}",
+    hk + " " + CARD_TAP + ":active" + X + "{transform:scale(.975)}",
+    hk + " .sa-look-lens [data-tools-row]>div:active [data-tool-disc]" + X + NS + "," + hk + " " + NOW_ACTIVE + X + "{transform:scale(.9)!important}",
   );
   if (W0.feel === "squash") out.push(
-    hk + " " + IS([...MAIN, ...SOFT]) + ":active" + X + "{transform:scale(1.03,.9)!important}",
-    hk + " " + IS(DISCS) + ":active" + X + "," + hk + " " + KID_ACTIVE + X + "{transform:scale(1.1,.86)!important}",
-    hk + " " + IS(CARDS) + ":active" + X + "{transform:translateY(2px)!important}",
+    hk + " " + IS([...MAIN, ...SOFT]) + ":active" + X + NS + "{transform:scale(1.03,.9)!important}",
+    hk + " " + IS(DISCS) + ":active" + X + NS + "," + hk + " " + KID_ACTIVE + X + NS + "{transform:scale(1.1,.86)!important}",
+    hk + " " + IS(OPTS) + ":active" + X + NS + "{transform:translateY(2px)!important}",
+    // карточка-кнопка «Кляксы» уходит в свою сдвинутую тень, как штамп (тень — ui/look-shape.js)
+    hk + " " + CARD_TAP + ":active" + X + "{transform:translate(4px,4px)}",
   );
   for (const i of [0, 1]) {
     const W = words(kind, i), h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + kind;
@@ -156,10 +175,13 @@ export function feelCss(kind) {
     // у них та же, что у правил ответов выше, — побеждает порядок
     if (W.feel === "press") out.push(
       h + " " + IS(MAIN) + ":active" + X + "," + h + " " + NOW_ACTIVE + X + "{box-shadow:" + W.btnPress + "!important}",
-      h + " " + IS([...SOFT, ...DISCS, ...CARDS]) + ":active" + X + "," + h + " :active>[data-chat-disc]" + X + "," + h + " .sa-look-lens [data-track-chip]:active" + X + " [data-orb-glass]{box-shadow:" + W.press + "!important}",
+      h + " " + IS([...SOFT, ...DISCS, ...OPTS]) + ":active" + X + "," + h + " :active>[data-chat-disc]" + X + "," + h + " .sa-look-lens [data-track-chip]:active" + X + " [data-orb-glass]{box-shadow:" + W.press + "!important}",
+      h + " " + CARD_TAP + ":active" + X + "{box-shadow:" + W.press + "!important}",   // отдельным правилом: в нём :has()
       h + " .sa-look-lens [data-tools-row]>div:active [data-tool-disc]" + X + "::before{box-shadow:" + W.insetS + "!important}",
     );
-    if (W.feel === "squash") out.push(h + " " + IS(CARDS) + ":active" + X + "{box-shadow:" + W.raiseCard + "!important}");
+    // «Клякса»: обводка карточек при нажатии не пропадает (общее правило .sa-card:active снимает тень) — у карточек-кнопок
+    // тень нажатого задаёт ui/look-shape.js, у прочих .sa-card остаётся их обводка
+    if (W.feel === "squash") out.push(h + " .sa-card:active" + X + "{box-shadow:" + W.raiseCard + "!important}");
   }
   return out.join("\n");
 }

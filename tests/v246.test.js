@@ -156,19 +156,20 @@ describe("v246 · своё фото: уменьшить и размыть на �
     const done = () => { globalThis.Image = prev.Image; URL.createObjectURL = prev.create; URL.revokeObjectURL = prev.revoke; };
     return { made, doc, done };
   };
-  it("квадратное фото: середина по ширине; 160 → 20 точек → вдвое вверх → 270 × 585, JPEG 0.82", async () => {
+  it("квадратное фото: середина по ширине; 160 → 20 точек → вдвое вверх → 270 × 585, JPEG 0.82 (v256: сначала чёткая копия 600 × 1300)", async () => {
     const { made, doc, done } = setup(1000, 1000);
     try {
       const p = await W.makeWallPhoto({ name: "a.jpg" }, doc);
       expect(p.src).toBe("data:image/jpeg;base64,QUJD");
-      expect(made.map((c) => [c.width, c.height])).toEqual([[160, 347], [20, 43], [40, 86], [80, 172], [160, 344], [270, 585]]);
+      expect(made.map((c) => [c.width, c.height])).toEqual([[600, 1300], [160, 347], [20, 43], [40, 86], [80, 172], [160, 344], [270, 585]]);
       const [, sx, sy, sw, sh, dx, dy, dw, dh] = made[0].draws[0];
       expect(sw).toBeCloseTo(1000 * 270 / 585, 3);
       expect(sx).toBeCloseTo((1000 - 1000 * 270 / 585) / 2, 3);
-      expect([sy, sh, dx, dy, dw, dh]).toEqual([0, 1000, 0, 0, 160, 347]);
-      expect(made[1].draws[0]).toEqual([made[0], 0, 0, 20, 43]);
-      expect(made[5].draws[0]).toEqual([made[4], 0, 0, 270, 585]);
-      expect(made[5].url).toEqual(["image/jpeg", 0.82]);
+      expect([sy, sh, dx, dy, dw, dh]).toEqual([0, 1000, 0, 0, 600, 1300]);
+      expect(made[1].draws[0]).toEqual([made[0], 0, 0, 160, 347]);
+      expect(made[2].draws[0]).toEqual([made[1], 0, 0, 20, 43]);
+      expect(made[6].draws[0]).toEqual([made[5], 0, 0, 270, 585]);
+      expect(made[6].url).toEqual(["image/jpeg", 0.82]);
     } finally { done(); }
   });
   it("высокое фото — середина по высоте; спокойнее: на четверть к серому, яркость к середине; цвет верха — средний", async () => {
@@ -180,7 +181,7 @@ describe("v246 · своё фото: уменьшить и размыть на �
       expect(sh).toBeCloseTo(1000 * 585 / 270, 3);
       expect(sy).toBeCloseTo((4000 - 1000 * 585 / 270) / 2, 3);
       // 200,100,50 → яркость 117.65; к серому на четверть и контраст 0.85 → 172,108,76
-      expect([...made[1].puts[0].data.slice(0, 4)]).toEqual([172, 108, 76, 255]);
+      expect([...made[2].puts[0].data.slice(0, 4)]).toEqual([172, 108, 76, 255]);
       expect(p.top).toBe("#c86432");
     } finally { done(); }
   });

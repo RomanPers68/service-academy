@@ -54,7 +54,7 @@ import { GOLD, GOLD_INK, labelStyle, toolColor } from "./tokens";   // v249: и 
 import { UI_SVG, GAME_SVG } from "./icons";
 import { homeBarPx } from "./viewport";
 import { BACKDROPS, BG_NAMES, SWATCH as BG_SWATCH, LIGHT_BGS, LBG_NAMES, LSWATCH, bsurf } from "../lib/backdrop.js";
-import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, wallLive, makeWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом
+import { WALLS, WALL_NAMES, WALL_SUBS, wallLayers, wallOn, wallLive, makeWallPhoto, BLURS, BLUR_NAMES, wallSharp, setWallBlur, reblurWallPhoto } from "../lib/wallpaper.js";   // v246 (Доп. 572): картинка под стеклом; v256: сила размытия
 import { liveHtml } from "../lib/live-wall.js";   // v254 (Доп. 580): живые картинки — плитки тоже движутся
 import { smoothly } from "../lib/smooth.js";   // v242 (Доп. 568): тема, фон, размер, вид — плавно
 import { FONTS, FONT_NAMES, fontNow, setFont, FONT_EVENT, familyOf, ensurePreviewFaces } from "../lib/typeface.js";   // v248 (Доп. 574): шрифт
@@ -159,6 +159,9 @@ const THEME_OPTS = [["dark", "Тёмная"], ["light", "Светлая"], ["aut
 // v248 (Доп. 574): шрифт — кнопки каждая своим шрифтом; контраст
 const FONT_OPTS = FONTS.map((v) => [v, FONT_NAMES[v]]), FONT_FAMS = { serif: familyOf("serif"), sans: familyOf("sans") };
 const CONTRAST_OPTS = CONTRASTS.map((v) => [v, CONTRAST_NAMES[v]]);
+// v256 (Доп. 582): сила размытия своего фото — подпись под плитками говорит, какое фото сейчас
+const BLUR_OPTS = BLURS.map((v) => [v, BLUR_NAMES[v]]);
+const OWN_SUBS = { strong: "размытое фото с телефона", soft: "фото с телефона, слегка размыто", none: "фото с телефона, без размытия" };
 const BG_OPTS = BACKDROPS.map((v) => [v, BG_NAMES[v]]);   // v240: Тёплый, Графит, Чёрный
 const LBG_OPTS = LIGHT_BGS.map((v) => [v, LBG_NAMES[v]]);   // v246: Сливки, Белый, Лён, Серый
 // v246: фон примерки и значков — картинка, иначе образец фона темы (у сливок — как было)
@@ -619,6 +622,20 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
     finally { setPhotoBusy(false); }
   };
   const removePhoto = () => { vibrate("light"); smoothly(() => { if (wall === "own" && onWall) onWall("none"); if (onWallPhoto) onWallPhoto(null); drop("wall"); }, '[data-appear="wall"]'); };
+  // v256: сила размытия — та же фотография из чёткой копии; у фото до v256 копии нет: сила запомнится для следующего фото
+  const photoBlur = (wallPhoto && wallPhoto.blur) || "strong";
+  const pickBlur = async (v) => {
+    setWallBlur(v);
+    const sharp = wallSharp();
+    if (!sharp) { setPhotoErr("Это фото сохранено уже размытым. Выбери его заново, и сила размытия применится."); return; }
+    setPhotoBusy(true); setPhotoErr(null);
+    try {
+      const p = await reblurWallPhoto(sharp, v);
+      if (onWallPhoto && onWallPhoto(p) === false) { setPhotoErr("Фото не поместилось в память телефона. Попробуй другое."); return; }
+      vibrate("success");
+    } catch (err) { setPhotoErr("Не получилось поменять размытие. Попробуй ещё раз."); }
+    finally { setPhotoBusy(false); }
+  };
   const pickLook = (v) => { if (v === look) return; vibrate("light"); smoothly(() => { setHomeLook(v); drop("look"); }, '[data-appear="look"]'); };   // v242: плавно
   // v243: углы и плотность — сразу и плавно
   const pickCorners = (v) => smoothly(() => { setCorners(v); drop("corners"); }, '[data-ql-seg="Углы"]');
@@ -886,7 +903,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
             </div>);
         })}
       </div>
-      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + WALL_SUBS[wall] + (wallLive(wall) ? (calmNow ? ". В спокойном режиме стоит на месте." : ", медленно движется.") : ".") : "Без картинки: только фон темы."}</div>
+      <div style={{ ...T.modSub, fontSize: tsize(12, 13), marginTop: 8, lineHeight: 1.45 }}>{wall !== "none" && WALL_SUBS[wall] && !(wall === "own" && !hasPhoto) ? WALL_NAMES[wall] + ": " + (wall === "own" ? OWN_SUBS[photoBlur] : WALL_SUBS[wall]) + (wallLive(wall) ? (calmNow ? ". В спокойном режиме стоит на месте." : ", медленно движется.") : ".") : "Без картинки: только фон темы."}</div>
       {hasPhoto || (wall === "own" && !hasPhoto) ? (
         <div data-wall-own="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 10 }}>
           <button type="button" className="sa-btn" data-lens-btn="soft" data-wall-pick="" onClick={() => { vibrate("light"); openPicker(); }}
@@ -899,6 +916,11 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
               Убрать фото
             </button>) : null}
           <span style={{ ...T.modSub, fontSize: tsize(12, 13), lineHeight: 1.4, flex: "1 1 160px" }}>{wall === "own" && !hasPhoto ? "Фото на этом телефоне нет: выбери его здесь." : "Фото хранится только на этом телефоне."}</span>
+        </div>) : null}
+      {hasPhoto ? (
+        <div data-wall-blur="" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", marginTop: 12 }}>
+          <span style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), flex: "0 0 auto" }}>Размытие</span>
+          <Seg light={light} label="Размытие" opts={BLUR_OPTS} value={photoBlur} onPick={pickBlur} sub={T.modSub.color} />
         </div>) : null}
       {photoBusy ? <div role="status" data-wall-busy="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8 }}>Готовлю фото…</div> : null}
       {photoErr ? <div role="status" data-wall-err="" style={{ ...T.modSub, fontSize: tsize(12.5, 13.5), marginTop: 8, color: light ? "#9A3A2A" : "#E8A092" }}>{photoErr}</div> : null}

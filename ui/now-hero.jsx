@@ -207,7 +207,7 @@ export function NowInvitation({ refEl, ctx, a11y, rows = [], foot = null, on, on
               animationDuration: covLate.current ? ".5s" : undefined, background: bveil(C.scrim),
               WebkitMaskImage: "linear-gradient(90deg, transparent 0%, #000 34%)", maskImage: "linear-gradient(90deg, transparent 0%, #000 34%)" }} /> : null}
           </>) : null}
-          <span aria-hidden="true" style={{ position: "absolute", inset: 5, borderRadius: 12, border: "1px solid " + P.frame, pointerEvents: "none" }} />
+          <span aria-hidden="true" data-now-frame="" style={{ position: "absolute", inset: 5, borderRadius: 12, border: "1px solid " + P.frame, pointerEvents: "none" }} />
           <div style={{ position: "relative", flex: 1, minWidth: 0, padding: "15px 12px 12px 18px", display: "flex", flexDirection: "column" }}>
             <div data-now-tag="" style={{ fontFamily: "Georgia, serif", fontStyle: "italic", fontSize: 13, color: P.lead }}>{nowLead(ctx)}</div>
             <div data-now-title="" style={{ fontFamily: ACCENT_SERIF, fontSize: "clamp(18px, 4.9vw, 21px)", lineHeight: 1.15, marginTop: 2, ...(dark ? FOIL : { color: P.ink }) }}>{ctx.title}</div>

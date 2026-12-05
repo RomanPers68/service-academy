@@ -52,7 +52,7 @@ describe("v263 · форма вида вставляется последней"
     expect(SH.SHAPE_LOOKS).toEqual(["pastel", "relief", "blot", "moss"]);
     for (const k of SH.SHAPE_LOOKS) for (const line of SH.shapeCss(k).split("\n")) expect(line, line.slice(0, 90)).toContain(X);
     expect(SH.SHAPE_CSS).not.toContain("undefined");
-    expect(SH.SHAPE_CSS.length).toBeLessThan(60000);
+    expect(SH.SHAPE_CSS.length).toBeLessThan(80000);   // v264: и правки по снимкам (меню слева, график, линза)
   });
 });
 
@@ -76,8 +76,9 @@ describe("v263 · форма углов — своя у каждого вида"
       for (const line of css.split("\n")) if (/\{border-radius:[^;]*!important\}$/.test(line)) expect(line.slice(0, 60), k).toMatch(/^html:not\(\.sa-corner-strict\)\.sa-lk-/);
       expect(css).toContain("html:not(.sa-corner-strict).sa-lk-" + k + " :is([data-lens-card]");
     }
-    expect(SH.shapeCss("moss")).toContain(':is([data-lens="person"],[data-lens="avatar"])' + X + "{border-radius:50%!important}");
-    expect(SH.shapeCss("relief")).toContain(':is([data-lens="person"],[data-lens="avatar"])' + X + "{border-radius:50%!important}");
+    // v264: и аватар в шапке «Я»; с лишним :not(#sa-face) — иначе правило кружков (в его :is() есть класс) сильнее
+    expect(SH.shapeCss("moss")).toContain(':is([data-lens="person"],[data-lens="avatar"],[data-hub-mark="avatar"])' + X + ":not(#sa-face){border-radius:50%!important}");
+    expect(SH.shapeCss("relief")).toContain(':is([data-lens="person"],[data-lens="avatar"],[data-hub-mark="avatar"])' + X + ":not(#sa-face){border-radius:50%!important}");
     expect(SH.shapeCss("pastel")).not.toContain('[data-lens="avatar"])' + X + "{border-radius:50%");   // у «Пастели» и так круг
   });
   it("видимый круг кружков инструментов и SOS — в ::before и ::after: отдельные правила, не в :is()", () => {

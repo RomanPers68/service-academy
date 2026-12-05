@@ -67,7 +67,8 @@ describe("v262 · нажатие в характере вида", () => {
     expect(p).toContain("{transform:scale(.94)!important}");
     expect(b).toContain("{transform:scale(1.03,.9)!important}");
     expect(b).toContain("{transform:scale(1.1,.86)!important}");
-    expect(b).toContain("html.sa-light.sa-lk-blot :is(.sa-card,[data-lens-opt],.sa-look-lens [data-tile]):active" + X + "{box-shadow:0 0 0 2px #19162B!important}");
+    // v264 (Доп. 590): обводка при нажатии — у .sa-card (карточки-кнопки нажимаются по ui/look-shape.js, CARD_TAP)
+    expect(b).toContain("html.sa-light.sa-lk-blot .sa-card:active" + X + "{box-shadow:0 0 0 2px #19162B!important}");
     // тень нажатого — после правил ответов (сила одна, решает порядок)
     for (const css of [r, m]) {
       const light = css.slice(css.indexOf("html.sa-light"));

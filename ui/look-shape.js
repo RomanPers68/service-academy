@@ -13,23 +13,24 @@
 // Строгие углы (html.sa-corner-strict) — выбор человека: форма углов вида тогда не действует, остальное — да.
 // Сила правил — как у v262 (FEEL_X, три :not(#…)), стоят после них: при равной силе побеждает порядок.
 import { pcolor, prgb } from "../lib/palette.js";
-import { pastel, relief, BLOT, blot, MOSS } from "../lib/materials.js";
-import { FEEL_X } from "./look-feel.js";
+import { PASTEL, pastel, relief, RELIEF, BLOT, blot, MOSS } from "../lib/materials.js";
+import { FEEL_X, CARD_TAP, NS } from "./look-feel.js";
 import { HAND_FONT_URL } from "./table-css.js";
 import { HERO_CSS } from "./look-hero.js";
 
 export const SHAPE_LOOKS = ["pastel", "relief", "blot", "moss"];
 // углы: карточка, плитка главной, кнопка, переключатель и его пункт, метка, кружок, панель вкладок, клетка календаря
 export const SHAPES = {
-  pastel: { card: "28px", tile: "26px", btn: "999px", seg: "999px", tab: "999px", tag: "999px", disc: "50%", bar: "999px", lens: "999px", cell: "16px" },
-  relief: { card: "20px", tile: "18px", btn: "14px", seg: "16px", tab: "11px", tag: "8px", disc: "32%", bar: "20px", lens: "15px", cell: "11px" },
+  pastel: { card: "28px", tile: "26px", btn: "999px", seg: "999px", tab: "999px", tag: "999px", disc: "50%", bar: "999px", lens: "999px", cell: "16px", chip: "999px", frame: "23px" },
+  relief: { card: "20px", tile: "18px", btn: "14px", seg: "16px", tab: "11px", tag: "8px", disc: "32%", bar: "20px", lens: "15px", cell: "11px", chip: "15px", frame: "15px" },
   // неровные — у каждого угла свой радиус по ширине и по высоте
   blot: { card: "26px 15px 24px 18px / 18px 24px 15px 26px", tile: "22px 13px 20px 16px / 15px 21px 13px 22px", btn: "24px 15px 22px 18px / 18px 24px 15px 22px",
     seg: "22px 14px 20px 17px / 17px 22px 14px 20px", tab: "18px 11px 16px 14px / 14px 18px 11px 16px", tag: "10px 6px 9px 7px / 7px 10px 6px 9px",
     disc: "54% 46% 52% 48% / 47% 54% 46% 53%", bar: "30px 19px 28px 22px / 22px 30px 19px 28px", lens: "22px 15px 20px 17px / 17px 22px 15px 20px",
-    cell: "12px 7px 11px 9px / 9px 12px 7px 11px" },
+    cell: "12px 7px 11px 9px / 9px 12px 7px 11px", chip: "24px 15px 22px 18px / 18px 24px 15px 22px", frame: "21px 10px 19px 13px / 13px 19px 10px 21px" },
   // лист: левый верхний и правый нижний скруглены, два других почти острые; кружки — листком
-  moss: { card: "30px 6px", tile: "26px 5px", btn: "22px 6px", seg: "20px 6px", tab: "15px 4px", tag: "11px 3px", disc: "50% 14%", bar: "30px 8px", lens: "22px 6px", cell: "13px 3px" },
+  moss: { card: "30px 6px", tile: "26px 5px", btn: "22px 6px", seg: "20px 6px", tab: "15px 4px", tag: "11px 3px", disc: "50% 14%", bar: "30px 8px", lens: "22px 6px", cell: "13px 3px",
+    chip: "22px 8px", frame: "25px 3px" },
 };
 
 // примерка «Внешнего вида» (ui/appearance.jsx): радиус r «Линзы» — в форме вида, форма кружка, сдвинутая тень «Кляксы»
@@ -95,9 +96,15 @@ export function shapeCss(kind) {
     r(DISCS, S.disc), r(DISC_PSEUDO, S.disc, "::before"), r(DISC_PSEUDO, S.disc, "::after"), r([".sa-lensbar"], S.bar), r(["[data-bar-lens]"], S.lens), r(["[data-cal-day]"], S.cell),
     // кольцо главной кнопки (в «Линзе» — на 3,5 px шире кнопки) — по её форме
     r(['[data-lens-btn="main"]'], S.btn, "::after"),
+    // v264, по снимку владельца: плашка подписи инструмента («Бар») — по форме кружка, а не капсулой вокруг квадрата
+    hs + " .sa-look-lens [data-tools-row]" + X + ">div{border-radius:" + S.chip + "!important}",
+    // рамка внутри билета — на 5 px внутри его края, той же формы (была 12 px при любой форме билета)
+    r(["[data-now-frame]"], S.frame),
   );
   // фото и буквы человека — всегда кругом (листком или квадратом лицо не обрезаем)
-  if (S.disc !== "50%") out.push(r(['[data-lens="person"]', '[data-lens="avatar"]'], "50%"));
+  // v264: и кружок с инициалами или фото в шапке «Я» (data-hub-mark="avatar"). Лишний :not(#…): у :is() сила — самого
+  // сильного в списке, у правила кружков в нём есть «.sa-look-lens [data-tool-disc]», и оно перебивало это
+  if (S.disc !== "50%") out.push(hs + " " + IS(['[data-lens="person"]', '[data-lens="avatar"]', '[data-hub-mark="avatar"]']) + X + ":not(#sa-face){border-radius:50%!important}");
   // ── полоски прогресса ──
   if (kind === "pastel") {
     const t = prgb("#AC853C");
@@ -203,14 +210,14 @@ export function shapeCss(kind) {
         h + IS(BTN_SOFT) + ":active" + X + "{box-shadow:" + K.softP + "!important}",
         h + IS(['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="avatar"]']) + ":active" + X + "," + h + ":active>[data-chat-disc]" + X +
           "{box-shadow:" + K.discP + "!important}",
-        h + IS(CARDS) + ":active" + X + "{box-shadow:" + K.cardP + "!important}",
+        // карточка-кнопка уходит в тень (сдвиг — ui/look-feel.js); карточки-обёртки при касании не меняются
+        h + CARD_TAP + ":active" + X + "{box-shadow:" + K.cardP + "!important}",
       );
     }
     out.push(
-      hm + IS([...BTN_MAIN, ...BTN_SOFT]) + ":active" + X + "{transform:translate(3px,3px)!important}",
-      hm + IS(['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="avatar"]']) + ":active" + X + "," + hm + ":active>[data-chat-disc]" + X +
+      hm + IS([...BTN_MAIN, ...BTN_SOFT]) + ":active" + X + NS + "{transform:translate(3px,3px)!important}",
+      hm + IS(['[data-lens="disc"]', '[data-lens="back"]', '[data-lens="person"]', '[data-lens="avatar"]']) + ":active" + X + NS + "," + hm + ":active>[data-chat-disc]" + X + NS +
         "{transform:translate(2px,2px)!important}",
-      hm + IS(CARDS) + ":active" + X + "{transform:translate(4px,4px)!important}",
       // метки — штампом: чернильная обводка, чуть наискосок
       "html.sa-lk-blot [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[0] + "!important;transform:rotate(-2deg)}",
       "html.sa-light.sa-lk-blot [data-lens-tag]" + X + "{box-shadow:inset 0 0 0 1.5px " + BLOT.line[1] + "!important}",
@@ -222,6 +229,85 @@ export function shapeCss(kind) {
   if (kind === "blot") out.push("html.sa-lk-blot " + IS(LABELS) + X + "{font-family:" + HAND_FAMILY + "!important;font-style:normal!important;letter-spacing:0!important}");
   return out.join("\n");
 }
+
+// ── v264 (Доп. 590): по снимкам владельца ──
+// 1) Линза панели вкладок («Учусь»): у «Рельефа», «Мха», «Кляксы» форма линзы своя, а радужная кромка и блик внутри
+//    оставались капсулой — внутри квадрата проступала вторая рамка. Теперь линза — в духе вида: вдавленная клавиша
+//    («Рельеф»), бумажный лист с хвойной кромкой («Мох»), персик с чернильной обводкой («Клякса»); кромка и блик скрыты.
+// 2) «В сумерках и рассвете график не подстроился🥺»: в таблице графика (неделя, месяц у руководителя) шапка с числами и
+//    колонка имён были тёмно-коричневыми (в светлой — бежевыми) при любом виде. Теперь — цвета карточки вида, строки
+//    должностей и выходные — оттенком палитры, линии и надписи — вида.
+// 3) «В горизонте навбар не подстраивается под тему🥺»: меню слева (телефон лёжа, ui/tabbar.jsx NavRail) оставалось
+//    стеклом — теперь как нижняя панель вида: сплошное, своей формы, с линзой вида; круг Наставника (AI) — кружок вида
+//    и в нижней панели, и в меню слева.
+const LENS = {
+  relief: [["transparent", RELIEF.inset[0]], ["transparent", RELIEF.inset[1]]],   // линза поверх вкладки: без заливки, иначе прячет «Учусь»
+  moss: [["rgba(179,199,167,0.12)", "inset 0 0 0 1px rgba(201,216,190,0.24)"], ["rgba(47,94,64,0.09)", "inset 0 0 0 1px rgba(31,74,46,0.24)"]],
+  blot: [["rgba(" + prgb("#E6C07D") + ",0.3)", "inset 0 0 0 2px " + BLOT.line[0]], ["rgba(" + prgb("#E6C07D") + ",0.45)", "inset 0 0 0 2px " + BLOT.line[1]]],
+};
+const GRID = {
+  pastel: () => { const r = prgb("#AC853C"); return { solid: ["#28406A", "#FFFFFF"], edge: ["rgba(160,190,240,0.16)", "rgba(" + r + ",0.16)"], ink: ["#EEF3FB", "#233F66"] }; },
+  relief: () => ({ solid: RELIEF.card, edge: ["rgba(255,255,255,0.07)", "rgba(150,128,96,0.2)"], ink: RELIEF.ink }),
+  blot: () => ({ solid: BLOT.card, edge: ["rgba(243,238,230,0.22)", "rgba(25,22,43,0.2)"], ink: BLOT.ink, line: BLOT.line }),
+  moss: () => ({ solid: MOSS.card, edge: ["rgba(201,216,190,0.14)", "rgba(31,74,46,0.14)"], ink: MOSS.ink }),
+};
+// панель (нижняя и меню слева) и кружок Наставника — те же, что у панели вкладок вида (ui/look-skins.js): [тёмная, светлая]
+const PANEL = {
+  pastel: () => ({ bg: ["linear-gradient(180deg,#2F4A78,#263E66)", "#FFFFFF"], edge: PASTEL.edge, sh: PASTEL.shadow, disc: PASTEL.disc,
+    discS: ["inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)," + PASTEL.drop[0], "inset 0 0 0 1px var(--lk-rim),inset 0 1.5px 0 var(--lk-hl)," + PASTEL.drop[1]] }),
+  relief: () => ({ bg: RELIEF.card, edge: RELIEF.edge, sh: RELIEF.shadow, disc: RELIEF.disc, discS: RELIEF.drop }),
+  blot: () => ({ bg: BLOT.card, edge: ["transparent", "transparent"], sh: [ink("blot", 0).cardS, ink("blot", 1).cardS], disc: BLOT.disc, discS: [ink("blot", 0).discS, ink("blot", 1).discS] }),
+  moss: () => ({ bg: MOSS.card, edge: MOSS.edge, sh: MOSS.shadow, disc: MOSS.disc, discS: MOSS.drop }),
+};
+function fixCss264() {
+  const X = FEEL_X, out = [], t = prgb("#C8A96E");
+  for (const [k, pair] of Object.entries(LENS)) for (const i of [0, 1]) {
+    const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + " ";
+    out.push(h + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + "{background:" + pair[i][0] + "!important;box-shadow:" + pair[i][1] + "!important}",
+      h + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + ">*{display:none!important}");
+  }
+  out.push("html.sa-lk-pastel " + IS(["[data-bar-lens]", "[data-rail-lens]"]) + X + ">*{border-radius:inherit!important}");
+  for (const [k, f] of Object.entries(PANEL)) {
+    const P = f(), S = SHAPES[k], hs = "html:not(.sa-corner-strict).sa-lk-" + k + " ";
+    for (const i of [0, 1]) {
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + " ";
+      out.push(
+        h + ".sa-railpill" + X + "{background:" + P.bg[i] + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:" + P.edge[i] +
+          "!important;box-shadow:" + P.sh[i] + "!important}",
+        h + IS(["[data-ai-disc]", "[data-rail-ai]"]) + X + "{background:" + P.disc[i] + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:" +
+          P.discS[i] + "!important}",
+      );
+    }
+    out.push(
+      hs + ".sa-railpill" + X + "{border-radius:" + (k === "pastel" ? "999px" : S.bar) + "!important}",
+      hs + IS(["[data-rail-lens]"]) + X + "{border-radius:" + S.lens + "!important}",
+      hs + IS(["[data-ai-disc]", "[data-rail-ai]"]) + X + "{border-radius:" + S.disc + "!important}",
+      hs + IS(["[data-ai-disc]", "[data-rail-ai]"]) + X + ">span{border-radius:inherit!important}",
+    );
+  }
+  for (const [k, f] of Object.entries(GRID)) {
+    const G = f();
+    for (const i of [0, 1]) {
+      const h = "html" + (i ? ".sa-light" : "") + ".sa-lk-" + k + " ", line = G.line ? G.line[i] : G.edge[i];
+      out.push(
+        h + ".sa-schedgrid td" + X + "," + h + ".sa-schedgrid th" + X + "{color:" + G.ink[i] + "}",
+        h + ".sa-schedgrid tr:first-child th" + X + "{background:" + G.solid[i] + ";border-top-color:" + G.edge[i] + ";border-bottom:" + (G.line ? 2 : 1) + "px solid " + line + ";box-shadow:" +
+          (i ? "0 3px 8px -4px rgba(40,30,20,0.18)" : "0 3px 8px -4px rgba(0,0,0,0.6)") + "}",
+        h + ".sa-schednm" + X + "{background:" + G.solid[i] + ";border-right:" + (G.line ? 2 : 1) + "px solid " + line + ";box-shadow:none}",
+        h + ".sa-schedgrp" + X + "{background:rgba(" + t + "," + (i ? 0.08 : 0.12) + ");border-top-color:" + G.edge[i] + ";border-bottom-color:" + G.edge[i] + ";box-shadow:none}",
+        h + ".sa-schednm.sa-schedgrp" + X + "{background:linear-gradient(rgba(" + t + "," + (i ? 0.08 : 0.12) + "),rgba(" + t + "," + (i ? 0.08 : 0.12) + "))," + G.solid[i] + ";box-shadow:none}",
+        h + ".sa-schedcell" + X + "{border-bottom-color:" + G.edge[i] + "}",
+        h + ".sa-schedwe" + X + "{background:rgba(" + t + "," + (i ? 0.07 : 0.06) + ")}",
+        h + ".sa-schedzeb td:not(.sa-schednm)" + X + "{background:" + (i ? "rgba(0,0,0,0.018)" : "rgba(255,255,255,0.018)") + "}",
+        h + ".sa-schedzeb td.sa-schedwe" + X + "{background:rgba(" + t + "," + (i ? 0.09 : 0.08) + ")}",
+        // сегодня в шапке — оттенком палитры поверх цвета карточки (было тёплое тёмное под золотом)
+        h + ".sa-schedgrid [data-today-head]" + X + "{background:linear-gradient(180deg,rgba(" + t + "," + (i ? 0.3 : 0.32) + "),rgba(" + t + "," + (i ? 0.12 : 0.12) + "))," + G.solid[i] + "!important}",
+      );
+    }
+  }
+  return out.join("\n");
+}
+export const FIX264_CSS = fixCss264();
 
 // ── читаемость (из прохода по новым стилям) ──
 // «Не начато» (data-dim) — содержимое бледное, но читается (было .62: подписи 2,3–2,9:1); залитая голубая кнопка «Пастели»
@@ -240,4 +326,5 @@ function readCss() {
 }
 export const READ_CSS = readCss();
 
-export const SHAPE_CSS = "/* ── v263: форма видов ── */\n" + HAND_FACE + "\n" + SHAPE_LOOKS.map((k) => shapeCss(k)).join("\n") + "\n" + READ_CSS + "\n" + HERO_CSS;
+export const SHAPE_CSS = "/* ── v263: форма видов ── */\n" + HAND_FACE + "\n" + SHAPE_LOOKS.map((k) => shapeCss(k)).join("\n") + "\n" + READ_CSS + "\n" + HERO_CSS +
+  "\n/* ── v264 ── */\n" + FIX264_CSS;

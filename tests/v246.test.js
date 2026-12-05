@@ -56,8 +56,9 @@ describe("v246 · версия и журнал", () => {
 
 describe("v246 · картинка под стеклом (lib/wallpaper.js)", () => {
   it("шесть вариантов с названиями; выбор — в памяти телефона, «без картинки» — ключа нет; событие App", () => {
-    expect(W.WALLS).toEqual(["none", "sea", "hall", "sunset", "garden", "own"]);
-    expect(W.WALLS.map((v) => W.WALL_NAMES[v])).toEqual(["Без картинки", "Море", "Зал", "Закат", "Сад", "Своё фото"]);
+    // v254 (Доп. 580): живые картинки — Камчатка, Сияние, Океан — сразу после «Без картинки», живой «Зал» за ними
+    expect(W.WALLS).toEqual(["none", "kamchatka", "aurora", "ocean", "hall", "sea", "sunset", "garden", "own"]);
+    expect(W.WALLS.map((v) => W.WALL_NAMES[v])).toEqual(["Без картинки", "Камчатка", "Сияние", "Тихий океан", "Зал", "Море", "Закат", "Сад", "Своё фото"]);
     for (const v of W.WALLS) expect(W.WALL_SUBS[v], v).toBeTruthy();
     expect(W.wall()).toBe("none");
     expect(W.setWall("sea")).toBe("sea");

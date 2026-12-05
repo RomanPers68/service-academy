@@ -10,8 +10,8 @@
 // а фон под карточками ровный — молочное стекло видно и без него.
 // Углы строгие — карточки, плитки и кнопки скруглены меньше (кружки и линзы — круги). Плотность «компактно» — меньше
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
-import { pcss, pcolor } from "../lib/palette.js";
-import { MATERIALS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief, BLOT, blot, MOSS } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф, клякса
+import { pcss, pcolor, prgb } from "../lib/palette.js";
+import { MATERIALS, SOLIDS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief, BLOT, blot, MOSS } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф, клякса
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -212,7 +212,7 @@ export function pastelCss() {
       h + " " + PASTEL_EDGE + X + "{background:" + PASTEL.card[i] + "!important;border-color:" + PASTEL.edge[i] + "!important}",
       // бледная карточка («Не начато» в «Моей статистике», data-dim): сама сплошная, бледнее — её содержимое
       h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
-      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.45}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.62}",   // v260: было .45 — «Не начато» читалось с трудом
       // главная кнопка — залитая, с тенью; «Начать» в приглашении — так же
       h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + PASTEL.btnShadow[i] + "!important}",
       h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + PASTEL.btn[i] + "!important;box-shadow:" + PASTEL.btnShadow[i] + "!important}",
@@ -252,7 +252,7 @@ export function reliefCss() {
       h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + disc + "!important;box-shadow:" + drop + "!important}",
       h + " " + PASTEL_EDGE + X + "{background:" + card + "!important;border-color:" + R.edge[i] + "!important;box-shadow:" + sh + "!important}",
       h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
-      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.5}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.62}",   // v260: было .5
       h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + R.btnShadow[i] + "!important}",
       h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + R.btn[i] + "!important;box-shadow:" + R.btnShadow[i] + "!important}",
       h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + R.btnInk[i] + "!important}",
@@ -286,7 +286,7 @@ export function blotCss() {
       h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + disc + "!important;box-shadow:" + ring + "!important}",
       h + " " + PASTEL_EDGE + X + "{background:" + card + "!important;border-color:transparent!important;box-shadow:" + B.shadow[i] + "!important}",
       h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
-      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.5}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.62}",   // v260: было .5
       h + ' [data-lens-btn="main"]' + X + "{box-shadow:inset 0 0 0 2px " + BLOT.line[1] + "!important}",
       h + " [data-now-card]>div:first-of-type" + X + "{box-shadow:inset 0 0 0 2px " + line + "!important}",
       h + " [data-now-card]>[data-now-shadow]" + X + "{box-shadow:none!important}",
@@ -322,7 +322,7 @@ export function mossCss() {
       h + ' [data-sa-topbar] button[aria-label="Тёмная тема"]' + X + "," + h + ' [data-sa-topbar] button[aria-label^="Для чтения"]' + X + "{background:" + disc + "!important;box-shadow:" + drop + "!important}",
       h + " " + PASTEL_EDGE + X + "{background:" + card + "!important;border-color:" + M.edge[i] + "!important;box-shadow:" + sh + "!important}",
       h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
-      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.5}",
+      h + " [data-lens-card][data-dim]" + X + ">*{opacity:.62}",   // v260: было .5
       h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + M.btnShadow[i] + "!important}",
       h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + M.copper + "!important;box-shadow:inset 0 1px 0 rgba(255,240,224,0.5),inset 0 -2px 3px rgba(80,36,12,0.25)," + M.btnShadow[i] + "!important}",
       h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + M.copperInk + "!important}",
@@ -335,6 +335,66 @@ export function mossCss() {
   return out.join("\n");
 }
 export const MOSS_CSS = "/* ── moss ── */\n" + materialCss("moss") + "\n" + mossCss();
+
+// ── v260 (Доп. 586): правки по снимкам владельца («Давай пройдемся по всем добавленным экранам. Улучшим их и исправим
+// визуальные баги😉»).
+// 1) Главная кнопка у видов из материала и у сплошных — своего цвета везде. Правила «Линзы» светлой темы красят надпись
+//    главной кнопки в тёмное золото там, где кнопка стеклянная (карточка трека, подсказка, «Дальше» урока), и они сильнее
+//    правил материала: на залитой кнопке «Открыть ›» и «Дальше» пропадали (тёмное на тёмном).
+// 2) Подсказка в сплошных видах — сплошная карточка вида с хвостиком того же цвета. Над картинкой она была полупрозрачной
+//    (lib/wallpaper.js), и сквозь неё читался экран.
+// 3) Капсула инструментов на главной: тени кружков обрезались краем ряда (светлый прямоугольник с прямыми углами внутри
+//    капсулы), подпись («Справочник») лежала на серой плашке. Теперь у кружков тень поменьше и ряду есть где её показать,
+//    а плашка подписи — в духе вида: выпуклая (пастель), вдавленная (рельеф, мох) или персиковая (клякса).
+// 4) Карточка открытого трека на главной — сплошная, как карточки вида.
+const SOLID_FIX = {
+  pastel: () => {
+    const r = prgb("#AC853C"), dropS = ["0 3px 7px rgba(4,9,22,0.42)", "0 3px 7px rgba(201,124,108,0.2),0 1px 2px rgba(201,124,108,0.12)"];
+    return { tip: ["#2A426C", "#FFFFFF"], edge: ["rgba(160,190,240,0.24)", "rgba(" + r + ",0.24)"], line: 1, dropS, card: ["#28406A", "#FFFFFF"],
+      pill: [[PASTEL.disc[0], dropS[0]], [PASTEL.disc[1], dropS[1]]] };
+  },
+  relief: () => ({ tip: RELIEF.card, edge: ["rgba(255,255,255,0.08)", "rgba(255,255,255,0.75)"], line: 1, card: RELIEF.card,
+    dropS: ["-2px -2px 5px rgba(255,255,255,0.045),3px 3px 6px rgba(0,0,0,0.5)", "-2px -2px 5px rgba(255,255,255,0.95),3px 3px 6px rgba(150,128,96,0.32)"],
+    pill: [["transparent", "inset 2px 2px 5px rgba(0,0,0,0.55),inset -2px -2px 5px rgba(255,255,255,0.045)"],
+      ["transparent", "inset 2px 2px 5px rgba(150,128,96,0.3),inset -2px -2px 5px rgba(255,255,255,0.9)"]] }),
+  blot: () => { const p = prgb("#E6C07D");   // персик «Кляксы» (через палитру): плашка подписи — его тоном, без второго кольца
+    return { tip: BLOT.card, edge: BLOT.line, line: 2, dropS: null, card: BLOT.card, pill: [["rgba(" + p + ",0.24)", "none"], ["rgba(" + p + ",0.4)", "none"]] }; },
+  moss: () => ({ tip: MOSS.card, edge: ["rgba(233,226,208,0.1)", "rgba(255,255,255,0.9)"], line: 1, card: MOSS.card,
+    dropS: ["-2px -2px 5px rgba(255,255,255,0.04),3px 3px 7px rgba(0,0,0,0.45)", "-2px -2px 5px rgba(255,255,255,0.95),3px 3px 6px rgba(86,98,78,0.2)"],
+    pill: [["transparent", "inset 2px 2px 5px rgba(0,0,0,0.45),inset -2px -2px 5px rgba(255,255,255,0.04)"],
+      ["transparent", "inset 2px 2px 5px rgba(86,98,78,0.2),inset -2px -2px 5px rgba(255,255,255,0.95)"]] }),
+};
+export function fixCss() {
+  const X = PASTEL_X, out = [];
+  for (const kind of [...MATERIALS, ...SOLIDS]) {
+    for (const i of [0, 1]) {
+      const h = i ? "html.sa-light.sa-lk-" + kind : "html.sa-lk-" + kind, b = matButton(kind, !!i, i ? pcolor("#8B6A30") : pcolor("#D6B266"));
+      out.push(h + ' [data-lens-btn="main"]' + X + "{background:" + b.bg + "!important;color:" + b.ink + "!important}");
+    }
+  }
+  for (const kind of SOLIDS) {
+    const F = SOLID_FIX[kind]();
+    for (const i of [0, 1]) {
+      const h = i ? "html.sa-light.sa-lk-" + kind : "html.sa-lk-" + kind, tip = F.tip[i], edge = F.edge[i], [pill, pillSh] = F.pill[i];
+      out.push(
+        h + " .sa-hintglow" + X + "{background:" + tip + "!important;border:" + F.line + "px solid " + edge + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}",
+        h + " [data-hint-tail]" + X + " path:nth-child(1){fill:" + tip + "}",
+        h + " [data-hint-tail]" + X + " path:nth-child(2){stroke:" + edge + ";stroke-width:" + F.line + "px}",
+        h + " [data-hint-tail]" + X + " path:nth-child(3){stroke:" + tip + "}",
+        h + " .sa-look-lens [data-tools-row]" + X + ">div{transition:background .45s ease,box-shadow .45s ease!important}",
+        h + " .sa-look-lens [data-tools-row]" + X + ">[data-tool-on]{background:" + pill + "!important;box-shadow:" + pillSh + "!important}",
+        // карточка открытого трека на главной — сплошная (была стеклом: в «Кляксе» сквозь неё проступал зверёк с картинки)
+        h + " [data-track-panel]" + X + "{background-color:" + F.card[i] + "!important" + (F.line > 1 ? ";box-shadow:inset 0 0 0 2px " + edge + "!important" : "") + "}",
+      );
+      if (F.dropS) out.push(
+        h + " .sa-look-lens [data-tools-capsule] [data-tools-row]" + X + "{padding:7px 8px!important;margin:-7px -8px!important}",
+        h + " .sa-look-lens [data-tools-capsule] [data-tool-disc]" + X + "::before{box-shadow:" + F.dropS[i] + "!important}",
+      );
+    }
+  }
+  return out.join("\n");
+}
+export const FIX_CSS = "/* ── v260 ── */\n" + fixCss();
 
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {
@@ -356,6 +416,7 @@ export function ensureSkinsCss() {
     st.textContent += "\n" + RELIEF_CSS;   // v259: «Рельеф»
     st.textContent += "\n" + BLOT_CSS;   // v259: «Клякса»
     st.textContent += "\n" + MOSS_CSS;   // v259: «Мох»
+    st.textContent += "\n" + FIX_CSS;   // v260 (Доп. 586): правки по снимкам владельца — после всех видов
     document.head.appendChild(st);
   } catch (e) {}
 }

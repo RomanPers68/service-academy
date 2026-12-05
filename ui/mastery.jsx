@@ -16,7 +16,7 @@ import { vibrate } from "../lib/utils";
 import { useHintOnce, HintBubble } from "./widgets";
 import { hintsFor } from "../data/hints";
 import { masterImage, masterShareText, masterDate, MASTER_PARTS } from "../lib/master-image";
-import { bsurf, bglass } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида
+import { bsurf, bglass, lsurf } from "../lib/backdrop.js";   // v250 (Доп. 576): плотный тёплый фон — под графит и чёрный; стекло вида; v260 — шторка под светлый фон
 
 const SERIF = "'Piazzolla',Georgia,'Times New Roman',serif";
 const BODY = "Georgia,'Times New Roman',serif";
@@ -445,7 +445,7 @@ function BadgeSheet({ a11y, fam, fresh, onClose, onShow }) {
     <div className="ms-sheet-wrap" onClick={onClose} style={{ background: a11y ? "rgba(70,52,24,0.35)" : bsurf("rgba(8,6,3,0.62)") }}>
       <div className="ms-sheet" role="dialog" aria-modal="true" aria-label={fam.title} data-ms-sheet={fam.id} onClick={(e) => e.stopPropagation()}
         style={{ backgroundColor: a11y ? "#F6EEDC" : bsurf("#1E170C"),
-          backgroundImage: a11y ? "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(247,239,222,0.99))" : bsurf("linear-gradient(180deg,rgba(46,35,18,0.98),rgba(28,21,10,0.98))"),
+          backgroundImage: a11y ? lsurf("sheet", "linear-gradient(180deg,rgba(255,252,244,0.99),rgba(247,239,222,0.99))") : bsurf("linear-gradient(180deg,rgba(46,35,18,0.98),rgba(28,21,10,0.98))"),
           border: "1px solid " + (a11y ? pcolor("rgba(139,106,48,0.24)") : pcolor("rgba(214,178,102,0.2)")), borderTop: "1px solid " + (a11y ? "#fff" : pcolor("rgba(215,170,68,0.55)")), borderBottom: 0,
           boxShadow: a11y ? pcss("inset 0 1px 0 #fff, 0 -10px 36px rgba(120,85,25,0.18)") : pcss("inset 0 1px 0 rgba(255,236,190,0.16), 0 -12px 44px rgba(0,0,0,0.45)"), fontFamily: BODY }}>
         <div aria-hidden="true" style={{ width: 40, height: 4, borderRadius: 2, margin: "0 auto 10px", background: c.line }} />

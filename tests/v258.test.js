@@ -124,7 +124,7 @@ describe("v258 · вид «Пастель» (lib/materials.js, lib/home-look.js,
     expect(css).toContain("html.sa-light.sa-lk-pastel .sa-lensbar:not(#sa-v258){background:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;");
     expect(css).toContain("html.sa-lk-pastel .sa-look-lens [data-track-chip]:not(#sa-v146):not(#sa-v258) [data-orb-glass]{background:linear-gradient(180deg,#3A5888,#2C4672)!important;");
     expect(css).toContain("html.sa-lk-pastel .sa-look-lens [data-track-chip][data-track-locked]>span:not(#sa-v258){opacity:1!important}");
-    expect(css).toContain("html.sa-light.sa-lk-pastel [data-lens-card][data-dim]:not(#sa-v258)>*{opacity:.45}");
+    expect(css).toContain("html.sa-light.sa-lk-pastel [data-lens-card][data-dim]:not(#sa-v258)>*{opacity:.62}");   // v260: было .45
     expect(css).toContain("html.sa-lk-pastel [data-lens-edge]:not([data-lens-float])");
     expect(css).toContain("html.sa-wall-pastel.sa-light.sa-lk-pastel .sa-dlg.ch.lt .ch-card:not(#sa-v258)::before");
     expect(css).toContain('html.sa-light.sa-lk-pastel [data-sa-topbar] button[aria-label="Тёмная тема"]:not(#sa-v258)');

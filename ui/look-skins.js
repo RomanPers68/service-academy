@@ -303,7 +303,8 @@ export function blotCss() {
 export const BLOT_CSS = "/* ── blot ── */\n" + materialCss("blot") + "\n" + blotCss();
 
 // ── v259: «Мох» сверх материала: как «Рельеф» (выпуклое — двумя тенями, выбранное — вдавлено), главная кнопка хвойная
-// (ночью шалфей), «Начать» и кружок чата — медные.
+// (ночью шалфей). v261 (Доп. 587), владелец про медные «Начать» и кружок чата: «Ну и мне не нравятся эти кнопки🥺».
+// «Начать» теперь залит, как главная кнопка (хвоя, ночью шалфей), кружок чата — выпуклый в цвет панели вкладок, как в «Рельефе».
 export function mossCss() {
   const X = PASTEL_X, out = [], M = MOSS;
   for (const i of [0, 1]) {
@@ -324,12 +325,11 @@ export function mossCss() {
       h + " [data-lens-card][data-dim]" + X + "{opacity:1!important}",
       h + " [data-lens-card][data-dim]" + X + ">*{opacity:.62}",   // v260: было .5
       h + ' [data-lens-btn="main"]' + X + "{box-shadow:" + M.btnShadow[i] + "!important}",
-      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + M.copper + "!important;box-shadow:inset 0 1px 0 rgba(255,240,224,0.5),inset 0 -2px 3px rgba(80,36,12,0.25)," + M.btnShadow[i] + "!important}",
-      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + M.copperInk + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + "{background:" + M.btn[i] + "!important;box-shadow:inset 0 1px 0 rgba(255,255,255,0.22)," + M.btnShadow[i] + "!important}",
+      h + " [data-now-stub] [data-now-lens]:not(#sa-v146)" + X + " svg{stroke:" + M.btnInk[i] + "!important}",
       h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-card" + X + "," + h + " .sa-dlg.ch" + (i ? ".lt" : ":not(.lt)") + " .ch-call" + X + "{background:" + card + "!important;box-shadow:" + sh + "!important}",
       h + " .sa-lensbar" + X + "{background:" + card + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:" + M.edge[i] + "!important;box-shadow:" + sh + "!important}",
-      h + " [data-chat-disc]" + X + ":not(#sa-v259){background:" + M.copper + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 rgba(255,240,224,0.5)," + drop + "!important}",
-      h + " [data-chat-disc]" + X + ":not(#sa-v259) svg{stroke:" + M.copperInk + "!important}",
+      h + " [data-chat-disc]" + X + ":not(#sa-v259){background:" + card + "!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:" + drop + "!important}",
     );
   }
   return out.join("\n");

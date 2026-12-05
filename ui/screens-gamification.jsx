@@ -816,7 +816,7 @@ export function DailyScreen({ a11y, T, profile, completed, quizDone, role, modul
         })}
 
         {/* Мотивация */}
-        <div style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:bglass(pcolor("rgba(200,160,80,0.05)")) }}>
+        <div data-feel-solid="" style={{ ...T.modCard, marginTop:8, flexDirection:"column", alignItems:"center", gap:6, padding:"14px", background:bglass(pcolor("rgba(200,160,80,0.05)")) }}>
           <div style={{ display:"flex", justifyContent:"center" }}>{UI_SVG.bulb(goldOf(T), 24)}</div>
           <div style={{ color:T.modSub.color, fontSize:12.5, textAlign:"center", lineHeight:1.6 }}>
             Завтра здесь будут новые задания. Каждый урок отсюда идёт в цель дня

@@ -580,7 +580,7 @@ export function LiquidSegment({
   }, [scroll, activeId]);
 
   const track = (
-    <div ref={trackRef}
+    <div ref={trackRef} data-seg-track=""
       className={(scroll || canDrag) ? "sa-hscroll" : undefined}
       onPointerDown={canDrag ? onDown : undefined}
       onPointerMove={canDrag ? onMove : undefined}
@@ -602,7 +602,7 @@ export function LiquidSegment({
           transition: dragX !== null ? "none"
             : `left 0.5s ${spring}, width 0.5s ${spring}, top 0.35s ease, height 0.35s ease`,
         }}>
-          <div key={dragX !== null ? "__drag" : activeId} style={{
+          <div key={dragX !== null ? "__drag" : activeId} data-seg-lens="" style={{
             position:"relative", width:"100%", height:"100%", borderRadius:999, overflow:"hidden",
             animation: dragX !== null ? "none" : "saLensStretch 0.5s cubic-bezier(0.33,1,0.68,1)",
             background: a11y
@@ -629,7 +629,7 @@ export function LiquidSegment({
       {items.map(it => {
         const active = it.id === litId;
         return (
-          <button key={it.id} ref={el => { itemRefs.current[it.id] = el; }}
+          <button key={it.id} ref={el => { itemRefs.current[it.id] = el; }} data-seg-on={active ? "" : undefined}
             onClick={() => {
               if (dragEndAt.current) return; // клик-«хвост» после тапа или перетаскивания — выбор уже сделан в onUp
               if (it.id !== activeId) onSelect(it.id);

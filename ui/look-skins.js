@@ -12,6 +12,7 @@
 // воздуха у карточек (App: T) и в карточках «Внешнего вида».
 import { pcss, pcolor, prgb } from "../lib/palette.js";
 import { MATERIALS, SOLIDS, matCard, matDisc, matButton, velvetTones, PASTEL, pastel, RELIEF, relief, BLOT, blot, MOSS } from "../lib/materials.js";   // v258: и пастель; v259: и рельеф, клякса
+import { FEEL_CSS } from "./look-feel.js";   // v262 (Доп. 588): нажатие, переключатели, «Разминка» и «Живой диалог» в характере вида
 
 // карточки в потоке экрана; плавающие слои (data-lens-float: шторки, тосты, баннеры) и диалоги — со своим плотным
 // фоном, их вид не трогает: поверх экрана они должны читаться
@@ -417,6 +418,7 @@ export function ensureSkinsCss() {
     st.textContent += "\n" + BLOT_CSS;   // v259: «Клякса»
     st.textContent += "\n" + MOSS_CSS;   // v259: «Мох»
     st.textContent += "\n" + FIX_CSS;   // v260 (Доп. 586): правки по снимкам владельца — после всех видов
+    st.textContent += "\n" + FEEL_CSS;   // v262 (Доп. 588): характер видов — последним
     document.head.appendChild(st);
   } catch (e) {}
 }

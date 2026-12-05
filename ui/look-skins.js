@@ -121,20 +121,32 @@ html.sa-dense [data-appear][data-lens-card]{padding-top:10px!important;padding-b
 // кнопка, плитки и капсула главной, меню темы с уроками, ступени треков. Бархат — в цвет акцента палитры.
 // Правила с классом sa-lk-… двойники фона (lib/backdrop.js) не трогают: на графите и чёрном материал тот же.
 const MAT_EXTRA = {
-  marble: { solid: ["#1B1B1E", "#F3F1EC"], light: ["rgba(255,255,255,0.06)", "rgba(255,255,255,0.6)"], shadow: ["0 6px 18px rgba(0,0,0,0.4)", "0 4px 12px rgba(60,50,40,0.12)"] },
-  wood: { solid: ["#3B2716", "#E2CBA6"], light: ["rgba(255,226,180,0.08)", "rgba(255,255,255,0.4)"], shadow: ["0 6px 18px rgba(0,0,0,0.42)", "0 4px 12px rgba(90,60,25,0.14)"] },
-  velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"] },
+  marble: { solid: ["#1B1B1E", "#F3F1EC"], light: ["rgba(255,255,255,0.06)", "rgba(255,255,255,0.6)"], shadow: ["0 6px 18px rgba(0,0,0,0.4)", "0 4px 12px rgba(60,50,40,0.12)"],
+    float: ["#1A1A1E", "#F7F5F1"] },
+  wood: { solid: ["#4A3020", "#E6D2B2"], light: ["rgba(255,226,180,0.08)", "rgba(255,255,255,0.4)"], shadow: ["0 6px 18px rgba(0,0,0,0.42)", "0 4px 12px rgba(90,60,25,0.14)"],
+    float: ["#2B1D13", "#F3E8D4"] },
+  velvet: { solid: null, light: null, shadow: ["0 8px 20px rgba(0,0,0,0.45)", "0 4px 12px rgba(90,60,25,0.14)"], float: null },
 };
+// v253 (Доп. 579): соседние карточки начинают плитку фактуры с разных мест (lib/materials.js, var(--mo)): в ряду плиток
+// «Моей статистики» v252 показывал шесть одинаковых кусков мрамора. Правило на всех элементах (карточки бывают разметкой
+// data-lens-card, data-lens-edge или просто стилем с материалом): у семи соседей подряд семь разных мест. Сдвиги — не
+// кратные плитке и друг другу.
+export const MAT_SHIFT = [["7n+1", "-29px -211px"], ["7n+2", "-187px -131px"], ["7n+3", "-353px -277px"], ["7n+4", "-71px -389px"], ["7n+5", "-269px -43px"],
+  ["7n+6", "-421px -173px"], ["7n+7", "-131px -313px"]];
+const SHIFT_CSS = MAT_SHIFT.map(([n, xy]) => ":nth-child(" + n + "){--mo:" + xy + "}").join("\n");
 export function materialCss(kind, accDark = pcolor("#D6B266"), accLight = pcolor("#8B6A30")) {
   const cd = matCard(kind, false, accDark), cl = matCard(kind, true, accLight), dd = matDisc(kind, false, accDark), dl = matDisc(kind, true, accLight);
   const bd = matButton(kind, false, accDark), bl = matButton(kind, true, accLight), x = MAT_EXTRA[kind];
   const vd = kind === "velvet" ? velvetTones(accDark, false) : null, vl = kind === "velvet" ? velvetTones(accLight, true) : null;
   const solidD = x.solid ? x.solid[0] : vd.base, solidL = x.solid ? x.solid[1] : vl.base;
-  const liteD = x.light ? x.light[0] : vd.sheen2, liteL = x.light ? x.light[1] : "rgba(255,255,255,0.5)";
+  const liteD = x.light ? x.light[0] : vd.sheen(0.14), liteL = x.light ? x.light[1] : "rgba(255,255,255,0.5)";
   const edgeD = cd.edge === "transparent" ? dd.rim : cd.edge, edgeL = cl.edge === "transparent" ? dl.rim : cl.edge;
+  const floatD = x.float ? x.float[0] : vd.deep, floatL = x.float ? x.float[1] : vl.pale;
   const h = "html.sa-lk-" + kind, hl = "html.sa-light.sa-lk-" + kind;
   const tiles = (pre) => [".sa-dp", "[data-tile]", "[data-tools-capsule]"].map((t) => pre + " .sa-look-lens " + t).join(",");
-  const btnShadow = "inset 0 1px 0 rgba(255,255,255,0.35),inset 0 -1px 0 rgba(0,0,0,0.25),0 4px 12px rgba(0,0,0,0.35)";
+  // главная кнопка — как отполированная плашка: свет по верхней кромке, тень по нижней
+  const btnD = "inset 0 1px 0 rgba(255,255,255,0.5),inset 0 -2px 0 rgba(0,0,0,0.18),0 6px 16px rgba(0,0,0,0.45)";
+  const btnL = "inset 0 1px 0 rgba(255,255,255,0.28),inset 0 -2px 0 rgba(0,0,0,0.3),0 6px 14px rgba(60,40,20,0.25)";
   return [
     "html.sa-lens.sa-lk-" + kind + "," + h + " .sa-look{--lk-glass:" + dd.bg + ";--lk-rim:" + dd.rim + ";--lk-glow:transparent;--lk-hl:" + dd.hl + ";--lk-ring:" + dd.ring +
       ";--lk-card:" + solidD + ";--lk-edge:" + edgeD + ";--lk-light:" + liteD + ";--lk-cglow:transparent;--lk-shadow:" + x.shadow[0] + "}",
@@ -142,8 +154,8 @@ export function materialCss(kind, accDark = pcolor("#D6B266"), accLight = pcolor
       ";--lk-card:" + solidL + ";--lk-edge:" + edgeL + ";--lk-light:" + liteL + ";--lk-cglow:transparent;--lk-shadow:" + x.shadow[1] + "}",
     h + " " + CARD + "{background:" + cd.bg + "!important;border-color:" + cd.edge + "!important;box-shadow:" + cd.shadow + "!important}",
     hl + " " + CARD + "{background:" + cl.bg + "!important;border-color:" + cl.edge + "!important;box-shadow:" + cl.shadow + "!important}",
-    h + ' [data-lens-btn="main"]{background:' + bd.bg + "!important;color:" + bd.ink + "!important;text-shadow:none!important;box-shadow:" + btnShadow + "!important}",
-    hl + ' [data-lens-btn="main"]{background:' + bl.bg + "!important;color:" + bl.ink + "!important;text-shadow:none!important;box-shadow:" + btnShadow + "!important}",
+    h + ' [data-lens-btn="main"]{background:' + bd.bg + "!important;color:" + bd.ink + "!important;text-shadow:none!important;box-shadow:" + btnD + "!important}",
+    hl + ' [data-lens-btn="main"]{background:' + bl.bg + "!important;color:" + bl.ink + "!important;text-shadow:none!important;box-shadow:" + btnL + "!important}",
     h + ' [data-lens-btn="main"]::after{border-color:' + dd.ring + "!important}",
     tiles(h) + "{background:" + cd.bg + "!important}",
     tiles(hl) + "{background:" + cl.bg + "!important}",
@@ -151,10 +163,16 @@ export function materialCss(kind, accDark = pcolor("#D6B266"), accLight = pcolor
     hl + " .tbm-menu{background:" + cl.bg + "!important;border-color:" + edgeL + "!important}",
     h + " .sa-step{background:" + cd.bg + "}",
     hl + " .sa-step{background:" + cl.bg + "}",
+    // v253: билет «сейчас» на главной (ui/now-hero.jsx) — тоже из материала: на мраморе он оставался коричневым стеклом
+    h + " [data-now-card]>div:first-of-type{background:" + cd.bg + "!important}",
+    hl + " [data-now-card]>div:first-of-type{background:" + cl.bg + "!important}",
+    // v253: всплывающее (тосты, шторки, окна) — без фактуры, но в тон материала: на мраморе не коричневое стекло
+    "html.sa-lens" + h.slice(4) + " [data-lens-card][data-lens-float]{background-color:" + floatD + "!important}",
+    "html.sa-lens" + hl.slice(4) + " [data-lens-card][data-lens-float]{background-color:" + floatL + "!important}",
     h + ":not(.sa-light) .tb," + h + ":not(.sa-light) .tbm," + h + ":not(.sa-light) .tbv{--glass:rgba(255,255,255,0.05);--glass-2:rgba(255,255,255,0.09)}",
   ].join("\n");
 }
-export const MATERIALS_CSS = MATERIALS.map((k) => "/* ── " + k + " ── */\n" + materialCss(k, pcolor("#D6B266"), pcolor("#8B6A30"))).join("\n");
+export const MATERIALS_CSS = SHIFT_CSS + "\n" + MATERIALS.map((k) => "/* ── " + k + " ── */\n" + materialCss(k, pcolor("#D6B266"), pcolor("#8B6A30"))).join("\n");
 
 /** v243: «компактно» — стили экранов плотнее: карточки, шапки, абзацы. Прочие отступы экранов — как были. */
 export function denseT(t) {

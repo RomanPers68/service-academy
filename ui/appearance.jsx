@@ -290,10 +290,14 @@ const RAINBOW = (light, chroma = 0.9) => Array.from({ length: 13 }, (_, i) => sw
 const ic = (d, c, s = 14, w = 1.8) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 const I_TIMER = <><circle cx="12" cy="13.5" r="7" /><path d="M12 13.5V10M10 3.5h4" /></>;
 
+// v264 (Доп. 590): приветствие примерки — как на главной (по часам), с именем того, кто меняет стиль. Владелец:
+// «И давай в примере визуала поставим имя человека, с аккаунта которого он меняет стиль😉»
+export const fitHello = (h = new Date().getHours()) => (h < 6 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер");
 function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = null, shape = null, lbg = "cream", wall = "none", photo = null, font = "serif", hc = "normal", hcNow = "normal",
-  tools = null, seasonal = false, mark = true, strip = false }) {   // v250: mark — метки data-fit-* (только у большой примерки); strip — полоска
+  tools = null, seasonal = false, mark = true, strip = false, who = null }) {   // v250: mark — метки data-fit-* (только у большой примерки); strip — полоска
   const base = light ? SAMPLE.light : SAMPLE.dark;
   const fam = familyOf(font);   // v248: шрифт черновика — свои имена, не зависят от того, что стоит сейчас
+  const nm = String(who || "").trim() || "Анна", hi = fitHello();   // v264: имя человека (без профиля — «Анна», как было)
   const tl = tools || ["sp", "menu", "bar", "cl"];   // v249: капсула — свой список; без него — как было
   const acc = toneOf(pal, base.accent), fill = toneOf(pal, base.fill), rim = toneOf(pal, base.rim), logo = toneOf(pal, base.logo);
   // v258: у черновика «Пастели» и «Неба» подписи холодные (как в приложении — lib/ink.js); общие чернила примерку не трогают
@@ -343,7 +347,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
       filter: hcFilter(hc, hcNow), WebkitTextStroke: hc === "high" ? "0.25px currentColor" : "0px", background: fitBg(light, bg, lbg, wall, photo, 0.5),
       boxShadow: light ? "inset 0 0 0 1px rgba(60,45,20,0.16), 0 8px 22px rgba(60,45,20,0.22)" : "inset 0 0 0 1px rgba(255,255,255,0.1), 0 8px 24px rgba(0,0,0,0.6)" }}>
       <span style={{ fontFamily: fam, fontSize: 10.5, letterSpacing: 2, color: logo, flexShrink: 0 }}>SA</span>
-      <span style={{ fontFamily: fam, fontSize: f(13, 14.5), color: ink, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Доброе утро, <span style={{ color: acc }}>Анна</span></span>
+      <span style={{ fontFamily: fam, fontSize: f(13, 14.5), color: ink, flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hi}, <span style={{ color: acc }}>{nm}</span></span>
       {tl.slice(0, 3).map((k) => <React.Fragment key={k}>{disc(26, toolIcon(k, acc, 13))}</React.Fragment>)}
       <span style={{ width: 28, height: 28, borderRadius: discR, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
         fontFamily: fam, fontSize: 10.5, fontWeight: "bold", color: sos, background: rgba(sos, 0.1), boxShadow: `inset 0 0 0 1px ${rgba(sos, 0.45)}` }}>SOS</span>
@@ -366,7 +370,7 @@ function Fitting({ light, level = 0, look, pal, pending, bg = "warm", blocks = n
           {light ? UI_SVG.moon(acc, 9) : UI_SVG.eye(acc, 9)}{light ? "Тёмная" : "Для чтения"}
         </span>
       </div>
-      <div style={{ fontFamily: fam, fontSize: f(15, 17), color: ink, marginTop: 9 }}>Доброе утро, <span style={{ color: acc }}>Анна</span></div>
+      <div data-fit-hello="" style={{ fontFamily: fam, fontSize: f(15, 17), color: ink, marginTop: 9, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{hi}, <span style={{ color: acc }}>{nm}</span></div>
       {/* v241 (Доп. 567): блоки главной — в своём порядке, скрытые не показываются */}
       {(blocks ? blocks.order : ["now", "tools"]).map((id) => {
         const hid = (x) => !!blocks && blocks.hidden.includes(x);
@@ -462,7 +466,7 @@ export function stripFade(edge) {
 
 export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, themeAuto = false, onA11y = null, onBig = null, onThemeAuto = null,
   level = null, bg = "warm", calm = false, onBg = null, onCalm = null, lbg = "cream", onLbg = null, wall = "none", wallPhoto = null, onWall = null, onWallPhoto = null, onBack,
-  toolsCtx = null, shiftOf = null, initialSheet = null, pinOk = false }) {   // v259: pinOk — руководитель сети: «Стиль для всех»   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
+  toolsCtx = null, shiftOf = null, initialSheet = null, pinOk = false, who = null }) {   // v264: who — имя человека для примерки   // v259: pinOk — руководитель сети: «Стиль для всех»   // v249: кто человек для капсулы ({ staff, seasonal, newbie, cert }); нет — карточки инструментов нет (кухня);
   // shiftOf(date) — смена в этот день (lib/streak.js myShiftOn), для стиля по расписанию
   const light = !!a11y;
   const now = paletteNow();
@@ -741,6 +745,7 @@ export function AppearanceScreen({ T, a11y = false, look = "lens", big = false, 
   // сверху полоска с тем же видом. Инструменты и блоки главной переставляются пальцем (ui/drag-sort.js).
   const fitProps = { light: vLight, level: Math.max(0, TEXT_LEVELS.indexOf(view.text)), look: view.look, pal: vPal, pending, bg: view.bg, blocks, shape: { c: view.corners, d: view.density },
     lbg: view.lbg, wall: view.wall, photo: wallPhoto, font: view.font, hc: view.contrast, hcNow: tc.c, tools: toolsCtx ? tools : null, seasonal: !!tctx.seasonal };
+  fitProps.who = who;   // v264 (Доп. 590): в примерке — имя того, кто меняет стиль
   // мини-примерка: та же главная, уменьшенная (zoom), сверху обрезана по высоте
   const PEEK_W = 300;
   const mini = (w, h, props, extra = null) => (

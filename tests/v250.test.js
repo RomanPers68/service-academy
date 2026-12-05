@@ -158,7 +158,7 @@ describe("v250 · экран «Внешний вид»", () => {
     // мини-главная своего стиля — в его теме и виде; готового «Ночь» — в своём; метки большой примерки — только у неё
     const mine = strip.slice(at('data-my-style="u1"'), at('data-strip-sep=""'));
     expect(mine).toContain("zoom:");
-    expect(mine).toContain("Доброе утро");
+    expect(mine).toMatch(/(Доброй ночи|Доброе утро|Добрый день|Добрый вечер), /);   // v264: приветствие по часам, как на главной
     expect((html.match(/data-appear-fit=""/g) || []).length).toBe(1);
     expect(html).toContain('class="sa-tilesrow sa-hscroll" role="radiogroup" aria-label="Стили"');   // v251: листается пальцем
     expect(src).toContain("const styleView = (st) => { const v = { ...current }; for (const k of FIELDS) if (st[k] != null) v[k] = st[k]; return v; };");
